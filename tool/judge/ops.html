@@ -154,6 +154,7 @@
   #drawer footer { justify-content: flex-end; background: #f7f9f8;
     border-top: 1px solid var(--line); }
   #close { width: 44px; padding: 0; display: grid; place-items: center; }
+  #drawer .shot { grid-template-columns: 1fr; }
   .fields { flex: 1; overflow-y: auto; padding: 20px; }
   .fields > label { margin-bottom: 18px; }
   fieldset { border: 0; padding: 0; margin: 0; }
@@ -198,6 +199,12 @@
     .photos td[data-label]::before { content: attr(data-label) " ";
       color: var(--soft); }
     td .photo { width: 100%; height: 240px; }
+    .returns tr { display: flex; flex-wrap: wrap; gap: 6px 12px;
+      align-items: center; padding: 12px;
+      border-bottom: 1px solid var(--line); }
+    .returns tr:first-child, .returns td:empty { display: none; }
+    .returns td { border: 0; padding: 0; }
+    .returns td:first-child { width: 100%; }
   }
 </style>
 <svg hidden>
@@ -208,6 +215,9 @@
     rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14"
     width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7"
     rx="1"/></symbol>
+  <symbol id="i-returns" viewBox="0 0 24 24">
+    <path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>
+  </symbol>
   <symbol id="i-todo" viewBox="0 0 24 24">
     <rect x="3" y="5" width="18" height="14" rx="2"/>
     <circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-4 3 2 4-4 5 4"/></symbol>
@@ -293,6 +303,7 @@
   const FOUND = { ...VERDICTS, missing: "기기 없음", unsure: "잘 안 보임",
     none: "답 없음" };
   const TABS = {
+    returns: ["반납 관리", "review", "운영", "최근 30일 반납 전부, 새것부터"],
     all: ["모든 사진", "review", "운영", "앱에서 보낸 사진 전부, 새것부터"],
     todo: ["확인할 것", "review", "운영", "AI가 헷갈렸거나 이용자가 다르다고 한 사진"],
     done: ["끝난 것", "review", "운영", "사람이 판정을 마친 사진"],
@@ -300,6 +311,13 @@
     tests: ["AI 시험", "tests", "시스템", "정답을 아는 사진으로 AI를 재 보기"] };
   const DEVICES = { bicycle: "자전거", kickboard: "킥보드",
     unknown: "구분 안 됨" };
+  const RESULTS = { passed: ["통과", "good"], shadow: ["통과", "good"],
+    skipped: ["안내받고 그대로 반납", "warn"],
+    stillBlocked: ["다시 찍어도 같은 판정", "warn"],
+    noAnswer: ["AI가 늦어 그대로 반납", "warn"],
+    unsure: ["AI가 확신 못 함", "warn"] };
+  const KINDS = { ok: "문제없음", issue: "문제 있음", missing: "기기 없음",
+    unsure: "잘 안 보임", none: "답 없음" };
   const RIGHTS = { review: "사진 보고 판정하기", fix: "끝난 판정 고치기",
     accounts: "계정 관리", tests: "AI 시험" };
   // Gemini 한도는 1분 15번이다. 시험하는 동안에도 실제 반납이 쓸 몫을 남긴다.
@@ -309,7 +327,7 @@
     dateStyle: "medium", timeStyle: "short" });
   const when = (text) => time.format(new Date(text));
   let me = null;
-  let tab = "all";
+  let tab = "returns";
   let count = {};
   let device = "";
   let devices = {};
@@ -422,7 +440,8 @@
     $("about").textContent = TABS[key][3];
     showCount();
     $("shots").replaceChildren();
-    const load = { accounts: loadAccounts, tests: loadTests }[key] ?? loadShots;
+    const load = { returns: loadReturns, accounts: loadAccounts,
+      tests: loadTests }[key] ?? loadShots;
     await attempt(tabButtons(), load);
   }
 
@@ -510,7 +529,8 @@
         if (shot.why.length) count.todo -= 1;
         showCount();
       }
-      row.closest("article").replaceWith(card({ ...shot, verdict }));
+      Object.assign(shot, { verdict });
+      row.closest("article").replaceWith(card(shot));
     });
   }
 
@@ -557,6 +577,97 @@
       button.remove();
     });
     $("shots").append(button);
+  }
+
+  // 사진 번호 앞부분이 찍은 시각(UTC)이다.
+  const shotTime = (id) => id.replace(
+    /^(....)(..)(..)T(..)(..)(..).*/, "$1-$2-$3T$4:$5:$6Z");
+
+  function sumUp(photos) {
+    const last = photos.at(-1);
+    const result = photos.findLast((shot) => shot.result)?.result;
+    const waiting = photos.some((shot) => shot.why.length && !shot.verdict);
+    return { photos, last, waiting, result: RESULTS[result],
+      group: !result ? "none"
+        : RESULTS[result][1] === "good" ? "passed" : "other",
+      verdict: photos.findLast((shot) => shot.verdict)?.verdict,
+      device: photos.findLast((shot) => shot.device !== "unknown")?.device
+        ?? "unknown" };
+  }
+
+  function returnRow(one, redraw) {
+    const row = make("tr", "", "open");
+    const button = make("button", when(shotTime(one.last.id)));
+    const result = one.result ?? ["결과 없음", ""];
+    const human = one.verdict ? [VERDICTS[one.verdict], "good"]
+      : one.waiting ? ["확인할 것", "warn"] : null;
+    const cells = [button, DEVICES[one.device], KINDS[one.last.kind],
+      make("span", result[0], `tag ${result[1]}`), `${one.photos.length}장`,
+      human ? make("span", human[0], `tag ${human[1]}`) : ""];
+    row.append(...cells.map((content) => {
+      const cell = make("td");
+      cell.append(content);
+      return cell;
+    }));
+    row.onclick = () => attempt([button], () => showReturn(one, redraw));
+    return row;
+  }
+
+  async function showReturn(one, redraw) {
+    // 자세한 답은 사진마다 따로 읽어야 해서 연 건만 읽는다.
+    await Promise.all(one.photos.map(async (shot) => {
+      if (shot.file && !("check" in shot)) {
+        Object.assign(shot, await ask(`ops?answer=${shot.id}`
+          + `&file=${shot.file}`));
+      }
+    }));
+    openDrawer({ title: "반납 한 건",
+      detail: `${when(shotTime(one.last.id))} · 사진 ${one.photos.length}장`,
+      face: DEVICES[one.device][0], body: one.photos.map(card) });
+    $("drawer").onclose = () => {
+      $("drawer").onclose = null;
+      redraw();
+    };
+  }
+
+  async function loadReturns() {
+    const { returns } = await ask("ops?list=returns");
+    const photos = returns.flat();
+    count = { ...count, returns: returns.length, all: photos.length,
+      todo: photos.filter((shot) => shot.why.length && !shot.verdict).length,
+      done: photos.filter((shot) => shot.verdict).length };
+    showCount();
+    const filters = make("div", "", "filters");
+    const list = make("div", "", "panel wide");
+    const kind = make("select");
+    kind.ariaLabel = "기기 종류로 고르기";
+    kind.append(new Option("모든 기기", ""),
+      ...Object.entries(DEVICES).map(([key, text]) => new Option(text, key)));
+    let group = "";
+    const show = () => {
+      const some = returns.map(sumUp).filter((one) =>
+        !kind.value || one.device === kind.value);
+      filters.replaceChildren(...Object.entries({ "": "전체", passed: "통과",
+        other: "통과 없이 반납", none: "결과 없음" }).map(([key, text]) => {
+        const many = some.filter((one) => !key || one.group === key);
+        const button = make("button", `${text} ${many.length}`);
+        button.setAttribute("aria-pressed", key === group);
+        button.onclick = () => { group = key; show(); };
+        return button;
+      }));
+      const found = some.filter((one) => !group || one.group === group);
+      const rows = table(["찍은 시각", "기기", "AI 판정", "반납 결과", "사진",
+        "사람 확인"]);
+      rows.className = "returns";
+      rows.append(...found.map((one) => returnRow(one, show)));
+      list.replaceChildren(found.length ? rows
+        : make("p", "맞는 반납이 없습니다.", "panel soft"));
+    };
+    kind.onchange = show;
+    const tools = make("div", "", "row tools");
+    tools.append(kind);
+    show();
+    $("shots").replaceChildren(filters, tools, list);
   }
 
   function state(account) {

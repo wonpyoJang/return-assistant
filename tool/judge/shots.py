@@ -51,6 +51,11 @@ def is_id(text) -> bool:
     return isinstance(text, str) and SHOT_ID.fullmatch(text) is not None
 
 
+def is_answer(filename: str) -> bool:
+    match = FILE.fullmatch(filename)
+    return match is not None and match[2] == "answer"
+
+
 def month_of(shot_id: str) -> str:
     return f"{shot_id[:4]}-{shot_id[4:6]}"
 

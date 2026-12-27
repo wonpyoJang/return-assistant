@@ -16,21 +16,49 @@ PAGE = Path(__file__).resolve().parent.parent / "ops.html"
 PAGE_SIZE = 20
 
 
+def _answer(path: str | None) -> dict:
+    answer = json.loads(shots.read(path)) if path else {}
+    return {
+        "check": answer.get("check"),
+        "seconds": answer.get("seconds"),
+        "takenAt": answer.get("taken_at"),
+    }
+
+
 def _item(entry) -> dict:
     shot_id, shot, why = entry
     path = shot.get("answer", (None, None))[1]
-    answer = json.loads(shots.read(path)) if path else {}
+    return {**_brief(shot_id, shot, why), **_answer(path)}
+
+
+def _brief(shot_id: str, shot: dict, why: list[str]) -> dict:
+    """파일 이름만 보고 알 수 있는 것."""
     return {
         "id": shot_id,
         "why": why,
         "device": shots.device(shot),
-        "check": answer.get("check"),
-        "seconds": answer.get("seconds"),
-        "takenAt": answer.get("taken_at"),
         "result": shot.get("result", (None, None))[0],
         "label": shot.get("label", (None, None))[0],
         "verdict": shot.get("review", (None, None))[0],
     }
+
+
+def list_returns() -> list[list[dict]]:
+    """새것부터, 한 건은 찍은 순서대로 묶은 사진들.
+
+    번호를 보내지 않던 때의 사진은 한 장을 한 건으로 본다. 전부 한 번에
+    보여 주려고 사진마다 파일을 읽지 않는다.
+    """
+    returns: dict[str, list[dict]] = {}
+    for shot_id, shot in sorted(shots.load_all().items()):
+        kind, path = shot.get("answer", ("none", None))
+        return_id, _ = shot.get("return", (None, None))
+        brief = _brief(shot_id, shot, shots.why_check(shot_id, shot))
+        file = path and path.rsplit("/", 1)[1]
+        returns.setdefault(return_id or shot_id, []).append(
+            {**brief, "kind": kind, "file": file}
+        )
+    return sorted(returns.values(), key=lambda one: one[-1]["id"])[::-1]
 
 
 def list_items(name: str, before: str, device: str = "") -> dict:
@@ -77,7 +105,16 @@ class handler(staff.StaffHandler):
         if shots.is_id(photo):
             jpeg = shots.read(f"{shots.folder(photo)}/photo.jpg")
             return self.send(200, jpeg, "image/jpeg", "private, max-age=3600")
+        answer = query.get("answer", [""])[0]
+        if shots.is_id(answer):
+            file = query.get("file", [""])[0]
+            if not shots.is_answer(file):
+                return self.reply(400, {"error": "답을 찾지 못했습니다"})
+            path = f"{shots.folder(answer)}/{file}"
+            return self.reply(200, _answer(path))
         name = query.get("list", [""])[0]
+        if name == "returns":
+            return self.reply(200, {"returns": list_returns()})
         if name in ("all", "todo", "done"):
             before = query.get("before", [""])[0]
             device = query.get("device", [""])[0]
