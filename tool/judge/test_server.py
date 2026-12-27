@@ -18,6 +18,7 @@ from vercel.blob import BlobNotFoundError
 
 import shots
 import staff
+import testset
 from check import Check
 from judge import Stopped
 
@@ -26,6 +27,7 @@ label_api = importlib.import_module("api.label")
 cleanup_api = importlib.import_module("api.cleanup")
 ops_api = importlib.import_module("api.ops")
 accounts_api = importlib.import_module("api.accounts")
+tests_api = importlib.import_module("api.tests")
 
 NOW = datetime(2026, 12, 27, 4, 0, tzinfo=timezone.utc)
 GOOD = Check(
@@ -92,6 +94,7 @@ class ServerTest(unittest.TestCase):
         for patcher in (
             patch.object(shots, "blob", self.blob),
             patch.object(staff, "blob", self.blob),
+            patch.object(testset, "blob", self.blob),
             patch.object(staff, "_seen", None),
             patch.object(staff, "_fails", {}),
             patch.object(judge_api, "connect"),
@@ -323,10 +326,11 @@ class ServerTest(unittest.TestCase):
 
     def test_역할마다_할_수_있는_일이_표와_같다(self):
         shot = self.put_shot(5, answer="unsure")
+        self.blob.files["testset/items.json"] = (b"[]", NOW)
         table = {
-            "reviewer": (200, 200, 403, 403),
-            "manager": (200, 200, 200, 403),
-            "sysadmin": (200, 200, 200, 200),
+            "reviewer": (200, 200, 403, 403, 403),
+            "manager": (200, 200, 200, 403, 403),
+            "sysadmin": (200, 200, 200, 200, 200),
         }
         self.assertEqual(set(table), set(staff.ROLES))
         for role, expected in table.items():
@@ -339,6 +343,7 @@ class ServerTest(unittest.TestCase):
                     self.send(ops_api, cookie, id=shot, verdict="ok")[0],
                     self.send(ops_api, cookie, id=shot, verdict="road")[0],
                     self.send(accounts_api, cookie)[0],
+                    self.send(tests_api, cookie)[0],
                 )
                 self.assertEqual(got, expected)
         reviewer = self.sign_in("some-reviewer", "long-enough-1")
@@ -347,6 +352,8 @@ class ServerTest(unittest.TestCase):
                             "name": "a", "role": "sysadmin"}),
             (accounts_api, {"action": "role", "username": "some-reviewer",
                             "role": "sysadmin"}),
+            (tests_api, {"name": "a"}),
+            (tests_api, {"answers": {}}),
         ):
             self.assertEqual(self.send(api, reviewer, **body)[0], 403)
 
@@ -432,6 +439,63 @@ class ServerTest(unittest.TestCase):
         with patch.object(staff, "_seen", before):
             with patch.object(staff, "FRESH_SECONDS", 0):
                 self.assertEqual(self.send(ops_api, cookie, "?me=1")[0], 401)
+
+    def put_tests(self):
+        wants = {"a": ["ok"], "b": ["tactile", "crosswalk"], "c": []}
+        items = [{"name": name, "want": want} for name, want in wants.items()]
+        files = self.blob.files
+        files["testset/items.json"] = (json.dumps(items).encode(), NOW)
+        for name in wants:
+            files[f"testset/photos/{name}.jpg"] = (jpeg(), NOW)
+
+    def test_시험_한_장을_묻고_답을_돌려준다(self):
+        self.put_tests()
+        bad = GOOD.model_copy(update={"on_tactile": True, "fallen": True})
+        for reply, expected in (
+            ({"return_value": (bad, 1.24, "")}, (200, "tactile")),
+            ({"return_value": (None, 9.0, "Down")}, (200, "none")),
+            ({"side_effect": Stopped("한도")}, (429, None)),
+        ):
+            with (
+                patch.object(tests_api, "ask", **reply),
+                patch.object(tests_api, "connect"),
+            ):
+                status, value = self.send(
+                    tests_api, self.sign_in(), name="b"
+                )
+            self.assertEqual((status, value.get("found")), expected)
+        for name in ("../items", 1, ""):
+            status, _ = self.send(tests_api, self.sign_in(), name=name)
+            self.assertEqual(status, 400)
+
+    def test_시험_결과는_서버가_채점해_남긴다(self):
+        self.put_tests()
+        root = self.sign_in()
+        answers = {
+            "a": {"found": "tactile", "seconds": 1.0},
+            "b": {"found": "crosswalk", "seconds": 5.0},
+            "c": {"found": "none", "seconds": 2.0},
+        }
+        _, run = self.send(tests_api, root, answers=answers)
+        picked = {key: run[key] for key in (
+            "graded", "right", "good", "wronglyStopped", "noAnswer",
+            "median", "late",
+        )}
+        self.assertEqual(picked, {
+            "graded": 2, "right": 1, "good": 1, "wronglyStopped": 1,
+            "noAnswer": 1, "median": 2.0, "late": 1,
+        })
+        _, value = self.send(tests_api, root)
+        self.assertEqual([one["by"] for one in value["runs"]], ["admin"])
+        for wrong in (
+            {},
+            {"zzz": answers["a"]},
+            {"a": {"found": "<b>", "seconds": 1}},
+            {"a": {"found": "ok", "seconds": "1"}},
+        ):
+            self.assertEqual(
+                self.send(tests_api, root, answers=wrong)[0], 400
+            )
 
     def test_판정하면_끝난_것으로_옮긴다(self):
         cookie = self.sign_in()
