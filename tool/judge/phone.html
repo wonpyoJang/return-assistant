@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 주차 판정</title>
+<style>
+:root{--bg:#f4f6f5;--c:#fff;--t:#17211d;--m:#5b6963;--l:#dbe2de;--p:#0b6e4f;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#121815;--c:#1c2420;--t:#e8eeeb;--m:#a3b0aa;--l:#34403a;--p:#12805d;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:17px/1.55 -apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:520px;margin:auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0 0 4px}p{margin:0}.m{color:var(--m);font-size:15px}
+label{display:block;text-align:center;padding:15px;border-radius:12px;font-weight:700;margin-top:12px;border:1px solid var(--l);background:var(--c)}
+label.p{background:var(--p);color:#fff;border:0}
+label:focus-within{outline:3px solid #6fb7ff}
+.off label{opacity:.5;pointer-events:none}
+input{position:absolute;opacity:0;width:1px;height:1px}
+#card{background:var(--c);border:1px solid var(--l);border-radius:12px;overflow:hidden;margin-top:20px}
+#card[hidden]{display:none}
+img{display:block;width:100%;max-height:52vh;object-fit:contain;background:#0d1210}
+.b{padding:16px}h2{font-size:22px;margin:0 0 6px}h2.bad{color:var(--bad)}
+ul{padding:0;list-style:none;margin:12px 0}li{display:flex;justify-content:space-between;border-top:1px solid var(--l);padding:8px 0}
+</style>
+<main>
+<h1>잘 세웠는지 볼까요?</h1>
+<p class="m">사진은 맥을 거쳐 Gemini로 갑니다. 구글이 제품 개선에 쓸 수 있으니 얼굴, 차량 번호, 집 주변은 찍지 마세요.</p>
+<div id="pick">
+<label class="p">사진 찍기<input type="file" accept="image/*" capture="environment"></label>
+<label>앨범에서 고르기<input type="file" accept="image/*"></label>
+</div>
+<section id="card" hidden><img id="photo" alt="보낸 사진"><div class="b" aria-live="polite">
+<h2 id="title"></h2><p id="where"></p><ul id="facts"></ul><p id="note" class="m"></p>
+</div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const FACTS = [
+  ['on_tactile', '점자블록에 닿음'],
+  ['blocks_crosswalk', '횡단보도를 막음'],
+  ['fallen', '쓰러짐'],
+  ['on_road', '차도에 있음'],
+];
+let shown;
+function say(title, bad, where = '', note = '') {
+  $('title').textContent = title;
+  $('title').className = bad ? 'bad' : '';
+  $('where').textContent = where;
+  $('note').textContent = note;
+  $('facts').replaceChildren();
+}
+async function send(file) {
+  if (shown) URL.revokeObjectURL(shown);
+  $('photo').src = shown = URL.createObjectURL(file);
+  $('card').hidden = false;
+  $('pick').className = 'off';
+  say('보고 있어요…', false);
+  try {
+    const res = await fetch('judge', {method: 'POST', body: file});
+    const got = await res.json();
+    if (!res.ok) return say(got.error, true);
+    const late = got.seconds > 4 ? ' 4초를 넘어서 실제 앱이라면 기다리지 않고 반납합니다.' : '';
+    const note = `${got.seconds}초 걸림 · 앞으로 ${got.left}장 더 보낼 수 있어요.${late}`;
+    if (!got.check) return say('답을 받지 못했어요', true, '실제 앱이라면 그대로 반납하고 운영팀이 확인합니다.', note);
+    const c = got.check;
+    const bad = FACTS.some(([key]) => c[key]);
+    say(!c.visible ? '사진이 잘 안 보여요' : bad ? '옮겨 주세요' : '잘 세웠어요', bad || !c.visible, c.where, note);
+    for (const [key, name] of FACTS) {
+      const li = document.createElement('li'), v = document.createElement('b');
+      v.textContent = c[key] ? '예' : '아니요';
+      li.append(name, v);
+      $('facts').append(li);
+    }
+  } catch {
+    say('맥에 연결하지 못했어요', true, '휴대폰과 맥이 같은 와이파이인지 확인해 주세요.');
+  } finally {
+    $('pick').className = '';
+  }
+}
+document.querySelectorAll('input').forEach(i => i.onchange = () => {
+  const file = i.files[0];
+  i.value = '';
+  if (file) send(file);
+});
+</script>
+</html>
