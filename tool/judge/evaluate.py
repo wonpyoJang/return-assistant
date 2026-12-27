@@ -3,12 +3,11 @@
 import argparse
 import csv
 import statistics
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import anthropic
-
-from judge import Judged, judge
+from judge import Judged, Stopped, connect, judge
 from score import APP_TIMEOUT, ISSUES, score
 
 HERE = Path(__file__).parent
@@ -16,11 +15,10 @@ LABELS = ("ok", *ISSUES, "unclear")
 SUFFIXES = {".jpg", ".jpeg", ".png", ".heic", ".webp"}
 THRESHOLDS = (0.5, 0.7, 0.8, 0.9, 0.95)
 
-# 100만 토큰당 달러 (입력, 출력). 2026-12-10 확인.
+# 유료일 때 100만 토큰당 달러 (입력, 출력). 2027-01-01부터의 가격.
 PRICES = {
-    "claude-opus-5-6": (4.0, 20.0),
-    "claude-sonnet-5-6": (2.0, 10.0),
-    "claude-haiku-5-5": (0.1, 0.5),
+    "gemini-3.8-flash": (1.5, 7.5),
+    "gemini-3.5-flash-lite": (0.3, 2.5),
 }
 
 
@@ -51,7 +49,7 @@ def report(rows: list[tuple[str, Judged]], model: str) -> str:
             for j in judged
         ) / 1_000_000
         lines.append(
-            f"비용: ${dollars:.4f} (한 장 ${dollars / len(rows):.4f})"
+            f"유료라면: ${dollars:.4f} (한 장 ${dollars / len(rows):.4f})"
         )
     lines += ["", "확신 기준 | 잘 세웠는데 막음 | 잘못 세운 것을 찾음"]
     for threshold in THRESHOLDS:
@@ -90,12 +88,15 @@ def save(rows: list[tuple[str, Path, Judged]], model: str) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--photos", type=Path, default=HERE / "photos")
-    parser.add_argument("--model", default="claude-opus-5-6")
+    parser.add_argument("--model", default="gemini-3.8-flash")
     parser.add_argument("--limit", type=int, help="정답별로 앞의 몇 장만")
     parser.add_argument(
         "--send",
         action="store_true",
-        help="사진을 Claude API로 보낸다. 요금이 든다",
+        help="사진을 Gemini로 보낸다. 무료 등급은 구글이 사진을 활용한다",
+    )
+    parser.add_argument(
+        "--pause", type=float, default=5, help="사진 사이에 쉬는 초"
     )
     args = parser.parse_args()
 
@@ -114,16 +115,23 @@ def main() -> None:
         print("아직 보내지 않았습니다. 보내려면 --send를 붙이세요.")
         return
 
-    # 앱은 다시 묻지 않으므로 첫 답만 잰다.
-    client = anthropic.Anthropic(max_retries=0, timeout=30)
+    client = connect()
     rows = []
     for number, (label, path) in enumerate(photos, 1):
-        judged = judge(client, path, args.model)
+        if rows:
+            time.sleep(args.pause)
+        try:
+            judged = judge(client, path, args.model)
+        except Stopped as reason:
+            print(f"멈춤: {reason}")
+            break
         rows.append((label, path, judged))
         print(
             f"[{number}/{len(photos)}] {label} -> {judged.result} "
             f"{judged.confidence:.2f} {judged.seconds:.1f}초 {judged.error}"
         )
+    if not rows:
+        parser.exit(1, "잰 사진이 없습니다.\n")
     print()
     print(report([(label, j) for label, _, j in rows], args.model))
     print(f"\n자세한 결과: {save(rows, args.model)}")

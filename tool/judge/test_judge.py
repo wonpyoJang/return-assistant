@@ -1,47 +1,55 @@
 import base64
 import io
 import json
+import os
 import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from unittest.mock import patch
 
-import anthropic
 from PIL import Image
 
 from evaluate import find_photos, report
-from judge import LONG_EDGE, Judged, judge, prepare
+from judge import LONG_EDGE, Judged, Stopped, connect, judge, prepare
 from score import score
 
 
-class FakeClaude:
+class FakeGemini:
     """이 컴퓨터 안에서만 도는 가짜 API. 받은 요청을 기억한다."""
 
-    def __init__(self, text="", stop_reason="end_turn", status=200):
+    def __init__(self, text="", status="completed", code=200):
         fake = self
         self.requests = []
+        body = {
+            "id": "test",
+            "object": "interaction",
+            "status": status,
+            "model": "gemini-3.8-flash",
+            "created": "2026-12-27T00:00:00Z",
+            "updated": "2026-12-27T00:00:00Z",
+            "steps": [
+                {
+                    "type": "model_output",
+                    "content": [{"type": "text", "text": text}],
+                }
+            ],
+            "usage": {
+                "total_input_tokens": 1000,
+                "total_output_tokens": 50,
+                "total_thought_tokens": 150,
+                "total_tokens": 1200,
+            },
+        }
+        if code != 200:
+            body = {"error": {"code": code, "message": "x"}}
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
                 size = int(self.headers["content-length"])
                 fake.requests.append(json.loads(self.rfile.read(size)))
-                body = {
-                    "id": "msg_test",
-                    "type": "message",
-                    "role": "assistant",
-                    "model": "claude-opus-5-6",
-                    "content": [{"type": "text", "text": text}],
-                    "stop_reason": stop_reason,
-                    "stop_sequence": None,
-                    "usage": {"input_tokens": 1000, "output_tokens": 50},
-                }
-                if status != 200:
-                    body = {
-                        "type": "error",
-                        "error": {"type": "api_error", "message": "x"},
-                    }
-                self.send_response(status)
+                self.send_response(code)
                 self.send_header("content-type", "application/json")
                 self.end_headers()
                 self.wfile.write(json.dumps(body).encode())
@@ -51,17 +59,12 @@ class FakeClaude:
 
         self.server = HTTPServer(("127.0.0.1", 0), Handler)
         threading.Thread(target=self.server.serve_forever).start()
-        self.client = anthropic.Anthropic(
-            api_key="test",
-            base_url=f"http://127.0.0.1:{self.server.server_port}",
-            max_retries=0,
-        )
+        self.url = f"http://127.0.0.1:{self.server.server_port}"
 
     def __enter__(self):
         return self
 
     def __exit__(self, *args):
-        self.client.close()
         self.server.shutdown()
         self.server.server_close()
 
@@ -79,9 +82,13 @@ class JudgeTest(unittest.TestCase):
         Image.new("RGB", (4000, 3000), "gray").save(self.photo, exif=exif)
 
     def ask(self, **fake):
-        with FakeClaude(**fake) as claude:
-            judged = judge(claude.client, self.photo, "claude-opus-5-6")
-        return judged, claude.requests
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "test"}),
+            FakeGemini(**fake) as gemini,
+        ):
+            client = connect(gemini.url)
+            judged = judge(client, self.photo, "gemini-3.8-flash")
+        return judged, gemini.requests
 
     def test_위치와_메모를_지우고_줄여서_보낸다(self):
         self.assertIn(b"PRIVATE-NOTE", self.photo.read_bytes())
@@ -96,24 +103,29 @@ class JudgeTest(unittest.TestCase):
         judged, requests = self.ask(text=text)
         self.assertEqual(judged.result, "tactile_paving")
         self.assertEqual(judged.confidence, 0.93)
-        config = requests[0]["output_config"]
-        self.assertEqual(config["effort"], "low")
-        self.assertEqual(config["format"]["type"], "json_schema")
+        self.assertEqual(judged.output_tokens, 200)
+        self.assertEqual(len(requests), 1)
 
-    def test_거절_고장_잘린_답은_답_없음이다(self):
+    def test_구글_서버에_저장하지_않게_한다(self):
+        _, requests = self.ask(text='{"result": "ok", "confidence": 1}')
+        self.assertIs(requests[0]["store"], False)
+
+    def test_고장과_잘린_답은_답_없음이다(self):
         for fake in (
-            {"text": "", "stop_reason": "refusal"},
-            {"status": 500},
-            {"text": '{"result": "o', "stop_reason": "max_tokens"},
+            {"text": ""},
+            {"code": 500},
+            {"status": "failed"},
+            {"text": '{"result": "o', "status": "incomplete"},
         ):
             with self.subTest(fake):
                 judged, _ = self.ask(**fake)
                 self.assertEqual(judged.result, "no_answer")
                 self.assertTrue(judged.error)
 
-    def test_로그인_문제는_바로_멈춘다(self):
-        with self.assertRaises(anthropic.AuthenticationError):
-            self.ask(status=401)
+    def test_키와_무료_한도_문제는_바로_멈춘다(self):
+        for code in (401, 404, 429):
+            with self.subTest(code), self.assertRaises(Stopped):
+                self.ask(code=code)
 
     def test_폴더_이름을_정답으로_쓴다(self):
         (self.root / "ok" / "메모.txt").write_text("x")
@@ -137,7 +149,7 @@ class ScoreTest(unittest.TestCase):
 
     def test_비용을_계산한다(self):
         rows = [("ok", Judged("ok", 0.9, 1, 1000, 50))]
-        self.assertIn("$0.0050", report(rows, "claude-opus-5-6"))
+        self.assertIn("$0.0019", report(rows, "gemini-3.8-flash"))
 
 
 if __name__ == "__main__":
