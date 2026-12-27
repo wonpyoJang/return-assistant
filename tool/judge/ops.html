@@ -112,6 +112,8 @@
   .tools { margin-bottom: 14px; }
   .panel > .tools { margin: 12px 0 0; }
   .tools input { flex: 1; min-width: 180px; }
+  .pages { justify-content: center; align-items: center;
+    font-variant-numeric: tabular-nums; }
   .wide { overflow-x: auto; padding: 0; }
   table { border-collapse: collapse; width: 100%; }
   th, td { text-align: left; padding: 12px 16px; vertical-align: middle;
@@ -332,6 +334,7 @@
   let device = "";
   let devices = {};
   let running = false;
+  const PAGE_SIZE = 20;
 
   function make(tag, text, name) {
     const node = document.createElement(tag);
@@ -583,14 +586,49 @@
   const shotTime = (id) => id.replace(
     /^(....)(..)(..)T(..)(..)(..).*/, "$1-$2-$3T$4:$5:$6Z");
 
+  // 서울 날짜로 오늘을 0으로 센 지난 날수.
+  const seoulDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul",
+    year: "numeric", month: "2-digit", day: "2-digit" });
+  const daysAgo = (at, now) => (Date.parse(seoulDay.format(now))
+    - Date.parse(seoulDay.format(at))) / 86400000;
+
+  function picker(label, all, choices) {
+    const select = make("select");
+    select.ariaLabel = label;
+    select.append(new Option(all, ""),
+      ...Object.entries(choices).map(([key, text]) => new Option(text, key)));
+    return select;
+  }
+
+  function pager(onmove) {
+    const bar = make("div", "", "row pages");
+    const before = make("button", "이전");
+    const place = make("span");
+    const after = make("button", "다음");
+    place.setAttribute("role", "status");
+    before.onclick = () => onmove(-1);
+    after.onclick = () => onmove(1);
+    bar.append(before, place, after);
+    const update = (page, total) => {
+      const start = page * PAGE_SIZE;
+      bar.hidden = total <= PAGE_SIZE;
+      before.disabled = page === 0;
+      after.disabled = start + PAGE_SIZE >= total;
+      place.textContent = `${total}건 중 ${start + 1}–${
+        Math.min(start + PAGE_SIZE, total)}`;
+    };
+    return { bar, update };
+  }
+
   function sumUp(photos) {
     const last = photos.at(-1);
     const result = photos.findLast((shot) => shot.result)?.result;
+    const verdict = photos.findLast((shot) => shot.verdict)?.verdict;
     const waiting = photos.some((shot) => shot.why.length && !shot.verdict);
-    return { photos, last, waiting, result: RESULTS[result],
+    return { photos, last, verdict, result: RESULTS[result],
+      human: verdict ? "done" : waiting ? "waiting" : "none",
       group: !result ? "none"
         : RESULTS[result][1] === "good" ? "passed" : "other",
-      verdict: photos.findLast((shot) => shot.verdict)?.verdict,
       device: photos.findLast((shot) => shot.device !== "unknown")?.device
         ?? "unknown" };
   }
@@ -600,7 +638,7 @@
     const button = make("button", when(shotTime(one.last.id)));
     const result = one.result ?? ["결과 없음", ""];
     const human = one.verdict ? [VERDICTS[one.verdict], "good"]
-      : one.waiting ? ["확인할 것", "warn"] : null;
+      : one.human === "waiting" ? ["확인할 것", "warn"] : null;
     const cells = [button, DEVICES[one.device], KINDS[one.last.kind],
       make("span", result[0], `tag ${result[1]}`), `${one.photos.length}장`,
       human ? make("span", human[0], `tag ${human[1]}`) : ""];
@@ -639,35 +677,63 @@
     showCount();
     const filters = make("div", "", "filters");
     const list = make("div", "", "panel wide");
-    const kind = make("select");
-    kind.ariaLabel = "기기 종류로 고르기";
-    kind.append(new Option("모든 기기", ""),
-      ...Object.entries(DEVICES).map(([key, text]) => new Option(text, key)));
+    const period = picker("기간으로 고르기", "모든 기간",
+      { 1: "오늘", 7: "최근 7일" });
+    const kind = picker("기기 종류로 고르기", "모든 기기", DEVICES);
+    const answer = picker("AI 판정으로 고르기", "모든 AI 판정", KINDS);
+    const human = picker("사람 확인으로 고르기", "사람 확인 전체",
+      { waiting: "확인할 것", done: "확인함", none: "확인 안 해도 됨" });
+    const pickers = [period, kind, answer, human];
+    const clear = make("button", "조건 지우기");
     let group = "";
+    let page = 0;
+    const matches = (one) =>
+      (!period.value || daysAgo(new Date(shotTime(one.last.id)), new Date())
+        < period.value)
+      && (!kind.value || one.device === kind.value)
+      && (!answer.value || one.last.kind === answer.value)
+      && (!human.value || one.human === human.value);
     const show = () => {
-      const some = returns.map(sumUp).filter((one) =>
-        !kind.value || one.device === kind.value);
+      const some = returns.map(sumUp).filter(matches);
       filters.replaceChildren(...Object.entries({ "": "전체", passed: "통과",
         other: "통과 없이 반납", none: "결과 없음" }).map(([key, text]) => {
         const many = some.filter((one) => !key || one.group === key);
         const button = make("button", `${text} ${many.length}`);
         button.setAttribute("aria-pressed", key === group);
-        button.onclick = () => { group = key; show(); };
+        button.onclick = () => { group = key; restart(); };
         return button;
       }));
       const found = some.filter((one) => !group || one.group === group);
+      // 판정을 마친 건이 조건에서 빠지면 마지막 쪽이 없어질 수 있다.
+      page = Math.min(page, Math.max(0,
+        Math.ceil(found.length / PAGE_SIZE) - 1));
+      const start = page * PAGE_SIZE;
       const rows = table(["찍은 시각", "기기", "AI 판정", "반납 결과", "사진",
         "사람 확인"]);
       rows.className = "returns";
-      rows.append(...found.map((one) => returnRow(one, show)));
+      rows.append(...found.slice(start, start + PAGE_SIZE)
+        .map((one) => returnRow(one, show)));
       list.replaceChildren(found.length ? rows
         : make("p", "맞는 반납이 없습니다.", "panel soft"));
+      clear.hidden = !group && pickers.every((select) => !select.value);
+      pages.update(page, found.length);
     };
-    kind.onchange = show;
+    const restart = () => { page = 0; show(); };
+    const pages = pager((step) => {
+      page += step;
+      show();
+      scrollTo(0, 0);
+    });
+    for (const select of pickers) select.onchange = restart;
+    clear.onclick = () => {
+      for (const select of pickers) select.value = "";
+      group = "";
+      restart();
+    };
     const tools = make("div", "", "row tools");
-    tools.append(kind);
+    tools.append(...pickers, clear);
     show();
-    $("shots").replaceChildren(filters, tools, list);
+    $("shots").replaceChildren(filters, tools, list, pages.bar);
   }
 
   function state(account) {
