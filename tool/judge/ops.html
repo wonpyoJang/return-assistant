@@ -90,7 +90,8 @@
   function answerText({ check, seconds }) {
     if (!check) return "AI: 답 없음";
     const issues = Object.keys(ISSUES).filter((key) => check[key]);
-    const found = !check.visible ? "잘 보이지 않음"
+    const found = check.vehicle === false ? "기기가 없음"
+      : !check.visible ? "잘 보이지 않음"
       : issues.map((key) => ISSUES[key]).join(", ") || "문제없음";
     return `AI: ${found}. ${check.where} (${seconds}초)`;
   }

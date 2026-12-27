@@ -10,6 +10,7 @@ enum Scene {
     '점자블록 위',
     Verdict(issue: ParkingIssue.tactilePaving, confidence: 0.95),
   ),
+  missing('기기가 안 보임', Verdict(issue: ParkingIssue.noVehicle, confidence: 1)),
   dark('어두워서 애매함', Verdict(issue: ParkingIssue.crosswalk, confidence: 0.55));
 
   const Scene(this.label, this.verdict);

@@ -26,6 +26,7 @@ ops_api = importlib.import_module("api.ops")
 
 NOW = datetime(2026, 12, 27, 4, 0, tzinfo=timezone.utc)
 GOOD = Check(
+    vehicle=True,
     where="보도",
     visible=True,
     on_tactile=False,
@@ -298,6 +299,11 @@ class ServerTest(unittest.TestCase):
         block = page.split("const VERDICTS = {")[1].split("}")[0]
         names = tuple(re.findall(r"(\w+):", block))
         self.assertEqual(names, shots.VERDICTS)
+
+    def test_기기가_없는_사진은_답에_적는다(self):
+        nothing = GOOD.model_copy(update={"vehicle": False, "visible": False})
+        self.shoot(return_value=(nothing, 1.0, ""))
+        self.assertEqual(len(self.blob.named("/answer.missing.json")), 1)
 
     def test_이름이_바뀌기_전에_저장한_답도_읽는다(self):
         shot_id = self.put_shot(10)

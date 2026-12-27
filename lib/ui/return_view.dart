@@ -48,8 +48,11 @@ class ReturnView extends StatelessWidget {
         NeedsMove(:final issue, :final canSkip) => _Message(
           icon: Icons.warning_amber_rounded,
           title: issue.title,
-          body: '${issue.guide}.\n옮기는 동안 요금은 멈춰 있어요.',
-          button: '옮겼어요, 다시 찍기',
+          body:
+              '${issue.guide}.\n'
+              '${issue.needsMove ? '옮기는' : '다시 찍는'} 동안 '
+              '요금은 멈춰 있어요.',
+          button: issue.needsMove ? '옮겼어요, 다시 찍기' : '다시 찍기',
           onPressed: cubit.retake,
           secondary: canSkip ? '그대로 반납하기' : null,
           onSecondary: cubit.skipMove,

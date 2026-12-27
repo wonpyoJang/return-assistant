@@ -4,11 +4,13 @@ enum ParkingIssue {
   tactilePaving('점자블록을 막고 있어요', '점자블록 밖으로 옮겨 주세요'),
   crosswalk('횡단보도 앞을 막고 있어요', '횡단보도에서 떨어진 곳으로 옮겨 주세요'),
   road('차도에 세워져 있어요', '보도 가장자리로 옮겨 주세요'),
-  fallen('쓰러져 있어요', '똑바로 세워 주세요');
+  fallen('쓰러져 있어요', '똑바로 세워 주세요'),
+  noVehicle('자전거나 킥보드가\n보이지 않아요', '기기와 바닥이 모두 보이게 찍어 주세요', needsMove: false);
 
-  const ParkingIssue(this.title, this.guide);
+  const ParkingIssue(this.title, this.guide, {this.needsMove = true});
   final String title;
   final String guide;
+  final bool needsMove;
 }
 
 /// [issue]가 없으면 잘 세웠다는 판정이다.

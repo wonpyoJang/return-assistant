@@ -14,6 +14,7 @@ from check import Check
 from judge import Stopped
 
 GOOD = Check(
+    vehicle=True,
     where="보도",
     visible=True,
     on_tactile=False,
