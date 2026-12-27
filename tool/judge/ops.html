@@ -689,7 +689,8 @@
       button.disabled = to < 0 || to > last;
       button.onclick = () => {
         onmove(to);
-        nav.querySelector("[aria-current]").focus();
+        // 그냥 옮기면 맨 위로 올린 화면이 쪽 번호까지 다시 내려온다.
+        nav.querySelector("[aria-current]").focus({ preventScroll: true });
       };
       return button;
     };
