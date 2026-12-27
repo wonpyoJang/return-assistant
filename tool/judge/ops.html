@@ -204,6 +204,10 @@
   <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/>
     <circle cx="18" cy="16" r="4"/>
     <path d="M6 16l4-8h5l3 8M10 8l4 8H6M9 5h3M15 8l-1-3h3"/></symbol>
+  <symbol id="i-all" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"
+    rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14"
+    width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7"
+    rx="1"/></symbol>
   <symbol id="i-todo" viewBox="0 0 24 24">
     <rect x="3" y="5" width="18" height="14" rx="2"/>
     <circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-4 3 2 4-4 5 4"/></symbol>
@@ -289,6 +293,7 @@
   const FOUND = { ...VERDICTS, missing: "기기 없음", unsure: "잘 안 보임",
     none: "답 없음" };
   const TABS = {
+    all: ["모든 사진", "review", "운영", "앱에서 보낸 사진 전부, 새것부터"],
     todo: ["확인할 것", "review", "운영", "AI가 헷갈렸거나 이용자가 다르다고 한 사진"],
     done: ["끝난 것", "review", "운영", "사람이 판정을 마친 사진"],
     accounts: ["계정", "accounts", "시스템", "누가 들어와 무엇을 할 수 있는지"],
@@ -302,7 +307,7 @@
     dateStyle: "medium", timeStyle: "short" });
   const when = (text) => time.format(new Date(text));
   let me = null;
-  let tab = "todo";
+  let tab = "all";
   let count = {};
   let running = false;
 
@@ -456,7 +461,10 @@
     const info = make("div");
     const why = make("div", "", "row");
     for (const text of shot.why) why.append(make("span", text, "tag warn"));
-    if (!shot.why.length) why.append(make("span", "따로 확인함", "tag"));
+    // 다시 찍거나 도중에 그만두면 앱이 결과를 보내지 않는다.
+    if (!shot.result) why.append(make("span", "반납 결과 없음", "tag"));
+    else if (!shot.why.length) why.append(make("span", "통과하고 반납", "tag"));
+    if (shot.verdict) why.append(make("span", "판정함", "tag good"));
     info.append(why);
     info.append(make("p", answerText(shot)));
     const said = { right: "이용자: 맞아요", wrong: "이용자: 틀려요" };
@@ -469,7 +477,7 @@
       const button = make("button", name);
       button.setAttribute("aria-pressed", shot.verdict === key);
       button.disabled = Boolean(shot.verdict) && !me.can.includes("fix");
-      button.onclick = () => review(shot.id, key, row);
+      button.onclick = () => review(shot, key, row);
       row.append(button);
     }
     info.append(row);
@@ -477,33 +485,45 @@
     return box;
   }
 
-  function review(id, verdict, row) {
+  function review(shot, verdict, row) {
     return attempt(row.children, async () => {
-      await ask("ops", { id, verdict });
+      await ask("ops", { id: shot.id, verdict });
       if (tab === "todo") {
         // 다시 불러오면 읽기 한도를 40번쯤 쓴다. 다 본 뒤에만 불러온다.
         row.closest("article").remove();
-        count = { todo: count.todo - 1, done: count.done + 1 };
+        count.todo -= 1;
+        count.done += 1;
         showCount();
         if (!$("shots").children.length) await loadShots();
         return;
       }
-      for (const button of row.children) {
-        button.setAttribute("aria-pressed",
-          button.textContent === VERDICTS[verdict]);
+      if (!shot.verdict) {
+        count.done += 1;
+        if (shot.why.length) count.todo -= 1;
+        showCount();
       }
+      row.closest("article").replaceWith(card({ ...shot, verdict }));
     });
   }
 
-  async function loadShots() {
-    const { items, todo, done } = await ask(`ops?list=${tab}`);
-    count = { todo, done };
+  async function loadShots(before) {
+    const { items, more, all, todo, done } = await ask(`ops?list=${tab}`
+      + (before ? `&before=${before}` : ""));
+    count = { ...count, all, todo, done };
     showCount();
-    const empty = tab === "todo" ? "확인할 사진이 없습니다."
-      : "아직 확인한 사진이 없습니다.";
-    say(!items.length ? empty
-      : items.length < count[tab] ? `${items.length}장을 먼저 보입니다.` : "");
-    $("shots").replaceChildren(...items.map(card));
+    const empty = { all: "아직 앱에서 보낸 사진이 없습니다.",
+      todo: "확인할 사진이 없습니다.", done: "아직 확인한 사진이 없습니다." };
+    if (!before) $("shots").replaceChildren();
+    if (!before && !items.length) say(empty[tab]);
+    $("shots").append(...items.map(card));
+    // 확인할 것은 판정하면 줄어들어 다 보면 다음 것을 저절로 불러온다.
+    if (!more || tab === "todo") return;
+    const button = make("button", "더 보기");
+    button.onclick = () => attempt([button], async () => {
+      await loadShots(items.at(-1).id);
+      button.remove();
+    });
+    $("shots").append(button);
   }
 
   function state(account) {

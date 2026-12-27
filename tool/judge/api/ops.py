@@ -25,23 +25,34 @@ def _item(entry) -> dict:
         "check": answer.get("check"),
         "seconds": answer.get("seconds"),
         "takenAt": answer.get("taken_at"),
+        "result": shot.get("result", (None, None))[0],
         "label": shot.get("label", (None, None))[0],
         "verdict": shot.get("review", (None, None))[0],
     }
 
 
-def list_items(done: bool) -> dict:
-    todo, reviewed = [], []
+def list_items(name: str, before: str) -> dict:
+    """todo는 오래된 것부터, all과 done은 새것부터. before보다 앞선 것만."""
+    everything, todo, reviewed = [], [], []
     for shot_id, shot in sorted(shots.load_all().items()):
         why = shots.why_check(shot_id, shot)
+        everything.append((shot_id, shot, why))
         if "review" in shot:
             reviewed.append((shot_id, shot, why))
         elif why:
             todo.append((shot_id, shot, why))
-    chosen = reviewed[::-1] if done else todo
+    chosen = {"all": everything[::-1], "done": reviewed[::-1], "todo": todo}[name]
+    if before:
+        chosen = [entry for entry in chosen if entry[0] < before]
     with ThreadPoolExecutor(max_workers=8) as pool:
         items = list(pool.map(_item, chosen[:PAGE_SIZE]))
-    return {"items": items, "todo": len(todo), "done": len(reviewed)}
+    return {
+        "items": items,
+        "more": len(chosen) > PAGE_SIZE,
+        "all": len(everything),
+        "todo": len(todo),
+        "done": len(reviewed),
+    }
 
 
 class handler(staff.StaffHandler):
@@ -60,8 +71,10 @@ class handler(staff.StaffHandler):
         if shots.is_id(photo):
             jpeg = shots.read(f"{shots.folder(photo)}/photo.jpg")
             return self.send(200, jpeg, "image/jpeg", "private, max-age=3600")
-        if query.get("list") in (["todo"], ["done"]):
-            return self.reply(200, list_items(query["list"] == ["done"]))
+        name = query.get("list", [""])[0]
+        if name in ("all", "todo", "done"):
+            before = query.get("before", [""])[0]
+            return self.reply(200, list_items(name, before))
         self.reply(404, {"error": "없는 주소"})
 
     def _me(self) -> None:
