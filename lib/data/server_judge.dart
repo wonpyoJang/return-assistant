@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
 import '../domain/parking_judge.dart';
+import '../domain/return_draft.dart';
+import '../domain/return_server.dart';
 
 /// [shotId]가 없으면 서버가 사진을 저장하지 못한 것이다.
 class ServerAnswer {
@@ -39,7 +42,12 @@ class ServerJudge implements ParkingJudge {
     final path = photo.path;
     if (path == null) throw StateError('사진이 없다');
     final bytes = await File(path).readAsBytes();
-    final (status, body) = await _send('POST', 'judge', bytes);
+    final (status, body) = await _send(
+      'POST',
+      'judge',
+      bytes: bytes,
+      shotId: photo.id,
+    );
     final check = body['check'] as Map<String, dynamic>?;
     if (check == null) {
       _show(ServerAnswer('답 없음 (${body['error']})'));
@@ -54,10 +62,21 @@ class ServerJudge implements ParkingJudge {
     return verdictFrom(check);
   }
 
-  Future<bool> label(String shotId, {required bool right}) async {
-    final body = utf8.encode(jsonEncode({'id': shotId, 'right': right}));
+  Future<bool> label(String shotId, {required bool right}) =>
+      _note({'id': shotId, 'right': right});
+
+  /// 운영팀이 볼 사진을 고를 수 있게 반납이 어떻게 끝났는지 알린다.
+  Future<bool> report(ReturnDraft draft) =>
+      _note({'id': draft.photoId, 'result': draft.review?.name ?? 'passed'});
+
+  Future<bool> _note(Map<String, Object?> note) async {
+    if (_closed) return false;
     try {
-      final (status, _) = await _send('POST', 'label', body);
+      final (status, _) = await _send(
+        'POST',
+        'label',
+        bytes: utf8.encode(jsonEncode(note)),
+      );
       return status == HttpStatus.ok;
     } on Exception {
       return false;
@@ -66,11 +85,13 @@ class ServerJudge implements ParkingJudge {
 
   Future<(int, Map<String, dynamic>)> _send(
     String method,
-    String path, [
+    String path, {
     List<int> bytes = const [],
-  ]) async {
+    String? shotId,
+  }) async {
     final request = await _client.openUrl(method, base.resolve(path));
     request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+    if (shotId != null) request.headers.set('X-Shot-Id', shotId);
     request
       ..contentLength = bytes.length
       ..add(bytes);
@@ -88,6 +109,21 @@ class ServerJudge implements ParkingJudge {
     _closed = true;
     _client.close(force: true);
     lastAnswer.dispose();
+  }
+}
+
+/// 반납을 끝낸 뒤 결과를 알린다. 알리지 못해도 반납은 그대로 끝난다.
+class ReportingServer implements ReturnServer {
+  ReportingServer(this.server, this.judge);
+
+  final ReturnServer server;
+  final ServerJudge judge;
+
+  @override
+  Future<Receipt> finish(ReturnDraft draft) async {
+    final receipt = await server.finish(draft);
+    unawaited(judge.report(draft));
+    return receipt;
   }
 }
 

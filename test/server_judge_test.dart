@@ -7,6 +7,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/data/server_judge.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
+import 'package:return_assistant/domain/return_draft.dart';
+import 'package:return_assistant/domain/return_policy.dart';
+import 'package:return_assistant/domain/return_server.dart';
 
 const _fine = {
   'where': '보도 위',
@@ -16,6 +19,12 @@ const _fine = {
   'fallen': false,
   'on_road': false,
 };
+
+class _Paid implements ReturnServer {
+  @override
+  Future<Receipt> finish(ReturnDraft draft) async =>
+      const Receipt(minutes: 1, fare: 1200);
+}
 
 void main() {
   test('문제가 없으면 잘 세운 것으로 본다', () {
@@ -80,6 +89,7 @@ void main() {
       expect(verdict.issue, ParkingIssue.crosswalk);
       expect(asked.uri.path, '/api/judge');
       expect(asked.headers.value('authorization'), 'Bearer app');
+      expect(asked.headers.value('x-shot-id'), 'a');
       expect(judge.lastAnswer.value!.text, '보도 위 (1.5초)');
       expect(judge.lastAnswer.value!.shotId, 'shot-1');
     });
@@ -100,6 +110,30 @@ void main() {
         'id': 'shot-1',
         'right': false,
       });
+    });
+
+    test('반납이 끝나면 어떻게 끝났는지 알린다', () async {
+      reply = {'ok': true};
+      final draft = ReturnDraft(returnId: 'r', pressedAt: DateTime.utc(2026));
+      for (final (review, result) in [
+        (null, 'passed'),
+        (ReviewReason.skipped, 'skipped'),
+      ]) {
+        final done = draft.sending(photoId: 'a', review: review);
+        expect(await judge.report(done), isTrue);
+        final sent = jsonDecode(utf8.decode(received));
+        expect(sent, {'id': 'a', 'result': result});
+      }
+    });
+
+    test('결과를 알리지 못해도 반납은 끝난다', () async {
+      await server.close(force: true);
+      final draft = ReturnDraft(
+        returnId: 'r',
+        pressedAt: DateTime.utc(2026),
+      ).sending(photoId: 'a');
+      final receipt = await ReportingServer(_Paid(), judge).finish(draft);
+      expect(receipt.fare, 1200);
     });
 
     test('서버가 꺼져 있으면 연결 안 됨으로 본다', () async {

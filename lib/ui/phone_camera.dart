@@ -95,9 +95,8 @@ class _PhoneCameraState extends State<PhoneCamera> with WidgetsBindingObserver {
     if (mounted) _finish(path);
   }
 
-  void _finish(String? path) => widget.onPhoto(
-    ParkingPhoto('photo-${clock.now().millisecondsSinceEpoch}', path: path),
-  );
+  void _finish(String? path) =>
+      widget.onPhoto(ParkingPhoto(ParkingPhoto.newId(clock.now()), path: path));
 
   @override
   void dispose() {

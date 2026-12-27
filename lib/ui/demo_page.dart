@@ -84,9 +84,8 @@ class _DemoPageState extends State<DemoPage> {
                 camera: (secondsLeft, onPhoto) => CameraFrame(
                   viewfinder: StreetScene(_judge.scene),
                   secondsLeft: secondsLeft,
-                  onShoot: () => onPhoto(
-                    ParkingPhoto('photo-${clock.now().millisecondsSinceEpoch}'),
-                  ),
+                  onShoot: () =>
+                      onPhoto(ParkingPhoto(ParkingPhoto.newId(clock.now()))),
                 ),
               ),
             )
