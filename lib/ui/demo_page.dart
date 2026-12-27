@@ -6,10 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/demo_world.dart';
 import '../data/device_draft_store.dart';
+import '../domain/parking_judge.dart';
 import '../domain/return_policy.dart';
 import '../return_cubit.dart';
+import 'camera_frame.dart';
 import 'control_panel.dart';
 import 'return_view.dart';
+import 'street_scene.dart';
 
 class DemoPage extends StatefulWidget {
   const DemoPage({super.key});
@@ -76,7 +79,16 @@ class _DemoPageState extends State<DemoPage> {
       child: _appOpen
           ? BlocProvider.value(
               value: _cubit,
-              child: ReturnView(judge: _judge, server: _server),
+              child: ReturnView(
+                startedAt: _server.rideStartedAt,
+                camera: (secondsLeft, onPhoto) => CameraFrame(
+                  viewfinder: StreetScene(_judge.scene),
+                  secondsLeft: secondsLeft,
+                  onShoot: () => onPhoto(
+                    ParkingPhoto('photo-${clock.now().millisecondsSinceEpoch}'),
+                  ),
+                ),
+              ),
             )
           : const _ClosedApp(),
     );

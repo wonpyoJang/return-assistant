@@ -8,7 +8,8 @@ void main() {
 }
 
 class ReturnAssistantApp extends StatelessWidget {
-  const ReturnAssistantApp({super.key});
+  const ReturnAssistantApp({this.home = const DemoPage(), super.key});
+  final Widget home;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +31,7 @@ class ReturnAssistantApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const DemoPage(),
+      home: home,
     );
   }
 }
