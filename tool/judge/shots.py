@@ -40,6 +40,15 @@ VERDICTS = (
     "unclear",
     "unrelated",
 )
+# 현장에서 조치할 판정과, 반납한 때부터 센 기한(시간). 모두 가정이다.
+FIX_HOURS = {"tactile": 1, "crosswalk": 1, "road": 1, "fallen": 3, "unclear": 3}
+# 지금 조치 상태에서 옮겨 갈 수 있는 상태. 아무것도 안 했으면 open이다.
+NEXT_ACTIONS = {
+    "open": ("assigned", "moved", "gone"),
+    "assigned": ("moved", "gone", "open"),
+    "moved": ("open",),
+    "gone": ("open",),
+}
 
 
 def new_id(now: datetime) -> str:
@@ -125,10 +134,10 @@ def read(path: str) -> bytes:
     return blob.get_blob(path, access="private").body
 
 
-def load_all() -> dict[str, dict]:
+def load_all(prefix: str = "shots/") -> dict[str, dict]:
     """{번호: {파일 종류: (결과, 경로)}}. 고쳐 적었으면 마지막 것을 쓴다."""
     found: dict[str, dict] = {}
-    files = blob.query_blobs(prefix="shots/")
+    files = blob.query_blobs(prefix=prefix)
     for file in sorted(files, key=lambda file: file.uploaded_at):
         *_, shot_id, filename = file.pathname.split("/")
         match = FILE.fullmatch(filename)
@@ -140,6 +149,24 @@ def load_all() -> dict[str, dict]:
                 shot["device"] = (kind, file.pathname)
                 shot["return"] = (return_id, file.pathname)
     return {key: shot for key, shot in found.items() if "photo" in shot}
+
+
+def last_of_returns(found: dict[str, dict]) -> set[str]:
+    """반납마다 마지막 사진. 다시 찍었으면 앞 사진은 옮기기 전 모습이다."""
+    last = {}
+    for shot_id, shot in sorted(found.items()):
+        return_id, _ = shot.get("return", (None, None))
+        last[return_id or shot_id] = shot_id
+    return set(last.values())
+
+
+def action(shot: dict) -> str:
+    return shot.get("action", ("open", None))[0]
+
+
+def needs_fix(shot: dict) -> bool:
+    verdict, _ = shot.get("review", (None, None))
+    return verdict in FIX_HOURS and action(shot) in ("open", "assigned")
 
 
 def why_check(shot_id: str, shot: dict) -> list[str]:

@@ -25,13 +25,13 @@ def _answer(path: str | None) -> dict:
     }
 
 
-def _item(entry) -> dict:
+def _item(entry, last: set[str]) -> dict:
     shot_id, shot, why = entry
     path = shot.get("answer", (None, None))[1]
-    return {**_brief(shot_id, shot, why), **_answer(path)}
+    return {**_brief(shot_id, shot, why, last), **_answer(path)}
 
 
-def _brief(shot_id: str, shot: dict, why: list[str]) -> dict:
+def _brief(shot_id: str, shot: dict, why: list[str], last: set[str]) -> dict:
     """파일 이름만 보고 알 수 있는 것."""
     return {
         "id": shot_id,
@@ -40,6 +40,8 @@ def _brief(shot_id: str, shot: dict, why: list[str]) -> dict:
         "result": shot.get("result", (None, None))[0],
         "label": shot.get("label", (None, None))[0],
         "verdict": shot.get("review", (None, None))[0],
+        "action": shots.action(shot),
+        "last": shot_id in last,
     }
 
 
@@ -50,10 +52,12 @@ def list_returns() -> list[list[dict]]:
     보여 주려고 사진마다 파일을 읽지 않는다.
     """
     returns: dict[str, list[dict]] = {}
-    for shot_id, shot in sorted(shots.load_all().items()):
+    found = shots.load_all()
+    last = shots.last_of_returns(found)
+    for shot_id, shot in sorted(found.items()):
         kind, path = shot.get("answer", ("none", None))
         return_id, _ = shot.get("return", (None, None))
-        brief = _brief(shot_id, shot, shots.why_check(shot_id, shot))
+        brief = _brief(shot_id, shot, shots.why_check(shot_id, shot), last)
         file = path and path.rsplit("/", 1)[1]
         returns.setdefault(return_id or shot_id, []).append(
             {**brief, "kind": kind or "unknown", "file": file}
@@ -64,7 +68,9 @@ def list_returns() -> list[list[dict]]:
 def list_items(name: str, before: str, device: str = "") -> dict:
     """todo는 오래된 것부터, all과 done은 새것부터. before보다 앞선 것만."""
     everything, todo, reviewed = [], [], []
-    for shot_id, shot in sorted(shots.load_all().items()):
+    found = shots.load_all()
+    last = shots.last_of_returns(found)
+    for shot_id, shot in sorted(found.items()):
         why = shots.why_check(shot_id, shot)
         everything.append((shot_id, shot, why))
         if "review" in shot:
@@ -78,13 +84,14 @@ def list_items(name: str, before: str, device: str = "") -> dict:
     if before:
         chosen = [entry for entry in chosen if entry[0] < before]
     with ThreadPoolExecutor(max_workers=8) as pool:
-        items = list(pool.map(_item, chosen[:PAGE_SIZE]))
+        items = list(pool.map(lambda e: _item(e, last), chosen[:PAGE_SIZE]))
     return {
         "items": items,
         "more": len(chosen) > PAGE_SIZE,
         "all": len(everything),
         "todo": len(todo),
         "done": len(reviewed),
+        "fixes": sum(shots.needs_fix(found[shot_id]) for shot_id in last),
         "devices": devices,
     }
 
@@ -146,6 +153,8 @@ class handler(staff.StaffHandler):
             return self.reply_session("", 0)
         if "newPassword" in body:
             return self._change_password(body)
+        if "action" in body:
+            return self._act(body.get("id"), body["action"])
         self._review(body.get("id"), body.get("verdict"))
 
     def _sign_in(self, username, password) -> None:
@@ -180,6 +189,27 @@ class handler(staff.StaffHandler):
         now = datetime.now(timezone.utc).isoformat()
         note = {"at": now, "by": self.username}
         shots.save(shot_id, "review", verdict, note)
+        self.reply(200, {"ok": True})
+
+    def _act(self, shot_id, action) -> None:
+        if not self.need("review"):
+            return
+        if not shots.is_id(shot_id) or action not in tuple(shots.NEXT_ACTIONS):
+            return self.reply(400, {"error": "조치를 읽지 못했습니다"})
+        # 맡기는 것 말고는 끝내거나 되돌리는 일이라 책임자만 한다.
+        if action != "assigned" and not self.need("settle"):
+            return
+        shot = shots.load_all(f"{shots.folder(shot_id)}/").get(shot_id, {})
+        verdict, _ = shot.get("review", (None, None))
+        if verdict not in shots.FIX_HOURS:
+            return self.reply(409, {"error": "조치할 판정이 아닙니다"})
+        if action not in shots.NEXT_ACTIONS[shots.action(shot)]:
+            return self.reply(
+                409, {"error": "이미 바뀐 건입니다. 새로 고쳐 주세요"}
+            )
+        now = datetime.now(timezone.utc).isoformat()
+        note = {"at": now, "by": self.username}
+        shots.save(shot_id, "action", action, note)
         self.reply(200, {"ok": True})
 
     def _page(self) -> None:
