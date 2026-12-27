@@ -28,7 +28,15 @@ RESULTS = {
     "skipped": "안내를 받고 그대로 반납",
     "stillBlocked": "다시 찍어도 같은 판정",
 }
-VERDICTS = ("ok", "tactile", "crosswalk", "road", "fallen", "unclear")
+VERDICTS = (
+    "ok",
+    "tactile",
+    "crosswalk",
+    "road",
+    "fallen",
+    "unclear",
+    "unrelated",
+)
 
 
 def new_id(now: datetime) -> str:

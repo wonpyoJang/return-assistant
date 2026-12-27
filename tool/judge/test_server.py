@@ -2,6 +2,7 @@ import importlib
 import io
 import json
 import os
+import re
 import threading
 import time
 import unittest
@@ -291,6 +292,12 @@ class ServerTest(unittest.TestCase):
             self.assertEqual(answer[0], status)
         self.assertEqual(items("todo"), [])
         self.assertEqual(items("done")[0]["verdict"], "ok")
+
+    def test_화면의_판정_버튼과_서버가_받는_판정이_같다(self):
+        page = ops_api.PAGE.read_text()
+        block = page.split("const VERDICTS = {")[1].split("}")[0]
+        names = tuple(re.findall(r"(\w+):", block))
+        self.assertEqual(names, shots.VERDICTS)
 
     def test_이름이_바뀌기_전에_저장한_답도_읽는다(self):
         shot_id = self.put_shot(10)
