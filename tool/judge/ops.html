@@ -298,6 +298,8 @@
     done: ["끝난 것", "review", "운영", "사람이 판정을 마친 사진"],
     accounts: ["계정", "accounts", "시스템", "누가 들어와 무엇을 할 수 있는지"],
     tests: ["AI 시험", "tests", "시스템", "정답을 아는 사진으로 AI를 재 보기"] };
+  const DEVICES = { bicycle: "자전거", kickboard: "킥보드",
+    unknown: "구분 안 됨" };
   const RIGHTS = { review: "사진 보고 판정하기", fix: "끝난 판정 고치기",
     accounts: "계정 관리", tests: "AI 시험" };
   // Gemini 한도는 1분 15번이다. 시험하는 동안에도 실제 반납이 쓸 몫을 남긴다.
@@ -309,6 +311,8 @@
   let me = null;
   let tab = "all";
   let count = {};
+  let device = "";
+  let devices = {};
   let running = false;
 
   function make(tag, text, name) {
@@ -411,6 +415,7 @@
   async function open(key) {
     if (running) return say("시험이 도는 중입니다. 멈춘 뒤 옮겨 주세요.");
     tab = key;
+    device = "";
     showMenu(false);
     $("newPassword").hidden = true;
     $("heading").textContent = TABS[key][0];
@@ -460,6 +465,7 @@
       "반납하며 찍은 사진");
     const info = make("div");
     const why = make("div", "", "row");
+    why.append(make("span", DEVICES[shot.device], "tag"));
     for (const text of shot.why) why.append(make("span", text, "tag warn"));
     // 다시 찍거나 도중에 그만두면 앱이 결과를 보내지 않는다.
     if (!shot.result) why.append(make("span", "반납 결과 없음", "tag"));
@@ -493,8 +499,10 @@
         row.closest("article").remove();
         count.todo -= 1;
         count.done += 1;
+        devices[shot.device] -= 1;
         showCount();
-        if (!$("shots").children.length) await loadShots();
+        showDevices();
+        if (!$("shots").querySelector("article")) await loadShots();
         return;
       }
       if (!shot.verdict) {
@@ -506,15 +514,40 @@
     });
   }
 
+  function showDevices() {
+    const total = Object.values(devices).reduce((sum, n) => sum + n, 0);
+    const bar = $("shots").querySelector(".filters");
+    bar.replaceChildren(...Object.entries({ "": "전체", ...DEVICES })
+      .map(([key, name]) => {
+        const number = key ? devices[key] ?? 0 : total;
+        const button = make("button", `${name} ${number}`);
+        button.setAttribute("aria-pressed", key === device);
+        button.onclick = () => attempt(bar.children, () => {
+          device = key;
+          return loadShots();
+        });
+        return button;
+      }));
+  }
+
   async function loadShots(before) {
-    const { items, more, all, todo, done } = await ask(`ops?list=${tab}`
-      + (before ? `&before=${before}` : ""));
+    const { items, more, all, todo, done, ...rest } = await ask(
+      `ops?list=${tab}&device=${device}` + (before ? `&before=${before}` : ""));
     count = { ...count, all, todo, done };
+    devices = rest.devices;
     showCount();
     const empty = { all: "아직 앱에서 보낸 사진이 없습니다.",
       todo: "확인할 사진이 없습니다.", done: "아직 확인한 사진이 없습니다." };
-    if (!before) $("shots").replaceChildren();
-    if (!before && !items.length) say(empty[tab]);
+    if (!before) {
+      const bar = make("div", "", "filters");
+      bar.setAttribute("role", "group");
+      bar.setAttribute("aria-label", "기기 종류");
+      $("shots").replaceChildren(bar);
+      showDevices();
+      if (!items.length) {
+        say(device ? "이 종류의 사진이 없습니다." : empty[tab]);
+      }
+    }
     $("shots").append(...items.map(card));
     // 확인할 것은 판정하면 줄어들어 다 보면 다음 것을 저절로 불러온다.
     if (!more || tab === "todo") return;

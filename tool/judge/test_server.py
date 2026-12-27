@@ -32,6 +32,7 @@ tests_api = importlib.import_module("api.tests")
 NOW = datetime(2026, 12, 27, 4, 0, tzinfo=timezone.utc)
 GOOD = Check(
     vehicle=True,
+    device="bicycle",
     where="보도",
     visible=True,
     on_tactile=False,
@@ -151,7 +152,7 @@ class ServerTest(unittest.TestCase):
         self.assertEqual((status, body["check"]["where"]), (200, "보도"))
         self.assertTrue(shots.is_id(body["id"]))
         self.assertEqual(len(self.blob.named("/photo.jpg")), 1)
-        saved = json.loads(self.blob.named("/answer.ok.json")[0])
+        saved = json.loads(self.blob.named("/answer.ok.bicycle.json")[0])
         self.assertEqual(saved["check"], body["check"])
         self.assertIn("model", saved)
 
@@ -260,6 +261,30 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(late, ["AI가 제때 답하지 못함"])
         self.assertEqual(why(5, answer="unsure"), ["AI가 확신하지 못함"])
         self.assertEqual(why(6), ["AI가 제때 답하지 못함"])
+
+    def test_자전거와_킥보드를_나눠_보여_준다(self):
+        for device in ("bicycle", "kickboard", "kickboard", "other"):
+            answer = GOOD.model_copy(update={"device": device})
+            self.shoot(return_value=(answer, 1.0, ""))
+        # 종류를 묻기 전에 저장한 사진과, 기기가 없는 사진
+        self.put_shot(1, answer="ok")
+        nothing = {"vehicle": False, "visible": False}
+        self.shoot(return_value=(GOOD.model_copy(update=nothing), 1.0, ""))
+
+        everything = ops_api.list_items("all", "")
+        self.assertEqual(
+            everything["devices"],
+            {"bicycle": 1, "kickboard": 2, "unknown": 3},
+        )
+        rides = ops_api.list_items("all", "", "kickboard")
+        self.assertEqual(
+            [item["device"] for item in rides["items"]], ["kickboard"] * 2
+        )
+        self.assertEqual((rides["all"], rides["devices"]["bicycle"]), (6, 1))
+
+    def test_종류를_빠뜨려도_나머지_답은_쓴다(self):
+        answer = GOOD.model_dump(exclude={"device"})
+        self.assertEqual(Check.model_validate(answer).device, "other")
 
     def sign_in(self, username="admin", password="ops"):
         body = json.dumps({"username": username, "password": password})

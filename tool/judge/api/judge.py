@@ -86,8 +86,9 @@ class handler(JsonHandler):
             "error": error,
         }
         record = {**result, "model": MODEL, "taken_at": now.isoformat()}
-        kind = shots.answer_kind(result["check"])
-        answer_job = _start(shots.save, shot_id, "answer", kind, record)
+        answer_job = _start(
+            shots.save_answer, shot_id, result["check"], record
+        )
         if count_job:
             counted, full = _done("장수 확인", count_job)
             _counted_at = time.monotonic() if counted else None
