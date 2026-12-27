@@ -22,9 +22,15 @@ class Verdict {
 
 /// [path]가 없으면 사진을 찍지 못한 것이다.
 class ParkingPhoto {
-  const ParkingPhoto(this.id, {this.path});
+  const ParkingPhoto(this.id, {this.path, this.returnId});
   final String id;
   final String? path;
+
+  /// 다시 찍은 사진들이 같은 반납의 것임을 서버가 알아보게 하는 번호.
+  final String? returnId;
+
+  ParkingPhoto of(String returnId) =>
+      ParkingPhoto(id, path: path, returnId: returnId);
 
   /// 서버가 사진과 반납 결과를 잇는 번호. 예: 20261227T043807-c643a8de
   static String newId(DateTime now) {

@@ -30,6 +30,16 @@ class BrokenJudge extends DemoJudge {
   Future<Verdict> judge(ParkingPhoto photo) => throw StateError('모델 고장');
 }
 
+class RememberingJudge extends DemoJudge {
+  final returnIds = <String?>[];
+
+  @override
+  Future<Verdict> judge(ParkingPhoto photo) async {
+    returnIds.add(photo.returnId);
+    return const Verdict(issue: ParkingIssue.fallen, confidence: 1);
+  }
+}
+
 class World {
   World(this.time, {this.stage = RolloutStage.advise, DemoJudge? judge})
     : judge = judge ?? DemoJudge() {
@@ -121,6 +131,20 @@ void main() {
     w.shoot();
     w.wait(5);
     expect((w.cubit.state as Returned).review, ReviewReason.noAnswer);
+  });
+
+  test('다시 찍은 사진도 같은 반납 번호로 묻는다', () {
+    fakeAsync((time) {
+      final judge = RememberingJudge();
+      final w = World(time, judge: judge);
+      w.toCamera();
+      w.shoot();
+      w.cubit.retake();
+      time.flushMicrotasks();
+      w.shoot();
+      expect(judge.returnIds, ['return-0', 'return-0']);
+      w.cubit.close();
+    });
   });
 
   test('AI가 고장 나도 반납은 끝난다', () {
