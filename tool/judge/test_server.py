@@ -293,6 +293,31 @@ class ServerTest(unittest.TestCase):
         )
         self.assertEqual((rides["all"], rides["devices"]["bicycle"]), (6, 1))
 
+    def test_다시_찍은_사진을_한_건으로_묶는다(self):
+        old = self.put_shot(1, answer="ok", result="passed")
+        tag = f"issue.kickboard.{'ab' * 16}"
+        first = self.put_shot(2, answer=tag)
+        single = self.put_shot(3, answer="ok.bicycle")
+        again = self.put_shot(4, answer=tag, result="stillBlocked")
+        # 묶음의 순서는 마지막 사진으로 정한다.
+        returns = ops_api.list_returns()
+        self.assertEqual(
+            [[shot["id"] for shot in one] for one in returns],
+            [[first, again], [single], [old]],
+        )
+        self.assertEqual(returns[0][1]["kind"], "issue")
+
+    def test_연_반납의_답만_따로_읽는다(self):
+        cookie = self.sign_in()
+        self.shoot()
+        shot = ops_api.list_returns()[0][0]
+        query = f"?answer={shot['id']}&file="
+        found = self.send(ops_api, cookie, query + shot["file"])
+        self.assertEqual(found[1]["check"]["where"], "보도")
+        for file in ("photo.jpg", "../x/answer.ok.json", "review.ok.json"):
+            status = self.send(ops_api, cookie, query + file)[0]
+            self.assertEqual(status, 400)
+
     def test_종류를_빠뜨려도_나머지_답은_쓴다(self):
         answer = GOOD.model_dump(exclude={"device"})
         self.assertEqual(Check.model_validate(answer).device, "other")
@@ -333,6 +358,8 @@ class ServerTest(unittest.TestCase):
         for cookie in ("", "ops=", "ops=1.x", f"ops={old}", f"ops={fake}"):
             for query, body in (
                 ("?list=todo", None),
+                ("?list=returns", None),
+                (f"?answer={shot_id}&file=answer.ok.json", None),
                 (f"?photo={shot_id}", None),
                 ("", review),
             ):
