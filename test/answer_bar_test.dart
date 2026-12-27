@@ -1,0 +1,46 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/data/server_judge.dart';
+import 'package:return_assistant/ui/answer_bar.dart';
+
+void main() {
+  final sent = <(String, bool)>[];
+  var works = true;
+
+  Future<void> show(WidgetTester tester, ServerAnswer answer) {
+    sent.clear();
+    return tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AnswerBar(
+            answer: answer,
+            onLabel: (id, {required right}) async {
+              sent.add((id, right));
+              return works;
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('저장에 실패하면 다시 누를 수 있다', (tester) async {
+    works = false;
+    await show(tester, const ServerAnswer('보도 위', shotId: 'a'));
+    await tester.tap(find.text('틀려요'));
+    await tester.pump();
+    expect(find.text('저장하지 못했어요'), findsOneWidget);
+
+    works = true;
+    await tester.tap(find.text('틀려요'));
+    await tester.pump();
+    expect(find.text('의견을 저장했어요'), findsOneWidget);
+    expect(find.text('틀려요'), findsNothing);
+    expect(sent, [('a', false), ('a', false)]);
+  });
+
+  testWidgets('사진이 저장되지 않았으면 의견을 묻지 않는다', (tester) async {
+    await show(tester, const ServerAnswer('보도 위'));
+    expect(find.text('맞아요'), findsNothing);
+  });
+}

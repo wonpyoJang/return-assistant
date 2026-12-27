@@ -1,0 +1,12 @@
+# 사진과 비밀 글자가 섞여 올라가지 않게, 필요한 것만 올린다.
+/*
+!/api
+!/public
+!/check.py
+!/judge.py
+!/shots.py
+!/web.py
+!/requirements.txt
+!/vercel.json
+!/.python-version
+__pycache__

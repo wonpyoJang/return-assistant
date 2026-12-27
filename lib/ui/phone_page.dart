@@ -6,16 +6,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/demo_world.dart';
 import '../data/device_draft_store.dart';
-import '../data/mac_judge.dart';
+import '../data/server_judge.dart';
 import '../domain/return_policy.dart';
 import '../return_cubit.dart';
+import 'answer_bar.dart';
 import 'phone_camera.dart';
 import 'return_view.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.
 class PhonePage extends StatefulWidget {
   const PhonePage({required this.judge, super.key});
-  final MacJudge judge;
+  final ServerJudge judge;
 
   @override
   State<PhonePage> createState() => _PhonePageState();
@@ -36,7 +37,7 @@ class _PhonePageState extends State<PhonePage> {
     unawaited(_connect());
   }
 
-  /// 로컬 네트워크 허락 창이 사진을 보낼 때가 아니라 지금 뜨게 한다.
+  /// 처음 깨울 때 걸리는 시간을 사진을 보내기 전에 치른다.
   Future<void> _connect() async {
     setState(() => _connected = null);
     final connected = await widget.judge.reachable();
@@ -99,17 +100,25 @@ class _PhonePageState extends State<PhonePage> {
   Widget _status() {
     return ValueListenableBuilder(
       valueListenable: widget.judge.lastAnswer,
-      builder: (context, answer, _) => ListTile(
-        dense: true,
-        tileColor: const Color(0xFFE9EDEB),
-        title: Text(switch (_connected) {
-          _ when answer != null => 'Gemini: $answer',
-          null => '맥에 연결하는 중',
-          true => '맥에 연결됨 · 결제는 가짜입니다',
-          false => '맥에 연결 안 됨 · 눌러서 다시 연결',
-        }),
-        onTap: _connected == false ? _connect : null,
-      ),
+      builder: (context, answer, _) {
+        if (answer != null) {
+          return AnswerBar(
+            key: ObjectKey(answer),
+            answer: answer,
+            onLabel: widget.judge.label,
+          );
+        }
+        return ListTile(
+          dense: true,
+          tileColor: const Color(0xFFE9EDEB),
+          title: Text(switch (_connected) {
+            null => '서버에 연결하는 중',
+            true => '서버에 연결됨 · 결제는 가짜입니다',
+            false => '서버에 연결 안 됨 · 눌러서 다시 연결',
+          }),
+          onTap: _connected == false ? _connect : null,
+        );
+      },
     );
   }
 }

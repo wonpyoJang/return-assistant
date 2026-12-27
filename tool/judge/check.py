@@ -36,12 +36,12 @@ class Check(BaseModel):
 
 
 def check(client: genai.Client, photo, model: str = MODEL):
-    """(답, 걸린 초, 실패한 까닭)을 돌려준다."""
-    image = {
-        "type": "image",
-        "data": prepare(photo),
-        "mime_type": "image/jpeg",
-    }
+    return ask(client, prepare(photo), model)
+
+
+def ask(client: genai.Client, data: str, model: str = MODEL):
+    """줄여 둔 사진으로 묻고 (답, 걸린 초, 실패한 까닭)을 돌려준다."""
+    image = {"type": "image", "data": data, "mime_type": "image/jpeg"}
     started = time.monotonic()
     answer, error = None, ""
     try:

@@ -3,3 +3,6 @@ __pycache__/
 photos/
 results/
 .token
+.vercel
+.env*
+.env*.local
