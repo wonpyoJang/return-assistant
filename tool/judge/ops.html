@@ -144,6 +144,10 @@
   .tools { margin-bottom: 14px; }
   .panel > .tools { margin: 12px 0 0; }
   .panel > h3 { margin: 0 0 8px; }
+  .shot canvas { display: block; width: 100%; border-radius: 8px;
+    margin-top: 12px; }
+  .fleet { margin-top: 10px; }
+  .tools ~ .photo { width: 100%; margin-top: 12px; }
   .panel > .tools:empty { display: none; }
   .panel > .tools + p { margin-top: 10px; }
   .tools input { flex: 1; min-width: 180px; }
@@ -282,6 +286,9 @@
   <symbol id="i-todo" viewBox="0 0 24 24">
     <rect x="3" y="5" width="18" height="14" rx="2"/>
     <circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-4 3 2 4-4 5 4"/></symbol>
+  <symbol id="i-mine" viewBox="0 0 24 24">
+    <path d="M12 21c-4-5-7-8-7-11a7 7 0 0114 0c0 3-3 6-7 11z"/>
+    <circle cx="12" cy="10" r="2.5"/></symbol>
   <symbol id="i-fixes" viewBox="0 0 24 24">
     <path d="M12 3l10 18H2zM12 10v5M12 18v.01"/></symbol>
   <symbol id="i-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/>
@@ -370,6 +377,8 @@
   const FOUND = { ...VERDICTS, missing: "기기 없음", unsure: "잘 안 보임",
     none: "답 없음" };
   const TABS = {
+    mine: ["내 조치", "field", "현장",
+      "나에게 맡긴 기기, 기한이 이른 것부터"],
     returns: ["반납 관리", "review", "운영", "최근 30일 반납 전부, 새것부터"],
     all: ["모든 사진", "review", "운영", "앱에서 보낸 사진 전부, 새것부터"],
     todo: ["확인할 것", "review", "운영", "AI가 헷갈렸거나 이용자가 다르다고 한 사진"],
@@ -396,8 +405,13 @@
     gone: ["현장에 없음", "", "현장에 없었음"] };
   const NEXT = { open: ["assigned", "moved", "gone"],
     assigned: ["moved", "gone", "open"], moved: ["open"], gone: ["open"] };
+  const HOW = { tactile: "점자블록 밖으로 옮겨 주세요.",
+    crosswalk: "횡단보도에서 떨어진 곳으로 옮겨 주세요.",
+    road: "보도 가장자리로 옮겨 주세요.",
+    fallen: "지나는 사람을 막지 않게 다시 세워 주세요.",
+    unclear: "사진으로는 알 수 없었습니다. 문제가 있으면 옮겨 주세요." };
   const RIGHTS = { review: "사진 보고 판정하기", fix: "끝난 판정 고치기",
-    settle: "조치 끝내기",
+    settle: "조치 끝내기", field: "맡은 기기 옮기고 끝내기",
     accounts: "계정 관리", tests: "AI 시험" };
   // Gemini 한도는 1분 15번이다. 시험하는 동안에도 실제 반납이 쓸 몫을 남긴다.
   const TEST_EVERY = 6000;
@@ -415,6 +429,7 @@
   let device = "";
   let devices = {};
   let running = false;
+  let workers = {};
   const PAGE_SIZE = 20;
 
   function make(tag, text, name) {
@@ -447,8 +462,9 @@
 
   async function ask(path, body) {
     const res = await fetch("/api/" + path, body && {
-      method: "POST", body: JSON.stringify(body),
-      headers: { "Content-Type": "application/json" } });
+      method: "POST", ...body instanceof Blob ? { body }
+        : { body: JSON.stringify(body),
+          headers: { "Content-Type": "application/json" } } });
     const value = await res.json();
     if (res.status === 401) showLogin();
     if (!res.ok) {
@@ -468,6 +484,20 @@
       say(error.message);
     }
     for (const button of list) button.disabled = false;
+  }
+
+  // 되돌리기 어려운 일은 한 번 더 눌러야 한다.
+  function askTwice(button, work) {
+    const label = button.textContent;
+    button.onclick = () => {
+      if (button.dataset.sure) return work();
+      button.dataset.sure = "1";
+      button.textContent = `정말 ${label}`;
+    };
+    button.onblur = () => {
+      delete button.dataset.sure;
+      button.textContent = label;
+    };
   }
 
   function showLogin() {
@@ -524,7 +554,7 @@
     $("about").textContent = TABS[key][3];
     showCount();
     $("shots").replaceChildren();
-    const load = { returns: loadReturns, fixes: loadFixes,
+    const load = { returns: loadReturns, fixes: loadFixes, mine: loadMine,
       accounts: loadAccounts, tests: loadTests }[key] ?? loadShots;
     await attempt(tabButtons(), load);
   }
@@ -812,11 +842,24 @@
     return left < 0 ? [`${size} 지남`, "bad"] : [`${size} 남음`, "warn"];
   }
 
+  function stateTag({ action, worker }) {
+    const [text, color] = ACTIONS[action];
+    return tag([worker ? `${text} · ${workers[worker] ?? worker}` : text,
+      color]);
+  }
+
+  // 번호와 위치는 지어낸 값이다. 실제로 읽히지 않게 늘 표시한다.
+  function fleetLine({ fleet }) {
+    const line = make("p", "", "fleet");
+    line.append(tag(["가상", ""]), ` 기기 ${fleet.number} · ${fleet.place}`);
+    return line;
+  }
+
   function fixRow(one, redraw) {
     const { last } = one;
     return openRow(one, [
       tag([VERDICTS[last.verdict], verdictColor(last.verdict)]),
-      DEVICES[one.device], tag(ACTIONS[last.action]),
+      DEVICES[one.device], stateTag(last),
       `${one.photos.length}장`,
       isSettled(last) ? make("span", "—", "soft") : tag(dueText(last))],
     redraw, fixPanel);
@@ -825,28 +868,41 @@
   function fixPanel({ last }) {
     const box = make("section", "", "panel");
     const now = make("div", "", "row");
-    now.append(tag(ACTIONS[last.action]));
+    now.append(stateTag(last));
     if (!isSettled(last)) now.append(tag(dueText(last)));
     const row = make("div", "", "row tools");
+    const nobody = !Object.keys(workers).length;
+    const { box: who, select } = picker("맡길 사람", workers);
+    select.options[0].text = "고르기";
+    if (last.action === "open" && !nobody) row.append(who);
     for (const action of NEXT[last.action]) {
       if (action !== "assigned" && !me.can.includes("settle")) continue;
+      if (action === "assigned" && nobody) continue;
       const button = make("button", ACTIONS[action][2],
-        row.children.length || action === "open" ? "" : "primary");
+        row.querySelector("button") || action === "open" ? "" : "primary");
       button.type = "button";
       button.onclick = () => attempt(row.children, async () => {
-        await ask("ops", { id: last.id, action });
+        await ask("ops", { id: last.id, action, worker: select.value });
         count.fixes -= needsFix(last);
         last.action = action;
+        last.after = false;
+        if (action === "assigned") last.worker = select.value;
+        if (action === "open") last.worker = null;
         count.fixes += needsFix(last);
         showCount();
         $("drawer").close();
       });
       row.append(button);
     }
-    const note = !row.children.length ? "끝내기와 다시 열기는 운영 책임자가 합니다."
-      : last.action === "open"
-        ? "여기에 표시만 남습니다. 현장 담당에게는 직접 알려 주세요." : "";
-    box.append(make("h3", "현장 조치"), now, row);
+    const note = last.action === "open" ? nobody
+      ? "맡길 사람이 없습니다. 시스템 관리자가 현장 담당 계정을 만들어야 합니다."
+      : "맡은 사람의 「내 조치」에 나타납니다. 알림은 가지 않습니다."
+      : row.children.length ? ""
+        : "끝내기와 다시 열기는 운영 책임자가 합니다.";
+    box.append(make("h3", "현장 조치"), now, fleetLine(last), row);
+    if (last.after) {
+      box.append(photoButton(`/api/ops?after=${last.id}`, "옮긴 뒤 사진"));
+    }
     if (note) box.append(make("p", note, "soft"));
     return box;
   }
@@ -860,8 +916,78 @@
     showCount();
   }
 
+  // 작게 다시 그리면 전송이 빨라지고 찍은 위치 같은 정보도 빠진다.
+  async function drawPhoto(file, canvas) {
+    const photo = await createImageBitmap(file).catch(() => {
+      throw new Error("사진을 읽지 못했습니다. 다시 찍어 주세요.");
+    });
+    const scale = Math.min(1, 1280 / Math.max(photo.width, photo.height));
+    canvas.width = photo.width * scale;
+    canvas.height = photo.height * scale;
+    canvas.getContext("2d").drawImage(photo, 0, 0, canvas.width,
+      canvas.height);
+  }
+
+  function mineCard(shot) {
+    const box = make("article", "", "panel shot");
+    const info = make("div");
+    const tags = make("div", "", "row");
+    tags.append(tag([VERDICTS[shot.verdict], verdictColor(shot.verdict)]),
+      tag(dueText(shot)), tag([DEVICES[shot.device], ""]));
+    const camera = Object.assign(make("input"), { type: "file",
+      accept: "image/*", capture: "environment", hidden: true });
+    const canvas = make("canvas");
+    canvas.hidden = true;
+    canvas.setAttribute("role", "img");
+    canvas.ariaLabel = "옮긴 뒤 사진";
+    const shoot = make("button", "옮긴 뒤 사진 찍기", "primary");
+    const send = make("button", "이 사진으로 끝내기", "primary");
+    const gone = make("button", "현장에 없었음");
+    send.hidden = true;
+    const row = make("div", "", "row");
+    row.append(send, shoot, gone);
+    shoot.onclick = () => camera.click();
+    camera.onchange = () => camera.files.length
+      && attempt(row.children, async () => {
+        await drawPhoto(camera.files[0], canvas);
+        canvas.hidden = send.hidden = false;
+        shoot.textContent = "다시 찍기";
+        shoot.className = "";
+      });
+    const finish = (work) => attempt(row.children, async () => {
+      await work();
+      box.remove();
+      count.mine -= 1;
+      showCount();
+      if (!count.mine) await loadMine();
+      say("끝냈습니다.");
+    });
+    send.onclick = () => finish(async () => ask(`ops?fixed=${shot.id}`,
+      await new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.85))));
+    askTwice(gone, () => finish(() =>
+      ask("ops", { id: shot.id, action: "gone" })));
+    info.append(tags, fleetLine(shot), make("p", HOW[shot.verdict]), camera,
+      canvas, row);
+    box.append(photoButton(`/api/ops?photo=${shot.id}`,
+      "반납하며 찍은 사진"), info);
+    return box;
+  }
+
+  async function loadMine() {
+    const { items } = await ask("ops?list=mine");
+    count.mine = items.length;
+    showCount();
+    items.sort((a, b) => dueAt(a) - dueAt(b));
+    $("shots").replaceChildren(...items.map(mineCard));
+    if (!items.length) {
+      $("shots").append(make("p", "지금 맡은 기기가 없습니다.",
+        "panel empty"));
+    }
+  }
+
   async function loadFixes() {
-    const { returns } = await ask("ops?list=returns");
+    const { returns, ...rest } = await ask("ops?list=returns");
+    workers = rest.workers;
     countReturns(returns);
     const filters = make("div", "", "filters");
     const list = make("div", "", "wide");
@@ -1094,18 +1220,10 @@
       const act = (label, action, risky = true) => {
         const button = make("button", label, risky ? "danger" : "");
         button.type = "button";
-        button.onclick = () => {
-          if (!risky || button.dataset.sure) {
-            return attempt($("drawer").querySelectorAll("button"),
-              () => changeAccount({ username, action }));
-          }
-          button.dataset.sure = "1";
-          button.textContent = `정말 ${label}`;
-        };
-        button.onblur = () => {
-          delete button.dataset.sure;
-          button.textContent = label;
-        };
+        const work = () => attempt($("drawer").querySelectorAll("button"),
+          () => changeAccount({ username, action }));
+        if (risky) askTwice(button, work);
+        else button.onclick = work;
         row.append(button);
       };
       act("비밀번호 다시 만들기", "reset");

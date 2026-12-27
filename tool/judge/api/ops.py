@@ -1,5 +1,7 @@
 """운영팀이 확인할 사진을 보고 판정하는 화면과 로그인."""
 
+import base64
+import io
 import json
 import secrets
 import time
@@ -9,11 +11,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import fleet
 import shots
 import staff
 
 PAGE = Path(__file__).resolve().parent.parent / "ops.html"
 PAGE_SIZE = 20
+# Vercel은 4.5MB가 넘는 요청을 받지 않는다.
+MAX_PHOTO = 4_000_000
 
 
 def _answer(path: str | None) -> dict:
@@ -41,6 +46,9 @@ def _brief(shot_id: str, shot: dict, why: list[str], last: set[str]) -> dict:
         "label": shot.get("label", (None, None))[0],
         "verdict": shot.get("review", (None, None))[0],
         "action": shots.action(shot),
+        "worker": shots.worker(shot),
+        "after": shot.get("after", (None, None))[0] == "photo",
+        "fleet": fleet.find(shot_id),
         "last": shot_id in last,
     }
 
@@ -106,12 +114,21 @@ class handler(staff.StaffHandler):
     def _get(self, query: dict) -> None:
         if "me" in query:
             return self._me()
-        if not self.need("review"):
-            return
+        name = query.get("list", [""])[0]
+        if name == "mine":
+            return self._mine()
         photo = query.get("photo", [""])[0]
         if shots.is_id(photo):
-            jpeg = shots.read(f"{shots.folder(photo)}/photo.jpg")
-            return self.send(200, jpeg, "image/jpeg", "private, max-age=3600")
+            if self._may_see(photo):
+                jpeg = shots.read(f"{shots.folder(photo)}/photo.jpg")
+                self.send(200, jpeg, "image/jpeg", "private, max-age=3600")
+            return
+        if not self.need("review"):
+            return
+        after = query.get("after", [""])[0]
+        if shots.is_id(after):
+            jpeg = shots.read(f"{shots.folder(after)}/after.jpg")
+            return self.send(200, jpeg, "image/jpeg")
         answer = query.get("answer", [""])[0]
         if shots.is_id(answer):
             file = query.get("file", [""])[0]
@@ -119,14 +136,53 @@ class handler(staff.StaffHandler):
                 return self.reply(400, {"error": "답을 찾지 못했습니다"})
             path = f"{shots.folder(answer)}/{file}"
             return self.reply(200, _answer(path))
-        name = query.get("list", [""])[0]
         if name == "returns":
-            return self.reply(200, {"returns": list_returns()})
+            value = {
+                "returns": list_returns(),
+                "workers": staff.field_workers(),
+            }
+            return self.reply(200, value)
         if name in ("all", "todo", "done"):
             before = query.get("before", [""])[0]
             device = query.get("device", [""])[0]
             return self.reply(200, list_items(name, before, device))
         self.reply(404, {"error": "없는 주소"})
+
+    def _is_mine(self, shot: dict) -> bool:
+        assigned = shots.needs_fix(shot) and shots.action(shot) == "assigned"
+        return assigned and shots.worker(shot) == self.username
+
+    def _may_see(self, shot_id: str) -> bool:
+        """현장 담당은 지금 맡은 건의 사진만 본다."""
+        if not self.known():
+            return False
+        if not self.can("field"):
+            return self.need("review")
+        if not self.need("field"):
+            return False
+        return self._still_mine(shots.load_one(shot_id))
+
+    def _still_mine(self, shot: dict) -> bool:
+        if self._is_mine(shot):
+            return True
+        self.reply(403, {"error": "나에게 맡긴 건이 아닙니다"})
+        return False
+
+    def _mine(self) -> None:
+        if not self.need("field"):
+            return
+        found = shots.load_all()
+        items = [
+            {
+                "id": shot_id,
+                "device": shots.device(found[shot_id]),
+                "verdict": found[shot_id]["review"][0],
+                "fleet": fleet.find(shot_id),
+            }
+            for shot_id in shots.last_of_returns(found)
+            if self._is_mine(found[shot_id])
+        ]
+        self.reply(200, {"items": items})
 
     def _me(self) -> None:
         if not self.known():
@@ -142,6 +198,9 @@ class handler(staff.StaffHandler):
         self.reply(200, me)
 
     def do_POST(self):
+        query = parse_qs(urlsplit(self.path).query)
+        if "fixed" in query:
+            return self.safely(lambda: self._finish(query["fixed"][0]))
         body = self.json_body()
         if body is not None:
             self.safely(lambda: self._post(body))
@@ -154,7 +213,9 @@ class handler(staff.StaffHandler):
         if "newPassword" in body:
             return self._change_password(body)
         if "action" in body:
-            return self._act(body.get("id"), body["action"])
+            return self._act(
+                body.get("id"), body["action"], body.get("worker")
+            )
         self._review(body.get("id"), body.get("verdict"))
 
     def _sign_in(self, username, password) -> None:
@@ -191,15 +252,48 @@ class handler(staff.StaffHandler):
         shots.save(shot_id, "review", verdict, note)
         self.reply(200, {"ok": True})
 
-    def _act(self, shot_id, action) -> None:
-        if not self.need("review"):
+    def _finish(self, shot_id: str) -> None:
+        """현장 담당이 옮긴 뒤 사진을 보내 끝낸다."""
+        if not self.need("field"):
+            return
+        photo = self.body(MAX_PHOTO)
+        if photo is None:
+            return
+        # Gemini 라이브러리까지 불러와서, 화면을 여는 데 느려지지 않게 한다.
+        from judge import prepare
+
+        try:
+            jpeg = base64.b64decode(prepare(io.BytesIO(photo)))
+        except Exception:
+            return self.reply(400, {"error": "사진을 읽지 못했습니다"})
+        if not shots.is_id(shot_id):
+            return self.reply(400, {"error": "조치를 읽지 못했습니다"})
+        if self._still_mine(shots.load_one(shot_id)):
+            shots.save_after(shot_id, jpeg)
+            self._record(shot_id, "moved", self.username, "photo")
+
+    def _record(self, shot_id: str, *tags: str | None) -> None:
+        now = datetime.now(timezone.utc).isoformat()
+        note = {"at": now, "by": self.username}
+        shots.save(shot_id, "action", ".".join(filter(None, tags)), note)
+        self.reply(200, {"ok": True})
+
+    def _act(self, shot_id, action, worker) -> None:
+        if not self.known():
+            return
+        field = self.can("field")
+        if not self.need("field" if field else "review"):
             return
         if not shots.is_id(shot_id) or action not in tuple(shots.NEXT_ACTIONS):
             return self.reply(400, {"error": "조치를 읽지 못했습니다"})
+        if field and action != "gone":
+            return self.reply(403, {"error": "옮긴 뒤 사진이 있어야 합니다"})
         # 맡기는 것 말고는 끝내거나 되돌리는 일이라 책임자만 한다.
-        if action != "assigned" and not self.need("settle"):
+        if not field and action != "assigned" and not self.need("settle"):
             return
-        shot = shots.load_all(f"{shots.folder(shot_id)}/").get(shot_id, {})
+        shot = shots.load_one(shot_id)
+        if field and not self._still_mine(shot):
+            return
         verdict, _ = shot.get("review", (None, None))
         if verdict not in shots.FIX_HOURS:
             return self.reply(409, {"error": "조치할 판정이 아닙니다"})
@@ -207,10 +301,12 @@ class handler(staff.StaffHandler):
             return self.reply(
                 409, {"error": "이미 바뀐 건입니다. 새로 고쳐 주세요"}
             )
-        now = datetime.now(timezone.utc).isoformat()
-        note = {"at": now, "by": self.username}
-        shots.save(shot_id, "action", action, note)
-        self.reply(200, {"ok": True})
+        if action == "assigned":
+            if worker not in list(staff.field_workers()):
+                return self.reply(400, {"error": "맡길 사람을 골라 주세요"})
+        else:
+            worker = None if action == "open" else shots.worker(shot)
+        self._record(shot_id, action, worker)
 
     def _page(self) -> None:
         nonce = secrets.token_urlsafe(16)

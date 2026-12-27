@@ -4,6 +4,7 @@
 무료 저장소는 목록 보기와 저장을 한 달에 2,000번까지만 받는다. 목록 한 번으로
 상태를 알 수 있게 이름에 결과를 적는다.
 예: answer.<답>.<기기 종류>.<반납 번호>.json
+    action.<조치>.<맡은 사람>.photo.json (photo는 옮긴 뒤 사진이 있을 때)
 """
 
 import json
@@ -20,7 +21,9 @@ KEEP = timedelta(days=30)
 SAMPLE_EVERY = 10
 RETURN_ID = re.compile(r"[0-9a-f]{32}")
 SHOT_ID = re.compile(r"\d{8}T\d{6}-[0-9a-f]{8}")
-FILE = re.compile(r"(photo)\.jpg|(\w+)(?:\.(\w+)(?:\.(\w+)(?:\.(\w+))?)?)?\.json")
+FILE = re.compile(
+    r"(photo)\.jpg|(\w+)(?:\.(\w+)(?:\.([\w-]+)(?:\.(\w+))?)?)?\.json"
+)
 DEVICES = ("bicycle", "kickboard")
 
 RESULTS = {
@@ -99,6 +102,17 @@ def save_photo(shot_id: str, jpeg: bytes) -> None:
     )
 
 
+def save_after(shot_id: str, jpeg: bytes) -> None:
+    """현장 담당이 옮긴 뒤 찍은 사진. 다시 열린 건이면 새 것으로 바꾼다."""
+    blob.put_blob(
+        f"{folder(shot_id)}/after.jpg",
+        jpeg,
+        access="private",
+        content_type="image/jpeg",
+        allow_overwrite=True,
+    )
+
+
 def save(shot_id: str, name: str, tag: str, value: dict) -> None:
     blob.put_blob(
         f"{folder(shot_id)}/{name}.{tag}.json",
@@ -148,7 +162,14 @@ def load_all(prefix: str = "shots/") -> dict[str, dict]:
             if name == "answer":
                 shot["device"] = (kind, file.pathname)
                 shot["return"] = (return_id, file.pathname)
+            elif name == "action":
+                shot["worker"] = (kind, file.pathname)
+                shot["after"] = (return_id, file.pathname)
     return {key: shot for key, shot in found.items() if "photo" in shot}
+
+
+def load_one(shot_id: str) -> dict:
+    return load_all(f"{folder(shot_id)}/").get(shot_id, {})
 
 
 def last_of_returns(found: dict[str, dict]) -> set[str]:
@@ -162,6 +183,10 @@ def last_of_returns(found: dict[str, dict]) -> set[str]:
 
 def action(shot: dict) -> str:
     return shot.get("action", ("open", None))[0]
+
+
+def worker(shot: dict) -> str | None:
+    return shot.get("worker", (None, None))[0]
 
 
 def needs_fix(shot: dict) -> bool:

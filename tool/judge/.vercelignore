@@ -3,6 +3,7 @@
 !/api
 !/public
 !/check.py
+!/fleet.py
 !/judge.py
 !/shots.py
 !/staff.py
