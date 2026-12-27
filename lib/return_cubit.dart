@@ -72,7 +72,7 @@ class ReturnCubit extends Cubit<ReturnState> {
     _timer?.cancel();
     _photo = photo;
     emit(const Judging());
-    final verdict = await _judgeInTime(photo);
+    final verdict = await _judgeInTime(photo.of(_draft!.returnId));
     if (isClosed) return;
     final decision = policy().decide(verdict, retakes: _draft!.retakes);
     switch (decision) {

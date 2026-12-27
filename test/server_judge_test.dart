@@ -91,12 +91,15 @@ void main() {
         'seconds': 1.5,
         'id': 'shot-1',
       };
-      final verdict = await judge.judge(ParkingPhoto('a', path: photo.path));
+      final verdict = await judge.judge(
+        ParkingPhoto('a', path: photo.path, returnId: 'r'),
+      );
       expect(received, [1, 2, 3]);
       expect(verdict.issue, ParkingIssue.crosswalk);
       expect(asked.uri.path, '/api/judge');
       expect(asked.headers.value('authorization'), 'Bearer app');
       expect(asked.headers.value('x-shot-id'), 'a');
+      expect(asked.headers.value('x-return-id'), 'r');
       expect(judge.lastAnswer.value!.text, '보도 위 (1.5초)');
       expect(judge.lastAnswer.value!.shotId, 'shot-1');
     });

@@ -214,6 +214,17 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(shots.load_all()[mine]["result"][0], "skipped")
         self.assertEqual(self.shoot(headers={"X_Shot_Id": "../x"})[0], 400)
 
+    def test_반납_번호를_남기고_이상한_번호는_버린다(self):
+        for sent, kept in (("ab" * 16, "ab" * 16), ("../x", None), (None, None)):
+            headers = {"X-Return-Id": sent} if sent else {}
+            for answer in (GOOD, None):
+                status, body = self.shoot(
+                    headers=headers, return_value=(answer, 1.0, "")
+                )
+                self.assertEqual(status, 200)
+                shot = shots.load_all()[body["id"]]
+                self.assertEqual(shot["return"][0], kept)
+
     def test_이상한_번호로는_저장하지_않는다(self):
         good = shots.new_id(NOW)
         for value in (
@@ -572,7 +583,7 @@ class ServerTest(unittest.TestCase):
     def test_기기가_없는_사진은_답에_적는다(self):
         nothing = GOOD.model_copy(update={"vehicle": False, "visible": False})
         self.shoot(return_value=(nothing, 1.0, ""))
-        self.assertEqual(len(self.blob.named("/answer.missing.json")), 1)
+        self.assertEqual(len(self.blob.named("/answer.missing.none.json")), 1)
 
     def test_이름이_바뀌기_전에_저장한_답도_읽는다(self):
         shot_id = self.put_shot(10)

@@ -46,7 +46,7 @@ class ServerJudge implements ParkingJudge {
       'POST',
       'judge',
       bytes: bytes,
-      shotId: photo.id,
+      headers: {'X-Shot-Id': photo.id, 'X-Return-Id': ?photo.returnId},
     );
     final check = body['check'] as Map<String, dynamic>?;
     if (check == null) {
@@ -87,11 +87,11 @@ class ServerJudge implements ParkingJudge {
     String method,
     String path, {
     List<int> bytes = const [],
-    String? shotId,
+    Map<String, String> headers = const {},
   }) async {
     final request = await _client.openUrl(method, base.resolve(path));
     request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-    if (shotId != null) request.headers.set('X-Shot-Id', shotId);
+    headers.forEach(request.headers.set);
     request
       ..contentLength = bytes.length
       ..add(bytes);

@@ -87,7 +87,11 @@ class handler(JsonHandler):
         }
         record = {**result, "model": MODEL, "taken_at": now.isoformat()}
         answer_job = _start(
-            shots.save_answer, shot_id, result["check"], record
+            shots.save_answer,
+            shot_id,
+            self.headers.get("X-Return-Id"),
+            result["check"],
+            record,
         )
         if count_job:
             counted, full = _done("장수 확인", count_job)
