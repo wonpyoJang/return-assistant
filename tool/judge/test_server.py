@@ -75,6 +75,7 @@ class ServerTest(unittest.TestCase):
         for patcher in (
             patch.object(shots, "blob", self.blob),
             patch.object(judge_api, "connect"),
+            patch.object(judge_api, "_full_month", None),
             patch.dict(os.environ, secrets),
         ):
             patcher.start()
@@ -148,8 +149,10 @@ class ServerTest(unittest.TestCase):
     def test_이번_달_장수를_다_쓰면_묻지_않는다(self):
         self.shoot()
         with patch.object(shots, "MONTHLY_LIMIT", 1):
+            self.assertEqual(self.shoot()[0], 200)
             self.assertEqual(self.shoot()[0], 429)
         self.ask.assert_not_called()
+        self.assertEqual(len(self.blob.named("/photo.jpg")), 2)
 
     def test_사진이_아니거나_너무_크면_묻지_않는다(self):
         self.assertEqual(self.shoot(b"hello")[0], 400)

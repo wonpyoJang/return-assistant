@@ -14,10 +14,11 @@ from web import JsonHandler
 # Vercel은 4.5MB가 넘는 요청을 받지 않는다.
 MAX_BYTES = 4_000_000
 # 앱은 4초까지만 기다린다. 저장이 느리면 저장을 포기하고 답부터 보낸다.
-STORE_SECONDS = 1.0
+STORE_SECONDS = 1.5
 
 _pool = ThreadPoolExecutor(max_workers=8)
 _client = None
+_full_month = None
 
 
 def _start(job, *args):
@@ -40,7 +41,7 @@ class handler(JsonHandler):
             self.reply(200, {"ok": True})
 
     def do_POST(self):
-        global _client
+        global _client, _full_month
         if not self.allowed("APP_TOKEN"):
             return
         photo = self.body(MAX_BYTES)
@@ -53,10 +54,13 @@ class handler(JsonHandler):
 
         now = datetime.now(timezone.utc)
         shot_id = shots.new_id(now)
-        _, full = _done("장수 확인", _start(shots.month_is_full, shot_id))
-        if full:
+        month = shots.month_of(shot_id)
+        if month == _full_month:
             return self.reply(429, {"error": "이번 달 장수를 다 썼습니다"})
 
+        # 장수를 세고 나서 물으면 0.7초쯤 늦어진다. 함께 하고 다음 요청부터
+        # 막는다. 한도를 한두 장 넘을 수 있어 한도를 넉넉히 낮게 잡았다.
+        count_job = _start(shots.month_is_full, month)
         jpeg = base64.b64decode(data)
         photo_job = _start(shots.save_photo, shot_id, jpeg)
         _client = _client or connect()
@@ -74,6 +78,9 @@ class handler(JsonHandler):
         }
         record = {**result, "model": MODEL, "taken_at": now.isoformat()}
         answer_job = _start(shots.save_json, shot_id, "answer", record)
+        _, full = _done("장수 확인", count_job)
+        if full:
+            _full_month = month
         photo_saved, _ = _done("사진 저장", photo_job)
         answer_saved, _ = _done("답 저장", answer_job)
         saved = photo_saved and answer_saved

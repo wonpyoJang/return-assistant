@@ -25,13 +25,16 @@ def is_id(text) -> bool:
     return isinstance(text, str) and SHOT_ID.fullmatch(text) is not None
 
 
+def month_of(shot_id: str) -> str:
+    return f"{shot_id[:4]}-{shot_id[4:6]}"
+
+
 def folder(shot_id: str) -> str:
-    return f"shots/{shot_id[:4]}-{shot_id[4:6]}/{shot_id}"
+    return f"shots/{month_of(shot_id)}/{shot_id}"
 
 
-def month_is_full(shot_id: str) -> bool:
-    month = folder(shot_id).rsplit("/", 1)[0]
-    files = blob.query_blobs(prefix=f"{month}/")
+def month_is_full(month: str) -> bool:
+    files = blob.query_blobs(prefix=f"shots/{month}/")
     taken = sum(file.pathname.endswith("/photo.jpg") for file in files)
     return taken >= MONTHLY_LIMIT
 
