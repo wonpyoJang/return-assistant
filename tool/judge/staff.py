@@ -21,8 +21,11 @@ from web import JsonHandler
 
 ROLES = {
     "reviewer": ("확인 담당", ("review",)),
-    "manager": ("운영 책임자", ("review", "fix")),
-    "sysadmin": ("시스템 관리자", ("review", "fix", "accounts", "tests")),
+    "manager": ("운영 책임자", ("review", "fix", "settle")),
+    "sysadmin": (
+        "시스템 관리자",
+        ("review", "fix", "settle", "accounts", "tests"),
+    ),
 }
 # 저장소에 없는 계정이다. 비밀번호가 OPS_PASSWORD라서 다른 관리자가 모두
 # 잠겨도 들어올 수 있고, 화면에서 정지하거나 바꿀 수 없다.

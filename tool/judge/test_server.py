@@ -62,6 +62,8 @@ class FakeBlob:
             self.broken()
         if path in self.files and not allow_overwrite:
             raise RuntimeError("already exists")
+        # 다시 저장하면 가장 새 파일이 된다.
+        self.files.pop(path, None)
         self.files[path] = (body, NOW)
 
     def head_blob(self, path):
@@ -584,6 +586,70 @@ class ServerTest(unittest.TestCase):
             self.assertEqual(answer[0], status)
         self.assertEqual(items("todo"), [])
         self.assertEqual(items("done")[0]["verdict"], "ok")
+
+    def act(self, cookie, shot_id, action):
+        return self.send(ops_api, cookie, id=shot_id, action=action)[0]
+
+    def test_맡기는_것은_모두_하고_끝내는_것은_책임자만_한다(self):
+        for role, settle in (
+            ("reviewer", 403), ("manager", 200), ("sysadmin", 200)
+        ):
+            with self.subTest(role):
+                self.blob.files = {
+                    path: file for path, file in self.blob.files.items()
+                    if not path.startswith("shots/")
+                }
+                shot = self.put_shot(5, answer="issue", review="tactile")
+                cookie = self.hire(f"some-{role}", role)
+                self.assertEqual(self.act(cookie, shot, "assigned"), 200)
+                self.assertEqual(self.act(cookie, shot, "moved"), settle)
+                self.assertEqual(self.act(cookie, shot, "open"), settle)
+
+    def test_조치는_순서대로만_바뀐다(self):
+        cookie = self.sign_in()
+        shot = self.put_shot(5, answer="issue", review="fallen")
+        for action, status in (
+            ("assigned", 200), ("assigned", 409), ("moved", 200),
+            ("assigned", 409), ("gone", 409), ("open", 200),
+            ("assigned", 200), ("gone", 200), ("../x", 400), ([], 400),
+        ):
+            self.assertEqual(self.act(cookie, shot, action), status, action)
+        self.assertEqual(ops_api.list_returns()[0][0]["action"], "gone")
+        saved = json.loads(self.blob.named("/action.gone.json")[0])
+        self.assertEqual(saved["by"], "admin")
+
+    def test_문제로_판정한_것만_조치한다(self):
+        cookie = self.sign_in()
+        fine = self.put_shot(1, answer="ok", review="ok")
+        waiting = self.put_shot(2, answer="issue", result="skipped")
+        missing = "20261227T040000-0000000f"
+        for shot in (fine, waiting, missing):
+            self.assertEqual(self.act(cookie, shot, "assigned"), 409)
+        self.assertEqual(self.act("", fine, "assigned"), 401)
+
+    def test_다시_찍어_바로잡은_건은_조치할_것이_아니다(self):
+        tag = f"issue.kickboard.{'ab' * 16}"
+        self.put_shot(1, answer=tag, review="tactile")
+        self.put_shot(2, answer=tag.replace("issue", "ok"), result="passed")
+        self.assertEqual(ops_api.list_items("all", "")["fixes"], 0)
+        self.put_shot(3, answer="issue", review="road")
+        self.put_shot(4, answer="issue", review="road", action="assigned")
+        self.put_shot(6, answer="issue", review="road", action="moved")
+        found = ops_api.list_items("all", "")
+        self.assertEqual(found["fixes"], 2)
+        self.assertEqual(
+            [shot["last"] for shot in found["items"]],
+            [True, True, True, True, False],
+        )
+
+    def test_화면의_기한과_조치가_서버와_같다(self):
+        page = ops_api.PAGE.read_text()
+        block = page.split("const FIX_HOURS = {")[1].split("}")[0]
+        hours = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", block)}
+        self.assertEqual(hours, shots.FIX_HOURS)
+        block = page.split("const ACTIONS = {")[1].split("};")[0]
+        names = set(re.findall(r"(\w+): \[", block))
+        self.assertEqual(names, set(shots.NEXT_ACTIONS))
 
     def test_앱이_보낸_사진은_볼_까닭이_없어도_모두_보인다(self):
         cookie = self.sign_in()

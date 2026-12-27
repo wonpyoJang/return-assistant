@@ -143,6 +143,9 @@
     font-weight: 400; color: var(--soft); }
   .tools { margin-bottom: 14px; }
   .panel > .tools { margin: 12px 0 0; }
+  .panel > h3 { margin: 0 0 8px; }
+  .panel > .tools:empty { display: none; }
+  .panel > .tools + p { margin-top: 10px; }
   .tools input { flex: 1; min-width: 180px; }
   .pages { display: flex; flex-wrap: wrap; align-items: center;
     justify-content: space-between; gap: 4px 12px; min-height: 60px;
@@ -279,6 +282,8 @@
   <symbol id="i-todo" viewBox="0 0 24 24">
     <rect x="3" y="5" width="18" height="14" rx="2"/>
     <circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-4 3 2 4-4 5 4"/></symbol>
+  <symbol id="i-fixes" viewBox="0 0 24 24">
+    <path d="M12 3l10 18H2zM12 10v5M12 18v.01"/></symbol>
   <symbol id="i-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/>
     <path d="M8 12l3 3 5-6"/></symbol>
   <symbol id="i-accounts" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/>
@@ -368,6 +373,8 @@
     returns: ["반납 관리", "review", "운영", "최근 30일 반납 전부, 새것부터"],
     all: ["모든 사진", "review", "운영", "앱에서 보낸 사진 전부, 새것부터"],
     todo: ["확인할 것", "review", "운영", "AI가 헷갈렸거나 이용자가 다르다고 한 사진"],
+    fixes: ["조치할 것", "review", "운영",
+      "사람이 문제로 판정한 반납, 기한이 이른 것부터"],
     done: ["끝난 것", "review", "운영", "사람이 판정을 마친 사진"],
     accounts: ["계정", "accounts", "시스템", "누가 들어와 무엇을 할 수 있는지"],
     tests: ["AI 시험", "tests", "시스템", "정답을 아는 사진으로 AI를 재 보기"] };
@@ -380,7 +387,17 @@
     unsure: ["AI가 확신 못 함", "warn"] };
   const KINDS = { ok: "문제없음", issue: "문제 있음", missing: "기기 없음",
     unsure: "잘 안 보임", none: "답 없음", unknown: "열어서 확인" };
+  // 반납한 때부터 센 조치 기한(시간). 여기 없는 판정은 조치하지 않는다.
+  const FIX_HOURS = { tactile: 1, crosswalk: 1, road: 1, fallen: 3,
+    unclear: 3 };
+  // [상태 이름, 색, 누를 단추]
+  const ACTIONS = { open: ["조치 전", "warn", "다시 열기"],
+    assigned: ["맡김", "", "맡기기"], moved: ["옮김", "good", "옮겼음"],
+    gone: ["현장에 없음", "", "현장에 없었음"] };
+  const NEXT = { open: ["assigned", "moved", "gone"],
+    assigned: ["moved", "gone", "open"], moved: ["open"], gone: ["open"] };
   const RIGHTS = { review: "사진 보고 판정하기", fix: "끝난 판정 고치기",
+    settle: "조치 끝내기",
     accounts: "계정 관리", tests: "AI 시험" };
   // Gemini 한도는 1분 15번이다. 시험하는 동안에도 실제 반납이 쓸 몫을 남긴다.
   const TEST_EVERY = 6000;
@@ -507,8 +524,8 @@
     $("about").textContent = TABS[key][3];
     showCount();
     $("shots").replaceChildren();
-    const load = { returns: loadReturns, accounts: loadAccounts,
-      tests: loadTests }[key] ?? loadShots;
+    const load = { returns: loadReturns, fixes: loadFixes,
+      accounts: loadAccounts, tests: loadTests }[key] ?? loadShots;
     await attempt(tabButtons(), load);
   }
 
@@ -577,9 +594,18 @@
     return box;
   }
 
+  const isSettled = ({ action }) => action === "moved" || action === "gone";
+  // 다시 찍었으면 앞 사진은 옮기기 전 모습이라 마지막 사진만 본다.
+  const isFix = (shot) => shot.last && shot.verdict in FIX_HOURS;
+  const needsFix = (shot) => isFix(shot) && !isSettled(shot);
+
+  const verdictColor = (verdict) => verdict === "ok" ? "good"
+    : verdict === "unclear" ? "warn" : verdict in FIX_HOURS ? "bad" : "";
+
   function review(shot, verdict, row) {
     return attempt(row.children, async () => {
       await ask("ops", { id: shot.id, verdict });
+      count.fixes += needsFix({ ...shot, verdict }) - needsFix(shot);
       if (tab === "todo") {
         // 다시 불러오면 읽기 한도를 40번쯤 쓴다. 다 본 뒤에만 불러온다.
         row.closest("article").remove();
@@ -594,8 +620,8 @@
       if (!shot.verdict) {
         count.done += 1;
         if (shot.why.length) count.todo -= 1;
-        showCount();
       }
+      showCount();
       Object.assign(shot, { verdict });
       row.closest("article").replaceWith(card(shot));
     });
@@ -616,9 +642,9 @@
   }
 
   async function loadShots(before) {
-    const { items, more, all, todo, done, ...rest } = await ask(
+    const { items, more, all, todo, done, fixes, ...rest } = await ask(
       `ops?list=${tab}&device=${device}` + (before ? `&before=${before}` : ""));
-    count = { ...count, all, todo, done };
+    count = { ...count, all, todo, done, fixes };
     devices = rest.devices;
     showCount();
     const empty = { all: "아직 앱에서 보낸 사진이 없습니다.",
@@ -730,28 +756,33 @@
         ?? "unknown" };
   }
 
-  function returnRow(one, redraw) {
+  function openRow(one, cells, redraw, extra) {
     const row = make("tr", "", "open");
     const at = new Date(shotTime(one.last.id));
     const button = make("button", dayName.format(at));
     button.append(make("span", clock.format(at), "soft"));
-    const result = one.result ?? ["결과 없음", ""];
-    const human = one.verdict ? [VERDICTS[one.verdict], "good"]
-      : one.human === "waiting" ? ["확인할 것", "warn"] : null;
-    const cells = [button, DEVICES[one.device], KINDS[one.last.kind],
-      make("span", result[0], `tag ${result[1]}`), `${one.photos.length}장`,
-      human ? make("span", human[0], `tag ${human[1]}`)
-        : make("span", "—", "soft")];
-    row.append(...cells.map((content) => {
+    row.append(...[button, ...cells].map((content) => {
       const cell = make("td");
       cell.append(content);
       return cell;
     }));
-    row.onclick = () => attempt([button], () => showReturn(one, redraw));
+    row.onclick = () => attempt([button],
+      () => showReturn(one, redraw, extra));
     return row;
   }
 
-  async function showReturn(one, redraw) {
+  const tag = ([text, color]) => make("span", text, `tag ${color}`);
+
+  function returnRow(one, redraw) {
+    const human = one.verdict
+      ? [VERDICTS[one.verdict], verdictColor(one.verdict)]
+      : one.human === "waiting" ? ["확인할 것", "warn"] : null;
+    return openRow(one, [DEVICES[one.device], KINDS[one.last.kind],
+      tag(one.result ?? ["결과 없음", ""]), `${one.photos.length}장`,
+      human ? tag(human) : make("span", "—", "soft")], redraw);
+  }
+
+  async function showReturn(one, redraw, extra) {
     // 자세한 답은 사진마다 따로 읽어야 해서 연 건만 읽는다.
     await Promise.all(one.photos.map(async (shot) => {
       if (shot.file && !("check" in shot)) {
@@ -761,20 +792,123 @@
     }));
     openDrawer({ title: "반납 한 건",
       detail: `${when(shotTime(one.last.id))} · 사진 ${one.photos.length}장`,
-      face: DEVICES[one.device][0], body: one.photos.map(card) });
+      face: DEVICES[one.device][0], 
+      body: [...extra ? [extra(one)] : [], ...one.photos.map(card)] });
     $("drawer").onclose = () => {
       $("drawer").onclose = null;
       redraw();
     };
   }
 
-  async function loadReturns() {
-    const { returns } = await ask("ops?list=returns");
+  const dueAt = ({ id, verdict }) => Date.parse(shotTime(id))
+    + FIX_HOURS[verdict] * 3600000;
+
+  function dueText(shot) {
+    const left = dueAt(shot) - Date.now();
+    const minutes = Math.floor(Math.abs(left) / 60000);
+    const size = minutes < 60 ? `${minutes}분`
+      : minutes < 1440 ? `${Math.floor(minutes / 60)}시간`
+      : `${Math.floor(minutes / 1440)}일`;
+    return left < 0 ? [`${size} 지남`, "bad"] : [`${size} 남음`, "warn"];
+  }
+
+  function fixRow(one, redraw) {
+    const { last } = one;
+    return openRow(one, [
+      tag([VERDICTS[last.verdict], verdictColor(last.verdict)]),
+      DEVICES[one.device], tag(ACTIONS[last.action]),
+      `${one.photos.length}장`,
+      isSettled(last) ? make("span", "—", "soft") : tag(dueText(last))],
+    redraw, fixPanel);
+  }
+
+  function fixPanel({ last }) {
+    const box = make("section", "", "panel");
+    const now = make("div", "", "row");
+    now.append(tag(ACTIONS[last.action]));
+    if (!isSettled(last)) now.append(tag(dueText(last)));
+    const row = make("div", "", "row tools");
+    for (const action of NEXT[last.action]) {
+      if (action !== "assigned" && !me.can.includes("settle")) continue;
+      const button = make("button", ACTIONS[action][2],
+        row.children.length || action === "open" ? "" : "primary");
+      button.type = "button";
+      button.onclick = () => attempt(row.children, async () => {
+        await ask("ops", { id: last.id, action });
+        count.fixes -= needsFix(last);
+        last.action = action;
+        count.fixes += needsFix(last);
+        showCount();
+        $("drawer").close();
+      });
+      row.append(button);
+    }
+    const note = !row.children.length ? "끝내기와 다시 열기는 운영 책임자가 합니다."
+      : last.action === "open"
+        ? "여기에 표시만 남습니다. 현장 담당에게는 직접 알려 주세요." : "";
+    box.append(make("h3", "현장 조치"), now, row);
+    if (note) box.append(make("p", note, "soft"));
+    return box;
+  }
+
+  function countReturns(returns) {
     const photos = returns.flat();
     count = { ...count, returns: returns.length, all: photos.length,
       todo: photos.filter((shot) => shot.why.length && !shot.verdict).length,
+      fixes: photos.filter(needsFix).length,
       done: photos.filter((shot) => shot.verdict).length };
     showCount();
+  }
+
+  async function loadFixes() {
+    const { returns } = await ask("ops?list=returns");
+    countReturns(returns);
+    const filters = make("div", "", "filters");
+    const list = make("div", "", "wide");
+    const groups = { open: "조치 전", assigned: "맡김", settled: "끝" };
+    let group = "open";
+    let page = 0;
+    const groupOf = ({ last }) => isSettled(last) ? "settled" : last.action;
+    const show = () => {
+      const fixes = returns.map(sumUp).filter(({ last }) => isFix(last));
+      filters.replaceChildren(...Object.entries(groups).map(([key, text]) =>
+        tabButton(text, fixes.filter((one) => groupOf(one) === key).length,
+          key === group, () => { group = key; page = 0; show(); })));
+      const found = fixes.filter((one) => groupOf(one) === group);
+      // 끝난 것은 받은 차례(새것부터) 그대로 둔다.
+      if (group !== "settled") {
+        found.sort((a, b) => dueAt(a.last) - dueAt(b.last));
+      }
+      page = Math.min(page, Math.max(0,
+        Math.ceil(found.length / PAGE_SIZE) - 1));
+      const start = page * PAGE_SIZE;
+      const rows = table(["찍은 시각", "문제", "기기", "상태", "사진",
+        "기한"]);
+      rows.className = "returns";
+      rows.append(...found.slice(start, start + PAGE_SIZE)
+        .map((one) => fixRow(one, show)));
+      const empty = make("p", { open: "조치할 반납이 없습니다",
+        assigned: "맡긴 반납이 없습니다",
+        settled: "끝난 조치가 없습니다" }[group], "empty");
+      empty.append(make("small",
+        "사진을 점자블록, 쓰러짐 같은 문제로 판정하면 조치 전에 나옵니다."));
+      list.replaceChildren(found.length ? rows : empty);
+      pages.update(page, found.length);
+    };
+    const pages = pager((to) => {
+      page = to;
+      show();
+      scrollTo(0, 0);
+    });
+    show();
+    const board = make("section", "", "board");
+    board.append(filters, list, pages.bar);
+    $("shots").replaceChildren(board);
+  }
+
+  async function loadReturns() {
+    const { returns } = await ask("ops?list=returns");
+    countReturns(returns);
     const filters = make("div", "", "filters");
     const list = make("div", "", "wide");
     const period = picker("기간", { 1: "오늘", 7: "최근 7일" });
