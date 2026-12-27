@@ -16,6 +16,8 @@ AI 반납 도우미를 고치는 사람과 AI 에이전트가 먼저 읽는 글�
 | 검토할 수 있는 PR | PR 하나에 목적 하나. 실질 변경 100~200줄 권장, 상태 전이와 요금은 더 작게 | [01](docs/principles/01-reviewable-pr.md) |
 | 꾸준히 가꾸기 | 지금 일과 이어진 것만 작게 고친다. 무관한 문제는 PR 글에 후보로 적는다 | [02](docs/principles/02-software-gardening.md) |
 | 스스로 진행하기 | 되돌릴 수 있고 위험이 낮으면 묻지 않고 실행하고 검증한다 | [06](docs/principles/06-autonomous-policy.md) |
+| 외부 라이브러리 | 있는 것으로 먼저 풀어 본다. 더하면 까닭과 확인 결과를 [기록](docs/dependencies.md)한다 | [09](docs/principles/09-dependencies.md) |
+| 네이티브 코드 | Flutter와 기존 플러그인으로 안 될 때만 쓴다 | [10](docs/principles/10-native-code.md) |
 
 **머지, 배포, 저장소 공개는 사람이 정한다.** 에이전트는 PR을 올리는 데까지 한다.
 
