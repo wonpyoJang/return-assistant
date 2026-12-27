@@ -1,6 +1,7 @@
 """확신 점수 대신 눈에 보이는 사실을 하나씩 묻는다."""
 
 import time
+from typing import Literal
 
 from google import genai
 from google.genai._interactions_errors import APIError, APIStatusError
@@ -16,6 +17,8 @@ PROMPT = """\
 
 - vehicle: 사진에 자전거나 킥보드가 있다. 일부만 보이거나 어둡거나
   헷갈리면 true다. 확실히 없을 때만 false이고, 그때는 visible도 false다.
+- device: 그 기기가 자전거면 bicycle, 서서 타는 킥보드면 kickboard다.
+  안장이 있어도 페달이 없는 오토바이나 스쿠터, 알 수 없는 것은 other다.
 - where: 그 기기의 바퀴와 받침대가 닿은 바닥을 한 문장으로 적는다.
 - visible: 기기와 바닥이 판정할 만큼 잘 보인다.
 - on_tactile: 바퀴, 받침대, 몸체 중 하나가 점자블록에 실제로 닿거나
@@ -30,6 +33,8 @@ PROMPT = """\
 
 class Check(BaseModel):
     vehicle: bool
+    # 종류를 빠뜨려도 반납에 쓰는 나머지 답은 살린다.
+    device: Literal["bicycle", "kickboard", "other"] = "other"
     where: str
     visible: bool
     on_tactile: bool

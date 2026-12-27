@@ -3,6 +3,7 @@
 import json
 import secrets
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,6 +23,7 @@ def _item(entry) -> dict:
     return {
         "id": shot_id,
         "why": why,
+        "device": shots.device(shot),
         "check": answer.get("check"),
         "seconds": answer.get("seconds"),
         "takenAt": answer.get("taken_at"),
@@ -31,7 +33,7 @@ def _item(entry) -> dict:
     }
 
 
-def list_items(name: str, before: str) -> dict:
+def list_items(name: str, before: str, device: str = "") -> dict:
     """todo는 오래된 것부터, all과 done은 새것부터. before보다 앞선 것만."""
     everything, todo, reviewed = [], [], []
     for shot_id, shot in sorted(shots.load_all().items()):
@@ -42,6 +44,9 @@ def list_items(name: str, before: str) -> dict:
         elif why:
             todo.append((shot_id, shot, why))
     chosen = {"all": everything[::-1], "done": reviewed[::-1], "todo": todo}[name]
+    devices = Counter(shots.device(shot) for _, shot, _ in chosen)
+    if device:
+        chosen = [e for e in chosen if shots.device(e[1]) == device]
     if before:
         chosen = [entry for entry in chosen if entry[0] < before]
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -52,6 +57,7 @@ def list_items(name: str, before: str) -> dict:
         "all": len(everything),
         "todo": len(todo),
         "done": len(reviewed),
+        "devices": devices,
     }
 
 
@@ -74,7 +80,8 @@ class handler(staff.StaffHandler):
         name = query.get("list", [""])[0]
         if name in ("all", "todo", "done"):
             before = query.get("before", [""])[0]
-            return self.reply(200, list_items(name, before))
+            device = query.get("device", [""])[0]
+            return self.reply(200, list_items(name, before, device))
         self.reply(404, {"error": "없는 주소"})
 
     def _me(self) -> None:

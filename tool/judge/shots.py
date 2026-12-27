@@ -2,7 +2,7 @@
 
 한 번 찍을 때마다 shots/<달>/<번호>/ 아래에 파일을 하나씩 더한다.
 무료 저장소는 목록 보기와 저장을 한 달에 2,000번까지만 받는다. 목록 한 번으로
-상태를 알 수 있게 answer.unsure.json처럼 이름에 결과를 적는다.
+상태를 알 수 있게 answer.unsure.bicycle.json처럼 이름에 결과를 적는다.
 """
 
 import json
@@ -18,7 +18,8 @@ MONTHLY_LIMIT = 300
 KEEP = timedelta(days=30)
 SAMPLE_EVERY = 10
 SHOT_ID = re.compile(r"\d{8}T\d{6}-[0-9a-f]{8}")
-FILE = re.compile(r"(photo)\.jpg|(\w+)(?:\.(\w+))?\.json")
+FILE = re.compile(r"(photo)\.jpg|(\w+)(?:\.(\w+)(?:\.(\w+))?)?\.json")
+DEVICES = ("bicycle", "kickboard")
 
 RESULTS = {
     "passed": None,
@@ -92,6 +93,19 @@ def save(shot_id: str, name: str, tag: str, value: dict) -> None:
     )
 
 
+def save_answer(shot_id: str, check: dict | None, record: dict) -> None:
+    tag = answer_kind(check)
+    if check and check["vehicle"]:
+        tag += f".{check['device']}"
+    save(shot_id, "answer", tag, record)
+
+
+def device(shot: dict) -> str:
+    """자전거도 킥보드도 아니거나 종류를 묻기 전에 찍은 것은 unknown."""
+    found, _ = shot.get("device", (None, None))
+    return found if found in DEVICES else "unknown"
+
+
 def is_reviewed(shot_id: str) -> bool:
     return any(blob.query_blobs(prefix=f"{folder(shot_id)}/review."))
 
@@ -108,8 +122,11 @@ def load_all() -> dict[str, dict]:
         *_, shot_id, filename = file.pathname.split("/")
         match = FILE.fullmatch(filename)
         if match and is_id(shot_id):
-            photo, name, tag = match.groups()
-            found.setdefault(shot_id, {})[photo or name] = (tag, file.pathname)
+            photo, name, tag, kind = match.groups()
+            shot = found.setdefault(shot_id, {})
+            shot[photo or name] = (tag, file.pathname)
+            if name == "answer":
+                shot["device"] = (kind, file.pathname)
     return {key: shot for key, shot in found.items() if "photo" in shot}
 
 
