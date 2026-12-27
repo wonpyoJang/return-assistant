@@ -696,6 +696,49 @@ class ServerTest(unittest.TestCase):
         self.send(accounts_api, root, action="suspend", username="kim-1")
         self.assertEqual(self.act(root, shot, "assigned"), 400)
 
+    def undo(self, cookie, shot_id, name):
+        return self.send(ops_api, cookie, id=shot_id, undo=name)[0]
+
+    def test_방금_내가_한_일만_되돌린다(self):
+        self.hire("kim-1", "field")
+        mina, jun = self.hire("mina", "reviewer"), self.hire("jun", "reviewer")
+        boss = self.hire("boss", "manager")
+        shot = self.put_shot(5, answer="unsure")
+        self.assertEqual(self.undo(mina, shot, "review"), 403)
+        self.send(ops_api, mina, id=shot, verdict="road")
+        self.act(mina, shot, "assigned")
+        for cookie, name, status in (
+            ("", "action", 401), (jun, "action", 403), (boss, "action", 403),
+            (mina, "../x", 400), (mina, "review", 409),
+            (mina, "action", 200), (mina, "action", 409),
+            (jun, "review", 403), (mina, "review", 200),
+            (mina, "review", 403),
+        ):
+            self.assertEqual(self.undo(cookie, shot, name), status, name)
+        # 되돌리면 볼 것으로 돌아오고, 누가 무엇을 했는지는 남는다.
+        found = ops_api.list_returns()[0][0]
+        self.assertEqual((found["verdict"], found["action"]), (None, "open"))
+        self.assertEqual(len(self.blob.named("/review.road.json")), 1)
+        status, _ = self.send(ops_api, jun, id=shot, verdict="ok")
+        self.assertEqual(status, 200)
+        self.assertEqual(ops_api.list_returns()[0][0]["verdict"], "ok")
+
+    def test_현장_담당이_끝낸_것은_되돌리기로_열리지_않는다(self):
+        kim, boss = self.hire("kim-1", "field"), self.hire("boss", "manager")
+        shot = self.put_shot(5, answer="issue", review="road")
+        self.act(boss, shot, "assigned")
+        self.assertEqual(self.undo(kim, shot, "action"), 403)
+        self.act(kim, shot, "gone")
+        self.assertEqual(self.undo(boss, shot, "action"), 403)
+
+    def test_10분이_지나면_되돌리지_못한다(self):
+        mina = self.hire("mina", "reviewer")
+        shot = self.put_shot(5, answer="unsure")
+        self.send(ops_api, mina, id=shot, verdict="ok")
+        with patch.object(ops_api, "UNDO_FOR", timedelta(0)):
+            self.assertEqual(self.undo(mina, shot, "review"), 403)
+        self.assertEqual(self.undo(mina, shot, "review"), 200)
+
     def test_서버가_쓰는_파일을_모두_올린다(self):
         here = ops_api.PAGE.parent
         sent = re.findall(r"!/(\w+)\.py", (here / ".vercelignore").read_text())
