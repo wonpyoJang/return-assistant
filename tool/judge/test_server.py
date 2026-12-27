@@ -516,6 +516,28 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(items("todo"), [])
         self.assertEqual(items("done")[0]["verdict"], "ok")
 
+    def test_앱이_보낸_사진은_볼_까닭이_없어도_모두_보인다(self):
+        cookie = self.sign_in()
+        passed = self.put_shot(1, answer="ok", result="passed")
+        unfinished = self.put_shot(2, answer="missing")
+        unanswered = self.put_shot(3)
+        _, value = self.send(ops_api, cookie, "?list=all")
+        ids = [item["id"] for item in value["items"]]
+        self.assertEqual(ids, [unanswered, unfinished, passed])
+        self.assertEqual(value["all"], 3)
+        results = [item["result"] for item in value["items"]]
+        self.assertEqual(results, [None, None, "passed"])
+
+    def test_모든_사진은_이어서_더_볼_수_있다(self):
+        cookie = self.sign_in()
+        ids = [self.put_shot(last, answer="ok") for last in range(1, 26)]
+        _, first = self.send(ops_api, cookie, "?list=all")
+        last = first["items"][-1]["id"]
+        _, more = self.send(ops_api, cookie, f"?list=all&before={last}")
+        seen = [item["id"] for item in first["items"] + more["items"]]
+        self.assertEqual(seen, ids[::-1])
+        self.assertFalse(more["more"])
+
     def test_화면의_판정_버튼과_서버가_받는_판정이_같다(self):
         page = ops_api.PAGE.read_text()
         block = page.split("const VERDICTS = {")[1].split("}")[0]
