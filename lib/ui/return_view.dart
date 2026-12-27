@@ -8,13 +8,19 @@ import '../data/demo_world.dart';
 import '../domain/parking_judge.dart';
 import '../return_cubit.dart';
 import '../return_state.dart';
-import 'street_scene.dart';
 
 class ReturnView extends StatelessWidget {
-  const ReturnView({required this.judge, required this.server, super.key});
+  const ReturnView({
+    required this.startedAt,
+    required this.camera,
+    this.onRideAgain,
+    super.key,
+  });
 
-  final DemoJudge judge;
-  final DemoServer server;
+  final DateTime startedAt;
+  final Widget Function(int secondsLeft, ValueChanged<ParkingPhoto> onPhoto)
+  camera;
+  final VoidCallback? onRideAgain;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +28,7 @@ class ReturnView extends StatelessWidget {
     return BlocBuilder<ReturnCubit, ReturnState>(
       builder: (context, state) => switch (state) {
         Riding(:final timedOut) => _Riding(
-          startedAt: server.rideStartedAt,
+          startedAt: startedAt,
           timedOut: timedOut,
           onReturn: cubit.pressReturn,
         ),
@@ -33,13 +39,7 @@ class ReturnView extends StatelessWidget {
           button: '촬영하기',
           onPressed: cubit.closeGuide,
         ),
-        Shooting(:final secondsLeft) => _Camera(
-          scene: judge.scene,
-          secondsLeft: secondsLeft,
-          onShoot: () => cubit.takePhoto(
-            ParkingPhoto('photo-${clock.now().millisecondsSinceEpoch}'),
-          ),
-        ),
+        Shooting(:final secondsLeft) => camera(secondsLeft, cubit.takePhoto),
         Judging() => const _Message(
           busy: true,
           title: '잘 세웠는지 보고 있어요',
@@ -71,6 +71,8 @@ class ReturnView extends StatelessWidget {
               '${receipt.minutes}분 이용 · ${won(receipt.fare)}'
               '${review == null ? '' : '\n\n운영팀 확인 목록에 추가됨\n'
                         '(${review.label})'}',
+          button: onRideAgain == null ? null : '새로 타기',
+          onPressed: onRideAgain,
         ),
       },
     );
@@ -132,59 +134,6 @@ class _RidingState extends State<_Riding> {
                     '다시 반납을 누르면 바로 촬영합니다.' : ''}',
       button: '반납하기',
       onPressed: widget.onReturn,
-    );
-  }
-}
-
-class _Camera extends StatelessWidget {
-  const _Camera({
-    required this.scene,
-    required this.secondsLeft,
-    required this.onShoot,
-  });
-
-  final Scene scene;
-  final int secondsLeft;
-  final VoidCallback onShoot;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        StreetScene(scene),
-        Align(
-          alignment: Alignment.topCenter,
-          child: Container(
-            margin: const EdgeInsets.only(top: 40),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            decoration: BoxDecoration(
-              color: const Color(0xE61B211F),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Text(
-              '$secondsLeft초 남음 · 요금 멈춤',
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 36),
-            child: IconButton.filled(
-              tooltip: '사진 찍기',
-              iconSize: 36,
-              padding: const EdgeInsets.all(18),
-              onPressed: onShoot,
-              icon: const Icon(Icons.photo_camera),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
