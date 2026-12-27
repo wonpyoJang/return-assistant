@@ -14,8 +14,10 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from PIL import Image
+from vercel.blob import BlobNotFoundError
 
 import shots
+import staff
 from check import Check
 from judge import Stopped
 
@@ -23,6 +25,7 @@ judge_api = importlib.import_module("api.judge")
 label_api = importlib.import_module("api.label")
 cleanup_api = importlib.import_module("api.cleanup")
 ops_api = importlib.import_module("api.ops")
+accounts_api = importlib.import_module("api.accounts")
 
 NOW = datetime(2026, 12, 27, 4, 0, tzinfo=timezone.utc)
 GOOD = Check(
@@ -50,11 +53,18 @@ class FakeBlob:
         self.files = {}
         self.broken = None
 
-    def put_blob(self, path, body, *, access, **_):
+    def put_blob(self, path, body, *, access, allow_overwrite=False, **_):
         assert access == "private"
         if self.broken:
             self.broken()
+        if path in self.files and not allow_overwrite:
+            raise RuntimeError("already exists")
         self.files[path] = (body, NOW)
+
+    def head_blob(self, path):
+        if path not in self.files:
+            raise BlobNotFoundError()
+        return SimpleNamespace(pathname=path)
 
     def query_blobs(self, *, prefix):
         if self.broken:
@@ -81,6 +91,9 @@ class ServerTest(unittest.TestCase):
         secrets = {"APP_TOKEN": "app", "CRON_SECRET": "cron", "OPS_PASSWORD": "ops"}
         for patcher in (
             patch.object(shots, "blob", self.blob),
+            patch.object(staff, "blob", self.blob),
+            patch.object(staff, "_seen", None),
+            patch.object(staff, "_fails", {}),
             patch.object(judge_api, "connect"),
             patch.object(judge_api, "_full_month", None),
             patch.object(judge_api, "_counted_at", None),
@@ -245,15 +258,39 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(why(5, answer="unsure"), ["AI가 확신하지 못함"])
         self.assertEqual(why(6), ["AI가 제때 답하지 못함"])
 
-    def sign_in(self):
-        _, headers, _ = self.fetch(ops_api, b'{"password": "ops"}')
-        return headers["Set-Cookie"]
+    def sign_in(self, username="admin", password="ops"):
+        body = json.dumps({"username": username, "password": password})
+        status, headers, _ = self.fetch(ops_api, body.encode())
+        cookie = headers.get("Set-Cookie", "")
+        if status == 200:
+            for word in ("HttpOnly", "Secure", "SameSite=Strict"):
+                self.assertIn(word, cookie)
+        return cookie.split(";")[0] if status == 200 else None
+
+    def send(self, api, cookie, query="", **body):
+        data = json.dumps(body).encode() if body else None
+        status, _, data = self.fetch(api, data, query, Cookie=cookie)
+        return status, json.loads(data)
+
+    def hire(self, username, role):
+        """계정을 만들고 비밀번호까지 바꾼 뒤의 쿠키."""
+        root = self.sign_in()
+        _, made = self.send(
+            accounts_api, root, action="create",
+            username=username, name="이름", role=role,
+        )
+        first = self.sign_in(username, made["password"])
+        body = {"password": made["password"], "newPassword": "long-enough-1"}
+        self.assertEqual(self.send(ops_api, first, **body)[0], 200)
+        return self.sign_in(username, "long-enough-1")
 
     def test_로그인하지_않으면_사진도_목록도_볼_수_없다(self):
         shot_id = self.put_shot(5, answer="unsure")
         review = json.dumps({"id": shot_id, "verdict": "ok"}).encode()
-        old = ops_api.new_session("ops", time.time() - 9 * 3600)
-        fake = ops_api.new_session("other", time.time())
+        root = staff._root()
+        old = staff.new_session("admin", root, time.time() - 9 * 3600)
+        with patch.dict(os.environ, {"OPS_PASSWORD": "other"}):
+            fake = staff.new_session("admin", root, time.time())
         for cookie in ("", "ops=", "ops=1.x", f"ops={old}", f"ops={fake}"):
             for query, body in (
                 ("?list=todo", None),
@@ -265,18 +302,139 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(len(self.blob.files), 2)
 
     def test_비밀번호가_다르거나_없으면_들이지_않는다(self):
-        for body in (b'{"password": "x"}', b'{"password": 1}'):
-            self.assertEqual(self.fetch(ops_api, body)[0], 401)
+        self.assertIsNone(self.sign_in(password="x"))
+        self.assertIsNone(self.sign_in(password=1))
+        self.assertIsNone(self.sign_in(username="nobody"))
         with patch.dict(os.environ):
             del os.environ["OPS_PASSWORD"]
-            status, _, _ = self.fetch(ops_api, b'{"password": ""}')
-            self.assertEqual(status, 401)
+            self.assertIsNone(self.sign_in(password=""))
+
+    def test_예전_모양의_로그인은_다시_로그인하게_한다(self):
+        until = str(int(time.time()) + 3600)
+        old = f"ops={until}.{staff._sign(until)}"
+        self.assertEqual(self.send(ops_api, old, "?me=1")[0], 401)
+
+    def test_다섯_번_틀리면_맞아도_잠시_막는다(self):
+        for _ in range(5):
+            self.sign_in(password="x")
+        self.assertIsNone(self.sign_in())
+        with patch.object(staff, "LOCK_SECONDS", -1):
+            self.assertIsNotNone(self.sign_in())
+
+    def test_역할마다_할_수_있는_일이_표와_같다(self):
+        shot = self.put_shot(5, answer="unsure")
+        table = {
+            "reviewer": (200, 200, 403, 403),
+            "manager": (200, 200, 200, 403),
+            "sysadmin": (200, 200, 200, 200),
+        }
+        self.assertEqual(set(table), set(staff.ROLES))
+        for role, expected in table.items():
+            with self.subTest(role):
+                self.blob.files.pop(f"{shots.folder(shot)}/review.ok.json", 0)
+                self.blob.files.pop(f"{shots.folder(shot)}/review.road.json", 0)
+                cookie = self.hire(f"some-{role}", role)
+                got = (
+                    self.send(ops_api, cookie, "?list=todo")[0],
+                    self.send(ops_api, cookie, id=shot, verdict="ok")[0],
+                    self.send(ops_api, cookie, id=shot, verdict="road")[0],
+                    self.send(accounts_api, cookie)[0],
+                )
+                self.assertEqual(got, expected)
+        reviewer = self.sign_in("some-reviewer", "long-enough-1")
+        for api, body in (
+            (accounts_api, {"action": "create", "username": "abc",
+                            "name": "a", "role": "sysadmin"}),
+            (accounts_api, {"action": "role", "username": "some-reviewer",
+                            "role": "sysadmin"}),
+        ):
+            self.assertEqual(self.send(api, reviewer, **body)[0], 403)
+
+    def test_누가_판정했는지_남긴다(self):
+        shot = self.put_shot(5, answer="unsure")
+        cookie = self.hire("mina", "reviewer")
+        self.send(ops_api, cookie, id=shot, verdict="ok")
+        saved = json.loads(self.blob.named("/review.ok.json")[0])
+        self.assertEqual(saved["by"], "mina")
+
+    def test_임시_비밀번호로는_비밀번호만_바꿀_수_있다(self):
+        root = self.sign_in()
+        _, made = self.send(
+            accounts_api, root, action="create",
+            username="mina", name="미나", role="sysadmin",
+        )
+        cookie = self.sign_in("mina", made["password"])
+        self.assertTrue(self.send(ops_api, cookie, "?me=1")[1]["mustChange"])
+        self.assertEqual(self.send(accounts_api, cookie)[0], 403)
+        for new in ("short", made["password"], None):
+            body = {"password": made["password"], "newPassword": new}
+            self.assertEqual(self.send(ops_api, cookie, **body)[0], 400)
+
+    def test_정지와_로그아웃과_다시_만들기는_쓰던_로그인을_끊는다(self):
+        root = self.sign_in()
+        for action in ("suspend", "logout", "reset"):
+            with self.subTest(action):
+                name = f"one-{action}"
+                cookie = self.hire(name, "manager")
+                self.assertEqual(self.send(ops_api, cookie, "?me=1")[0], 200)
+                body = {"username": name, "action": action}
+                self.assertEqual(
+                    self.send(accounts_api, root, **body)[0], 200
+                )
+                self.assertEqual(self.send(ops_api, cookie, "?me=1")[0], 401)
+        self.assertIsNone(self.sign_in("one-suspend", "long-enough-1"))
+        self.assertIsNotNone(self.sign_in("one-logout", "long-enough-1"))
+        self.assertIsNone(self.sign_in("one-reset", "long-enough-1"))
+        body = {"username": "one-suspend", "action": "resume"}
+        self.send(accounts_api, root, **body)
+        self.assertIsNotNone(self.sign_in("one-suspend", "long-enough-1"))
+
+    def test_기본_관리자와_자기_계정은_바꿀_수_없다(self):
+        cookie = self.hire("boss", "sysadmin")
+        for target in ("admin", "boss", "nobody", None):
+            for action in ("suspend", "reset", "role"):
+                body = {"username": target, "action": action,
+                        "role": "reviewer"}
+                self.assertEqual(
+                    self.send(accounts_api, cookie, **body)[0], 400
+                )
+        for username in ("admin", "boss", "A", "../x", "a.b"):
+            body = {"action": "create", "username": username,
+                    "name": "a", "role": "reviewer"}
+            self.assertEqual(self.send(accounts_api, cookie, **body)[0], 400)
+
+    def test_비밀번호는_저장소에도_목록에도_그대로_두지_않는다(self):
+        self.hire("mina", "reviewer")
+        stored = b"".join(data for data, _ in self.blob.files.values())
+        self.assertNotIn(b"long-enough-1", stored)
+        _, value = self.send(accounts_api, self.sign_in())
+        self.assertNotIn("hash", json.dumps(value))
+        self.assertNotIn("salt", json.dumps(value))
+
+    def test_동시에_바꾸면_늦은_쪽을_거절한다(self):
+        self.hire("mina", "reviewer")
+        number, _ = staff.load()
+        put = self.blob.put_blob
+
+        def beaten(path, body, **options):
+            put(path, b'{"accounts": {}, "log": []}', **options)
+            put(path, body, **options)
+
+        with patch.object(self.blob, "put_blob", beaten):
+            with self.assertRaises(staff.Refused):
+                staff.manage("admin", "mina", "suspend")
+        self.assertIn(staff._path(number + 1), self.blob.files)
+
+    def test_다른_인스턴스에서_바꾼_것을_따라잡는다(self):
+        cookie = self.hire("mina", "reviewer")
+        before = staff.load()
+        staff.manage("admin", "mina", "suspend")
+        with patch.object(staff, "_seen", before):
+            with patch.object(staff, "FRESH_SECONDS", 0):
+                self.assertEqual(self.send(ops_api, cookie, "?me=1")[0], 401)
 
     def test_판정하면_끝난_것으로_옮긴다(self):
         cookie = self.sign_in()
-        for word in ("HttpOnly", "Secure", "SameSite=Strict"):
-            self.assertIn(word, cookie)
-        cookie = cookie.split(";")[0]
         shot_id = self.put_shot(5, answer="unsure")
 
         def items(tab):

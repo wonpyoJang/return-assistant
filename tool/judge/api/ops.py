@@ -1,41 +1,18 @@
-"""운영팀이 확인할 사진을 보고 판정하는 화면."""
+"""운영팀이 확인할 사진을 보고 판정하는 화면과 로그인."""
 
-import hashlib
-import hmac
 import json
-import os
 import secrets
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from http.cookies import CookieError, SimpleCookie
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import shots
-from web import JsonHandler
+import staff
 
 PAGE = Path(__file__).resolve().parent.parent / "ops.html"
-SESSION_SECONDS = 8 * 60 * 60
 PAGE_SIZE = 20
-
-
-def _sign(password: str, until: str) -> str:
-    return hmac.new(password.encode(), until.encode(), hashlib.sha256).hexdigest()
-
-
-def new_session(password: str, now: float) -> str:
-    until = str(int(now) + SESSION_SECONDS)
-    return f"{until}.{_sign(password, until)}"
-
-
-def session_ok(password: str, session: str, now: float) -> bool:
-    until, _, sign = session.partition(".")
-    return (
-        until.isdecimal()
-        and hmac.compare_digest(sign.encode(), _sign(password, until).encode())
-        and now < int(until)
-    )
 
 
 def _item(entry) -> dict:
@@ -67,70 +44,86 @@ def list_items(done: bool) -> dict:
     return {"items": items, "todo": len(todo), "done": len(reviewed)}
 
 
-class handler(JsonHandler):
-    def _signed_in(self) -> bool:
-        password = os.environ.get("OPS_PASSWORD")
-        try:
-            cookie = SimpleCookie(self.headers.get("Cookie", "")).get("ops")
-        except CookieError:
-            cookie = None
-        if password and cookie:
-            return session_ok(password, cookie.value, time.time())
-        return False
-
+class handler(staff.StaffHandler):
     def do_GET(self):
         query = parse_qs(urlsplit(self.path).query)
         if not query:
             return self._page()
-        if not self._signed_in():
-            return self.reply(401, {"error": "로그인이 필요합니다"})
+        self.safely(lambda: self._get(query))
+
+    def _get(self, query: dict) -> None:
+        if "me" in query:
+            return self._me()
+        if not self.need("review"):
+            return
         photo = query.get("photo", [""])[0]
-        try:
-            if shots.is_id(photo):
-                jpeg = shots.read(f"{shots.folder(photo)}/photo.jpg")
-                return self.send(
-                    200, jpeg, "image/jpeg", "private, max-age=3600"
-                )
-            if query.get("list") in (["todo"], ["done"]):
-                return self.reply(200, list_items(query["list"] == ["done"]))
-        except Exception as problem:
-            print(f"운영 화면 실패: {type(problem).__name__}", flush=True)
-            return self.reply(502, {"error": "저장소를 읽지 못했습니다"})
+        if shots.is_id(photo):
+            jpeg = shots.read(f"{shots.folder(photo)}/photo.jpg")
+            return self.send(200, jpeg, "image/jpeg", "private, max-age=3600")
+        if query.get("list") in (["todo"], ["done"]):
+            return self.reply(200, list_items(query["list"] == ["done"]))
         self.reply(404, {"error": "없는 주소"})
+
+    def _me(self) -> None:
+        if not self.known():
+            return
+        label, can = staff.ROLES[self.account["role"]]
+        me = {
+            "username": self.username,
+            "name": self.account["name"],
+            "role": label,
+            "can": can,
+            "mustChange": self.account["temporary"],
+        }
+        self.reply(200, me)
 
     def do_POST(self):
         body = self.json_body()
-        if body is None:
+        if body is not None:
+            self.safely(lambda: self._post(body))
+
+    def _post(self, body: dict) -> None:
+        if "username" in body:
+            return self._sign_in(body["username"], body.get("password"))
+        if "logout" in body:
+            return self.reply_session("", 0)
+        if "newPassword" in body:
+            return self._change_password(body)
+        self._review(body.get("id"), body.get("verdict"))
+
+    def _sign_in(self, username, password) -> None:
+        # Vercel이 이 값을 직접 채우므로 보낸 쪽이 속일 수 없다.
+        ip = self.headers.get("X-Forwarded-For", "")
+        try:
+            account = staff.sign_in(username, password, ip)
+        except staff.Refused as reason:
+            return self.reply(401, {"error": str(reason)})
+        self._start_session(username, account)
+
+    def _start_session(self, username: str, account: dict) -> None:
+        session = staff.new_session(username, account, time.time())
+        self.reply_session(session, staff.SESSION_SECONDS)
+
+    def _change_password(self, body: dict) -> None:
+        if not self.known():
             return
-        if "password" in body:
-            return self._sign_in(body["password"])
-        if not self._signed_in():
-            return self.reply(401, {"error": "로그인이 필요합니다"})
-        shot_id, verdict = body.get("id"), body.get("verdict")
+        staff.change_password(
+            self.username, body.get("password"), body["newPassword"]
+        )
+        account = staff.load()[1]["accounts"][self.username]
+        self._start_session(self.username, account)
+
+    def _review(self, shot_id, verdict) -> None:
+        if not self.need("review"):
+            return
         if not shots.is_id(shot_id) or verdict not in shots.VERDICTS:
             return self.reply(400, {"error": "판정을 읽지 못했습니다"})
+        if not self.can("fix") and shots.is_reviewed(shot_id):
+            return self.reply(403, {"error": "끝난 판정은 고칠 수 없습니다"})
         now = datetime.now(timezone.utc).isoformat()
-        try:
-            shots.save(shot_id, "review", verdict, {"at": now})
-        except Exception as problem:
-            print(f"판정 저장 실패: {type(problem).__name__}", flush=True)
-            return self.reply(502, {"error": "판정을 저장하지 못했습니다"})
+        note = {"at": now, "by": self.username}
+        shots.save(shot_id, "review", verdict, note)
         self.reply(200, {"ok": True})
-
-    def _sign_in(self, sent) -> None:
-        password = os.environ.get("OPS_PASSWORD")
-        if (
-            not password
-            or not isinstance(sent, str)
-            or not hmac.compare_digest(sent.encode(), password.encode())
-        ):
-            return self.reply(401, {"error": "비밀번호가 다릅니다"})
-        session = new_session(password, time.time())
-        cookie = (
-            f"ops={session}; Max-Age={SESSION_SECONDS}; Path=/;"
-            " HttpOnly; Secure; SameSite=Strict"
-        )
-        self.reply(200, {"ok": True}, Set_Cookie=cookie)
 
     def _page(self) -> None:
         nonce = secrets.token_urlsafe(16)

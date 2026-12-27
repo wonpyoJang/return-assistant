@@ -92,6 +92,10 @@ def save(shot_id: str, name: str, tag: str, value: dict) -> None:
     )
 
 
+def is_reviewed(shot_id: str) -> bool:
+    return any(blob.query_blobs(prefix=f"{folder(shot_id)}/review."))
+
+
 def read(path: str) -> bytes:
     return blob.get_blob(path, access="private").body
 
