@@ -1,0 +1,220 @@
+import 'dart:convert';
+
+import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/data/demo_world.dart';
+import 'package:return_assistant/domain/parking_judge.dart';
+import 'package:return_assistant/domain/return_draft.dart';
+import 'package:return_assistant/domain/return_policy.dart';
+import 'package:return_assistant/return_cubit.dart';
+import 'package:return_assistant/return_state.dart';
+
+class MemoryStore implements DraftStore {
+  String? text;
+
+  @override
+  Future<ReturnDraft?> load() async => text == null
+      ? null
+      : ReturnDraft.fromJson(jsonDecode(text!) as Map<String, dynamic>);
+
+  @override
+  Future<void> save(ReturnDraft draft) async => text = jsonEncode(draft);
+
+  @override
+  Future<void> clear() async => text = null;
+}
+
+class BrokenJudge extends DemoJudge {
+  @override
+  Future<Verdict> judge(ParkingPhoto photo) => throw StateError('모델 고장');
+}
+
+class World {
+  World(this.time, {this.stage = RolloutStage.advise, DemoJudge? judge})
+    : judge = judge ?? DemoJudge() {
+    server = DemoServer(
+      rideStartedAt: clock.now().subtract(const Duration(minutes: 13)),
+    );
+    openApp();
+  }
+
+  final FakeAsync time;
+  final RolloutStage stage;
+  final store = MemoryStore();
+  final DemoJudge judge;
+  late final DemoServer server;
+  late ReturnCubit cubit;
+  int _ids = 0;
+
+  void openApp() {
+    cubit = ReturnCubit(
+      judge: judge,
+      server: server,
+      store: store,
+      policy: () => ReturnPolicy(stage: stage),
+      newId: () => 'return-${_ids++}',
+    );
+    cubit.resume();
+    time.flushMicrotasks();
+  }
+
+  void restartApp() {
+    cubit.close();
+    openApp();
+  }
+
+  void toCamera() {
+    cubit.pressReturn();
+    time.flushMicrotasks();
+    cubit.closeGuide();
+  }
+
+  void shoot() {
+    cubit.takePhoto(const ParkingPhoto('photo'));
+    time.flushMicrotasks();
+  }
+
+  void wait(int seconds) => time.elapse(Duration(seconds: seconds));
+}
+
+void scenario(
+  String name,
+  void Function(World w) body, {
+  RolloutStage stage = RolloutStage.advise,
+}) {
+  test(name, () => fakeAsync((time) => body(World(time, stage: stage))));
+}
+
+void main() {
+  scenario('잘 세우면 한 번에 끝나고 13분 요금을 낸다', (w) {
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    final done = w.cubit.state as Returned;
+    expect(done.receipt.minutes, 13);
+    expect(done.receipt.fare, 4450);
+    expect(done.review, isNull);
+    expect(w.store.text, isNull);
+  });
+
+  scenario('안내를 읽는 동안에는 촬영 시간이 줄지 않는다', (w) {
+    w.cubit.pressReturn();
+    w.wait(60);
+    expect(w.cubit.state, const ReadingGuide());
+    w.cubit.closeGuide();
+    expect(w.cubit.state, const Shooting(20));
+  });
+
+  scenario('시간이 지나면 주행으로 돌아가고 안내는 다시 안 뜬다', (w) {
+    w.toCamera();
+    w.wait(20);
+    expect(w.cubit.state, const Riding(timedOut: true));
+    w.cubit.pressReturn();
+    w.time.flushMicrotasks();
+    expect(w.cubit.state, const Shooting(20));
+  });
+
+  scenario('AI가 늦으면 4초 뒤 통과한다', (w) {
+    w.judge.slow = true;
+    w.toCamera();
+    w.shoot();
+    w.wait(5);
+    expect((w.cubit.state as Returned).review, ReviewReason.noAnswer);
+  });
+
+  test('AI가 고장 나도 반납은 끝난다', () {
+    fakeAsync((time) {
+      final w = World(time, judge: BrokenJudge());
+      w.toCamera();
+      w.shoot();
+      w.wait(1);
+      expect((w.cubit.state as Returned).review, ReviewReason.noAnswer);
+    });
+  });
+
+  scenario('옮기고 다시 찍으면 통과한다', (w) {
+    w.judge.scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(1);
+    expect(w.cubit.state, isA<NeedsMove>());
+    w.judge.scene = Scene.good;
+    w.cubit.retake();
+    w.shoot();
+    w.wait(2);
+    expect((w.cubit.state as Returned).review, isNull);
+  });
+
+  scenario('AI가 계속 틀려도 두 번째에는 반납된다', (w) {
+    w.judge.scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(1);
+    w.cubit.skipMove();
+    expect(w.cubit.state, isA<NeedsMove>(), reason: '건너뛸 수 없는 단계');
+    w.cubit.retake();
+    w.shoot();
+    w.wait(2);
+    expect((w.cubit.state as Returned).review, ReviewReason.stillBlocked);
+  }, stage: RolloutStage.enforce);
+
+  scenario('통신이 돌아오면 저절로 끝나고 요금은 늘지 않는다', (w) {
+    w.server.network = Network.offline;
+    w.toCamera();
+    w.shoot();
+    w.wait(300);
+    expect((w.cubit.state as Sending).failures, greaterThan(3));
+    w.server.network = Network.normal;
+    w.wait(40);
+    expect((w.cubit.state as Returned).receipt.fare, 4450);
+  });
+
+  scenario('서버의 답만 사라져도 결제는 한 번이다', (w) {
+    w.server.network = Network.replyLost;
+    w.toCamera();
+    w.shoot();
+    w.wait(10);
+    expect(w.cubit.state, isA<Returned>());
+    expect(w.server.requests, 2);
+    expect(w.server.charges, 1);
+  });
+
+  scenario('보내다가 앱이 꺼져도 다시 켜면 이어서 끝난다', (w) {
+    w.server.network = Network.replyLost;
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    w.restartApp();
+    w.wait(2);
+    expect((w.cubit.state as Returned).receipt.fare, 4450);
+    expect(w.server.charges, 1);
+  });
+
+  scenario('찍기 전에 앱이 꺼지면 촬영부터 이어 간다', (w) {
+    w.toCamera();
+    w.wait(5);
+    w.restartApp();
+    expect(w.cubit.state, const Shooting(20));
+  });
+
+  scenario('요금을 멈춰 둔 시간이 지나면 주행으로 돌아간다', (w) {
+    w.toCamera();
+    w.cubit.close();
+    w.wait(181);
+    w.openApp();
+    expect(w.cubit.state, const Riding(timedOut: true));
+    expect(w.store.text, isNull);
+  });
+
+  scenario('반납과 촬영을 연달아 눌러도 한 번만 처리한다', (w) {
+    w.cubit.pressReturn();
+    w.cubit.pressReturn();
+    w.time.flushMicrotasks();
+    w.cubit.closeGuide();
+    w.shoot();
+    w.shoot();
+    w.wait(3);
+    expect(w.server.requests, 1);
+  });
+}

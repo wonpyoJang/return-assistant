@@ -1,0 +1,158 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../data/demo_world.dart';
+import '../data/device_draft_store.dart';
+import '../domain/return_policy.dart';
+import '../return_cubit.dart';
+import 'control_panel.dart';
+import 'return_view.dart';
+
+class DemoPage extends StatefulWidget {
+  const DemoPage({super.key});
+
+  @override
+  State<DemoPage> createState() => _DemoPageState();
+}
+
+class _DemoPageState extends State<DemoPage> {
+  final _judge = DemoJudge();
+  final _store = DeviceDraftStore();
+  final _server = DemoServer(rideStartedAt: _rideStart());
+  RolloutStage _stage = RolloutStage.advise;
+  bool _appOpen = true;
+  late ReturnCubit _cubit = _openCubit();
+
+  static DateTime _rideStart() =>
+      clock.now().subtract(const Duration(minutes: 12, seconds: 30));
+
+  ReturnCubit _openCubit() {
+    final cubit = ReturnCubit(
+      judge: _judge,
+      server: _server,
+      store: _store,
+      policy: () => ReturnPolicy(stage: _stage),
+    );
+    unawaited(cubit.resume());
+    return cubit;
+  }
+
+  void _toggleApp() {
+    setState(() {
+      if (_appOpen) {
+        unawaited(_cubit.close());
+      } else {
+        _cubit = _openCubit();
+      }
+      _appOpen = !_appOpen;
+    });
+  }
+
+  Future<void> _newRide() async {
+    await _cubit.close();
+    await _store.clear();
+    if (!mounted) return;
+    setState(() {
+      _server
+        ..newRide(_rideStart())
+        ..network = Network.normal;
+      _cubit = _openCubit();
+      _appOpen = true;
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_cubit.close());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final phone = _PhoneFrame(
+      child: _appOpen
+          ? BlocProvider.value(
+              value: _cubit,
+              child: ReturnView(judge: _judge, server: _server),
+            )
+          : const _ClosedApp(),
+    );
+    final panel = ControlPanel(
+      judge: _judge,
+      server: _server,
+      stage: _stage,
+      appOpen: _appOpen,
+      onStage: (stage) => setState(() => _stage = stage),
+      onChanged: () => setState(() {}),
+      onToggleApp: _toggleApp,
+      onNewRide: _newRide,
+    );
+    return Scaffold(
+      backgroundColor: const Color(0xFFE9EDEB),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final children = [
+              phone,
+              const SizedBox.square(dimension: 32),
+              SizedBox(width: 380, child: panel),
+            ];
+            final wide = box.maxWidth >= 860;
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Center(
+                child: wide
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: children,
+                      )
+                    : Column(children: children),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _PhoneFrame extends StatelessWidget {
+  const _PhoneFrame({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 360,
+      height: 720,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(36),
+        border: Border.all(color: const Color(0xFF1B211F), width: 8),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _ClosedApp extends StatelessWidget {
+  const _ClosedApp();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(
+      color: Color(0xFF1B211F),
+      child: Center(
+        child: Text(
+          '앱이 꺼져 있어요',
+          style: TextStyle(color: Colors.white70, fontSize: 16),
+        ),
+      ),
+    );
+  }
+}
