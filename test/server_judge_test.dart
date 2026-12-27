@@ -12,6 +12,7 @@ import 'package:return_assistant/domain/return_policy.dart';
 import 'package:return_assistant/domain/return_server.dart';
 
 const _fine = {
+  'vehicle': true,
   'where': '보도 위',
   'visible': true,
   'on_tactile': false,
@@ -45,6 +46,12 @@ void main() {
       'on_tactile': true,
     });
     expect(verdict.confidence, 0);
+  });
+
+  test('기기가 없다고 하면 다시 찍기를 안내할 문제로 본다', () {
+    final verdict = verdictFrom({..._fine, 'vehicle': false, 'visible': false});
+    expect(verdict.issue, ParkingIssue.noVehicle);
+    expect(verdict.confidence, 1);
   });
 
   group('서버', () {

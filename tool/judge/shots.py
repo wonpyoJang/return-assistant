@@ -65,6 +65,8 @@ def month_is_full(month: str) -> bool:
 def answer_kind(check: dict | None) -> str:
     if check is None:
         return "none"
+    if not check["vehicle"]:
+        return "missing"
     if not check["visible"]:
         return "unsure"
     issues = ("on_tactile", "blocks_crosswalk", "on_road", "fallen")

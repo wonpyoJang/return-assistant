@@ -146,6 +146,18 @@ void main() {
     expect((w.cubit.state as Returned).review, isNull);
   });
 
+  scenario('기기가 안 보이면 한 번만 다시 찍게 하고 두 번째는 받는다', (w) {
+    w.judge.scene = Scene.missing;
+    w.toCamera();
+    w.shoot();
+    w.wait(1);
+    expect((w.cubit.state as NeedsMove).issue, ParkingIssue.noVehicle);
+    w.cubit.retake();
+    w.shoot();
+    w.wait(2);
+    expect((w.cubit.state as Returned).review, ReviewReason.stillBlocked);
+  }, stage: RolloutStage.enforce);
+
   scenario('AI가 계속 틀려도 두 번째에는 반납된다', (w) {
     w.judge.scene = Scene.tactile;
     w.toCamera();

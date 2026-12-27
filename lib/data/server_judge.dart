@@ -130,6 +130,9 @@ class ReportingServer implements ReturnServer {
 /// Gemini의 확신 점수는 틀릴 때도 높아서 받지 않는다.
 /// 잘 보이지 않는다고 하면 확신이 없는 것으로 본다.
 Verdict verdictFrom(Map<String, dynamic> check) {
+  if (check['vehicle'] == false) {
+    return const Verdict(issue: ParkingIssue.noVehicle, confidence: 1);
+  }
   if (check['visible'] != true) return const Verdict(confidence: 0);
   final issue = switch (check) {
     {'on_tactile': true} => ParkingIssue.tactilePaving,
