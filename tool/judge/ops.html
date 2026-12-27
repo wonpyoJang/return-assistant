@@ -119,8 +119,9 @@
   th { background: #f7f9f8; color: var(--soft); font-size: 13px;
     white-space: nowrap; }
   tr:last-child td { border-bottom: 0; }
-  td img { width: 72px; height: 72px; object-fit: contain;
-    background: #e6ebe9; border-radius: 8px; display: block; }
+  .photos td { width: 25%; }
+  .photos td:first-of-type { width: 1px; }
+  td .photo { width: 280px; height: 210px; display: block; }
   td p { margin-top: 6px; }
   .open { cursor: pointer; }
   .open:hover { background: #f7faf9; }
@@ -140,7 +141,8 @@
   dialog { border: 0; padding: 0; color: inherit; }
   dialog::backdrop { background: #000a; }
   #large { background: none; max-width: 96vw; }
-  #large img { display: block; max-width: 96vw; max-height: 92vh; }
+  #large img { display: block; width: 96vw; height: 92vh;
+    object-fit: contain; }
   #drawer { margin: 0 0 0 auto; width: min(480px, 100vw); height: 100dvh;
     max-width: none; max-height: none; background: #fff; }
   #drawer form { height: 100%; display: flex; flex-direction: column; }
@@ -187,6 +189,15 @@
     main { margin: 0; padding: 20px 16px 48px; }
     .shot { grid-template-columns: 1fr; }
     th, td { padding: 10px 12px; }
+    .photos tr { display: block; padding: 12px;
+      border-bottom: 1px solid var(--line); }
+    .photos tr:first-child { display: none; }
+    .photos tr td:nth-of-type(n) { display: block; width: auto; border: 0;
+      padding: 4px 0; }
+    .photos tr td:nth-of-type(n):empty { display: none; }
+    .photos td[data-label]::before { content: attr(data-label) " ";
+      color: var(--soft); }
+    td .photo { width: 100%; height: 240px; }
   }
 </style>
 <svg hidden>
@@ -267,7 +278,7 @@
     <div id="shots"></div>
   </main>
 </div>
-<dialog id="large"><img alt="크게 본 반납 사진"></dialog>
+<dialog id="large"><img alt="크게 본 사진"></dialog>
 <dialog id="drawer" aria-labelledby="drawerTitle"></dialog>
 <script nonce="NONCE">
   const VERDICTS = { ok: "문제없음", tactile: "점자블록",
@@ -423,19 +434,25 @@
     return `AI: ${found}. ${check.where} (${seconds}초)`;
   }
 
-  function card(shot) {
-    const box = make("article", "", "panel shot");
-    const photo = make("button", "", "photo");
-    photo.setAttribute("aria-label", "사진 크게 보기");
+  function photoButton(src, alt) {
+    const button = make("button", "", "photo");
+    button.setAttribute("aria-label", `${alt} 크게 보기`);
     const img = make("img");
     img.loading = "lazy";
-    img.src = `/api/ops?photo=${shot.id}`;
-    img.alt = "반납하며 찍은 사진";
-    photo.append(img);
-    photo.onclick = () => {
-      $("large").firstChild.src = img.src;
+    img.src = src;
+    img.alt = alt;
+    button.append(img);
+    button.onclick = () => {
+      $("large").firstChild.src = src;
       $("large").showModal();
     };
+    return button;
+  }
+
+  function card(shot) {
+    const box = make("article", "", "panel shot");
+    const photo = photoButton(`/api/ops?photo=${shot.id}`,
+      "반납하며 찍은 사진");
     const info = make("div");
     const why = make("div", "", "row");
     for (const text of shot.why) why.append(make("span", text, "tag warn"));
@@ -758,19 +775,21 @@
     bar.hidden = true;
     bar.ariaLabel = "시험 진행";
     top.append(row, bar);
-    const photos = table(["사진", "정답", "지난번", "이번"]);
+    const heads = ["사진", "정답", "지난번", "이번"];
+    const photos = table(heads);
+    photos.className = "photos";
     const cells = {};
     for (const item of items) {
       const line = make("tr");
-      const img = make("img");
-      img.loading = "lazy";
-      img.src = `/api/tests?photo=${item.name}`;
-      img.alt = item.name;
+      const photo = photoButton(`/api/tests?photo=${item.name}`,
+        `시험 사진 ${item.name}`);
       const want = item.want.map((key) => FOUND[key]).join(" 또는 ");
-      const boxes = [img, want || "정답 없음",
-        mark(item, runs[0]?.answers[item.name]), ""].map((content) => {
+      const boxes = [photo, want || "정답 없음",
+        mark(item, runs[0]?.answers[item.name]), ""].map((content, at) => {
         const cell = make("td");
-        cell.append(content);
+        // 빈 글자도 넣으면 좁은 화면에서 빈칸을 숨길 수 없다.
+        if (content) cell.append(content);
+        if (at) cell.dataset.label = heads[at];
         return cell;
       });
       cells[item.name] = boxes[3];
