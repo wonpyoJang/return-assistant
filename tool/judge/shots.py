@@ -43,6 +43,8 @@ VERDICTS = (
     "unclear",
     "unrelated",
 )
+# 판정을 되돌렸다는 표시. 앞 판정 파일은 지우지 않고 남긴다.
+TAKEN_BACK = "none"
 # 현장에서 조치할 판정과, 반납한 때부터 센 기한(시간). 모두 가정이다.
 FIX_HOURS = {"tactile": 1, "crosswalk": 1, "road": 1, "fallen": 3, "unclear": 3}
 # 지금 조치 상태에서 옮겨 갈 수 있는 상태. 아무것도 안 했으면 open이다.
@@ -141,7 +143,7 @@ def device(shot: dict) -> str:
 
 
 def is_reviewed(shot_id: str) -> bool:
-    return any(blob.query_blobs(prefix=f"{folder(shot_id)}/review."))
+    return "review" in load_one(shot_id)
 
 
 def read(path: str) -> bytes:
@@ -165,6 +167,8 @@ def load_all(prefix: str = "shots/") -> dict[str, dict]:
             elif name == "action":
                 shot["worker"] = (kind, file.pathname)
                 shot["after"] = (return_id, file.pathname)
+            elif name == "review" and tag == TAKEN_BACK:
+                del shot["review"]
     return {key: shot for key, shot in found.items() if "photo" in shot}
 
 

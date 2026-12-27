@@ -7,7 +7,7 @@ import secrets
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -19,6 +19,7 @@ PAGE = Path(__file__).resolve().parent.parent / "ops.html"
 PAGE_SIZE = 20
 # Vercel은 4.5MB가 넘는 요청을 받지 않는다.
 MAX_PHOTO = 4_000_000
+UNDO_FOR = timedelta(minutes=10)
 
 
 def _answer(path: str | None) -> dict:
@@ -212,6 +213,8 @@ class handler(staff.StaffHandler):
             return self.reply_session("", 0)
         if "newPassword" in body:
             return self._change_password(body)
+        if "undo" in body:
+            return self._undo(body.get("id"), body["undo"])
         if "action" in body:
             return self._act(
                 body.get("id"), body["action"], body.get("worker")
@@ -250,6 +253,34 @@ class handler(staff.StaffHandler):
         now = datetime.now(timezone.utc).isoformat()
         note = {"at": now, "by": self.username}
         shots.save(shot_id, "review", verdict, note)
+        self.reply(200, {"ok": True})
+
+    def _undo(self, shot_id, name) -> None:
+        """잘못 누른 판정이나 조치를 누른 사람이 바로 되돌린다."""
+        if not self.need("review"):
+            return
+        if not shots.is_id(shot_id) or name not in ("review", "action"):
+            return self.reply(400, {"error": "되돌릴 것을 읽지 못했습니다"})
+        shot = shots.load_one(shot_id)
+        _, path = shot.get(name, (None, None))
+        note = json.loads(shots.read(path)) if path else {}
+        now = datetime.now(timezone.utc)
+        if (
+            note.get("by") != self.username
+            or now - datetime.fromisoformat(note["at"]) > UNDO_FOR
+        ):
+            return self.reply(
+                403, {"error": "내가 방금 한 일만 되돌릴 수 있습니다"}
+            )
+        # 판정을 되돌리려면 조치가 없어야 하고, 조치를 되돌리려면 있어야 한다.
+        if (shots.action(shot) == "open") != (name == "review"):
+            return self.reply(
+                409, {"error": "이미 바뀐 건입니다. 새로 고쳐 주세요"}
+            )
+        if name == "action":
+            return self._record(shot_id, "open")
+        note = {"at": now.isoformat(), "by": self.username}
+        shots.save(shot_id, "review", shots.TAKEN_BACK, note)
         self.reply(200, {"ok": True})
 
     def _finish(self, shot_id: str) -> None:
