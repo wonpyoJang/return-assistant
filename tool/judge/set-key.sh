@@ -1,7 +1,8 @@
 #!/bin/bash
 # 키체인의 Gemini 키를 Vercel에 넣고 다시 배포한다. 키는 화면에 나오지 않는다.
 set -euo pipefail
-cd "$(dirname "$0")"
+# 바로가기로 불러도 이 파일이 있는 폴더에서 돈다.
+cd "$(dirname "$(realpath "$0")")"
 
 key=$(security find-generic-password -s gemini-api-key -w) || {
   echo "키체인에 gemini-api-key가 없습니다." >&2
