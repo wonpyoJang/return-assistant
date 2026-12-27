@@ -9,10 +9,20 @@ key=$(security find-generic-password -s gemini-api-key -w) || {
 }
 [ -n "$key" ] || { echo "키가 비어 있습니다." >&2; exit 1; }
 
+# 실패하면 까닭을 보인다. 혹시 섞여 나올 키는 가린다.
+run() {
+  local out code=0
+  out=$("$@" 2>&1) || code=$?
+  [ "$code" = 0 ] && return
+  echo "실패했습니다 (종료 코드 $code)" >&2
+  echo "${out//"$key"/(키)}" >&2
+  exit "$code"
+}
+
 echo "1/2 키를 넣는 중"
-printf %s "$key" |
-  vercel env add GEMINI_API_KEY production --sensitive --force >/dev/null
+run vercel env add GEMINI_API_KEY production --sensitive --force --yes \
+  < <(printf %s "$key")
 
 echo "2/2 다시 배포하는 중"
-vercel deploy --prod --yes >/dev/null
+run vercel deploy --prod --yes </dev/null
 echo "끝났습니다."
