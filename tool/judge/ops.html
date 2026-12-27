@@ -52,6 +52,12 @@
   .good { background: #dcefe7; color: #0b5a42; }
   .secret { font: 18px ui-monospace, monospace; user-select: all;
     background: #fff7dd; padding: 8px 12px; border-radius: 8px; }
+  .wide { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px; vertical-align: top;
+    border-bottom: 1px solid var(--line); }
+  td img { width: 72px; height: 72px; object-fit: contain;
+    background: #e6ebe9; display: block; }
   @media (max-width: 600px) { .shot { grid-template-columns: 1fr; } }
 </style>
 <main>
@@ -88,8 +94,12 @@
     unclear: "판단 불가", unrelated: "반납과 무관" };
   const ISSUES = { on_tactile: "점자블록", blocks_crosswalk: "횡단보도",
     on_road: "차도", fallen: "쓰러짐" };
+  const FOUND = { ...VERDICTS, missing: "기기 없음", unsure: "잘 안 보임",
+    none: "답 없음" };
   const TABS = { todo: ["확인할 것", "review"], done: ["끝난 것", "review"],
-    accounts: ["계정", "accounts"] };
+    accounts: ["계정", "accounts"], tests: ["AI 시험", "tests"] };
+  // Gemini 한도는 1분 15번이다. 시험하는 동안에도 실제 반납이 쓸 몫을 남긴다.
+  const TEST_EVERY = 6000;
   const $ = (id) => document.getElementById(id);
   const time = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul",
     dateStyle: "medium", timeStyle: "short" });
@@ -97,6 +107,7 @@
   let me = null;
   let tab = "todo";
   let count = {};
+  let running = false;
 
   function make(tag, text, name) {
     const node = document.createElement(tag);
@@ -132,6 +143,7 @@
 
   function showLogin() {
     me = null;
+    running = false;
     $("login").hidden = false;
     for (const id of ["me", "tabs", "newPassword"]) $(id).hidden = true;
     $("shots").replaceChildren();
@@ -160,10 +172,11 @@
   }
 
   async function open(key) {
+    if (running) return say("시험이 도는 중입니다. 멈춘 뒤 옮겨 주세요.");
     tab = key;
     showCount();
     $("shots").replaceChildren();
-    const load = key === "accounts" ? loadAccounts : loadShots;
+    const load = { accounts: loadAccounts, tests: loadTests }[key] ?? loadShots;
     await attempt($("tabs").children, load);
   }
 
@@ -345,6 +358,105 @@
     if (!accounts.length) say("아직 만든 계정이 없습니다.");
   }
 
+  function runText(run) {
+    return `맞음 ${run.right}/${run.graded} · 잘 세웠는데 막음 `
+      + `${run.wronglyStopped}/${run.good} · 답 없음 ${run.noAnswer} · `
+      + `가운데 ${run.median}초 · 4초 넘음 ${run.late}`;
+  }
+
+  function mark(item, answer) {
+    if (!answer) return "";
+    const text = `${FOUND[answer.found]} (${answer.seconds}초)`;
+    if (!item.want.length) return make("span", text, "tag");
+    const right = item.want.includes(answer.found);
+    return make("span", `${right ? "맞음" : "틀림"}: ${text}`,
+      right ? "tag good" : "tag bad");
+  }
+
+  async function loadTests() {
+    const { items, runs } = await ask("tests");
+    const top = make("div", "", "panel");
+    const minutes = Math.ceil(items.length * TEST_EVERY / 60000);
+    top.append(make("p", `사진 ${items.length}장, ${minutes}분쯤 걸립니다. `
+      + "도는 동안 이 화면을 열어 두세요."));
+    const row = make("div", "", "row");
+    const start = make("button", "시험 시작");
+    const stop = make("button", "멈추기");
+    stop.hidden = true;
+    stop.onclick = () => { running = false; stop.disabled = true; };
+    row.append(start, stop);
+    top.append(row);
+    const table = make("table");
+    const head = make("tr");
+    for (const text of ["사진", "정답", "지난번", "이번"]) {
+      head.append(make("th", text));
+    }
+    table.append(head);
+    const cells = {};
+    for (const item of items) {
+      const line = make("tr");
+      const img = make("img");
+      img.loading = "lazy";
+      img.src = `/api/tests?photo=${item.name}`;
+      img.alt = item.name;
+      const want = item.want.map((key) => FOUND[key]).join(" 또는 ");
+      const boxes = [img, want || "정답 없음",
+        mark(item, runs[0]?.answers[item.name]), ""].map((content) => {
+        const cell = make("td");
+        cell.append(content);
+        return cell;
+      });
+      cells[item.name] = boxes[3];
+      line.append(...boxes);
+      table.append(line);
+    }
+    const wide = make("div", "", "panel wide");
+    wide.append(table);
+    const old = make("div", "", "panel");
+    const runLines = (run) => [
+      make("p", `${when(run.at)} · ${run.by} · ${run.model}`, "soft"),
+      make("p", runText(run))];
+    for (const run of runs) old.append(...runLines(run));
+    if (!runs.length) old.append(make("p", "아직 돌린 적이 없습니다.", "soft"));
+    $("shots").replaceChildren(top, wide, make("h2", "지난 시험"), old);
+    start.onclick = () => attempt([start], async () => {
+      stop.hidden = false;
+      stop.disabled = false;
+      try {
+        const run = await runTests(items, cells);
+        if (!run) return;
+        if (!runs.length) old.replaceChildren();
+        runs.unshift(run);
+        old.prepend(...runLines(run));
+      } finally {
+        running = false;
+        stop.hidden = true;
+      }
+    });
+  }
+
+  async function runTests(items, cells) {
+    const answers = {};
+    running = true;
+    for (const item of items) {
+      const next = Date.now() + TEST_EVERY;
+      say(`${Object.keys(answers).length + 1}/${items.length}장째 묻는 중`);
+      const answer = await ask("tests", { name: item.name });
+      answers[item.name] = { found: answer.found, seconds: answer.seconds };
+      cells[item.name].replaceChildren(mark(item, answer),
+        make("p", answer.where || answer.error, "soft"));
+      while (running && Date.now() < next) {
+        await new Promise((done) => setTimeout(done, 100));
+      }
+      // 일부만 본 결과를 남기면 지난 시험과 견줄 수 없다.
+      if (!running) return say("멈췄습니다. 이번 결과는 남기지 않았습니다.");
+    }
+    const run = await ask("tests", { answers });
+    running = false;
+    say(`끝났습니다. ${runText(run)}`);
+    return run;
+  }
+
   $("login").onsubmit = (event) => {
     event.preventDefault();
     attempt($("login").querySelectorAll("button"), async () => {
@@ -369,6 +481,9 @@
   $("logout").onclick = () => attempt([$("logout")], async () => {
     await ask("ops", { logout: true });
     showLogin();
+  });
+  addEventListener("beforeunload", (event) => {
+    if (running) event.preventDefault();
   });
   $("large").onclick = () => $("large").close();
   enter().catch((error) => {
