@@ -2,6 +2,7 @@
 
 import base64
 import io
+import time
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
 from datetime import datetime, timezone
@@ -19,6 +20,9 @@ STORE_SECONDS = 1.5
 _pool = ThreadPoolExecutor(max_workers=8)
 _client = None
 _full_month = None
+# 장수를 세는 것도 저장소 한도를 쓰므로 10분에 한 번만 센다.
+COUNT_EVERY = 600
+_counted_at = None
 
 
 def _start(job, *args):
@@ -41,7 +45,7 @@ class handler(JsonHandler):
             self.reply(200, {"ok": True})
 
     def do_POST(self):
-        global _client, _full_month
+        global _client, _full_month, _counted_at
         if not self.allowed("APP_TOKEN"):
             return
         photo = self.body(MAX_BYTES)
@@ -53,14 +57,19 @@ class handler(JsonHandler):
             return self.reply(400, {"error": "사진을 읽지 못했습니다"})
 
         now = datetime.now(timezone.utc)
-        shot_id = shots.new_id(now)
+        # 답이 늦어도 앱이 결과를 이어 적을 수 있게 앱이 번호를 정한다.
+        shot_id = self.headers.get("X-Shot-Id") or shots.new_id(now)
+        if not shots.is_id(shot_id):
+            return self.reply(400, {"error": "사진 번호가 이상합니다"})
         month = shots.month_of(shot_id)
         if month == _full_month:
             return self.reply(429, {"error": "이번 달 장수를 다 썼습니다"})
 
         # 장수를 세고 나서 물으면 0.7초쯤 늦어진다. 함께 하고 다음 요청부터
-        # 막는다. 한도를 한두 장 넘을 수 있어 한도를 넉넉히 낮게 잡았다.
-        count_job = _start(shots.month_is_full, month)
+        # 막는다. 한도를 조금 넘을 수 있어 한도를 넉넉히 낮게 잡았다.
+        count_job = None
+        if _counted_at is None or time.monotonic() - _counted_at > COUNT_EVERY:
+            count_job = _start(shots.month_is_full, month)
         jpeg = base64.b64decode(data)
         photo_job = _start(shots.save_photo, shot_id, jpeg)
         _client = _client or connect()
@@ -77,10 +86,12 @@ class handler(JsonHandler):
             "error": error,
         }
         record = {**result, "model": MODEL, "taken_at": now.isoformat()}
-        answer_job = _start(shots.save_json, shot_id, "answer", record)
-        _, full = _done("장수 확인", count_job)
-        if full:
-            _full_month = month
+        kind = shots.answer_kind(result["check"])
+        answer_job = _start(shots.save, shot_id, "answer", kind, record)
+        if count_job:
+            counted, full = _done("장수 확인", count_job)
+            _counted_at = time.monotonic() if counted else None
+            _full_month = month if full else None
         photo_saved, _ = _done("사진 저장", photo_job)
         answer_saved, _ = _done("답 저장", answer_job)
         saved = photo_saved and answer_saved

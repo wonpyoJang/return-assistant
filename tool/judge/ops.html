@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반납 사진 확인</title>
+<style nonce="NONCE">
+  :root { color-scheme: light; --ink: #1b211f; --soft: #5d6965;
+    --line: #dce2df; --main: #0b6b4f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f5; color: var(--ink);
+    font: 16px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 24px; margin: 0 0 16px; }
+  [hidden] { display: none !important; }
+  button, input { font: inherit; min-height: 44px; border-radius: 8px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 8px 14px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--main); }
+  button:disabled { opacity: .5; cursor: default; }
+  button[aria-pressed=true] { background: var(--main); color: #fff;
+    border-color: var(--main); }
+  :focus-visible { outline: 3px solid #7cc4ad; outline-offset: 2px; }
+  form, .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  #tabs { margin-bottom: 16px; }
+  .shot { display: grid; grid-template-columns: 240px 1fr; gap: 16px;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px; margin-bottom: 16px; }
+  .photo { padding: 0; border: 0; background: #e6ebe9; height: 240px; }
+  .photo img { width: 100%; height: 100%; object-fit: contain;
+    display: block; }
+  .why { font-weight: 700; margin: 0 0 4px; }
+  .shot p { margin: 0 0 8px; overflow-wrap: anywhere; }
+  .soft { color: var(--soft); font-size: 14px; }
+  dialog { border: 0; padding: 0; background: none; max-width: 96vw; }
+  dialog img { display: block; max-width: 96vw; max-height: 92vh; }
+  dialog::backdrop { background: #000c; }
+  @media (max-width: 600px) { .shot { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <h1>반납 사진 확인</h1>
+  <form id="login" hidden>
+    <input id="password" type="password" autocomplete="current-password"
+      aria-label="운영용 비밀번호" placeholder="운영용 비밀번호" required>
+    <button>들어가기</button>
+  </form>
+  <div id="tabs" class="row" hidden>
+    <button data-tab="todo">확인할 것</button>
+    <button data-tab="done">끝난 것</button>
+  </div>
+  <p id="message" role="status"></p>
+  <div id="shots"></div>
+</main>
+<dialog id="large"><img alt="크게 본 반납 사진"></dialog>
+<script nonce="NONCE">
+  const VERDICTS = { ok: "문제없음", tactile: "점자블록",
+    crosswalk: "횡단보도", road: "차도", fallen: "쓰러짐",
+    unclear: "판단 불가" };
+  const ISSUES = { on_tactile: "점자블록", blocks_crosswalk: "횡단보도",
+    on_road: "차도", fallen: "쓰러짐" };
+  const $ = (id) => document.getElementById(id);
+  const time = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul",
+    dateStyle: "medium", timeStyle: "short" });
+  let tab = "todo";
+  let count = { todo: 0, done: 0 };
+
+  function make(tag, text, name) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (name) node.className = name;
+    return node;
+  }
+
+  async function ask(query, body) {
+    const res = await fetch("/api/ops" + query, body && {
+      method: "POST", body: JSON.stringify(body),
+      headers: { "Content-Type": "application/json" } });
+    const value = await res.json();
+    if (res.status === 401) showLogin();
+    if (!res.ok) throw new Error(value.error);
+    return value;
+  }
+
+  function showLogin() {
+    $("login").hidden = false;
+    $("tabs").hidden = true;
+    $("shots").replaceChildren();
+  }
+
+  function answerText({ check, seconds }) {
+    if (!check) return "AI: 답 없음";
+    const issues = Object.keys(ISSUES).filter((key) => check[key]);
+    const found = !check.visible ? "잘 보이지 않음"
+      : issues.map((key) => ISSUES[key]).join(", ") || "문제없음";
+    return `AI: ${found}. ${check.where} (${seconds}초)`;
+  }
+
+  function card(shot) {
+    const box = make("article", "", "shot");
+    const photo = make("button", "", "photo");
+    photo.setAttribute("aria-label", "사진 크게 보기");
+    const img = make("img");
+    img.loading = "lazy";
+    img.src = `/api/ops?photo=${shot.id}`;
+    img.alt = "반납하며 찍은 사진";
+    photo.append(img);
+    photo.onclick = () => {
+      $("large").firstChild.src = img.src;
+      $("large").showModal();
+    };
+    const info = make("div");
+    info.append(make("p", shot.why.join(" · ") || "따로 확인함", "why"));
+    info.append(make("p", answerText(shot)));
+    const said = { right: "이용자: 맞아요", wrong: "이용자: 틀려요" };
+    info.append(make("p", [shot.takenAt && time.format(new Date(shot.takenAt)),
+      said[shot.label]].filter(Boolean).join(" · "), "soft"));
+    const row = make("div", "", "row");
+    for (const [key, name] of Object.entries(VERDICTS)) {
+      const button = make("button", name);
+      button.setAttribute("aria-pressed", shot.verdict === key);
+      button.onclick = () => review(shot.id, key, row);
+      row.append(button);
+    }
+    info.append(row);
+    box.append(photo, info);
+    return box;
+  }
+
+  async function review(id, verdict, row) {
+    for (const button of row.children) button.disabled = true;
+    try {
+      await ask("", { id, verdict });
+    } catch (error) {
+      $("message").textContent = error.message;
+      for (const button of row.children) button.disabled = false;
+      return;
+    }
+    $("message").textContent = "";
+    if (tab === "todo") {
+      // 다시 불러오면 읽기 한도를 40번쯤 쓴다. 다 본 뒤에만 불러온다.
+      row.closest("article").remove();
+      count = { todo: count.todo - 1, done: count.done + 1 };
+      showCount();
+      if (!$("shots").children.length) await load();
+      return;
+    }
+    for (const button of row.children) {
+      button.disabled = false;
+      button.setAttribute("aria-pressed",
+        button.textContent === VERDICTS[verdict]);
+    }
+  }
+
+  function showCount() {
+    for (const button of $("tabs").children) {
+      const key = button.dataset.tab;
+      button.setAttribute("aria-pressed", key === tab);
+      button.textContent =
+        `${key === "todo" ? "확인할 것" : "끝난 것"} ${count[key]}`;
+    }
+  }
+
+  async function load() {
+    try {
+      const { items, todo, done } = await ask(`?list=${tab}`);
+      $("login").hidden = true;
+      $("tabs").hidden = false;
+      count = { todo, done };
+      showCount();
+      const empty = tab === "todo" ? "확인할 사진이 없습니다."
+        : "아직 확인한 사진이 없습니다.";
+      $("message").textContent = !items.length ? empty
+        : items.length < count[tab] ? `${items.length}장을 먼저 보입니다.` : "";
+      $("shots").replaceChildren(...items.map(card));
+    } catch (error) {
+      $("message").textContent = error.message;
+    }
+  }
+
+  $("login").onsubmit = async (event) => {
+    event.preventDefault();
+    try {
+      await ask("", { password: $("password").value });
+      $("password").value = "";
+      await load();
+    } catch (error) {
+      $("message").textContent = error.message;
+    }
+  };
+  for (const button of $("tabs").children) {
+    button.onclick = () => { tab = button.dataset.tab; load(); };
+  }
+  $("large").onclick = () => $("large").close();
+  load();
+</script>
+</html>

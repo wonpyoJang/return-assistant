@@ -1,30 +1,37 @@
-"""판정이 맞았는지 이용자의 의견을 저장한다."""
+"""사진을 찍은 뒤 앱에서 생긴 일을 적는다.
 
-import json
+이용자의 의견은 {"id", "right"}, 반납이 끝난 모습은 {"id", "result"}로 온다.
+"""
+
 from datetime import datetime, timezone
 
 import shots
 from web import JsonHandler
 
 
+def _read(body: dict) -> tuple[str, str] | None:
+    match body:
+        case {"right": bool(right)}:
+            return "label", "right" if right else "wrong"
+        case {"result": str(result)} if result in shots.RESULTS:
+            return "result", result
+    return None
+
+
 class handler(JsonHandler):
     def do_POST(self):
         if not self.allowed("APP_TOKEN"):
             return
-        body = self.body(1_000)
+        body = self.json_body()
         if body is None:
             return
-        try:
-            label = json.loads(body)
-            shot_id, right = label["id"], label["right"]
-        except (ValueError, KeyError, TypeError):
-            shot_id, right = None, None
-        if not shots.is_id(shot_id) or not isinstance(right, bool):
-            return self.reply(400, {"error": "의견을 읽지 못했습니다"})
+        shot_id, what = body.get("id"), _read(body)
+        if not shots.is_id(shot_id) or what is None:
+            return self.reply(400, {"error": "내용을 읽지 못했습니다"})
         now = datetime.now(timezone.utc).isoformat()
         try:
-            shots.save_json(shot_id, "label", {"right": right, "at": now})
+            shots.save(shot_id, *what, {"at": now})
         except Exception as problem:
-            print(f"의견 저장 실패: {type(problem).__name__}", flush=True)
-            return self.reply(502, {"error": "의견을 저장하지 못했습니다"})
+            print(f"{what[0]} 저장 실패: {type(problem).__name__}", flush=True)
+            return self.reply(502, {"error": "저장하지 못했습니다"})
         self.reply(200, {"ok": True})

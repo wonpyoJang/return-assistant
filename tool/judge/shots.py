@@ -1,6 +1,8 @@
-"""찍은 사진, Gemini의 답, 이용자의 의견을 비공개 저장소에 둔다.
+"""찍은 사진과 그 뒤에 생긴 일을 비공개 저장소에 둔다.
 
 한 번 찍을 때마다 shots/<달>/<번호>/ 아래에 파일을 하나씩 더한다.
+무료 저장소는 목록 보기와 저장을 한 달에 2,000번까지만 받는다. 목록 한 번으로
+상태를 알 수 있게 answer.unsure.json처럼 이름에 결과를 적는다.
 """
 
 import json
@@ -10,10 +12,23 @@ from datetime import datetime, timedelta, timezone
 
 from vercel.blob import sync as blob
 
-# 무료 저장소는 한도를 넘으면 30일 동안 잠긴다. 그 전에 우리가 멈춘다.
-MONTHLY_LIMIT = 400
+# 한도를 넘으면 저장소가 30일 동안 잠긴다. 그 전에 우리가 멈춘다.
+# 한 장에 많아야 네 번 저장하므로 300장이면 1,200번이다.
+MONTHLY_LIMIT = 300
 KEEP = timedelta(days=30)
+SAMPLE_EVERY = 10
 SHOT_ID = re.compile(r"\d{8}T\d{6}-[0-9a-f]{8}")
+FILE = re.compile(r"(photo)\.jpg|(\w+)(?:\.(\w+))?\.json")
+
+RESULTS = {
+    "passed": None,
+    "shadow": None,
+    "noAnswer": "AI가 제때 답하지 못함",
+    "unsure": "AI가 확신하지 못함",
+    "skipped": "안내를 받고 그대로 반납",
+    "stillBlocked": "다시 찍어도 같은 판정",
+}
+VERDICTS = ("ok", "tactile", "crosswalk", "road", "fallen", "unclear")
 
 
 def new_id(now: datetime) -> str:
@@ -39,6 +54,15 @@ def month_is_full(month: str) -> bool:
     return taken >= MONTHLY_LIMIT
 
 
+def answer_kind(check: dict | None) -> str:
+    if check is None:
+        return "none"
+    if not check["visible"]:
+        return "unsure"
+    issues = ("on_tactile", "blocks_crosswalk", "on_road", "fallen")
+    return "issue" if any(check[name] for name in issues) else "ok"
+
+
 def save_photo(shot_id: str, jpeg: bytes) -> None:
     blob.put_blob(
         f"{folder(shot_id)}/photo.jpg",
@@ -48,14 +72,48 @@ def save_photo(shot_id: str, jpeg: bytes) -> None:
     )
 
 
-def save_json(shot_id: str, name: str, value: dict) -> None:
+def save(shot_id: str, name: str, tag: str, value: dict) -> None:
     blob.put_blob(
-        f"{folder(shot_id)}/{name}.json",
+        f"{folder(shot_id)}/{name}.{tag}.json",
         json.dumps(value, ensure_ascii=False).encode(),
         access="private",
         content_type="application/json",
         allow_overwrite=True,
     )
+
+
+def read(path: str) -> bytes:
+    return blob.get_blob(path, access="private").body
+
+
+def load_all() -> dict[str, dict]:
+    """{번호: {파일 종류: (결과, 경로)}}. 고쳐 적었으면 마지막 것을 쓴다."""
+    found: dict[str, dict] = {}
+    files = blob.query_blobs(prefix="shots/")
+    for file in sorted(files, key=lambda file: file.uploaded_at):
+        *_, shot_id, filename = file.pathname.split("/")
+        match = FILE.fullmatch(filename)
+        if match and is_id(shot_id):
+            photo, name, tag = match.groups()
+            found.setdefault(shot_id, {})[photo or name] = (tag, file.pathname)
+    return {key: shot for key, shot in found.items() if "photo" in shot}
+
+
+def why_check(shot_id: str, shot: dict) -> list[str]:
+    """사람이 봐야 하는 까닭. 비어 있으면 볼 필요가 없다."""
+    kind, _ = shot.get("answer", ("none", None))
+    result, _ = shot.get("result", (None, None))
+    why = [RESULTS.get(result)]
+    if result is None:
+        # 앱이 결과를 보내지 못했어도 답만 보고 알 수 있는 것은 올린다.
+        guess = {"none": "noAnswer", "unsure": "unsure"}.get(kind)
+        why.append(RESULTS.get(guess))
+    if shot.get("label", (None, None))[0] == "wrong":
+        why.append("이용자가 틀렸다고 함")
+    why = [reason for reason in why if reason]
+    if not why and int(shot_id[-8:], 16) % SAMPLE_EVERY == 0:
+        why.append("표본")
+    return why
 
 
 def delete_old(now: datetime) -> int:
