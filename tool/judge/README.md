@@ -66,15 +66,31 @@ export GEMINI_API_KEY=$(security find-generic-password -s gemini-api-key -w)
 .venv/bin/python phone.py --host $(ipconfig getifaddr en0)
 ```
 
-나온 주소를 같은 와이파이의 휴대폰 브라우저에서 열면 된다. 반납 앱으로 쓰려면 저장소 맨 위에서 아이폰에 설치한다.
+나온 주소를 같은 와이파이의 휴대폰 브라우저에서 열면 된다.
+
+- 와이파이 구간은 암호화되지 않는다. 공용 와이파이에서는 쓰지 않는다.
+- 무료 등급은 1분에 15번까지 받고, 보낸 사진을 구글이 활용할 수 있다.
+- `check.py`는 확신 점수 대신 「점자블록에 닿았나」 같은 사실을 묻는다. 확신은 틀린 답에서도 0.95였다.
+
+## 반납 앱이 쓰는 서버
+
+`api/`를 Vercel에 올려 쓴다. 고른 까닭은 [결정 기록](../../docs/decisions.md)에 있다.
+
+| 주소 | 하는 일 |
+|---|---|
+| `POST /api/judge` | 사진을 받아 Gemini에 묻고, 사진과 답을 비공개로 저장한다 |
+| `POST /api/label` | 판정이 맞았는지 이용자의 의견을 저장한다 |
+| `GET /api/cleanup` | 30일이 지난 것을 지운다. Vercel이 날마다 부른다 |
+
+Vercel에 넣을 값은 `GEMINI_API_KEY`, `APP_TOKEN`, `CRON_SECRET`이다. 저장소(Blob)는 처음부터 비공개로 만든다. 나중에 바꿀 수 없다.
+
+아이폰에는 저장소 맨 위에서 설치한다.
 
 ```bash
 export FLUTTER_XCODE_DEVELOPMENT_TEAM=<애플 개발 팀 번호>
 flutter run --release -t lib/main_phone.dart \
-  --dart-define=JUDGE_URL="http://$(scutil --get LocalHostName).local:8792/$(cat tool/judge/.token)/"
+  --dart-define=JUDGE_URL=https://<프로젝트>.vercel.app/api/ \
+  --dart-define=JUDGE_TOKEN=<APP_TOKEN과 같은 값>
 ```
 
-- 카메라와 판정은 진짜이고 대여와 결제는 가짜다.
-- 와이파이 구간은 암호화되지 않는다. 공용 와이파이에서는 쓰지 않는다.
-- 무료 등급은 1분에 15번까지 받고, 보낸 사진을 구글이 활용할 수 있다.
-- `check.py`는 확신 점수 대신 「점자블록에 닿았나」 같은 사실을 묻는다. 확신은 틀린 답에서도 0.95였다.
+비밀 글자는 앱 파일에서 꺼낼 수 있다. 혼자 시험하는 앱에만 쓰고 나눠 주지 않는다.
