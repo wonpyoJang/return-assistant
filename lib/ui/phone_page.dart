@@ -47,7 +47,7 @@ class _PhonePageState extends State<PhonePage> {
   ReturnCubit _openCubit() {
     final cubit = ReturnCubit(
       judge: widget.judge,
-      server: _server,
+      server: ReportingServer(_server, widget.judge),
       store: _store,
       policy: () => const ReturnPolicy(),
     );

@@ -33,7 +33,9 @@ class PhoneTest(unittest.TestCase):
     def setUp(self):
         handler = phone.make_handler(None, "secret", limit=1)
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
-        threading.Thread(target=self.server.serve_forever).start()
+        threading.Thread(
+            target=self.server.serve_forever, args=(0.01,)
+        ).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
 

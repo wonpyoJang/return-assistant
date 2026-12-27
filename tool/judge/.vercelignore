@@ -6,6 +6,7 @@
 !/judge.py
 !/shots.py
 !/web.py
+!/ops.html
 !/requirements.txt
 !/vercel.json
 !/.python-version

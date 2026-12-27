@@ -3,5 +3,6 @@
   "regions": ["icn1"],
   "outputDirectory": "public",
   "functions": { "api/*.py": { "maxDuration": 40 } },
+  "rewrites": [{ "source": "/ops", "destination": "/api/ops" }],
   "crons": [{ "path": "/api/cleanup", "schedule": "0 18 * * *" }]
 }

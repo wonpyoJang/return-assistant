@@ -1,3 +1,5 @@
+import 'dart:math';
+
 enum ParkingIssue {
   tactilePaving('점자블록을 막고 있어요', '점자블록 밖으로 옮겨 주세요'),
   crosswalk('횡단보도 앞을 막고 있어요', '횡단보도에서 떨어진 곳으로 옮겨 주세요'),
@@ -21,6 +23,16 @@ class ParkingPhoto {
   const ParkingPhoto(this.id, {this.path});
   final String id;
   final String? path;
+
+  /// 서버가 사진과 반납 결과를 잇는 번호. 예: 20261227T043807-c643a8de
+  static String newId(DateTime now) {
+    final time = now.toUtc().toIso8601String().substring(0, 19);
+    final random = Random.secure();
+    final tail = List.generate(4, (_) {
+      return random.nextInt(256).toRadixString(16).padLeft(2, '0');
+    }).join();
+    return '${time.replaceAll(RegExp('[-:]'), '')}-$tail';
+  }
 }
 
 abstract interface class ParkingJudge {

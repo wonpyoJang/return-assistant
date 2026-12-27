@@ -79,10 +79,11 @@ export GEMINI_API_KEY=$(security find-generic-password -s gemini-api-key -w)
 | 주소 | 하는 일 |
 |---|---|
 | `POST /api/judge` | 사진을 받아 Gemini에 묻고, 사진과 답을 비공개로 저장한다 |
-| `POST /api/label` | 판정이 맞았는지 이용자의 의견을 저장한다 |
+| `POST /api/label` | 이용자의 의견과 반납이 어떻게 끝났는지를 저장한다 |
+| `GET /ops` | 운영팀이 확인할 사진을 보고 판정하는 화면 |
 | `GET /api/cleanup` | 30일이 지난 것을 지운다. Vercel이 날마다 부른다 |
 
-Vercel에 넣을 값은 `GEMINI_API_KEY`, `APP_TOKEN`, `CRON_SECRET`이다. Gemini 키는 `set-key.sh`가 넣는다. 저장소(Blob)는 처음부터 비공개로 만든다. 나중에 바꿀 수 없다.
+Vercel에 넣을 값은 `GEMINI_API_KEY`, `APP_TOKEN`, `CRON_SECRET`, `OPS_PASSWORD`다. Gemini 키는 `set-key.sh`가 넣는다. 운영 화면 비밀번호 `OPS_PASSWORD`는 `set-ops-password.sh`가 만들어 넣는다. 저장소(Blob)는 처음부터 비공개로 만든다. 나중에 바꿀 수 없다.
 
 아이폰에는 저장소 맨 위에서 설치한다.
 

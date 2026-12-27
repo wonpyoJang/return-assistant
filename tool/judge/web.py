@@ -25,12 +25,36 @@ class JsonHandler(BaseHTTPRequestHandler):
             return None
         return self.rfile.read(int(size))
 
-    def reply(self, status: int, value: dict) -> None:
+    def json_body(self, limit: int = 1_000) -> dict | None:
+        """보낸 JSON. 크기가 틀리면 None, 읽을 수 없으면 빈 값이다."""
+        data = self.body(limit)
+        if data is None:
+            return None
+        try:
+            value = json.loads(data)
+        except ValueError:
+            return {}
+        return value if isinstance(value, dict) else {}
+
+    def reply(self, status: int, value: dict, **headers: str) -> None:
         data = json.dumps(value, ensure_ascii=False).encode()
+        self.send(status, data, "application/json", **headers)
+
+    def send(
+        self,
+        status: int,
+        data: bytes,
+        kind: str,
+        cache: str = "no-store",
+        **headers: str,
+    ) -> None:
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        for name, value in headers.items():
+            self.send_header(name.replace("_", "-"), value)
         self.end_headers()
         self.wfile.write(data)
 
