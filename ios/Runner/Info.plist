@@ -27,9 +27,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>반납한 자리를 확인하는 사진을 찍습니다.</string>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>같은 와이파이의 맥으로 사진을 보내 AI 판정을 받습니다.</string>
+	<string>반납한 자리를 확인하는 사진을 찍어 서버에 30일 동안 저장합니다.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

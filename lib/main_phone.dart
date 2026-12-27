@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 
-import 'data/mac_judge.dart';
+import 'data/server_judge.dart';
 import 'main.dart';
 import 'ui/phone_page.dart';
 
-/// 주소에는 비밀 글자가 들어 있어 빌드할 때 넘긴다.
-const _judgeUrl = String.fromEnvironment('JUDGE_URL');
+/// 저장소에 남지 않게 빌드할 때 넘긴다. 비밀 글자는 앱 파일에서 꺼낼 수
+/// 있으므로 혼자 시험하는 앱에만 쓴다.
+const _url = String.fromEnvironment('JUDGE_URL');
+const _token = String.fromEnvironment('JUDGE_TOKEN');
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  if (_judgeUrl.isEmpty) throw StateError('JUDGE_URL을 넘겨야 한다');
-  runApp(
-    ReturnAssistantApp(home: PhonePage(judge: MacJudge(Uri.parse(_judgeUrl)))),
-  );
+  if (!_url.startsWith('https://') || _token.isEmpty) {
+    throw StateError('JUDGE_URL(https)과 JUDGE_TOKEN을 넘겨야 한다');
+  }
+  final judge = ServerJudge(Uri.parse(_url), token: _token);
+  runApp(ReturnAssistantApp(home: PhonePage(judge: judge)));
 }

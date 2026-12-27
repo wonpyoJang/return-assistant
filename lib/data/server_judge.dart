@@ -5,22 +5,30 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/parking_judge.dart';
 
-/// 같은 와이파이의 맥(tool/judge/phone.py)을 거쳐 Gemini에 묻는다.
-/// 앱에 API 키를 넣지 않으려고 맥을 거친다.
-class MacJudge implements ParkingJudge {
-  MacJudge(this.base);
+/// [shotId]가 없으면 서버가 사진을 저장하지 못한 것이다.
+class ServerAnswer {
+  const ServerAnswer(this.text, {this.shotId});
+  final String text;
+  final String? shotId;
+}
+
+/// 우리 서버(tool/judge/api)를 거쳐 Gemini에 묻는다.
+/// 앱에 API 키를 넣지 않으려고 서버를 거친다.
+class ServerJudge implements ParkingJudge {
+  ServerJudge(this.base, {required this.token});
 
   final Uri base;
-  final lastAnswer = ValueNotifier<String?>(null);
+  final String token;
+  final lastAnswer = ValueNotifier<ServerAnswer?>(null);
   final _client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+  bool _closed = false;
 
+  /// 잠든 서버를 깨우는 일도 겸한다.
   Future<bool> reachable() async {
     try {
-      final request = await _client.getUrl(base);
-      final response = await request.close();
-      await response.drain<void>();
-      return response.statusCode == HttpStatus.ok;
-    } on IOException {
+      final (status, _) = await _send('GET', 'judge');
+      return status == HttpStatus.ok;
+    } on Exception {
       return false;
     }
   }
@@ -31,23 +39,53 @@ class MacJudge implements ParkingJudge {
     final path = photo.path;
     if (path == null) throw StateError('사진이 없다');
     final bytes = await File(path).readAsBytes();
-    final request = await _client.postUrl(base.resolve('judge'));
+    final (status, body) = await _send('POST', 'judge', bytes);
+    final check = body['check'] as Map<String, dynamic>?;
+    if (check == null) {
+      _show(ServerAnswer('답 없음 (${body['error']})'));
+      throw HttpException('판정 없음 $status');
+    }
+    _show(
+      ServerAnswer(
+        '${check['where']} (${body['seconds']}초)',
+        shotId: body['id'] as String?,
+      ),
+    );
+    return verdictFrom(check);
+  }
+
+  Future<bool> label(String shotId, {required bool right}) async {
+    final body = utf8.encode(jsonEncode({'id': shotId, 'right': right}));
+    try {
+      final (status, _) = await _send('POST', 'label', body);
+      return status == HttpStatus.ok;
+    } on Exception {
+      return false;
+    }
+  }
+
+  Future<(int, Map<String, dynamic>)> _send(
+    String method,
+    String path, [
+    List<int> bytes = const [],
+  ]) async {
+    final request = await _client.openUrl(method, base.resolve(path));
+    request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
     request
       ..contentLength = bytes.length
       ..add(bytes);
     final response = await request.close();
     final text = await utf8.decodeStream(response);
-    final body = jsonDecode(text) as Map<String, dynamic>;
-    final check = body['check'] as Map<String, dynamic>?;
-    if (check == null) {
-      lastAnswer.value = '답 없음 (${body['error']})';
-      throw HttpException('판정 없음 ${response.statusCode}');
-    }
-    lastAnswer.value = '${check['where']} (${body['seconds']}초)';
-    return verdictFrom(check);
+    return (response.statusCode, jsonDecode(text) as Map<String, dynamic>);
+  }
+
+  /// 4초를 넘겨 화면이 닫힌 뒤에 답이 올 수 있다.
+  void _show(ServerAnswer answer) {
+    if (!_closed) lastAnswer.value = answer;
   }
 
   void close() {
+    _closed = true;
     _client.close(force: true);
     lastAnswer.dispose();
   }
