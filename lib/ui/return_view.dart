@@ -128,7 +128,7 @@ class _RidingState extends State<_Riding> {
       title: '$minutes분 이용 중',
       body:
           '예상 요금 ${won(fare)}'
-          '${widget.timedOut ? '\n\n촬영 시간이 지나 주행으로 돌아왔어요.\n'
+          '${widget.timedOut ? '\n\n시간이 지나 주행으로 돌아왔어요.\n'
                     '다시 반납을 누르면 바로 촬영합니다.' : ''}',
       button: '반납하기',
       onPressed: widget.onReturn,

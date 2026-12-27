@@ -207,6 +207,52 @@ void main() {
     expect(w.store.text, isNull);
   });
 
+  scenario('안내를 3분 넘게 띄워 두면 요금이 다시 흐른다', (w) {
+    w.cubit.pressReturn();
+    w.wait(181);
+    expect(w.cubit.state, const Riding(timedOut: true));
+    expect(w.store.text, isNull);
+    w.cubit.pressReturn();
+    w.time.flushMicrotasks();
+    expect(w.cubit.state, const Shooting(20));
+    w.shoot();
+    w.wait(2);
+    expect((w.cubit.state as Returned).receipt.minutes, 17);
+  });
+
+  scenario('옮기라는 안내를 3분 넘게 띄워 두면 요금이 다시 흐른다', (w) {
+    w.judge.scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(181);
+    expect(w.cubit.state, const Riding(timedOut: true));
+    expect(w.server.requests, 0);
+  });
+
+  scenario('앱이 멈춰 있다가 3분 뒤 눌러도 그대로 반납되지 않는다', (w) {
+    w.judge.scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    expect(w.cubit.state, isA<NeedsMove>());
+    final later = clock.now().add(const Duration(minutes: 4));
+    withClock(Clock.fixed(later), w.cubit.skipMove);
+    w.time.flushMicrotasks();
+    expect(w.cubit.state, const Riding(timedOut: true));
+    expect(w.server.requests, 0);
+  });
+
+  scenario('3분이 되기 전에 시작한 촬영은 20초를 다 쓴다', (w) {
+    w.cubit.pressReturn();
+    w.wait(175);
+    w.cubit.closeGuide();
+    w.wait(15);
+    expect(w.cubit.state, const Shooting(5));
+    w.shoot();
+    w.wait(2);
+    expect((w.cubit.state as Returned).receipt.minutes, 13);
+  });
+
   scenario('반납과 촬영을 연달아 눌러도 한 번만 처리한다', (w) {
     w.cubit.pressReturn();
     w.cubit.pressReturn();

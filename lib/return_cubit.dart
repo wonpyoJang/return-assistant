@@ -56,12 +56,14 @@ class ReturnCubit extends Cubit<ReturnState> {
     _draft = draft;
     await store.save(draft);
     if (isClosed) return;
-    _guideSeen ? _startShooting() : emit(const ReadingGuide());
+    if (_guideSeen) return _startShooting();
+    _guideSeen = true;
+    _waitForUser(const ReadingGuide());
   }
 
-  void closeGuide() {
+  Future<void> closeGuide() async {
     if (state is! ReadingGuide) return;
-    _guideSeen = true;
+    if (_holdExpired(_draft!)) return _backToRiding();
     _startShooting();
   }
 
@@ -77,7 +79,7 @@ class ReturnCubit extends Cubit<ReturnState> {
       case Accept(:final review):
         await _accept(review);
       case AskToMove(:final issue, :final canSkip):
-        emit(NeedsMove(issue, canSkip: canSkip));
+        _waitForUser(NeedsMove(issue, canSkip: canSkip));
     }
   }
 
@@ -91,6 +93,7 @@ class ReturnCubit extends Cubit<ReturnState> {
 
   Future<void> skipMove() async {
     if (state case NeedsMove(canSkip: true)) {
+      if (_holdExpired(_draft!)) return _backToRiding();
       await _accept(ReviewReason.skipped);
     }
   }
@@ -100,6 +103,14 @@ class ReturnCubit extends Cubit<ReturnState> {
       _timer?.cancel();
       await _send();
     }
+  }
+
+  /// 이용자가 화면을 띄워 둔 채 요금을 계속 멈춰 두지 못하게 한다.
+  void _waitForUser(ReturnState waiting) {
+    _timer?.cancel();
+    emit(waiting);
+    final held = clock.now().difference(_draft!.pressedAt);
+    _timer = Timer(holdLimit - held, () => unawaited(_backToRiding()));
   }
 
   void _startShooting() {
@@ -128,6 +139,7 @@ class ReturnCubit extends Cubit<ReturnState> {
   }
 
   Future<void> _accept(ReviewReason? review) async {
+    _timer?.cancel();
     _draft = _draft!.sending(photoId: _photo!.id, review: review);
     emit(const Sending());
     await store.save(_draft!);
@@ -154,7 +166,7 @@ class ReturnCubit extends Cubit<ReturnState> {
   }
 
   bool _holdExpired(ReturnDraft draft) =>
-      clock.now().difference(draft.pressedAt) > holdLimit;
+      clock.now().difference(draft.pressedAt) >= holdLimit;
 
   static String randomId() {
     final random = Random.secure();
