@@ -22,7 +22,12 @@ class handler(staff.StaffHandler):
             for username, account in sorted(state["accounts"].items())
         ]
         roles = {key: label for key, (label, _) in staff.ROLES.items()}
-        value = {"accounts": accounts, "roles": roles, "log": state["log"][:30]}
+        value = {
+            "accounts": accounts,
+            "roles": roles,
+            "rights": {key: can for key, (_, can) in staff.ROLES.items()},
+            "log": state["log"][:30],
+        }
         self.reply(200, value)
 
     def do_POST(self):
