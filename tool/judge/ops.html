@@ -199,6 +199,12 @@
     .photos td[data-label]::before { content: attr(data-label) " ";
       color: var(--soft); }
     td .photo { width: 100%; height: 240px; }
+    .returns tr { display: flex; flex-wrap: wrap; gap: 6px 12px;
+      align-items: center; padding: 12px;
+      border-bottom: 1px solid var(--line); }
+    .returns tr:first-child, .returns td:empty { display: none; }
+    .returns td { border: 0; padding: 0; }
+    .returns td:first-child { width: 100%; }
   }
 </style>
 <svg hidden>
@@ -652,6 +658,7 @@
       const found = some.filter((one) => !group || one.group === group);
       const rows = table(["찍은 시각", "기기", "AI 판정", "반납 결과", "사진",
         "사람 확인"]);
+      rows.className = "returns";
       rows.append(...found.map((one) => returnRow(one, show)));
       list.replaceChildren(found.length ? rows
         : make("p", "맞는 반납이 없습니다.", "panel soft"));
