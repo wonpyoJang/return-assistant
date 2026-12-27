@@ -4,90 +4,271 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>운영 관리</title>
 <style nonce="NONCE">
-  :root { color-scheme: light; --ink: #1b211f; --soft: #5d6965;
-    --line: #dce2df; --main: #0b6b4f; }
+  :root { color-scheme: light; --ink: #15201c; --soft: #5b6863;
+    --line: #dfe5e2; --main: #0b6b4f; --tint: #dcefe7; --page: #f3f6f5;
+    --side: #131a18; --side-ink: #c3ccc8; --side-soft: #93a09a; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f4f6f5; color: var(--ink);
-    font: 16px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
-  h1 { font-size: 24px; margin: 0 0 16px; }
   [hidden] { display: none !important; }
-  button, input { font: inherit; min-height: 44px; border-radius: 8px;
-    border: 1px solid var(--line); background: #fff; color: var(--ink);
-    padding: 8px 14px; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+    font: 15px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  h1 { font-size: 24px; line-height: 1.3; margin: 0; }
+  h2 { font-size: 17px; margin: 28px 0 12px; }
+  h3 { font-size: 15px; margin: 24px 0 8px; }
+  p { margin: 0; overflow-wrap: anywhere; }
+  svg { width: 20px; height: 20px; flex: none; fill: none;
+    stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
+    stroke-linejoin: round; }
+  button, input, select { font: inherit; min-height: 44px;
+    border-radius: 8px; border: 1px solid var(--line); background: #fff;
+    color: var(--ink); padding: 8px 14px; }
   button { cursor: pointer; }
   button:hover { border-color: var(--main); }
   button:disabled { opacity: .5; cursor: default; }
-  button[aria-pressed=true] { background: var(--main); color: #fff;
-    border-color: var(--main); }
-  :focus-visible { outline: 3px solid #7cc4ad; outline-offset: 2px; }
-  form, .row { display: flex; flex-wrap: wrap; gap: 8px; }
-  #tabs { margin-bottom: 16px; }
-  .shot { display: grid; grid-template-columns: 240px 1fr; gap: 16px;
-    background: #fff; border: 1px solid var(--line); border-radius: 12px;
-    padding: 16px; margin-bottom: 16px; }
-  .photo { padding: 0; border: 0; background: #e6ebe9; height: 240px; }
+  button[aria-pressed=true], .primary { background: var(--main);
+    color: #fff; border-color: var(--main); }
+  .danger { color: #9b2626; border-color: #eec9c9; }
+  :focus-visible { outline: 3px solid #4fb394; outline-offset: 2px; }
+  label { display: grid; gap: 6px; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .soft { color: var(--soft); font-size: 14px; }
+  .message:empty { display: none; }
+  .message { margin: 12px 0; }
+  .logo { display: grid; place-items: center; width: 36px; height: 36px;
+    border-radius: 10px; background: var(--main); color: #fff; }
+
+  #login { display: grid; grid-template-columns: minmax(300px, 1fr) 2fr;
+    min-height: 100vh; }
+  .intro { background: var(--side); color: var(--side-ink); padding: 48px;
+    display: flex; flex-direction: column; }
+  .intro div { margin: auto 0; }
+  .intro h1 { color: #fff; font-size: 28px; margin-bottom: 16px; }
+  .enter { place-self: center; width: min(360px, 100% - 32px);
+    background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    padding: 32px; display: grid; gap: 18px; margin: 32px 0; }
+  .enter h2 { font-size: 22px; margin: 0; }
+  .enter .message { margin: 0; color: #9b2626; }
+
+  #side { position: fixed; inset: 0 auto 0 0; width: 224px; z-index: 2;
+    background: var(--side); color: var(--side-ink); padding: 14px 12px;
+    display: flex; flex-direction: column; overflow-y: auto; }
+  .brand { display: flex; gap: 10px; align-items: center;
+    padding: 0 4px 14px; border-bottom: 1px solid #ffffff17; }
+  .brand b { color: #fff; display: block; line-height: 1.3; }
+  .brand div span, .group { color: var(--side-soft); font-size: 13px; }
+  .group { padding: 18px 10px 6px; }
+  #side button { width: 100%; display: flex; align-items: center;
+    gap: 12px; background: none; border: 0; color: inherit;
+    padding: 8px 10px; text-align: left; }
+  #side button:hover { background: #ffffff0f; }
+  #side button[aria-current=page] { background: #1c4438; color: #fff;
+    font-weight: 600; }
+  #side .number { margin-left: auto; font-size: 13px;
+    font-variant-numeric: tabular-nums; }
+  .bottom { margin-top: auto; padding-top: 12px; }
+  .user { display: flex; gap: 10px; align-items: center; margin-top: 6px;
+    background: #ffffff0f; border-radius: 10px; padding: 8px; }
+  .user p { color: #fff; font-weight: 600; line-height: 1.3; }
+  .user div span { color: var(--side-soft); font-size: 13px; }
+  .user > div { min-width: 0; flex: 1; }
+  #side #logout { width: 44px; justify-content: center; padding: 0; }
+  .face { display: grid; place-items: center; width: 36px; height: 36px;
+    border-radius: 9px; background: var(--tint); color: #0b5a42;
+    font-weight: 700; text-transform: uppercase; flex: none; }
+  #top { display: none; }
+  #shade { position: fixed; inset: 0; background: #0008; z-index: 1; }
+
+  main { margin-left: 224px; padding: 28px 28px 64px; max-width: 1180px; }
+  .title { display: flex; gap: 4px 14px; align-items: baseline;
+    flex-wrap: wrap; margin-bottom: 20px; }
+  .panel { background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  #newPassword { display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: end; }
+
+  .shot { display: grid; grid-template-columns: 240px 1fr; gap: 18px; }
+  .photo { padding: 0; border: 0; background: #e6ebe9; height: 220px;
+    overflow: hidden; }
   .photo img { width: 100%; height: 100%; object-fit: contain;
     display: block; }
-  .why { font-weight: 700; margin: 0 0 4px; }
-  .shot p { margin: 0 0 8px; overflow-wrap: anywhere; }
-  .soft { color: var(--soft); font-size: 14px; }
-  dialog { border: 0; padding: 0; background: none; max-width: 96vw; }
-  dialog img { display: block; max-width: 96vw; max-height: 92vh; }
-  dialog::backdrop { background: #000c; }
-  select { font: inherit; min-height: 44px; border-radius: 8px;
-    border: 1px solid var(--line); background: #fff; padding: 8px; }
-  h2 { font-size: 18px; margin: 32px 0 12px; }
-  label { display: grid; gap: 4px; font-size: 14px; color: var(--soft); }
-  #me { justify-content: space-between; align-items: center;
-    margin-bottom: 16px; }
-  #me p { margin: 0; }
-  .panel { background: #fff; border: 1px solid var(--line);
-    border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-  .panel.row, #newPassword { align-items: end; }
-  .panel p { margin: 0 0 8px; overflow-wrap: anywhere; }
-  .tag { font-size: 13px; border-radius: 6px; padding: 2px 8px;
-    background: #e6ebe9; margin-left: 6px; }
-  .bad { background: #fbe7e7; color: #7a2828; }
-  .good { background: #dcefe7; color: #0b5a42; }
-  .secret { font: 18px ui-monospace, monospace; user-select: all;
-    background: #fff7dd; padding: 8px 12px; border-radius: 8px; }
-  .wide { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-size: 15px; }
-  th, td { text-align: left; padding: 8px; vertical-align: top;
+  .shot p { margin: 10px 0 0; }
+  .shot .row + p ~ .row { margin-top: 14px; }
+
+  .tag { display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; border-radius: 99px;
+    padding: 3px 10px; background: #e9eeec; color: #46534e; }
+  .tag::before { content: ""; width: 6px; height: 6px;
+    border-radius: 50%; background: currentColor; }
+  .bad { background: #fbe7e7; color: #8f2424; }
+  .good { background: var(--tint); color: #0b5a42; }
+  .warn { background: #fbf0d9; color: #7d5406; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 4px 20px;
+    border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .filters button { background: none; border: 0; border-radius: 0;
+    padding: 8px 2px; color: var(--soft);
+    border-bottom: 3px solid transparent; }
+  .filters button[aria-pressed=true] { color: var(--ink);
+    font-weight: 700; border-bottom-color: var(--main); }
+  .tools { margin-bottom: 14px; }
+  .panel > .tools { margin: 12px 0 0; }
+  .tools input { flex: 1; min-width: 180px; }
+  .wide { overflow-x: auto; padding: 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 12px 16px; vertical-align: middle;
     border-bottom: 1px solid var(--line); }
+  th { background: #f7f9f8; color: var(--soft); font-size: 13px;
+    white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
   td img { width: 72px; height: 72px; object-fit: contain;
-    background: #e6ebe9; display: block; }
-  @media (max-width: 600px) { .shot { grid-template-columns: 1fr; } }
+    background: #e6ebe9; border-radius: 8px; display: block; }
+  td p { margin-top: 6px; }
+  .open { cursor: pointer; }
+  .open:hover { background: #f7faf9; }
+  .open button { border: 0; background: none; padding: 0; display: flex;
+    gap: 12px; align-items: center; text-align: left; font-weight: 600; }
+  .open small { display: block; color: var(--soft); font-weight: 400;
+    font-size: 13px; }
+
+  .stats { display: grid; gap: 12px; margin-bottom: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .stats .panel { margin: 0; }
+  .stats b { display: block; font-size: 28px; line-height: 1.3;
+    font-variant-numeric: tabular-nums; }
+  progress { width: 100%; height: 8px; accent-color: var(--main);
+    margin-top: 14px; }
+
+  dialog { border: 0; padding: 0; color: inherit; }
+  dialog::backdrop { background: #000a; }
+  #large { background: none; max-width: 96vw; }
+  #large img { display: block; max-width: 96vw; max-height: 92vh; }
+  #drawer { margin: 0 0 0 auto; width: min(480px, 100vw); height: 100dvh;
+    max-width: none; max-height: none; background: #fff; }
+  #drawer form { height: 100%; display: flex; flex-direction: column; }
+  #drawer header, #drawer footer { display: flex; align-items: center;
+    gap: 12px; padding: 16px 20px; }
+  #drawer header { border-bottom: 1px solid var(--line); }
+  #drawer header > div:nth-child(2) { flex: 1; min-width: 0; }
+  #drawer h2 { margin: 0; }
+  #drawer footer { justify-content: flex-end; background: #f7f9f8;
+    border-top: 1px solid var(--line); }
+  #close { width: 44px; padding: 0; display: grid; place-items: center; }
+  .fields { flex: 1; overflow-y: auto; padding: 20px; }
+  .fields > label { margin-bottom: 18px; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+  .choice { display: inline-flex; align-items: center; min-height: 44px;
+    border: 1px solid var(--line); border-radius: 99px; padding: 0 16px;
+    cursor: pointer; }
+  .choice input { min-height: 0; margin: 0; accent-color: var(--main); }
+  .choice:has(:checked) { background: var(--tint);
+    border-color: var(--main); }
+  .rights { border: 1px solid var(--line); border-radius: 10px;
+    margin-top: 14px; }
+  .rights p { display: flex; justify-content: space-between; gap: 12px;
+    align-items: center; padding: 10px 14px; }
+  .rights p + p { border-top: 1px solid var(--line); }
+  .secret { display: block; font: 18px ui-monospace, monospace;
+    user-select: all; background: #fff7dd; padding: 12px;
+    border-radius: 8px; margin-top: 10px; overflow-wrap: anywhere; }
+
+  @media (max-width: 800px) {
+    #login { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .intro { padding: 20px; }
+    .intro div { margin: 16px 0 0; }
+    .intro h1 { font-size: 22px; margin: 0; }
+    .intro p { display: none; }
+    .enter { place-self: start center; }
+    #top { display: flex; align-items: center; gap: 8px; color: #fff;
+      background: var(--side); padding: 6px 8px; font-weight: 600; }
+    #top button { background: none; border: 0; color: inherit; padding: 0;
+      width: 44px; display: grid; place-items: center; }
+    #side { visibility: hidden; transform: translateX(-100%); }
+    #side.shown { visibility: visible; transform: none; }
+    main { margin: 0; padding: 20px 16px 48px; }
+    .shot { grid-template-columns: 1fr; }
+    th, td { padding: 10px 12px; }
+  }
 </style>
-<main>
-  <h1>운영 관리</h1>
-  <form id="login" hidden>
-    <input id="username" autocomplete="username" autocapitalize="none"
-      aria-label="아이디" placeholder="아이디" required>
-    <input id="password" type="password" autocomplete="current-password"
-      aria-label="비밀번호" placeholder="비밀번호" required>
-    <button>들어가기</button>
-  </form>
-  <div id="me" class="row" hidden>
-    <p id="name"></p>
-    <div class="row">
-      <button id="change">비밀번호 바꾸기</button>
-      <button id="logout">로그아웃</button>
+<svg hidden>
+  <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/>
+    <circle cx="18" cy="16" r="4"/>
+    <path d="M6 16l4-8h5l3 8M10 8l4 8H6M9 5h3M15 8l-1-3h3"/></symbol>
+  <symbol id="i-todo" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="14" rx="2"/>
+    <circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-4 3 2 4-4 5 4"/></symbol>
+  <symbol id="i-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/>
+    <path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="i-accounts" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/>
+    <path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 6M18 14c2 1 3 3 3 6"/>
+  </symbol>
+  <symbol id="i-tests" viewBox="0 0 24 24">
+    <path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 15h8"/>
+  </symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/>
+    <path d="M11 12l9-9M16 7l3 3"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24">
+    <path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/>
+  </symbol>
+</svg>
+<div id="login" hidden>
+  <section class="intro">
+    <span class="logo"><svg><use href="#i-bike"/></svg></span>
+    <div>
+      <h1>반납 도우미 운영 관리</h1>
+      <p>AI가 헷갈린 반납 사진을 사람이 확인합니다.</p>
     </div>
-  </div>
-  <form id="newPassword" class="panel" hidden>
-    <label>지금 비밀번호<input id="old" type="password"
+  </section>
+  <form id="loginForm" class="enter">
+    <div><h2>로그인</h2>
+      <p class="soft">받은 아이디와 비밀번호를 넣어 주세요.</p></div>
+    <label>아이디<input id="username" autocomplete="username"
+      autocapitalize="none" required></label>
+    <label>비밀번호<input id="password" type="password"
       autocomplete="current-password" required></label>
-    <label>새 비밀번호 (12자 이상)<input id="new" type="password"
-      autocomplete="new-password" minlength="12" required></label>
-    <button>바꾸기</button>
+    <p class="message" role="status"></p>
+    <button class="primary">로그인</button>
   </form>
-  <div id="tabs" class="row" hidden></div>
-  <p id="message" role="status"></p>
-  <div id="shots"></div>
-</main>
+</div>
+<div id="app" hidden>
+  <div id="top"><button id="menu" aria-label="메뉴 열기" aria-controls="side"
+    aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+    운영 관리</div>
+  <aside id="side">
+    <div class="brand">
+      <span class="logo"><svg><use href="#i-bike"/></svg></span>
+      <div><b>반납 도우미</b><span>운영 관리</span></div>
+    </div>
+    <nav id="tabs" aria-label="메뉴"></nav>
+    <div class="bottom">
+      <button id="change"><svg><use href="#i-key"/></svg>비밀번호 바꾸기</button>
+      <div class="user">
+        <span class="face" id="face" aria-hidden="true"></span>
+        <div><p id="name"></p><span id="role"></span></div>
+        <button id="logout" aria-label="로그아웃" title="로그아웃">
+          <svg><use href="#i-out"/></svg></button>
+      </div>
+    </div>
+  </aside>
+  <div id="shade" hidden></div>
+  <main>
+    <div class="title"><h1 id="heading"></h1>
+      <p id="about" class="soft"></p></div>
+    <form id="newPassword" class="panel" hidden>
+      <label>지금 비밀번호<input id="old" type="password"
+        autocomplete="current-password" required></label>
+      <label>새 비밀번호 (12자 이상)<input id="new" type="password"
+        autocomplete="new-password" minlength="12" required></label>
+      <button class="primary">바꾸기</button>
+    </form>
+    <p class="message" role="status"></p>
+    <div id="shots"></div>
+  </main>
+</div>
 <dialog id="large"><img alt="크게 본 반납 사진"></dialog>
+<dialog id="drawer" aria-labelledby="drawerTitle"></dialog>
 <script nonce="NONCE">
   const VERDICTS = { ok: "문제없음", tactile: "점자블록",
     crosswalk: "횡단보도", road: "차도", fallen: "쓰러짐",
@@ -96,8 +277,13 @@
     on_road: "차도", fallen: "쓰러짐" };
   const FOUND = { ...VERDICTS, missing: "기기 없음", unsure: "잘 안 보임",
     none: "답 없음" };
-  const TABS = { todo: ["확인할 것", "review"], done: ["끝난 것", "review"],
-    accounts: ["계정", "accounts"], tests: ["AI 시험", "tests"] };
+  const TABS = {
+    todo: ["확인할 것", "review", "운영", "AI가 헷갈렸거나 이용자가 다르다고 한 사진"],
+    done: ["끝난 것", "review", "운영", "사람이 판정을 마친 사진"],
+    accounts: ["계정", "accounts", "시스템", "누가 들어와 무엇을 할 수 있는지"],
+    tests: ["AI 시험", "tests", "시스템", "정답을 아는 사진으로 AI를 재 보기"] };
+  const RIGHTS = { review: "사진 보고 판정하기", fix: "끝난 판정 고치기",
+    accounts: "계정 관리", tests: "AI 시험" };
   // Gemini 한도는 1분 15번이다. 시험하는 동안에도 실제 반납이 쓸 몫을 남긴다.
   const TEST_EVERY = 6000;
   const $ = (id) => document.getElementById(id);
@@ -116,7 +302,26 @@
     return node;
   }
 
-  function say(text = "") { $("message").textContent = text; }
+  function icon(name) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const use = document.createElementNS(svg.namespaceURI, "use");
+    use.setAttribute("href", `#i-${name}`);
+    svg.append(use);
+    return svg;
+  }
+
+  // 로그인, 본문, 편집 창에 알림 자리가 하나씩 있고 보이는 것만 읽힌다.
+  function say(text = "") {
+    for (const node of document.querySelectorAll(".message")) {
+      node.textContent = text;
+    }
+  }
+
+  function showMenu(shown) {
+    $("side").classList.toggle("shown", shown);
+    $("shade").hidden = !shown;
+    $("menu").setAttribute("aria-expanded", shown);
+  }
 
   async function ask(path, body) {
     const res = await fetch("/api/" + path, body && {
@@ -124,7 +329,9 @@
       headers: { "Content-Type": "application/json" } });
     const value = await res.json();
     if (res.status === 401) showLogin();
-    if (!res.ok) throw new Error(value.error);
+    if (!res.ok) {
+      throw Object.assign(new Error(value.error), { status: res.status });
+    }
     return value;
   }
 
@@ -144,47 +351,66 @@
   function showLogin() {
     me = null;
     running = false;
+    showMenu(false);
+    $("drawer").close();
+    $("app").hidden = true;
     $("login").hidden = false;
-    for (const id of ["me", "tabs", "newPassword"]) $(id).hidden = true;
     $("shots").replaceChildren();
   }
 
   async function enter() {
     me = await ask("ops?me=1");
     $("login").hidden = true;
-    $("me").hidden = false;
-    $("name").textContent = `${me.name} · ${me.role}`;
+    $("app").hidden = false;
+    $("name").textContent = me.name;
+    $("face").textContent = me.name[0];
+    $("role").textContent = me.role;
     $("change").hidden = me.username === "admin" || me.mustChange;
     $("newPassword").hidden = !me.mustChange;
-    $("tabs").hidden = me.mustChange;
-    if (me.mustChange) return say("처음이면 비밀번호를 먼저 바꿔 주세요.");
+    $("tabs").replaceChildren();
+    if (me.mustChange) {
+      $("heading").textContent = "비밀번호 바꾸기";
+      $("about").textContent = "";
+      return say("처음이면 비밀번호를 먼저 바꿔 주세요.");
+    }
     count = {};
     const mine = Object.entries(TABS).filter(([, [, need]]) =>
       me.can.includes(need));
     if (!mine.some(([key]) => key === tab)) tab = mine[0][0];
-    $("tabs").replaceChildren(...mine.map(([key]) => {
+    let last;
+    for (const [key, [label, , group]] of mine) {
+      if (group !== last) $("tabs").append(make("p", group, "group"));
+      last = group;
       const button = make("button");
       button.dataset.tab = key;
+      button.append(icon(key), label, make("span", "", "number"));
       button.onclick = () => open(key);
-      return button;
-    }));
+      $("tabs").append(button);
+    }
     await open(tab);
   }
+
+  const tabButtons = () => $("tabs").querySelectorAll("button");
 
   async function open(key) {
     if (running) return say("시험이 도는 중입니다. 멈춘 뒤 옮겨 주세요.");
     tab = key;
+    showMenu(false);
+    $("newPassword").hidden = true;
+    $("heading").textContent = TABS[key][0];
+    $("about").textContent = TABS[key][3];
     showCount();
     $("shots").replaceChildren();
     const load = { accounts: loadAccounts, tests: loadTests }[key] ?? loadShots;
-    await attempt($("tabs").children, load);
+    await attempt(tabButtons(), load);
   }
 
   function showCount() {
-    for (const button of $("tabs").children) {
+    for (const button of tabButtons()) {
       const key = button.dataset.tab;
-      button.setAttribute("aria-pressed", key === tab);
-      button.textContent = [TABS[key][0], count[key]].join(" ").trim();
+      if (key === tab) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+      button.lastChild.textContent = count[key] ?? "";
     }
   }
 
@@ -198,7 +424,7 @@
   }
 
   function card(shot) {
-    const box = make("article", "", "shot");
+    const box = make("article", "", "panel shot");
     const photo = make("button", "", "photo");
     photo.setAttribute("aria-label", "사진 크게 보기");
     const img = make("img");
@@ -211,12 +437,17 @@
       $("large").showModal();
     };
     const info = make("div");
-    info.append(make("p", shot.why.join(" · ") || "따로 확인함", "why"));
+    const why = make("div", "", "row");
+    for (const text of shot.why) why.append(make("span", text, "tag warn"));
+    if (!shot.why.length) why.append(make("span", "따로 확인함", "tag"));
+    info.append(why);
     info.append(make("p", answerText(shot)));
     const said = { right: "이용자: 맞아요", wrong: "이용자: 틀려요" };
     info.append(make("p", [shot.takenAt && when(shot.takenAt),
       said[shot.label]].filter(Boolean).join(" · "), "soft"));
     const row = make("div", "", "row");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "판정");
     for (const [key, name] of Object.entries(VERDICTS)) {
       const button = make("button", name);
       button.setAttribute("aria-pressed", shot.verdict === key);
@@ -258,110 +489,236 @@
     $("shots").replaceChildren(...items.map(card));
   }
 
-  function choose(roles, now) {
-    const select = make("select");
-    select.setAttribute("aria-label", "역할");
-    for (const [key, label] of Object.entries(roles)) {
-      select.append(new Option(label, key, key === now, key === now));
-    }
-    return select;
+  function state(account) {
+    if (account.suspended) return ["정지", "bad"];
+    return account.temporary ? ["첫 로그인 전", "warn"] : ["쓰는 중", "good"];
   }
 
-  function showPassword(username, password) {
-    const box = make("div", "", "panel");
-    box.append(make("p", `${username}의 임시 비밀번호입니다. 지금만 보이니 `
-      + "본인에게 직접 전해 주세요. 처음 들어오면 바꾸게 됩니다."));
-    box.append(make("span", password, "secret"));
-    $("shots").prepend(box);
+  function person(name, detail) {
+    const box = make("span", name);
+    box.append(make("small", detail));
+    const face = make("span", name[0], "face");
+    face.setAttribute("aria-hidden", "true");
+    return [face, box];
   }
 
-  function accountCard(account, roles) {
-    const box = make("article", "", "panel");
-    const title = make("p", `${account.name} (${account.username})`);
-    title.append(make("span", account.suspended ? "정지됨" : "쓰는 중",
-      account.suspended ? "tag bad" : "tag good"));
-    if (account.temporary) {
-      title.append(make("span", "임시 비밀번호", "tag"));
-    }
+  function pickRole({ roles, rights }, now) {
+    const box = make("fieldset");
     const row = make("div", "", "row");
-    const role = choose(roles, account.role);
-    const send = (action, more) => attempt(row.children, async () => {
-      const { password } = await ask("accounts",
-        { username: account.username, action, ...more });
-      await loadAccounts();
-      if (password) showPassword(account.username, password);
-    });
-    role.onchange = () => send("role", { role: role.value });
-    row.append(role);
-    const act = (label, action, risky) => {
-      const button = make("button", label);
-      button.onclick = () => {
-        if (!risky || button.dataset.sure) return send(action);
-        button.dataset.sure = "1";
-        button.textContent = `정말 ${label}`;
-      };
-      button.onblur = () => {
-        delete button.dataset.sure;
-        button.textContent = label;
-      };
-      row.append(button);
-    };
-    act("비밀번호 다시 만들기", "reset", true);
-    act("모두 로그아웃", "logout", true);
-    account.suspended ? act("정지 풀기", "resume") : act("정지", "suspend", true);
-    if (account.username === me.username) {
-      row.replaceChildren(make("p", `${roles[account.role]} · 내 계정`, "soft"));
+    const table = make("div", "", "rights");
+    const show = (role) => table.replaceChildren(
+      ...Object.entries(RIGHTS).map(([key, text]) => {
+        const can = rights[role].includes(key);
+        const line = make("p", text);
+        line.append(make("span", can ? "할 수 있음" : "할 수 없음",
+          can ? "tag good" : "tag"));
+        return line;
+      }));
+    for (const [key, text] of Object.entries(roles)) {
+      const label = make("label", "", "choice row");
+      const input = make("input");
+      input.type = "radio";
+      input.name = "role";
+      input.value = key;
+      input.checked = key === now;
+      input.onchange = () => show(key);
+      label.append(input, text);
+      row.append(label);
     }
-    box.append(title, row);
+    show(now);
+    box.append(make("legend", "역할"), row, table);
     return box;
   }
 
-  async function loadAccounts() {
-    const { accounts, roles, log } = await ask("accounts");
-    count = { ...count, accounts: accounts.length };
-    showCount();
-    const form = make("form", "", "panel row");
-    const field = (label, node) => {
-      const box = make("label", label);
-      box.append(node);
-      form.append(box);
-      return node;
-    };
-    const username = field("아이디", make("input"));
-    username.pattern = "[a-z][a-z0-9_\\-]{2,29}";
-    username.title = "영어 소문자로 시작해 3~30자";
-    username.autocapitalize = "none";
-    const name = field("이름", make("input"));
-    name.maxLength = 30;
-    username.required = name.required = true;
-    const role = field("역할", choose(roles, "reviewer"));
-    form.append(make("button", "계정 만들기"));
+  // 오른쪽에서 열리는 편집 창. onSave가 없으면 닫기만 있다.
+  function openDrawer({ title, detail, face, body, saveText, onSave }) {
+    say();
+    const form = make("form");
+    const top = make("header");
+    const name = make("div");
+    const heading = make("h2", title);
+    heading.id = "drawerTitle";
+    name.append(heading, make("p", detail, "soft"));
+    const close = make("button");
+    close.id = "close";
+    close.type = "button";
+    close.setAttribute("aria-label", "닫기");
+    close.append(icon("close"));
+    top.append(make("span", face, "face"), name, close);
+    const fields = make("div", "", "fields");
+    const message = make("p", "", "message");
+    message.setAttribute("role", "status");
+    fields.append(message, ...body);
+    const bottom = make("footer");
+    const cancel = make("button", onSave ? "취소" : "닫기");
+    cancel.type = "button";
+    close.onclick = cancel.onclick = () => $("drawer").close();
+    bottom.append(cancel);
+    if (onSave) bottom.append(make("button", saveText, "primary"));
     form.onsubmit = (event) => {
       event.preventDefault();
-      attempt(form.querySelectorAll("button"), async () => {
-        const id = username.value;
-        const { password } = await ask("accounts", { action: "create",
-          username: id, name: name.value, role: role.value });
-        await loadAccounts();
-        showPassword(id, password);
-      });
+      if (onSave) attempt(form.querySelectorAll("button"), () => onSave(form));
     };
-    const history = make("div", "", "panel");
-    for (const { at, by, what, target } of log) {
-      history.append(make("p", `${when(at)} · ${by} → ${target}: ${what}`,
-        "soft"));
-    }
-    if (!log.length) history.append(make("p", "아직 기록이 없습니다.", "soft"));
-    $("shots").replaceChildren(make("h2", "새 계정"), form,
-      make("h2", "계정"), ...accounts.map((one) => accountCard(one, roles)),
-      make("h2", "최근 기록"), history);
-    if (!accounts.length) say("아직 만든 계정이 없습니다.");
+    form.append(top, fields, bottom);
+    $("drawer").replaceChildren(form);
+    if (!$("drawer").open) $("drawer").showModal();
   }
 
-  function runText(run) {
-    return `맞음 ${run.right}/${run.graded} · 잘 세웠는데 막음 `
-      + `${run.wronglyStopped}/${run.good} · 답 없음 ${run.noAnswer} · `
-      + `가운데 ${run.median}초 · 4초 넘음 ${run.late}`;
+  function showPassword(username, password) {
+    openDrawer({ title: "임시 비밀번호", detail: username, face: username[0],
+      body: [make("p", "지금만 보입니다. 본인에게 직접 전해 주세요. "
+        + "처음 들어오면 새 비밀번호로 바꾸게 됩니다."),
+        make("span", password, "secret")] });
+  }
+
+  async function changeAccount(body) {
+    const { password } = await ask("accounts", body);
+    await loadAccounts();
+    if (password) showPassword(body.username, password);
+    else $("drawer").close();
+  }
+
+  function newAccount(data) {
+    const field = (text, set) => {
+      const label = make("label", text);
+      const input = Object.assign(make("input"), { required: true, ...set });
+      label.append(input);
+      return label;
+    };
+    openDrawer({ title: "새 계정", detail: "임시 비밀번호는 만든 뒤 보입니다.",
+      face: "+", saveText: "계정 만들기",
+      body: [field("아이디 (영어 소문자로 시작, 3~30자)", { name: "username",
+        pattern: "[a-z][a-z0-9_\\-]{2,29}", autocapitalize: "none",
+        title: "영어 소문자로 시작해 3~30자", autocomplete: "off" }),
+        field("이름", { name: "name", maxLength: 30, autocomplete: "off" }),
+        pickRole(data, "reviewer")],
+      onSave: (form) => changeAccount({ action: "create",
+        ...Object.fromEntries(new FormData(form)) }) });
+  }
+
+  function editAccount(account, data) {
+    const { username, name, role } = account;
+    const mine = username === me.username;
+    const body = [pickRole(data, role)];
+    if (mine) {
+      for (const input of body[0].querySelectorAll("input")) {
+        input.disabled = true;
+      }
+      body.unshift(make("p", "내 계정의 역할과 상태는 다른 시스템 관리자만 "
+        + "바꿀 수 있습니다.", "panel soft"));
+    } else {
+      const row = make("div", "", "row");
+      const act = (label, action, risky = true) => {
+        const button = make("button", label, risky ? "danger" : "");
+        button.type = "button";
+        button.onclick = () => {
+          if (!risky || button.dataset.sure) {
+            return attempt($("drawer").querySelectorAll("button"),
+              () => changeAccount({ username, action }));
+          }
+          button.dataset.sure = "1";
+          button.textContent = `정말 ${label}`;
+        };
+        button.onblur = () => {
+          delete button.dataset.sure;
+          button.textContent = label;
+        };
+        row.append(button);
+      };
+      act("비밀번호 다시 만들기", "reset");
+      act("모두 로그아웃", "logout");
+      account.suspended ? act("정지 풀기", "resume", false)
+        : act("정지", "suspend");
+      body.push(make("h3", "로그인 관리"), row);
+    }
+    openDrawer({ title: name, detail: `${username} · ${state(account)[0]}`,
+      face: name[0], body, saveText: "역할 저장",
+      onSave: mine ? null : (form) => changeAccount({ username,
+        action: "role", role: new FormData(form).get("role") }) });
+  }
+
+  function accountRow(account, data) {
+    const line = make("tr", "", "open");
+    const button = make("button");
+    button.append(...person(account.name, account.username));
+    const [text, color] = state(account);
+    for (const content of [button, data.roles[account.role],
+      make("span", text, `tag ${color}`)]) {
+      const cell = make("td");
+      cell.append(content);
+      line.append(cell);
+    }
+    line.onclick = () => editAccount(account, data);
+    return line;
+  }
+
+  function table(heads) {
+    const node = make("table");
+    const line = make("tr");
+    for (const text of heads) line.append(make("th", text));
+    node.append(line);
+    return node;
+  }
+
+  async function loadAccounts() {
+    const data = await ask("accounts");
+    const { accounts, roles, log } = data;
+    count = { ...count, accounts: accounts.length };
+    showCount();
+    const filters = make("div", "", "filters");
+    const list = make("div", "", "panel wide");
+    const search = Object.assign(make("input"), { type: "search",
+      placeholder: "아이디나 이름 찾기", ariaLabel: "아이디나 이름 찾기" });
+    const role = make("select");
+    role.ariaLabel = "역할로 고르기";
+    role.append(new Option("모든 역할", ""),
+      ...Object.entries(roles).map(([key, text]) => new Option(text, key)));
+    let status = "";
+    const show = () => {
+      const text = search.value.trim().toLowerCase();
+      const found = accounts.filter((one) =>
+        (!status || state(one)[0] === status)
+        && (!role.value || one.role === role.value)
+        && `${one.username} ${one.name}`.toLowerCase().includes(text));
+      const rows = table(["계정", "역할", "상태"]);
+      rows.append(...found.map((one) => accountRow(one, data)));
+      if (!found.length) {
+        const cell = make("td", accounts.length ? "맞는 계정이 없습니다."
+          : "아직 만든 계정이 없습니다.", "soft");
+        cell.colSpan = 3;
+        rows.append(make("tr"));
+        rows.lastChild.append(cell);
+      }
+      list.replaceChildren(rows);
+      for (const button of filters.children) {
+        button.setAttribute("aria-pressed", button.dataset.key === status);
+      }
+    };
+    for (const key of ["", "쓰는 중", "첫 로그인 전", "정지"]) {
+      const many = accounts.filter((one) => !key || state(one)[0] === key);
+      const button = make("button", `${key || "전체"} ${many.length}`);
+      button.dataset.key = key;
+      button.onclick = () => { status = key; show(); };
+      filters.append(button);
+    }
+    search.oninput = role.onchange = show;
+    const add = make("button", "새 계정", "primary");
+    add.onclick = () => newAccount(data);
+    const tools = make("div", "", "row tools");
+    tools.append(search, role, add);
+    show();
+    const history = make("div", "", "panel wide");
+    const lines = table(["언제", "누가", "계정", "한 일"]);
+    for (const { at, by, what, target } of log) {
+      const line = make("tr");
+      line.append(...[when(at), by, target, what].map((text) =>
+        make("td", text)));
+      lines.append(line);
+    }
+    history.append(log.length ? lines
+      : make("p", "아직 기록이 없습니다.", "panel soft"));
+    $("shots").replaceChildren(filters, tools, list, make("h2", "최근 기록"),
+      history);
   }
 
   function mark(item, answer) {
@@ -375,23 +732,33 @@
 
   async function loadTests() {
     const { items, runs } = await ask("tests");
+    const stats = make("div", "", "stats");
+    const showStats = (run) => stats.replaceChildren(...[
+      ["맞음", `${run.right}/${run.graded}`],
+      ["잘 세웠는데 막음", `${run.wronglyStopped}/${run.good}`],
+      ["답 없음", run.noAnswer], ["가운데 시간", `${run.median}초`],
+      ["4초 넘음", run.late]].map(([label, value]) => {
+      const box = make("div", "", "panel");
+      box.append(make("span", label, "soft"), make("b", String(value)));
+      return box;
+    }));
+    if (runs.length) showStats(runs[0]);
     const top = make("div", "", "panel");
     const minutes = Math.ceil(items.length * TEST_EVERY / 60000);
     top.append(make("p", `사진 ${items.length}장, ${minutes}분쯤 걸립니다. `
       + "도는 동안 이 화면을 열어 두세요."));
-    const row = make("div", "", "row");
-    const start = make("button", "시험 시작");
+    const row = make("div", "", "row tools");
+    const start = make("button", "시험 시작", "primary");
     const stop = make("button", "멈추기");
     stop.hidden = true;
     stop.onclick = () => { running = false; stop.disabled = true; };
     row.append(start, stop);
-    top.append(row);
-    const table = make("table");
-    const head = make("tr");
-    for (const text of ["사진", "정답", "지난번", "이번"]) {
-      head.append(make("th", text));
-    }
-    table.append(head);
+    const bar = make("progress");
+    bar.max = items.length;
+    bar.hidden = true;
+    bar.ariaLabel = "시험 진행";
+    top.append(row, bar);
+    const photos = table(["사진", "정답", "지난번", "이번"]);
     const cells = {};
     for (const item of items) {
       const line = make("tr");
@@ -408,34 +775,46 @@
       });
       cells[item.name] = boxes[3];
       line.append(...boxes);
-      table.append(line);
+      photos.append(line);
     }
     const wide = make("div", "", "panel wide");
-    wide.append(table);
-    const old = make("div", "", "panel");
-    const runLines = (run) => [
-      make("p", `${when(run.at)} · ${run.by} · ${run.model}`, "soft"),
-      make("p", runText(run))];
-    for (const run of runs) old.append(...runLines(run));
-    if (!runs.length) old.append(make("p", "아직 돌린 적이 없습니다.", "soft"));
-    $("shots").replaceChildren(top, wide, make("h2", "지난 시험"), old);
+    wide.append(photos);
+    const old = make("div", "", "panel wide");
+    const showOld = () => {
+      const past = table(["언제", "누가", "모델", "맞음", "막음", "답 없음",
+        "가운데"]);
+      for (const run of runs) {
+        const line = make("tr");
+        line.append(...[when(run.at), run.by, run.model,
+          `${run.right}/${run.graded}`, `${run.wronglyStopped}/${run.good}`,
+          String(run.noAnswer), `${run.median}초`].map((text) =>
+          make("td", text)));
+        past.append(line);
+      }
+      old.replaceChildren(runs.length ? past
+        : make("p", "아직 돌린 적이 없습니다.", "panel soft"));
+    };
+    showOld();
+    $("shots").replaceChildren(stats, top, wide, make("h2", "지난 시험"), old);
     start.onclick = () => attempt([start], async () => {
       stop.hidden = false;
       stop.disabled = false;
+      bar.hidden = false;
+      bar.value = 0;
       try {
-        const run = await runTests(items, cells);
+        const run = await runTests(items, cells, bar);
         if (!run) return;
-        if (!runs.length) old.replaceChildren();
         runs.unshift(run);
-        old.prepend(...runLines(run));
+        showStats(run);
+        showOld();
       } finally {
         running = false;
-        stop.hidden = true;
+        stop.hidden = bar.hidden = true;
       }
     });
   }
 
-  async function runTests(items, cells) {
+  async function runTests(items, cells, bar) {
     const answers = {};
     running = true;
     for (const item of items) {
@@ -443,6 +822,7 @@
       say(`${Object.keys(answers).length + 1}/${items.length}장째 묻는 중`);
       const answer = await ask("tests", { name: item.name });
       answers[item.name] = { found: answer.found, seconds: answer.seconds };
+      bar.value += 1;
       cells[item.name].replaceChildren(mark(item, answer),
         make("p", answer.where || answer.error, "soft"));
       while (running && Date.now() < next) {
@@ -453,13 +833,13 @@
     }
     const run = await ask("tests", { answers });
     running = false;
-    say(`끝났습니다. ${runText(run)}`);
+    say(`끝났습니다. ${run.graded}장 중 ${run.right}장을 맞혔습니다.`);
     return run;
   }
 
-  $("login").onsubmit = (event) => {
+  $("loginForm").onsubmit = (event) => {
     event.preventDefault();
-    attempt($("login").querySelectorAll("button"), async () => {
+    attempt($("loginForm").querySelectorAll("button"), async () => {
       await ask("ops", { username: $("username").value.trim(),
         password: $("password").value });
       $("password").value = "";
@@ -476,8 +856,15 @@
     });
   };
   $("change").onclick = () => {
+    showMenu(false);
     $("newPassword").hidden = !$("newPassword").hidden;
+    if (!$("newPassword").hidden) $("old").focus();
   };
+  $("menu").onclick = () => showMenu(true);
+  $("shade").onclick = () => showMenu(false);
+  addEventListener("keydown", (event) => {
+    if (event.key === "Escape") showMenu(false);
+  });
   $("logout").onclick = () => attempt([$("logout")], async () => {
     await ask("ops", { logout: true });
     showLogin();
@@ -488,7 +875,7 @@
   $("large").onclick = () => $("large").close();
   enter().catch((error) => {
     showLogin();
-    say(error.message);
+    if (error.status !== 401) say(error.message);
   });
 </script>
 </html>
