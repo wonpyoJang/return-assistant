@@ -56,3 +56,25 @@ AI가 적은 확신 0.9는 90% 맞는다는 보장이 아니다. 그래서 기�
 - `store=False`로 보낸다. SDK의 기본값은 사진과 답을 구글 서버에 저장하는 것이다. 무료 등급의 제품 개선 활용까지 막아 주지는 않는다.
 - Gemini로 시작한 까닭은 무료로 재 볼 수 있어서다. 다른 회사 모델과 온디바이스 모델도 같은 사진과 채점으로 견줄 수 있다.
 - 이 도구를 앱에서 직접 부르지 않는다. 앱에 API 키를 넣으면 누구나 꺼내 쓸 수 있어, 앱에 붙일 때는 서버를 거친다.
+
+## 휴대폰으로 찍어 보기
+
+맥이 사진을 받아 Gemini에 묻는다. 휴대폰에는 API 키를 넣지 않는다.
+
+```bash
+export GEMINI_API_KEY=$(security find-generic-password -s gemini-api-key -w)
+.venv/bin/python phone.py --host $(ipconfig getifaddr en0)
+```
+
+나온 주소를 같은 와이파이의 휴대폰 브라우저에서 열면 된다. 반납 앱으로 쓰려면 저장소 맨 위에서 아이폰에 설치한다.
+
+```bash
+export FLUTTER_XCODE_DEVELOPMENT_TEAM=<애플 개발 팀 번호>
+flutter run --release -t lib/main_phone.dart \
+  --dart-define=JUDGE_URL="http://$(scutil --get LocalHostName).local:8792/$(cat tool/judge/.token)/"
+```
+
+- 카메라와 판정은 진짜이고 대여와 결제는 가짜다.
+- 와이파이 구간은 암호화되지 않는다. 공용 와이파이에서는 쓰지 않는다.
+- 무료 등급은 1분에 15번까지 받고, 보낸 사진을 구글이 활용할 수 있다.
+- `check.py`는 확신 점수 대신 「점자블록에 닿았나」 같은 사실을 묻는다. 확신은 틀린 답에서도 0.95였다.
