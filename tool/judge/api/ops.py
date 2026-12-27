@@ -56,7 +56,7 @@ def list_returns() -> list[list[dict]]:
         brief = _brief(shot_id, shot, shots.why_check(shot_id, shot))
         file = path and path.rsplit("/", 1)[1]
         returns.setdefault(return_id or shot_id, []).append(
-            {**brief, "kind": kind, "file": file}
+            {**brief, "kind": kind or "unknown", "file": file}
         )
     return sorted(returns.values(), key=lambda one: one[-1]["id"])[::-1]
 

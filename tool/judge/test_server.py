@@ -307,6 +307,12 @@ class ServerTest(unittest.TestCase):
         )
         self.assertEqual(returns[0][1]["kind"], "issue")
 
+    def test_판정을_이름에_적지_않던_때의_답도_목록에_나온다(self):
+        shot_id = self.put_shot(1)
+        path = f"{shots.folder(shot_id)}/answer.json"
+        self.blob.files[path] = (b"{}", NOW)
+        self.assertEqual(ops_api.list_returns()[0][0]["kind"], "unknown")
+
     def test_연_반납의_답만_따로_읽는다(self):
         cookie = self.sign_in()
         self.shoot()
