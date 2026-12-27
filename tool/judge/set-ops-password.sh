@@ -1,12 +1,12 @@
 #!/bin/bash
-# 운영 화면 비밀번호를 만들어 키체인과 Vercel에 넣고 다시 배포한다.
+# 관리 화면의 기본 관리자(admin) 비밀번호를 만들어 키체인과 Vercel에 넣고 다시 배포한다.
 # 비밀번호는 화면에 보이지 않고 클립보드로만 나온다.
 set -euo pipefail
 cd "$(dirname "$(realpath "$0")")"
 name=return-judge-ops-password
 
 if ! password=$(security find-generic-password -s "$name" -w 2>/dev/null); then
-  # 틀린 횟수를 세지 않으므로 찍어서 맞힐 수 없게 길게 만든다.
+  # 이 값으로 로그인 쿠키도 서명하므로 찍어서 맞힐 수 없게 길게 만든다.
   password=$(openssl rand -hex 16)
   security add-generic-password -a "$USER" -s "$name" -w "$password"
 fi
