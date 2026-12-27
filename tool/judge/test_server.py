@@ -399,6 +399,7 @@ class ServerTest(unittest.TestCase):
         shot = self.put_shot(5, answer="unsure")
         self.blob.files["testset/items.json"] = (b"[]", NOW)
         table = {
+            "field": (403, 403, 403, 403, 403),
             "reviewer": (200, 200, 403, 403, 403),
             "manager": (200, 200, 200, 403, 403),
             "sysadmin": (200, 200, 200, 200, 200),
@@ -587,10 +588,16 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(items("todo"), [])
         self.assertEqual(items("done")[0]["verdict"], "ok")
 
-    def act(self, cookie, shot_id, action):
-        return self.send(ops_api, cookie, id=shot_id, action=action)[0]
+    def act(self, cookie, shot_id, action, worker="kim-1"):
+        body = {"id": shot_id, "action": action, "worker": worker}
+        return self.send(ops_api, cookie, **body)[0]
+
+    def finish(self, cookie, shot_id, photo):
+        query = f"?fixed={shot_id}"
+        return self.fetch(ops_api, photo, query, Cookie=cookie)[0]
 
     def test_맡기는_것은_모두_하고_끝내는_것은_책임자만_한다(self):
+        self.hire("kim-1", "field")
         for role, settle in (
             ("reviewer", 403), ("manager", 200), ("sysadmin", 200)
         ):
@@ -607,6 +614,7 @@ class ServerTest(unittest.TestCase):
 
     def test_조치는_순서대로만_바뀐다(self):
         cookie = self.sign_in()
+        self.hire("kim-1", "field")
         shot = self.put_shot(5, answer="issue", review="fallen")
         for action, status in (
             ("assigned", 200), ("assigned", 409), ("moved", 200),
@@ -615,7 +623,7 @@ class ServerTest(unittest.TestCase):
         ):
             self.assertEqual(self.act(cookie, shot, action), status, action)
         self.assertEqual(ops_api.list_returns()[0][0]["action"], "gone")
-        saved = json.loads(self.blob.named("/action.gone.json")[0])
+        saved = json.loads(self.blob.named("/action.gone.kim-1.json")[0])
         self.assertEqual(saved["by"], "admin")
 
     def test_문제로_판정한_것만_조치한다(self):
@@ -626,6 +634,78 @@ class ServerTest(unittest.TestCase):
         for shot in (fine, waiting, missing):
             self.assertEqual(self.act(cookie, shot, "assigned"), 409)
         self.assertEqual(self.act("", fine, "assigned"), 401)
+
+    def test_현장_담당은_맡은_건만_보고_끝낸다(self):
+        root = self.sign_in()
+        kim, lee = self.hire("kim-1", "field"), self.hire("lee", "field")
+        mine = self.put_shot(1, answer="issue", review="tactile")
+        other = self.put_shot(2, answer="issue", review="road")
+        self.assertEqual(self.act(root, mine, "assigned"), 200)
+        self.assertEqual(self.act(root, other, "assigned", "lee"), 200)
+
+        def seen(cookie):
+            _, value = self.send(ops_api, cookie, "?list=mine")
+            return [item["id"] for item in value["items"]]
+
+        def photo(cookie, shot_id):
+            query = f"?photo={shot_id}"
+            return self.fetch(ops_api, None, query, Cookie=cookie)[0]
+
+        self.assertEqual((seen(kim), seen(lee)), ([mine], [other]))
+        self.assertEqual((photo(kim, mine), photo(kim, other)), (200, 403))
+        for query in ("returns", "todo", "all", "done"):
+            status = self.send(ops_api, kim, f"?list={query}")[0]
+            self.assertEqual(status, 403)
+        # 사진 없이 끝내거나, 남의 건을 끝내거나, 남에게 맡길 수 없다.
+        for shot, action in (
+            (mine, "moved"), (mine, "open"), (mine, "assigned"),
+            (other, "gone"),
+        ):
+            self.assertEqual(self.act(kim, shot, action), 403)
+        self.assertEqual(self.finish(kim, other, jpeg()), 403)
+        self.assertEqual(self.finish(kim, mine, b"not a photo"), 400)
+        self.assertEqual(self.finish(root, mine, jpeg()), 403)
+        self.assertEqual(self.finish("", mine, jpeg()), 401)
+
+        self.assertEqual(self.finish(kim, mine, jpeg(location=True)), 200)
+        self.assertEqual(self.act(lee, other, "gone"), 200)
+        self.assertEqual((seen(kim), seen(lee)), ([], []))
+        self.assertEqual(photo(kim, mine), 403)
+        self.assertEqual(self.finish(kim, mine, jpeg()), 403)
+        after = self.fetch(ops_api, None, f"?after={mine}", Cookie=root)
+        self.assertEqual(after[0], 200)
+        with Image.open(io.BytesIO(after[2])) as saved:
+            self.assertEqual(dict(saved.getexif()), {})
+        shot = {one[0]["id"]: one[0] for one in ops_api.list_returns()}[mine]
+        self.assertEqual(
+            (shot["action"], shot["worker"], shot["after"]),
+            ("moved", "kim-1", True),
+        )
+        # 다시 열면 맡은 사람과 옮긴 뒤 사진이 새 조치에 남지 않는다.
+        self.act(root, mine, "open")
+        shot = shots.load_one(mine)
+        self.assertEqual((shots.worker(shot), shot["after"][0]), (None, None))
+
+    def test_쓰고_있는_현장_담당에게만_맡긴다(self):
+        root = self.sign_in()
+        self.hire("kim-1", "field")
+        self.hire("mina", "reviewer")
+        shot = self.put_shot(1, answer="issue", review="road")
+        for worker in ("mina", "nobody", None, [], "../x"):
+            self.assertEqual(self.act(root, shot, "assigned", worker), 400)
+        self.send(accounts_api, root, action="suspend", username="kim-1")
+        self.assertEqual(self.act(root, shot, "assigned"), 400)
+
+    def test_서버가_쓰는_파일을_모두_올린다(self):
+        here = ops_api.PAGE.parent
+        sent = re.findall(r"!/(\w+)\.py", (here / ".vercelignore").read_text())
+        files = [*here.glob("api/*.py"), *(here / f"{n}.py" for n in sent)]
+        for file in files:
+            for name in re.findall(
+                r"^\s*(?:import|from) (\w+)", file.read_text(), re.M
+            ):
+                if (here / f"{name}.py").exists():
+                    self.assertIn(name, sent, file.name)
 
     def test_다시_찍어_바로잡은_건은_조치할_것이_아니다(self):
         tag = f"issue.kickboard.{'ab' * 16}"

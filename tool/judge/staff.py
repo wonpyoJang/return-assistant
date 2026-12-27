@@ -20,6 +20,7 @@ from vercel.blob import sync as blob
 from web import JsonHandler
 
 ROLES = {
+    "field": ("현장 담당", ("field",)),
     "reviewer": ("확인 담당", ("review",)),
     "manager": ("운영 책임자", ("review", "fix", "settle")),
     "sysadmin": (
@@ -82,6 +83,15 @@ def load(fresh: bool = False) -> tuple[int, dict]:
         _seen = number, state
     _seen_at = now
     return _seen
+
+
+def field_workers() -> dict[str, str]:
+    """맡길 수 있는 {아이디: 이름}."""
+    return {
+        username: account["name"]
+        for username, account in sorted(load()[1]["accounts"].items())
+        if account["role"] == "field" and not account["suspended"]
+    }
 
 
 def change(by: str, what: str, target: str, edit) -> None:
