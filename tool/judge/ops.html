@@ -78,8 +78,7 @@
   #shade { position: fixed; inset: 0; background: #0008; z-index: 1; }
 
   main { margin-left: 224px; padding: 28px 28px 64px; max-width: 1180px; }
-  .title { display: flex; gap: 4px 14px; align-items: baseline;
-    flex-wrap: wrap; margin-bottom: 20px; }
+  .title { display: grid; gap: 4px; margin-bottom: 20px; }
   .panel { background: #fff; border: 1px solid var(--line);
     border-radius: 12px; padding: 16px; margin-bottom: 14px; }
   #newPassword { display: flex; flex-wrap: wrap; gap: 12px;
@@ -93,32 +92,74 @@
   .shot p { margin: 10px 0 0; }
   .shot .row + p ~ .row { margin-top: 14px; }
 
-  .tag { display: inline-flex; align-items: center; gap: 6px;
-    font-size: 13px; font-weight: 600; border-radius: 99px;
-    padding: 3px 10px; background: #e9eeec; color: #46534e; }
-  .tag::before { content: ""; width: 6px; height: 6px;
-    border-radius: 50%; background: currentColor; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 600;
+    line-height: 20px; border-radius: 6px; padding: 3px 10px;
+    white-space: nowrap; background: #e9eeec; color: #46534e; }
   .bad { background: #fbe7e7; color: #8f2424; }
   .good { background: var(--tint); color: #0b5a42; }
   .warn { background: #fbf0d9; color: #7d5406; }
 
-  .filters { display: flex; flex-wrap: wrap; gap: 4px 20px;
+  .filters { display: flex; gap: 0 28px; overflow-x: auto;
     border-bottom: 1px solid var(--line); margin-bottom: 16px; }
-  .filters button { background: none; border: 0; border-radius: 0;
-    padding: 8px 2px; color: var(--soft);
-    border-bottom: 3px solid transparent; }
-  .filters button[aria-pressed=true] { color: var(--ink);
+  .filters button { display: flex; align-items: center; gap: 8px;
+    flex: none; height: 52px; background: none; border: 0; border-radius: 0;
+    padding: 0; color: var(--soft); border-bottom: 2px solid transparent; }
+  .filters button:focus-visible { outline-offset: -3px; }
+  .filters span { background: #e9eeec; color: #46534e; border-radius: 6px;
+    padding: 0 7px; font-size: 13px; font-weight: 600; line-height: 20px;
+    font-variant-numeric: tabular-nums; }
+  .filters button[aria-pressed=true] { color: var(--ink); background: none;
     font-weight: 700; border-bottom-color: var(--main); }
+  .filters [aria-pressed=true] span { background: var(--main);
+    color: #fff; }
+
+  .pick { display: flex; align-items: center; gap: 0; position: relative;
+    height: 44px; padding-left: 14px; border: 1px solid #cfd8d4;
+    border-radius: 8px; background: #fff; cursor: pointer; }
+  .pick:hover { border-color: #8fa39b; }
+  .pick:not(:has([value=""]:checked)) { border-color: var(--main);
+    background: #eef7f3; }
+  .pick:has(:focus-visible) { outline: 3px solid #4fb394;
+    outline-offset: 2px; }
+  .pick span { color: var(--soft); font-size: 13px; font-weight: 400;
+    white-space: nowrap; }
+  .pick select { appearance: none; field-sizing: content; flex: 1;
+    min-width: 0; min-height: 42px; border: 0; background: none;
+    padding: 0 36px 0 10px; font-size: 14px; font-weight: 600;
+    outline: none; cursor: pointer; }
+  .pick svg { position: absolute; right: 12px; width: 16px; height: 16px;
+    color: var(--soft); pointer-events: none; }
+
+  .board { background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; overflow: hidden; }
+  .board .filters { padding: 0 20px; margin: 0; }
+  .board > .tools { padding: 14px 20px; margin: 0;
+    border-bottom: 1px solid var(--line); }
+  .plain { border: 0; background: none; color: #0b5a42; font-size: 14px;
+    font-weight: 600; padding: 0 10px; }
+  .plain:hover { text-decoration: underline; }
+  .empty { padding: 56px 20px; text-align: center; font-weight: 600; }
+  .empty small { display: block; margin-top: 4px; font-size: 14px;
+    font-weight: 400; color: var(--soft); }
   .tools { margin-bottom: 14px; }
   .panel > .tools { margin: 12px 0 0; }
   .tools input { flex: 1; min-width: 180px; }
-  .pages { justify-content: center; align-items: center;
+  .pages { display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 4px 12px; min-height: 60px;
+    padding: 8px 12px 8px 20px; border-top: 1px solid var(--line);
     font-variant-numeric: tabular-nums; }
+  .pages nav { display: flex; align-items: center; gap: 4px; }
+  .pages button { min-width: 44px; display: grid; place-items: center;
+    padding: 0; border-color: transparent; font-size: 14px; }
+  .pages svg { width: 18px; height: 18px; }
+  .pages [aria-current] { background: var(--tint); color: #0b5a42;
+    font-weight: 700; }
   .wide { overflow-x: auto; padding: 0; }
   table { border-collapse: collapse; width: 100%; }
-  th, td { text-align: left; padding: 12px 16px; vertical-align: middle;
+  th, td { text-align: left; padding: 8px 20px; vertical-align: middle;
     border-bottom: 1px solid var(--line); }
-  th { background: #f7f9f8; color: var(--soft); font-size: 13px;
+  td { height: 52px; }
+  th { height: 40px; background: #f7f9f8; color: var(--soft); font-size: 13px;
     white-space: nowrap; }
   tr:last-child td { border-bottom: 0; }
   .photos td { width: 25%; }
@@ -129,6 +170,9 @@
   .open:hover { background: #f7faf9; }
   .open button { border: 0; background: none; padding: 0; display: flex;
     gap: 12px; align-items: center; text-align: left; font-weight: 600; }
+  .returns .open button { gap: 6px; min-height: 0; }
+  .returns .soft { font-size: inherit; font-weight: 400; }
+  .returns td { white-space: nowrap; }
   .open small { display: block; color: var(--soft); font-weight: 400;
     font-size: 13px; }
 
@@ -196,17 +240,29 @@
       border-bottom: 1px solid var(--line); }
     .photos tr:first-child { display: none; }
     .photos tr td:nth-of-type(n) { display: block; width: auto; border: 0;
-      padding: 4px 0; }
+      height: auto; padding: 4px 0; }
     .photos tr td:nth-of-type(n):empty { display: none; }
     .photos td[data-label]::before { content: attr(data-label) " ";
       color: var(--soft); }
     td .photo { width: 100%; height: 240px; }
-    .returns tr { display: flex; flex-wrap: wrap; gap: 6px 12px;
-      align-items: center; padding: 12px;
+    .returns tr { display: grid; gap: 6px 10px; align-items: center;
+      grid-template-columns: auto auto auto 1fr; padding: 14px 16px;
       border-bottom: 1px solid var(--line); }
-    .returns tr:first-child, .returns td:empty { display: none; }
-    .returns td { border: 0; padding: 0; }
-    .returns td:first-child { width: 100%; }
+    .returns tr:first-child { display: none; }
+    .returns tr:last-child { border: 0; }
+    .returns td { border: 0; padding: 0; height: auto; font-size: 14px; }
+    .returns td:nth-child(1) { grid-area: 1 / 1 / 2 / 4; font-size: 15px; }
+    .returns td:nth-child(6) { grid-area: 1 / 4; justify-self: end; }
+    .returns td:nth-child(2) { grid-area: 2 / 1; }
+    .returns td:nth-child(3) { grid-area: 2 / 2; }
+    .returns td:nth-child(5) { grid-area: 2 / 3; }
+    .returns td:nth-child(4) { grid-area: 2 / 4; justify-self: end; }
+    .board .filters { padding: 0 16px; gap: 0 22px; }
+    .board > .tools { display: grid; padding: 12px 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .board > .tools input { grid-column: 1 / -1; }
+    .tools .plain { justify-self: start; }
+    .pages { justify-content: center; padding: 12px 8px; }
   }
 </style>
 <svg hidden>
@@ -239,6 +295,10 @@
   </symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/>
   </symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-before" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/>
+  </symbol>
+  <symbol id="i-after" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
 </svg>
 <div id="login" hidden>
   <section class="intro">
@@ -328,6 +388,10 @@
   const time = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul",
     dateStyle: "medium", timeStyle: "short" });
   const when = (text) => time.format(new Date(text));
+  const dayName = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul",
+    month: "long", day: "numeric" });
+  const clock = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul",
+    timeStyle: "short" });
   let me = null;
   let tab = "returns";
   let count = {};
@@ -543,13 +607,11 @@
     bar.replaceChildren(...Object.entries({ "": "전체", ...DEVICES })
       .map(([key, name]) => {
         const number = key ? devices[key] ?? 0 : total;
-        const button = make("button", `${name} ${number}`);
-        button.setAttribute("aria-pressed", key === device);
-        button.onclick = () => attempt(bar.children, () => {
-          device = key;
-          return loadShots();
-        });
-        return button;
+        return tabButton(name, number, key === device,
+          () => attempt(bar.children, () => {
+            device = key;
+            return loadShots();
+          }));
       }));
   }
 
@@ -592,30 +654,64 @@
   const daysAgo = (at, now) => (Date.parse(seoulDay.format(now))
     - Date.parse(seoulDay.format(at))) / 86400000;
 
-  function picker(label, all, choices) {
+  function tabButton(name, number, on, onclick) {
+    const button = make("button", name);
+    button.append(make("span", String(number)));
+    button.setAttribute("aria-pressed", on);
+    button.onclick = onclick;
+    return button;
+  }
+
+  function picker(name, choices) {
+    const box = make("label", "", "pick");
     const select = make("select");
-    select.ariaLabel = label;
-    select.append(new Option(all, ""),
+    select.append(new Option("전체", ""),
       ...Object.entries(choices).map(([key, text]) => new Option(text, key)));
-    return select;
+    box.append(make("span", name), select, icon("down"));
+    // 이름을 눌러도 목록이 열려야 한다. 원래는 초점만 옮겨 간다.
+    box.onclick = (event) => {
+      if (event.target !== select) select.showPicker?.();
+    };
+    return { box, select };
   }
 
   function pager(onmove) {
-    const bar = make("div", "", "row pages");
-    const before = make("button", "이전");
-    const place = make("span");
-    const after = make("button", "다음");
+    const bar = make("div", "", "pages");
+    const place = make("span", "", "soft");
+    const nav = make("nav");
+    nav.ariaLabel = "쪽";
     place.setAttribute("role", "status");
-    before.onclick = () => onmove(-1);
-    after.onclick = () => onmove(1);
-    bar.append(before, place, after);
+    bar.append(place, nav);
+    const step = (label, content, to, last) => {
+      const button = make("button");
+      button.append(content);
+      button.ariaLabel = label;
+      button.disabled = to < 0 || to > last;
+      button.onclick = () => {
+        onmove(to);
+        nav.querySelector("[aria-current]").focus();
+      };
+      return button;
+    };
     const update = (page, total) => {
       const start = page * PAGE_SIZE;
-      bar.hidden = total <= PAGE_SIZE;
-      before.disabled = page === 0;
-      after.disabled = start + PAGE_SIZE >= total;
+      const last = Math.ceil(total / PAGE_SIZE) - 1;
+      bar.hidden = !total;
+      nav.hidden = last < 1;
       place.textContent = `${total}건 중 ${start + 1}–${
         Math.min(start + PAGE_SIZE, total)}`;
+      nav.replaceChildren(step("이전 쪽", icon("before"), page - 1, last));
+      let shown = -1;
+      for (let n = 0; n <= last; n++) {
+        const far = n && n < last && Math.abs(n - page) > 1;
+        if (last > 6 && far) continue;
+        if (n - shown > 1) nav.append("…");
+        shown = n;
+        const button = step(`${n + 1}쪽`, String(n + 1), n, last);
+        if (n === page) button.setAttribute("aria-current", "page");
+        nav.append(button);
+      }
+      nav.append(step("다음 쪽", icon("after"), page + 1, last));
     };
     return { bar, update };
   }
@@ -635,13 +731,16 @@
 
   function returnRow(one, redraw) {
     const row = make("tr", "", "open");
-    const button = make("button", when(shotTime(one.last.id)));
+    const at = new Date(shotTime(one.last.id));
+    const button = make("button", dayName.format(at));
+    button.append(make("span", clock.format(at), "soft"));
     const result = one.result ?? ["결과 없음", ""];
     const human = one.verdict ? [VERDICTS[one.verdict], "good"]
       : one.human === "waiting" ? ["확인할 것", "warn"] : null;
     const cells = [button, DEVICES[one.device], KINDS[one.last.kind],
       make("span", result[0], `tag ${result[1]}`), `${one.photos.length}장`,
-      human ? make("span", human[0], `tag ${human[1]}`) : ""];
+      human ? make("span", human[0], `tag ${human[1]}`)
+        : make("span", "—", "soft")];
     row.append(...cells.map((content) => {
       const cell = make("td");
       cell.append(content);
@@ -676,32 +775,30 @@
       done: photos.filter((shot) => shot.verdict).length };
     showCount();
     const filters = make("div", "", "filters");
-    const list = make("div", "", "panel wide");
-    const period = picker("기간으로 고르기", "모든 기간",
-      { 1: "오늘", 7: "최근 7일" });
-    const kind = picker("기기 종류로 고르기", "모든 기기", DEVICES);
-    const answer = picker("AI 판정으로 고르기", "모든 AI 판정", KINDS);
-    const human = picker("사람 확인으로 고르기", "사람 확인 전체",
+    const list = make("div", "", "wide");
+    const period = picker("기간", { 1: "오늘", 7: "최근 7일" });
+    const kind = picker("기기", DEVICES);
+    const answer = picker("AI 판정", KINDS);
+    const human = picker("사람 확인",
       { waiting: "확인할 것", done: "확인함", none: "확인 안 해도 됨" });
     const pickers = [period, kind, answer, human];
-    const clear = make("button", "조건 지우기");
+    const clear = make("button", "조건 지우기", "plain");
     let group = "";
     let page = 0;
     const matches = (one) =>
-      (!period.value || daysAgo(new Date(shotTime(one.last.id)), new Date())
-        < period.value)
-      && (!kind.value || one.device === kind.value)
-      && (!answer.value || one.last.kind === answer.value)
-      && (!human.value || one.human === human.value);
+      (!period.select.value
+        || daysAgo(new Date(shotTime(one.last.id)), new Date())
+          < period.select.value)
+      && [[kind, one.device], [answer, one.last.kind], [human, one.human]]
+        .every(([{ select }, value]) =>
+          !select.value || value === select.value);
     const show = () => {
       const some = returns.map(sumUp).filter(matches);
       filters.replaceChildren(...Object.entries({ "": "전체", passed: "통과",
         other: "통과 없이 반납", none: "결과 없음" }).map(([key, text]) => {
         const many = some.filter((one) => !key || one.group === key);
-        const button = make("button", `${text} ${many.length}`);
-        button.setAttribute("aria-pressed", key === group);
-        button.onclick = () => { group = key; restart(); };
-        return button;
+        return tabButton(text, many.length, key === group,
+          () => { group = key; restart(); });
       }));
       const found = some.filter((one) => !group || one.group === group);
       // 판정을 마친 건이 조건에서 빠지면 마지막 쪽이 없어질 수 있다.
@@ -713,27 +810,31 @@
       rows.className = "returns";
       rows.append(...found.slice(start, start + PAGE_SIZE)
         .map((one) => returnRow(one, show)));
-      list.replaceChildren(found.length ? rows
-        : make("p", "맞는 반납이 없습니다.", "panel soft"));
-      clear.hidden = !group && pickers.every((select) => !select.value);
+      const empty = make("p", "맞는 반납이 없습니다", "empty");
+      empty.append(make("small", returns.length
+        ? "조건을 줄이면 더 볼 수 있습니다."
+        : "앱에서 반납 사진을 보내면 여기에 나옵니다."));
+      list.replaceChildren(found.length ? rows : empty);
+      clear.hidden = pickers.every(({ select }) => !select.value);
       pages.update(page, found.length);
     };
     const restart = () => { page = 0; show(); };
-    const pages = pager((step) => {
-      page += step;
+    const pages = pager((to) => {
+      page = to;
       show();
       scrollTo(0, 0);
     });
-    for (const select of pickers) select.onchange = restart;
+    for (const { select } of pickers) select.onchange = restart;
     clear.onclick = () => {
-      for (const select of pickers) select.value = "";
-      group = "";
+      for (const { select } of pickers) select.value = "";
       restart();
     };
     const tools = make("div", "", "row tools");
-    tools.append(...pickers, clear);
+    tools.append(...pickers.map(({ box }) => box), clear);
     show();
-    $("shots").replaceChildren(filters, tools, list, pages.bar);
+    const board = make("section", "", "board");
+    board.append(filters, tools, list, pages.bar);
+    $("shots").replaceChildren(board);
   }
 
   function state(account) {
@@ -913,13 +1014,10 @@
     count = { ...count, accounts: accounts.length };
     showCount();
     const filters = make("div", "", "filters");
-    const list = make("div", "", "panel wide");
+    const list = make("div", "", "wide");
     const search = Object.assign(make("input"), { type: "search",
       placeholder: "아이디나 이름 찾기", ariaLabel: "아이디나 이름 찾기" });
-    const role = make("select");
-    role.ariaLabel = "역할로 고르기";
-    role.append(new Option("모든 역할", ""),
-      ...Object.entries(roles).map(([key, text]) => new Option(text, key)));
+    const { box: roleBox, select: role } = picker("역할", roles);
     let status = "";
     const show = () => {
       const text = search.value.trim().toLowerCase();
@@ -943,16 +1041,16 @@
     };
     for (const key of ["", "쓰는 중", "첫 로그인 전", "정지"]) {
       const many = accounts.filter((one) => !key || state(one)[0] === key);
-      const button = make("button", `${key || "전체"} ${many.length}`);
+      const button = tabButton(key || "전체", many.length, !key,
+        () => { status = key; show(); });
       button.dataset.key = key;
-      button.onclick = () => { status = key; show(); };
       filters.append(button);
     }
     search.oninput = role.onchange = show;
     const add = make("button", "새 계정", "primary");
     add.onclick = () => newAccount(data);
     const tools = make("div", "", "row tools");
-    tools.append(search, role, add);
+    tools.append(search, roleBox, add);
     show();
     const history = make("div", "", "panel wide");
     const lines = table(["언제", "누가", "계정", "한 일"]);
@@ -963,9 +1061,10 @@
       lines.append(line);
     }
     history.append(log.length ? lines
-      : make("p", "아직 기록이 없습니다.", "panel soft"));
-    $("shots").replaceChildren(filters, tools, list, make("h2", "최근 기록"),
-      history);
+      : make("p", "아직 기록이 없습니다.", "empty"));
+    const board = make("section", "", "board");
+    board.append(filters, tools, list);
+    $("shots").replaceChildren(board, make("h2", "최근 기록"), history);
   }
 
   function mark(item, answer) {
