@@ -19,18 +19,42 @@
       }
     }
   },
-  "ridingFare": "예상 요금 {fare}",
-  "@ridingFare": {
+  "ridingDistance": "{km}km 주행 중",
+  "@ridingDistance": {
+    "placeholders": {
+      "km": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "ridingBattery": "배터리 {percent}%",
+  "@ridingBattery": {
+    "description": "스크린 리더가 읽는 글",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "ridingHere": "지금 위치",
+  "ridingReturnZone": "반납 가능 지역",
+  "ridingPowerAssist": "전기 동력 사용",
+  "ridingPerMinute": "{fare}/분",
+  "@ridingPerMinute": {
     "placeholders": {
       "fare": {
         "type": "String"
       }
     }
   },
-  "ridingTimedOut": "시간이 지나 주행으로 돌아왔어요.\n다시 반납을 누르면 바로 촬영합니다.",
+  "ridingPayment": "결제수단",
+  "ridingPaymentCard": "등록한 카드",
+  "ridingEstimatedFare": "예상 요금",
+  "ridingTimedOut": "시간이 지나 주행으로 돌아왔어요.\n주행 종료하기를 누르면 바로 촬영합니다.",
   "ridingCancelled": "반납을 취소했어요.\n요금은 멈추지 않은 것으로 계산해요.",
   "keepRidingButton": "계속 타기",
-  "returnButton": "반납하기",
+  "returnButton": "주행 종료하기",
   "guideTitle": "자전거와 주변이\n모두 보이게 찍어 주세요",
   "guideBody": "요금은 멈춰 두었어요.\n촬영 시간은 이 안내를 닫은 뒤부터 셉니다.",
   "guideButton": "촬영하기",
@@ -42,6 +66,8 @@
       }
     }
   },
+  "cameraTitle": "반납 사진 촬영",
+  "cameraTip": "자전거와 바닥이 모두 보이게 찍어 주세요.\n시간이 지나면 주행 중 화면으로 돌아가요.",
   "cameraShoot": "사진 찍기",
   "cameraFailedTitle": "카메라를 켜지 못했어요",
   "cameraFailedBody": "설정에서 카메라를 허용할 수 있어요.\n지금은 사진 없이 반납해도 됩니다.",
@@ -76,7 +102,7 @@
   "returnAnywayButton": "그대로 반납하기",
   "sendingTitle": "반납하고 있어요",
   "sendFailedTitle": "통신이 끊겨\n반납을 아직 못 보냈어요",
-  "sendFailedBody": "요금은 반납을 누른 시각까지만 계산해요.\n통신이 돌아오면 저절로 보냅니다.",
+  "sendFailedBody": "요금은 주행 종료를 누른 시각까지만 계산해요.\n통신이 돌아오면 저절로 보냅니다.",
   "sendNowButton": "지금 다시 보내기",
   "returnedMayNotify": "늦게라도 문제가 보이면\n알림으로 한 번 알려 드릴게요.",
   "returnedTitle": "반납했어요",
@@ -137,6 +163,7 @@
   "answerWrong": "틀려요",
   "opinionSaved": "의견을 저장했어요",
   "opinionFailed": "저장하지 못했어요",
+  "notOfficialApp": "포트폴리오용으로 재현한 화면이며 공식 앱이 아닙니다",
   "serverConnecting": "서버에 연결하는 중",
   "serverConnected": "서버에 연결됨 · 결제는 가짜입니다",
   "serverDisconnected": "서버에 연결 안 됨 · 눌러서 다시 연결",

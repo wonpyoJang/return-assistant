@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/demo_world.dart';
@@ -11,10 +12,12 @@ import '../data/server_judge.dart';
 import '../domain/return_policy.dart';
 import '../l10n/labels.dart';
 import '../return_cubit.dart';
+import '../return_state.dart';
 import 'answer_bar.dart';
 import 'notice_banner.dart';
 import 'phone_camera.dart';
 import 'return_view.dart';
+import 'theme.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.
 class PhonePage extends StatefulWidget {
@@ -87,7 +90,21 @@ class _PhonePageState extends State<PhonePage> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocBuilder<ReturnCubit, ReturnState>(
+      bloc: _cubit,
+      buildWhen: (before, now) => (before is Shooting) != (now is Shooting),
+      builder: (context, state) => state is Shooting
+          ? AnnotatedRegion(
+              value: SystemUiOverlayStyle.light,
+              child: _page(CameraColors.backdrop),
+            )
+          : _page(null),
+    );
+  }
+
+  Widget _page(Color? background) {
     return Scaffold(
+      backgroundColor: background,
       body: SafeArea(
         child: NoticeOverlay(
           notice: _notice.inApp,
@@ -135,6 +152,7 @@ class _PhonePageState extends State<PhonePage> {
             true => _l10n.serverConnected,
             false => _l10n.serverDisconnected,
           }),
+          subtitle: Text(_l10n.notOfficialApp),
           onTap: _connected == false ? _connect : null,
         );
       },

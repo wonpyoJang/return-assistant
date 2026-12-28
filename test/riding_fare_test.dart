@@ -27,4 +27,20 @@ void main() {
       });
     });
   }
+
+  testWidgets('작은 화면에서 돌아온 까닭이 길어도 주행 종료 버튼은 보인다', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        view(const Riding(stopped: StoppedReturn.timedOut)),
+        locale: const Locale('ko'),
+        textScale: 1.3,
+      ),
+    );
+    expect(find.text('주행 종료하기').hitTestable(), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
 }
