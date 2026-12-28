@@ -1,6 +1,25 @@
-# 사진 판정 재 보기
+# 사진 판정 재 보기와 판정 서버
 
-Gemini가 주차 사진을 얼마나 맞히고 얼마나 빨리 답하는지 잰다. 앱에 붙이기 전에 확신 기준(지금 0.9)과 제한 시간(지금 4초)을 정할 근거를 얻으려는 도구다.
+두 가지가 함께 있다. Gemini에 묻는 코드를 같이 쓰기 때문이다.
+
+| 묶음 | 파일 | 하는 일 |
+|---|---|---|
+| 맥에서 재 보기 | `evaluate.py`, `score.py` | 폴더의 사진을 보내 정확도와 속도를 잰다 |
+| | `phone.py`, `phone.html` | 휴대폰 브라우저로 찍어 바로 물어본다 |
+| 판정 서버 | `api/` | 주소마다 파일 하나. [아래 표](#반납-앱이-쓰는-서버) |
+| | `ops.html` | 관리 화면 전체. `api/ops.py`가 내보낸다 |
+| | `shots.py` | 사진과 판정, 조치의 저장. 파일 이름에 상태를 적는다 |
+| | `staff.py` | 계정과 역할. 권한은 여기서만 정한다 |
+| | `testset.py` | 관리 화면의 AI 시험 자료와 기록 |
+| | `fleet.py` | 기기 번호와 위치를 지어내는 가짜 |
+| | `web.py` | 요청 확인과 응답 |
+| 함께 쓰기 | `check.py` | Gemini에 사실을 하나씩 묻는다. 서버와 `phone.py`가 쓴다 |
+| | `judge.py` | Gemini 연결, 사진 줄이기, 오류 종류. 여기 있는 옛 질문은 `evaluate.py`만 쓴다 |
+| 서버 준비 | `upload_testset.py`, `set-key.sh`, `set-ops-password.sh` | 시험 사진, Gemini 키, 관리자 비밀번호를 넣는다 |
+
+서버에 올릴 파일을 더하면 `.vercelignore`에도 적는다. 적은 것만 올라간다.
+
+아래부터 「정한 것」까지는 맥에서 재 보는 방법이다. Gemini가 주차 사진을 얼마나 맞히고 얼마나 빨리 답하는지 재서, 확신 기준(지금 0.9)과 제한 시간(지금 4초)을 정할 근거를 얻는다.
 
 ## 사진 준비
 
@@ -87,7 +106,7 @@ export GEMINI_API_KEY=$(security find-generic-password -s gemini-api-key -w)
 
 Vercel에 넣을 값은 `GEMINI_API_KEY`, `APP_TOKEN`, `CRON_SECRET`, `OPS_PASSWORD`다. Gemini 키는 `set-key.sh`가 넣는다. 운영 화면 비밀번호 `OPS_PASSWORD`는 `set-ops-password.sh`가 만들어 넣는다. 저장소(Blob)는 처음부터 비공개로 만든다. 나중에 바꿀 수 없다.
 
-관리 화면에는 아이디 `admin`과 `OPS_PASSWORD`로 들어가 다른 계정을 만든다. AI 시험에 쓸 사진은 `upload_testset.py`로 올린다.
+관리 화면에는 아이디 `admin`과 `OPS_PASSWORD`로 들어가 다른 계정을 만든다. AI 시험에 쓸 사진은 `upload_testset.py`로 올린다. 폴더에는 `items.json`(`name`, `sent`, `want`)과, `sent`에 적은 사진이 든 `sent/`가 있어야 한다. `--send`를 붙이지 않으면 장수와 크기만 알려 준다.
 
 아이폰에는 저장소 맨 위에서 설치한다.
 
