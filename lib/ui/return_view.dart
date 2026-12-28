@@ -176,6 +176,20 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    // 글자가 아주 크면 버튼이 안내를 가리므로 글과 함께 스크롤한다.
+    final pinned = textScaler.scale(10) <= 15;
+    final actions = [
+      if (button case final button?)
+        FilledButton(
+          onPressed: onPressed,
+          child: Text(button, textAlign: TextAlign.center),
+        ),
+      if (secondary case final secondary?)
+        Center(
+          child: TextButton(onPressed: onSecondary, child: Text(secondary)),
+        ),
+    ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
       child: Column(
@@ -198,7 +212,12 @@ class _Message extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: theme.textTheme.headlineMedium),
+                      Text(
+                        title,
+                        style: theme.textTheme.headlineMedium,
+                        // iOS처럼 이미 큰 제목은 본문보다 덜 키워 본문이 보이게 한다.
+                        textScaler: textScaler.clamp(maxScaleFactor: 2),
+                      ),
                       const SizedBox(height: 12),
                       if (body case final body?)
                         Text(body, style: theme.textTheme.bodyLarge),
@@ -214,20 +233,16 @@ class _Message extends StatelessWidget {
                 ),
               ],
               const Spacer(flex: 2),
+              if (!pinned) ...[const SizedBox(height: 24), ...actions],
             ]),
           ),
-          if (button case final button?)
-            FilledButton(onPressed: onPressed, child: Text(button)),
-          if (secondary case final secondary?)
-            Center(
-              child: TextButton(onPressed: onSecondary, child: Text(secondary)),
-            ),
+          if (pinned) ...actions,
         ],
       ),
     );
   }
 
-  /// 글자를 키우거나 말이 긴 언어에서도 버튼은 늘 보이게 한다.
+  /// 말이 긴 언어나 작은 화면에서도 넘치지 않게 한다.
   Widget _scrollWhenLong(List<Widget> children) {
     return LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(

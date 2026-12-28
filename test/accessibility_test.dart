@@ -48,6 +48,25 @@ void main() {
     });
   }
 
+  testWidgets('글자가 가장 커도 옮기라는 안내가 버튼에 가리지 않는다', (tester) async {
+    tester.view
+      ..physicalSize = const Size(393, 852)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        view(const NeedsMove(ParkingIssue.tactilePaving, canSkip: true)),
+        locale: const Locale('ko'),
+        textScale: largestText,
+      ),
+    );
+    final guide = tester.getRect(find.textContaining('옮겨 주세요'));
+    final button = tester.getRect(find.byType(FilledButton));
+    expect(guide.bottom, lessThanOrEqualTo(button.top));
+    await tester.ensureVisible(find.byType(TextButton));
+    expect(find.byType(TextButton).hitTestable(), findsOneWidget);
+  });
+
   testWidgets('누를 곳이 충분히 크고 이름이 있다', (tester) async {
     final semantics = tester.ensureSemantics();
     for (final screen in [
