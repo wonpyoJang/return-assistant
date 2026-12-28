@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/services.dart';
@@ -46,46 +45,37 @@ void main() {
     ]);
   });
 
-  for (final (name, answers) in [
-    ('허락하면 이어서 알린다', true),
-    ('답이 없으면 그만둔다', false),
-  ]) {
-    testWidgets('알림 허락을 묻는 동안 답이 오면 기다렸다가, $name', (tester) async {
-      final permission = Completer<Object?>();
-      final finished = <Object?>[];
-      var asked = false;
-      messenger.setMockMethodCallHandler(channel, (call) {
-        if (call.method == 'askPermission') {
-          asked = true;
-          return permission.future;
-        }
-        finished.add((call.arguments as Map)['title']);
-        return null;
-      });
-      PhoneNotice(_korean)
-        ..prepare()
-        ..finish('a', issue: ParkingIssue.fallen);
-      await tester.pump(const Duration(seconds: 1));
-      expect(asked, isFalse, reason: '까닭을 읽을 틈을 준다');
-      await tester.pump(const Duration(seconds: 8));
-      expect(asked, isTrue);
-      expect(finished, isEmpty);
-      if (answers) permission.complete(true);
-      await tester.pump(const Duration(seconds: 2));
-      expect(finished, [if (answers) '쓰러져 있어요' else null]);
+  test('앱 안에는 문제가 있을 때만 띄운다', () {
+    final notice = PhoneNotice(_korean)..finish('a');
+    expect(notice.inApp.value, isNull);
+    notice.finish('b', issue: ParkingIssue.road);
+    expect(notice.inApp.value, ParkingIssue.road);
+  });
+
+  testWidgets('까닭을 읽을 틈을 준 뒤 허용을 묻는다', (tester) async {
+    final calls = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      return null;
     });
-  }
+    PhoneNotice(_korean).prepare();
+    await tester.pump(const Duration(seconds: 1));
+    expect(calls, isEmpty);
+    await tester.pump(const Duration(seconds: 1));
+    expect(calls, ['askPermission']);
+  });
 
   for (final problem in [
     MissingPluginException(),
     PlatformException(code: '고장'),
   ]) {
-    testWidgets('알림이 ${problem.runtimeType}이어도 오류가 새지 않는다', (tester) async {
+    testWidgets('알림이 ${problem.runtimeType}이어도 앱 안에는 띄운다', (tester) async {
       messenger.setMockMethodCallHandler(channel, (_) => throw problem);
-      PhoneNotice(_korean)
+      final notice = PhoneNotice(_korean)
         ..prepare()
         ..finish('a', issue: ParkingIssue.road);
       await tester.pump(const Duration(seconds: 3));
+      expect(notice.inApp.value, ParkingIssue.road);
     });
   }
 }

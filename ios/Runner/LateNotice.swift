@@ -3,14 +3,14 @@ import UIKit
 import UserNotifications
 
 /// 늦은 답을 기다리는 동안 앱을 깨워 두고, 문제가 있으면 알림을 띄운다.
+/// 앱을 보고 있을 때는 iOS가 알림을 숨기고, 앱 안의 알림이 대신 말한다.
 /// 부르는 쪽은 lib/data/phone_notice.dart 하나다.
-final class LateNotice: NSObject, UNUserNotificationCenterDelegate {
+final class LateNotice: NSObject {
   private var waits: [String: UIBackgroundTaskIdentifier] = [:]
   private let center = UNUserNotificationCenter.current()
 
   init(messenger: FlutterBinaryMessenger) {
     super.init()
-    center.delegate = self
     let channel = FlutterMethodChannel(
       name: "return_assistant/late_notice", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
@@ -64,18 +64,5 @@ final class LateNotice: NSObject, UNUserNotificationCenterDelegate {
     content.sound = .default
     let request = UNNotificationRequest(identifier: id, content: content, trigger: nil)
     center.add(request) { _ in DispatchQueue.main.async(execute: done) }
-  }
-
-  /// 앱을 보고 있을 때도 띄운다. 반납 화면에는 늦은 답이 나오지 않는다.
-  func userNotificationCenter(
-    _ center: UNUserNotificationCenter,
-    willPresent notification: UNNotification,
-    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
-  ) {
-    if #available(iOS 14.0, *) {
-      completionHandler([.banner, .list, .sound])
-    } else {
-      completionHandler([.alert, .sound])
-    }
   }
 }

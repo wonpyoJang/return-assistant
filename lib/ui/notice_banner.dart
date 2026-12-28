@@ -3,7 +3,38 @@ import 'package:flutter/material.dart';
 import '../domain/parking_judge.dart';
 import '../l10n/labels.dart';
 
-/// 휴대폰 알림을 흉내 낸 웹 데모용 배너.
+/// [child] 위쪽에 늦은 답을 띄운다. 이용자가 닫을 때까지 남는다.
+class NoticeOverlay extends StatelessWidget {
+  const NoticeOverlay({required this.notice, required this.child, super.key});
+  final ValueNotifier<ParkingIssue?> notice;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        ValueListenableBuilder(
+          valueListenable: notice,
+          builder: (context, issue, _) => issue == null
+              ? const SizedBox.shrink()
+              : Align(
+                  alignment: Alignment.topCenter,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(12),
+                    child: NoticeBanner(
+                      issue,
+                      onClose: () => notice.value = null,
+                    ),
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
 class NoticeBanner extends StatelessWidget {
   const NoticeBanner(this.issue, {required this.onClose, super.key});
   final ParkingIssue issue;
