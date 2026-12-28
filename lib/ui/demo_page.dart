@@ -30,6 +30,7 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
   final _server = DemoServer(rideStartedAt: _rideStart());
   RolloutStage _stage = RolloutStage.advise;
   bool _appOpen = true;
+  Locale? _locale;
   ParkingIssue? _notice;
   late ReturnCubit _cubit = _openCubit();
 
@@ -119,12 +120,13 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
       server: _server,
       stage: _stage,
       appOpen: _appOpen,
+      onLocale: (locale) => setState(() => _locale = locale),
       onStage: (stage) => setState(() => _stage = stage),
       onChanged: () => setState(() {}),
       onToggleApp: _toggleApp,
       onNewRide: _newRide,
     );
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: const Color(0xFFE9EDEB),
       body: SafeArea(
         child: LayoutBuilder(
@@ -150,6 +152,11 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
           },
         ),
       ),
+    );
+    return Localizations.override(
+      context: context,
+      locale: _locale,
+      child: page,
     );
   }
 }

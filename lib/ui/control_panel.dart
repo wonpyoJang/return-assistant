@@ -12,6 +12,7 @@ class ControlPanel extends StatelessWidget {
     required this.stage,
     required this.appOpen,
     required this.onStage,
+    required this.onLocale,
     required this.onChanged,
     required this.onToggleApp,
     required this.onNewRide,
@@ -23,6 +24,7 @@ class ControlPanel extends StatelessWidget {
   final RolloutStage stage;
   final bool appOpen;
   final ValueChanged<RolloutStage> onStage;
+  final ValueChanged<Locale> onLocale;
   final VoidCallback onChanged;
   final VoidCallback onToggleApp;
   final VoidCallback onNewRide;
@@ -39,6 +41,14 @@ class ControlPanel extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(l10n.demoPanelBody),
+        _Choices(
+          title: l10n.demoLanguage,
+          values: AppLocalizations.supportedLocales,
+          selected: Localizations.localeOf(context),
+          // 언어 이름은 그 언어를 쓰는 사람이 알아보게 번역하지 않는다.
+          label: (v) => v.languageCode == 'ko' ? '한국어' : 'English',
+          onSelected: onLocale,
+        ),
         _Choices(
           title: l10n.demoScene,
           values: Scene.values,
