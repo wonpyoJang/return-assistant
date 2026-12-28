@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/server_judge.dart';
+import '../l10n/labels.dart';
 
 /// Gemini의 답을 보이고 맞았는지 묻는다. 정확도를 잴 자료가 된다.
 class AnswerBar extends StatefulWidget {
@@ -29,24 +30,32 @@ class _AnswerBarState extends State<AnswerBar> {
 
   @override
   Widget build(BuildContext context) {
-    final shotId = widget.answer.shotId;
+    final l10n = AppLocalizations.of(context);
+    final answer = widget.answer;
+    final shotId = answer.shotId;
     return ListTile(
       dense: true,
       tileColor: const Color(0xFFE9EDEB),
-      title: Text('Gemini: ${widget.answer.text}'),
+      title: Text(switch (answer) {
+        Judged(:final where, :final seconds) => l10n.answerJudged(
+          where,
+          seconds,
+        ),
+        NotJudged(:final error) => l10n.answerMissing(error),
+      }),
       subtitle: switch ((shotId, _saved)) {
-        (null, _) => const Text('사진은 저장되지 않았어요'),
-        (_, true) => const Text('의견을 저장했어요'),
+        (null, _) => Text(l10n.answerNotSaved),
+        (_, true) => Text(l10n.opinionSaved),
         (final id?, final saved) => Row(
           children: [
-            Text(saved == false ? '저장하지 못했어요' : '판정이 맞나요?'),
+            Text(saved == false ? l10n.opinionFailed : l10n.answerAsk),
             TextButton(
               onPressed: _sending ? null : () => _label(id, true),
-              child: const Text('맞아요'),
+              child: Text(l10n.answerRight),
             ),
             TextButton(
               onPressed: _sending ? null : () => _label(id, false),
-              child: const Text('틀려요'),
+              child: Text(l10n.answerWrong),
             ),
           ],
         ),

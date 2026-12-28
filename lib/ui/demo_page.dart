@@ -9,6 +9,7 @@ import '../data/device_draft_store.dart';
 import '../domain/late_notice.dart';
 import '../domain/parking_judge.dart';
 import '../domain/return_policy.dart';
+import '../l10n/labels.dart';
 import '../return_cubit.dart';
 import 'camera_frame.dart';
 import 'control_panel.dart';
@@ -186,12 +187,12 @@ class _ClosedApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: Color(0xFF1B211F),
+    return ColoredBox(
+      color: const Color(0xFF1B211F),
       child: Center(
         child: Text(
-          '앱이 꺼져 있어요',
-          style: TextStyle(color: Colors.white70, fontSize: 16),
+          AppLocalizations.of(context).demoAppClosed,
+          style: const TextStyle(color: Colors.white70, fontSize: 16),
         ),
       ),
     );

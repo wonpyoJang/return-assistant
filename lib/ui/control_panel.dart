@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/demo_world.dart';
 import '../domain/return_policy.dart';
+import '../l10n/labels.dart';
 
 /// 실제 앱에는 없는, 상황을 바꿔 보기 위한 조작판.
 class ControlPanel extends StatelessWidget {
@@ -28,50 +29,64 @@ class ControlPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          '상황 바꿔 보기',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+        Text(
+          l10n.demoPanelTitle,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
-        const Text('AI와 서버는 정해 둔 대로 답하는 가짜입니다.'),
+        Text(l10n.demoPanelBody),
         _Choices(
-          title: '세운 모습',
+          title: l10n.demoScene,
           values: Scene.values,
           selected: judge.scene,
-          label: (v) => v.label,
+          label: (v) => switch (v) {
+            Scene.good => l10n.demoSceneGood,
+            Scene.tactile => l10n.demoSceneTactile,
+            Scene.missing => l10n.demoSceneMissing,
+            Scene.dark => l10n.demoSceneDark,
+          },
           onSelected: (v) {
             judge.scene = v;
             onChanged();
           },
         ),
         _Choices(
-          title: 'AI 속도',
+          title: l10n.demoAiSpeed,
           values: const [false, true],
           selected: judge.slow,
-          label: (slow) => slow ? '10초 걸림' : '1초',
+          label: (slow) => slow ? l10n.demoAiSlow : l10n.demoAiFast,
           onSelected: (v) {
             judge.slow = v;
             onChanged();
           },
         ),
         _Choices(
-          title: '통신',
+          title: l10n.demoNetwork,
           values: Network.values,
           selected: server.network,
-          label: (v) => v.label,
+          label: (v) => switch (v) {
+            Network.normal => l10n.demoNetworkNormal,
+            Network.offline => l10n.demoNetworkOffline,
+            Network.replyLost => l10n.demoNetworkReplyLost,
+          },
           onSelected: (v) {
             server.network = v;
             onChanged();
           },
         ),
         _Choices(
-          title: '출시 단계',
+          title: l10n.demoStage,
           values: RolloutStage.values,
           selected: stage,
-          label: (v) => v.label,
+          label: (v) => switch (v) {
+            RolloutStage.shadow => l10n.stageShadow,
+            RolloutStage.advise => l10n.stageAdvise,
+            RolloutStage.enforce => l10n.stageEnforce,
+          },
           onSelected: onStage,
         ),
         const SizedBox(height: 24),
@@ -80,14 +95,14 @@ class ControlPanel extends StatelessWidget {
             Expanded(
               child: OutlinedButton(
                 onPressed: onToggleApp,
-                child: Text(appOpen ? '앱 끄기' : '앱 다시 켜기'),
+                child: Text(appOpen ? l10n.demoCloseApp : l10n.demoOpenApp),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: OutlinedButton(
                 onPressed: onNewRide,
-                child: const Text('새로 타기'),
+                child: Text(l10n.rideAgainButton),
               ),
             ),
           ],

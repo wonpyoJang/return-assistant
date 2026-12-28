@@ -204,7 +204,7 @@ void main() {
   });
 
   for (final scene in [Scene.good, Scene.dark, Scene.missing]) {
-    scenario('늦은 답이 「${scene.label}」이면 알리지 않는다', (w) {
+    scenario('늦은 답이 「${scene.name}」이면 알리지 않는다', (w) {
       w.judge
         ..slow = true
         ..scene = scene;

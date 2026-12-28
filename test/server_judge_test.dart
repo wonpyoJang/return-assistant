@@ -100,8 +100,9 @@ void main() {
       expect(asked.headers.value('authorization'), 'Bearer app');
       expect(asked.headers.value('x-shot-id'), 'a');
       expect(asked.headers.value('x-return-id'), 'r');
-      expect(judge.lastAnswer.value!.text, '보도 위 (1.5초)');
-      expect(judge.lastAnswer.value!.shotId, 'shot-1');
+      final answer = judge.lastAnswer.value! as Judged;
+      expect((answer.where, answer.seconds), ('보도 위', 1.5));
+      expect(answer.shotId, 'shot-1');
     });
 
     test('답이 없으면 실패로 알린다', () async {

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/labels.dart';
+
 class CameraFrame extends StatelessWidget {
   const CameraFrame({
     required this.viewfinder,
@@ -14,6 +16,7 @@ class CameraFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -28,7 +31,7 @@ class CameraFrame extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
             ),
             child: Text(
-              '$secondsLeft초 남음 · 요금 멈춤',
+              l10n.cameraSecondsLeft(secondsLeft),
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w700,
@@ -41,7 +44,7 @@ class CameraFrame extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(bottom: 36),
             child: IconButton.filled(
-              tooltip: '사진 찍기',
+              tooltip: l10n.cameraShoot,
               iconSize: 36,
               padding: const EdgeInsets.all(18),
               onPressed: onShoot,

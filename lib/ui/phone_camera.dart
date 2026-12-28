@@ -5,6 +5,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
 import '../domain/parking_judge.dart';
+import '../l10n/labels.dart';
 import 'camera_frame.dart';
 
 /// 카메라가 안 되어도 반납은 끝낼 수 있어야 한다.
@@ -128,24 +129,27 @@ class _NoCamera extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '카메라를 켜지 못했어요',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+          Text(
+            l10n.cameraFailedTitle,
+            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
-          const Text(
-            '설정에서 카메라를 허용할 수 있어요.\n'
-            '지금은 사진 없이 반납해도 됩니다.',
-            style: TextStyle(fontSize: 16, height: 1.5),
+          Text(
+            l10n.cameraFailedBody,
+            style: const TextStyle(fontSize: 16, height: 1.5),
           ),
           const SizedBox(height: 24),
-          FilledButton(onPressed: onReturn, child: const Text('사진 없이 반납하기')),
+          FilledButton(
+            onPressed: onReturn,
+            child: Text(l10n.returnWithoutPhoto),
+          ),
         ],
       ),
     );
