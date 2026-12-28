@@ -1,0 +1,161 @@
+{
+  "@@locale": "ko",
+  "appTitle": "AI 반납 도우미",
+  "fare": "{amount}원",
+  "@fare": {
+    "description": "원화 금액. 통화 표시의 위치는 언어마다 다르다",
+    "placeholders": {
+      "amount": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "ridingTitle": "{minutes}분 이용 중",
+  "@ridingTitle": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ridingFare": "예상 요금 {fare}",
+  "@ridingFare": {
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "ridingTimedOut": "시간이 지나 주행으로 돌아왔어요.\n다시 반납을 누르면 바로 촬영합니다.",
+  "returnButton": "반납하기",
+  "guideTitle": "자전거와 주변이\n모두 보이게 찍어 주세요",
+  "guideBody": "요금은 멈춰 두었어요.\n촬영 시간은 이 안내를 닫은 뒤부터 셉니다.",
+  "guideButton": "촬영하기",
+  "cameraSecondsLeft": "{seconds}초 남음 · 요금 멈춤",
+  "@cameraSecondsLeft": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "cameraShoot": "사진 찍기",
+  "cameraFailedTitle": "카메라를 켜지 못했어요",
+  "cameraFailedBody": "설정에서 카메라를 허용할 수 있어요.\n지금은 사진 없이 반납해도 됩니다.",
+  "returnWithoutPhoto": "사진 없이 반납하기",
+  "judgingTitle": "잘 세웠는지 보고 있어요",
+  "judgingBody": "{seconds}초 안에 답이 없으면\n기다리지 않고 바로 반납해요.",
+  "@judgingBody": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "issueTactileTitle": "점자블록을 막고 있어요",
+  "issueTactileGuide": "점자블록 밖으로 옮겨 주세요.",
+  "issueTactileLate": "아직 근처라면 점자블록 밖으로 옮겨 주세요. 요금은 더 늘지 않아요.",
+  "issueCrosswalkTitle": "횡단보도 앞을 막고 있어요",
+  "issueCrosswalkGuide": "횡단보도에서 떨어진 곳으로 옮겨 주세요.",
+  "issueCrosswalkLate": "아직 근처라면 횡단보도에서 떨어진 곳으로 옮겨 주세요. 요금은 더 늘지 않아요.",
+  "issueRoadTitle": "차도에 세워져 있어요",
+  "issueRoadGuide": "보도 가장자리로 옮겨 주세요.",
+  "issueRoadLate": "아직 근처라면 보도 가장자리로 옮겨 주세요. 요금은 더 늘지 않아요.",
+  "issueFallenTitle": "쓰러져 있어요",
+  "issueFallenGuide": "똑바로 세워 주세요.",
+  "issueFallenLate": "아직 근처라면 똑바로 세워 주세요. 요금은 더 늘지 않아요.",
+  "issueNoVehicleTitle": "자전거나 킥보드가\n보이지 않아요",
+  "issueNoVehicleGuide": "기기와 바닥이 모두 보이게 찍어 주세요.",
+  "moveFarePaused": "옮기는 동안 요금은 멈춰 있어요.",
+  "retakeFarePaused": "다시 찍는 동안 요금은 멈춰 있어요.",
+  "movedRetakeButton": "옮겼어요, 다시 찍기",
+  "retakeButton": "다시 찍기",
+  "returnAnywayButton": "그대로 반납하기",
+  "sendingTitle": "반납하고 있어요",
+  "sendFailedTitle": "통신이 끊겨\n반납을 아직 못 보냈어요",
+  "sendFailedBody": "요금은 반납을 누른 시각까지만 계산해요.\n통신이 돌아오면 저절로 보냅니다.",
+  "sendNowButton": "지금 다시 보내기",
+  "returnedTitle": "반납했어요",
+  "returnedReceipt": "{minutes}분 이용 · {fare}",
+  "@returnedReceipt": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "returnedReview": "운영팀 확인 목록에 추가됨\n({reason})",
+  "@returnedReview": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "rideAgainButton": "새로 타기",
+  "reviewNoAnswer": "AI가 제때 답하지 못함",
+  "reviewUnsure": "AI가 확신하지 못함",
+  "reviewShadow": "몰래 판정 단계",
+  "reviewSkipped": "이용자가 그대로 반납",
+  "reviewStillBlocked": "다시 찍어도 같은 판정",
+  "noticeClose": "알림 닫기",
+  "answerJudged": "Gemini: {where} ({seconds}초)",
+  "@answerJudged": {
+    "description": "where는 AI가 쓴 문장이라 번역하지 않는다",
+    "placeholders": {
+      "where": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "answerMissing": "Gemini: 답 없음 ({error})",
+  "@answerMissing": {
+    "description": "error는 서버가 준 까닭이라 번역하지 않는다",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "answerNotSaved": "사진은 저장되지 않았어요",
+  "answerAsk": "판정이 맞나요?",
+  "answerRight": "맞아요",
+  "answerWrong": "틀려요",
+  "opinionSaved": "의견을 저장했어요",
+  "opinionFailed": "저장하지 못했어요",
+  "serverConnecting": "서버에 연결하는 중",
+  "serverConnected": "서버에 연결됨 · 결제는 가짜입니다",
+  "serverDisconnected": "서버에 연결 안 됨 · 눌러서 다시 연결",
+  "demoPanelTitle": "상황 바꿔 보기",
+  "demoPanelBody": "AI와 서버는 정해 둔 대로 답하는 가짜입니다.",
+  "demoAppClosed": "앱이 꺼져 있어요",
+  "demoCloseApp": "앱 끄기",
+  "demoOpenApp": "앱 다시 켜기",
+  "demoScene": "세운 모습",
+  "demoSceneGood": "잘 세움",
+  "demoSceneTactile": "점자블록 위",
+  "demoSceneMissing": "기기가 안 보임",
+  "demoSceneDark": "어두워서 애매함",
+  "demoAiSpeed": "AI 속도",
+  "demoAiFast": "1초",
+  "demoAiSlow": "10초 걸림",
+  "demoNetwork": "통신",
+  "demoNetworkNormal": "정상",
+  "demoNetworkOffline": "끊김",
+  "demoNetworkReplyLost": "첫 답만 유실",
+  "demoStage": "출시 단계",
+  "stageShadow": "몰래 판정",
+  "stageAdvise": "안내만",
+  "stageEnforce": "한 번은 옮기기"
+}

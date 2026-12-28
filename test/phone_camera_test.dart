@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/ui/phone_camera.dart';
 
+import 'korean_app.dart';
+
 const _channel = MethodChannel('plugins.flutter.io/camera');
 
 void main() {
@@ -18,8 +20,8 @@ void main() {
 
     ParkingPhoto? sent;
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
+      koreanApp(
+        Scaffold(
           body: PhoneCamera(secondsLeft: 20, onPhoto: (photo) => sent = photo),
         ),
       ),

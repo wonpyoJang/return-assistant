@@ -9,6 +9,7 @@ import '../data/device_draft_store.dart';
 import '../data/phone_notice.dart';
 import '../data/server_judge.dart';
 import '../domain/return_policy.dart';
+import '../l10n/labels.dart';
 import '../return_cubit.dart';
 import 'answer_bar.dart';
 import 'phone_camera.dart';
@@ -26,6 +27,8 @@ class PhonePage extends StatefulWidget {
 class _PhonePageState extends State<PhonePage> {
   final _store = DeviceDraftStore();
   final _server = DemoServer(rideStartedAt: _rideStart());
+  late AppLocalizations _l10n;
+  late final _notice = PhoneNotice(() => _l10n);
   late ReturnCubit _cubit = _openCubit();
   bool? _connected;
 
@@ -36,7 +39,13 @@ class _PhonePageState extends State<PhonePage> {
   void initState() {
     super.initState();
     unawaited(_connect());
-    unawaited(const PhoneNotice().askPermission());
+    unawaited(_notice.askPermission());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _l10n = AppLocalizations.of(context);
   }
 
   /// 처음 깨울 때 걸리는 시간을 사진을 보내기 전에 치른다.
@@ -52,7 +61,7 @@ class _PhonePageState extends State<PhonePage> {
       server: ReportingServer(_server, widget.judge),
       store: _store,
       policy: () => const ReturnPolicy(),
-      notice: const PhoneNotice(),
+      notice: _notice,
     );
     unawaited(cubit.resume());
     return cubit;
@@ -115,9 +124,9 @@ class _PhonePageState extends State<PhonePage> {
           dense: true,
           tileColor: const Color(0xFFE9EDEB),
           title: Text(switch (_connected) {
-            null => '서버에 연결하는 중',
-            true => '서버에 연결됨 · 결제는 가짜입니다',
-            false => '서버에 연결 안 됨 · 눌러서 다시 연결',
+            null => _l10n.serverConnecting,
+            true => _l10n.serverConnected,
+            false => _l10n.serverDisconnected,
           }),
           onTap: _connected == false ? _connect : null,
         );

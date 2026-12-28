@@ -19,6 +19,3 @@ class NoNotice implements LateNotice {
   @override
   void finish(String photoId, {ParkingIssue? issue}) {}
 }
-
-String lateNoticeBody(ParkingIssue issue) =>
-    '아직 근처라면 ${issue.guide}. 요금은 더 늘지 않아요.';

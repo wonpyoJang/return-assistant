@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/demo_world.dart';
 import '../domain/parking_judge.dart';
+import '../l10n/labels.dart';
 import '../return_cubit.dart';
 import '../return_state.dart';
 
@@ -25,6 +26,7 @@ class ReturnView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ReturnCubit>();
+    final l10n = AppLocalizations.of(context);
     return BlocBuilder<ReturnCubit, ReturnState>(
       builder: (context, state) => switch (state) {
         Riding(:final timedOut) => _Riding(
@@ -34,60 +36,49 @@ class ReturnView extends StatelessWidget {
         ),
         ReadingGuide() => _Message(
           icon: Icons.photo_camera_outlined,
-          title: '자전거와 주변이\n모두 보이게 찍어 주세요',
-          body: '요금은 멈춰 두었어요.\n촬영 시간은 이 안내를 닫은 뒤부터 셉니다.',
-          button: '촬영하기',
+          title: l10n.guideTitle,
+          body: l10n.guideBody,
+          button: l10n.guideButton,
           onPressed: cubit.closeGuide,
         ),
         Shooting(:final secondsLeft) => camera(secondsLeft, cubit.takePhoto),
-        Judging() => const _Message(
+        Judging() => _Message(
           busy: true,
-          title: '잘 세웠는지 보고 있어요',
-          body: '4초 안에 답이 없으면\n기다리지 않고 바로 반납해요.',
+          title: l10n.judgingTitle,
+          body: l10n.judgingBody(ReturnCubit.judgeTimeout.inSeconds),
         ),
         NeedsMove(:final issue, :final canSkip) => _Message(
           icon: Icons.warning_amber_rounded,
-          title: issue.title,
+          title: l10n.issueTitle(issue),
           body:
-              '${issue.guide}.\n'
-              '${issue.needsMove ? '옮기는' : '다시 찍는'} 동안 '
-              '요금은 멈춰 있어요.',
-          button: issue.needsMove ? '옮겼어요, 다시 찍기' : '다시 찍기',
+              '${l10n.issueGuide(issue)}\n'
+              '${issue.needsMove ? l10n.moveFarePaused : l10n.retakeFarePaused}',
+          button: issue.needsMove ? l10n.movedRetakeButton : l10n.retakeButton,
           onPressed: cubit.retake,
-          secondary: canSkip ? '그대로 반납하기' : null,
+          secondary: canSkip ? l10n.returnAnywayButton : null,
           onSecondary: cubit.skipMove,
         ),
         Sending(:final failures) when failures > 0 => _Message(
           icon: Icons.cloud_off_outlined,
-          title: '통신이 끊겨\n반납을 아직 못 보냈어요',
-          body:
-              '요금은 반납을 누른 시각까지만 계산해요.\n'
-              '통신이 돌아오면 저절로 보냅니다.',
-          button: '지금 다시 보내기',
+          title: l10n.sendFailedTitle,
+          body: l10n.sendFailedBody,
+          button: l10n.sendNowButton,
           onPressed: cubit.sendNow,
         ),
-        Sending() => const _Message(busy: true, title: '반납하고 있어요'),
+        Sending() => _Message(busy: true, title: l10n.sendingTitle),
         Returned(:final receipt, :final review) => _Message(
           icon: Icons.check_circle_outline,
-          title: '반납했어요',
-          body:
-              '${receipt.minutes}분 이용 · ${won(receipt.fare)}'
-              '${review == null ? '' : '\n\n운영팀 확인 목록에 추가됨\n'
-                        '(${review.label})'}',
-          button: onRideAgain == null ? null : '새로 타기',
+          title: l10n.returnedTitle,
+          body: [
+            l10n.returnedReceipt(receipt.minutes, l10n.fare(receipt.fare)),
+            if (review != null) l10n.returnedReview(l10n.reviewReason(review)),
+          ].join('\n\n'),
+          button: onRideAgain == null ? null : l10n.rideAgainButton,
           onPressed: onRideAgain,
         ),
       },
     );
   }
-}
-
-String won(int amount) {
-  final digits = '$amount'.replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+$)'),
-    (_) => ',',
-  );
-  return '$digits원';
 }
 
 class _Riding extends StatefulWidget {
@@ -125,17 +116,18 @@ class _RidingState extends State<_Riding> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final seconds = clock.now().difference(widget.startedAt).inSeconds;
     final minutes = (seconds / 60).ceil();
     final fare = DemoServer.unlockFare + DemoServer.farePerMinute * minutes;
     return _Message(
       icon: Icons.pedal_bike,
-      title: '$minutes분 이용 중',
-      body:
-          '예상 요금 ${won(fare)}'
-          '${widget.timedOut ? '\n\n시간이 지나 주행으로 돌아왔어요.\n'
-                    '다시 반납을 누르면 바로 촬영합니다.' : ''}',
-      button: '반납하기',
+      title: l10n.ridingTitle(minutes),
+      body: [
+        l10n.ridingFare(l10n.fare(fare)),
+        if (widget.timedOut) l10n.ridingTimedOut,
+      ].join('\n\n'),
+      button: l10n.returnButton,
       onPressed: widget.onReturn,
     );
   }

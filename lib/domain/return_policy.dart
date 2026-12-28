@@ -2,24 +2,18 @@ import 'parking_judge.dart';
 
 /// 출시 단계. 뒤로 갈수록 AI가 이용자에게 끼치는 영향이 커진다.
 enum RolloutStage {
-  shadow('몰래 판정'),
-  advise('안내만'),
-  enforce('한 번은 옮기기');
+  /// 이용자 몰래 판정만 한다.
+  shadow,
 
-  const RolloutStage(this.label);
-  final String label;
+  /// 옮겨 달라고 하지만 건너뛸 수 있다.
+  advise,
+
+  /// 한 번은 옮기고 다시 찍어야 한다.
+  enforce,
 }
 
-enum ReviewReason {
-  noAnswer('AI가 제때 답하지 못함'),
-  unsure('AI가 확신하지 못함'),
-  shadow('몰래 판정 단계'),
-  skipped('이용자가 그대로 반납'),
-  stillBlocked('다시 찍어도 같은 판정');
-
-  const ReviewReason(this.label);
-  final String label;
-}
+/// 사람이 다시 봐야 하는 까닭.
+enum ReviewReason { noAnswer, unsure, shadow, skipped, stillBlocked }
 
 sealed class Decision {
   const Decision();

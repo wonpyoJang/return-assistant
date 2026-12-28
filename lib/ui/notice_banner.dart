@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../domain/late_notice.dart';
 import '../domain/parking_judge.dart';
+import '../l10n/labels.dart';
 
 /// 휴대폰 알림을 흉내 낸 웹 데모용 배너.
 class NoticeBanner extends StatelessWidget {
@@ -11,6 +11,7 @@ class NoticeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Semantics(
       liveRegion: true,
       child: Material(
@@ -20,12 +21,12 @@ class NoticeBanner extends StatelessWidget {
         child: ListTile(
           contentPadding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
           title: Text(
-            issue.title,
+            l10n.issueTitle(issue),
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          subtitle: Text(lateNoticeBody(issue)),
+          subtitle: Text(l10n.issueLate(issue)),
           trailing: IconButton(
-            tooltip: '알림 닫기',
+            tooltip: l10n.noticeClose,
             onPressed: onClose,
             icon: const Icon(Icons.close, size: 20),
           ),

@@ -1,7 +1,12 @@
+import 'dart:ui';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/data/phone_notice.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
+import 'package:return_assistant/l10n/labels.dart';
+
+AppLocalizations _korean() => lookupAppLocalizations(const Locale('ko'));
 
 void main() {
   final messenger =
@@ -15,7 +20,7 @@ void main() {
       calls.add([call.method, call.arguments]);
       return null;
     });
-    const PhoneNotice()
+    PhoneNotice(_korean)
       ..waitFor('a')
       ..finish('a')
       ..finish('b', issue: ParkingIssue.fallen);
@@ -46,8 +51,8 @@ void main() {
   ]) {
     test('알림이 ${problem.runtimeType}이어도 오류가 새지 않는다', () async {
       messenger.setMockMethodCallHandler(channel, (_) => throw problem);
-      await const PhoneNotice().askPermission();
-      const PhoneNotice().finish('a', issue: ParkingIssue.road);
+      await PhoneNotice(_korean).askPermission();
+      PhoneNotice(_korean).finish('a', issue: ParkingIssue.road);
       await pumpEventQueue();
     });
   }

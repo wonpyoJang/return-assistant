@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'l10n/labels.dart';
 import 'ui/demo_page.dart';
 
 void main() {
@@ -14,7 +15,9 @@ class ReturnAssistantApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'AI 반납 도우미',
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
