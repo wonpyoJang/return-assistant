@@ -162,27 +162,31 @@ class _Message extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Spacer(),
-          if (busy)
-            const SizedBox.square(
-              dimension: 48,
-              child: CircularProgressIndicator(),
-            )
-          else
-            Icon(icon, size: 56, color: primary),
-          const SizedBox(height: 24),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 26,
-              height: 1.3,
-              fontWeight: FontWeight.w800,
-            ),
+          Expanded(
+            child: _scrollWhenLong([
+              const Spacer(),
+              if (busy)
+                const SizedBox.square(
+                  dimension: 48,
+                  child: CircularProgressIndicator(),
+                )
+              else
+                Icon(icon, size: 56, color: primary),
+              const SizedBox(height: 24),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 26,
+                  height: 1.3,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (body case final body?)
+                Text(body, style: const TextStyle(fontSize: 16, height: 1.5)),
+              const Spacer(flex: 2),
+            ]),
           ),
-          const SizedBox(height: 12),
-          if (body case final body?)
-            Text(body, style: const TextStyle(fontSize: 16, height: 1.5)),
-          const Spacer(flex: 2),
           if (button case final button?)
             FilledButton(onPressed: onPressed, child: Text(button)),
           if (secondary case final secondary?)
@@ -190,6 +194,26 @@ class _Message extends StatelessWidget {
               child: TextButton(onPressed: onSecondary, child: Text(secondary)),
             ),
         ],
+      ),
+    );
+  }
+
+  /// 글자를 키우거나 말이 긴 언어에서도 버튼은 늘 보이게 한다.
+  Widget _scrollWhenLong(List<Widget> children) {
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: box.maxHeight,
+            minWidth: box.maxWidth,
+          ),
+          child: IntrinsicHeight(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,0 +1,2 @@
+CFBundleDisplayName = "AI 반납";
+NSCameraUsageDescription = "반납한 자리를 확인하는 사진을 찍어 서버에 30일 동안 저장합니다.";

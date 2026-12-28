@@ -1,0 +1,2 @@
+CFBundleDisplayName = "AI Return";
+NSCameraUsageDescription = "Takes a photo of where you parked and stores it on the server for 30 days.";
