@@ -39,6 +39,7 @@ AI 반납 도우미를 고치는 사람과 AI 에이전트가 먼저 읽는 글�
 | 네이티브 코드 | Flutter와 기존 플러그인으로 안 될 때만 쓴다 | [10](docs/principles/10-native-code.md) |
 | 다국어화 | 이용자가 읽는 문구는 번역 리소스에 둔다. 도메인은 문장 대신 코드와 값을 준다 | [12](docs/principles/12-localization.md) |
 | 모바일 화면 | 로직과 디자인 토큰은 함께 쓰고, iOS와 안드로이드의 관습은 각각 따른다 | [13](docs/principles/13-mobile-platform-ui.md) |
+| 디자인과 코딩 협업 | 승인된 디자인 명세를 구현의 약속으로 삼고, 다르게 만들면 차이와 까닭을 적는다. 인계와 최종 보고는 정해진 항목으로 한다 | [14](docs/principles/14-agent-collaboration.md) |
 
 **다국어화 상태:** 앱은 한국어와 영어를 지원한다. 문구를 더하면 `lib/l10n/`의 두 ARB 파일에 함께 적는다. 관리 화면 `tool/judge/`에는 한국어가 바로 적혀 있다. 지키지 못한 규칙은 PR에 적는다.
 
