@@ -11,12 +11,16 @@ sealed class ReturnState extends Equatable {
   List<Object?> get props => [];
 }
 
+enum StoppedReturn { timedOut, cancelled }
+
 class Riding extends ReturnState {
-  const Riding({this.timedOut = false});
-  final bool timedOut;
+  const Riding({this.stopped});
+
+  /// 반납을 시작했다가 돌아왔으면 그 까닭.
+  final StoppedReturn? stopped;
 
   @override
-  List<Object?> get props => [timedOut];
+  List<Object?> get props => [stopped];
 }
 
 class ReadingGuide extends ReturnState {

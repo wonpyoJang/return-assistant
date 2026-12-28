@@ -14,11 +14,13 @@ class PhoneCamera extends StatefulWidget {
   const PhoneCamera({
     required this.secondsLeft,
     required this.onPhoto,
+    required this.onCancel,
     super.key,
   });
 
   final int secondsLeft;
   final ValueChanged<ParkingPhoto> onPhoto;
+  final VoidCallback onCancel;
 
   @override
   State<PhoneCamera> createState() => _PhoneCameraState();
@@ -109,7 +111,12 @@ class _PhoneCameraState extends State<PhoneCamera> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (_failed) return _NoCamera(onReturn: () => _finish(null));
+    if (_failed) {
+      return _NoCamera(
+        onReturn: () => _finish(null),
+        onCancel: widget.onCancel,
+      );
+    }
     final controller = _controller;
     return CameraFrame(
       viewfinder: ColoredBox(
@@ -120,13 +127,15 @@ class _PhoneCameraState extends State<PhoneCamera> with WidgetsBindingObserver {
       ),
       secondsLeft: widget.secondsLeft,
       onShoot: controller == null || _shooting ? null : _shoot,
+      onCancel: widget.onCancel,
     );
   }
 }
 
 class _NoCamera extends StatelessWidget {
-  const _NoCamera({required this.onReturn});
+  const _NoCamera({required this.onReturn, required this.onCancel});
   final VoidCallback onReturn;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +154,12 @@ class _NoCamera extends StatelessWidget {
             FilledButton(
               onPressed: onReturn,
               child: Text(l10n.returnWithoutPhoto),
+            ),
+            Center(
+              child: TextButton(
+                onPressed: onCancel,
+                child: Text(l10n.keepRidingButton),
+              ),
             ),
           ],
         ),

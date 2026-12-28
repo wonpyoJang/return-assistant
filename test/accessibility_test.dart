@@ -35,7 +35,11 @@ void main() {
         'answer': Align(alignment: Alignment.bottomCenter, child: answerBar()),
         'notice': NoticeBanner(ParkingIssue.tactilePaving, onClose: () {}),
         // 테스트에는 카메라가 없어 카메라를 못 여는 화면이 나온다.
-        'no camera': PhoneCamera(secondsLeft: 20, onPhoto: (_) {}),
+        'no camera': PhoneCamera(
+          secondsLeft: 20,
+          onPhoto: (_) {},
+          onCancel: () {},
+        ),
       };
       for (final MapEntry(key: name, value: screen) in screens.entries) {
         await tester.pumpWidget(
@@ -91,7 +95,7 @@ void main() {
       (const NeedsMove(ParkingIssue.tactilePaving, canSkip: true), '점자블록'),
       (const Sending(failures: 1), '통신이 끊겨'),
       (const Returned(receipt), '반납했어요'),
-      (const Riding(timedOut: true), '시간'),
+      (const Riding(stopped: StoppedReturn.timedOut), '시간'),
     ]) {
       await tester.pumpWidget(app(view(state), locale: const Locale('ko')));
       await tester.pump();
@@ -135,7 +139,7 @@ void main() {
           child: ReturnView(
             startedAt: DateTime.now(),
             fareRule: DemoServer.fareRule,
-            camera: (_, _) => const SizedBox(),
+            camera: (_, _, _) => const SizedBox(),
           ),
         ),
       ),

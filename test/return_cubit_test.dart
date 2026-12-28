@@ -150,10 +150,51 @@ void main() {
   scenario('시간이 지나면 주행으로 돌아가고 안내는 다시 안 뜬다', (w) {
     w.toCamera();
     w.wait(20);
-    expect(w.cubit.state, const Riding(timedOut: true));
+    expect(w.cubit.state, const Riding(stopped: StoppedReturn.timedOut));
     w.cubit.pressReturn();
     w.time.flushMicrotasks();
     expect(w.cubit.state, const Shooting(20));
+  });
+
+  for (final (name, open) in <(String, void Function(World))>[
+    ('안내', (w) => w.cubit.pressReturn()),
+    ('촬영', (w) => w.toCamera()),
+  ]) {
+    scenario('$name 화면에서 취소하면 바로 이어 타고 기록도 지운다', (w) {
+      open(w);
+      w.time.flushMicrotasks();
+      w.cubit.cancel();
+      w.wait(300);
+      const cancelled = Riding(stopped: StoppedReturn.cancelled);
+      expect(w.cubit.state, cancelled);
+      expect(w.store.text, isNull);
+      w.restartApp();
+      expect(w.cubit.state, const Riding());
+      expect(w.server.charges, 0);
+    });
+  }
+
+  scenario('반납과 취소를 되풀이해도 요금은 탄 시간만큼 낸다', (w) {
+    for (var i = 0; i < 5; i++) {
+      w.cubit.pressReturn();
+      w.wait(10);
+      w.cubit.cancel();
+      w.wait(50);
+    }
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    expect((w.cubit.state as Returned).receipt.minutes, 18);
+    expect(w.server.charges, 1);
+  });
+
+  scenario('사진을 보낸 뒤에는 취소할 수 없다', (w) {
+    w.toCamera();
+    w.shoot();
+    w.cubit.cancel();
+    expect(w.cubit.state, const Judging());
+    w.wait(2);
+    expect(w.cubit.state, isA<Returned>());
   });
 
   scenario('AI가 늦으면 4초 뒤 통과한다', (w) {
@@ -362,14 +403,14 @@ void main() {
     w.cubit.close();
     w.wait(181);
     w.openApp();
-    expect(w.cubit.state, const Riding(timedOut: true));
+    expect(w.cubit.state, const Riding(stopped: StoppedReturn.timedOut));
     expect(w.store.text, isNull);
   });
 
   scenario('안내를 3분 넘게 띄워 두면 요금이 다시 흐른다', (w) {
     w.cubit.pressReturn();
     w.wait(181);
-    expect(w.cubit.state, const Riding(timedOut: true));
+    expect(w.cubit.state, const Riding(stopped: StoppedReturn.timedOut));
     expect(w.store.text, isNull);
     w.cubit.pressReturn();
     w.time.flushMicrotasks();
@@ -384,7 +425,7 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(181);
-    expect(w.cubit.state, const Riding(timedOut: true));
+    expect(w.cubit.state, const Riding(stopped: StoppedReturn.timedOut));
     expect(w.server.requests, 0);
   });
 
@@ -397,7 +438,7 @@ void main() {
     final later = clock.now().add(const Duration(minutes: 4));
     withClock(Clock.fixed(later), w.cubit.skipMove);
     w.time.flushMicrotasks();
-    expect(w.cubit.state, const Riding(timedOut: true));
+    expect(w.cubit.state, const Riding(stopped: StoppedReturn.timedOut));
     expect(w.server.requests, 0);
   });
 

@@ -5,6 +5,8 @@
   "ridingTitle": "{minutes} min ride",
   "ridingFare": "Estimated fare {fare}",
   "ridingTimedOut": "Time ran out, so your ride is still on.\nTap End ride again to go straight to the camera.",
+  "ridingCancelled": "You're still riding.\nYour fare counts as if it was never paused.",
+  "keepRidingButton": "Keep riding",
   "returnButton": "End ride",
   "guideTitle": "Take a photo showing the\nbike and its surroundings",
   "guideBody": "Your fare is paused.\nThe photo timer starts after you close this guide.",

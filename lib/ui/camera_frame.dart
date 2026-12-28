@@ -8,12 +8,14 @@ class CameraFrame extends StatelessWidget {
     required this.viewfinder,
     required this.secondsLeft,
     required this.onShoot,
+    required this.onCancel,
     super.key,
   });
 
   final Widget viewfinder;
   final int secondsLeft;
   final VoidCallback? onShoot;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -43,13 +45,27 @@ class CameraFrame extends StatelessWidget {
         Align(
           alignment: Alignment.bottomCenter,
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 36),
-            child: IconButton.filled(
-              tooltip: l10n.cameraShoot,
-              iconSize: 36,
-              padding: const EdgeInsets.all(18),
-              onPressed: onShoot,
-              icon: const Icon(Icons.photo_camera),
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton.filled(
+                  tooltip: l10n.cameraShoot,
+                  iconSize: 36,
+                  padding: const EdgeInsets.all(18),
+                  onPressed: onShoot,
+                  icon: const Icon(Icons.photo_camera),
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: CameraColors.onBackdrop,
+                    backgroundColor: CameraColors.chip,
+                  ),
+                  onPressed: onCancel,
+                  child: Text(l10n.keepRidingButton),
+                ),
+              ],
             ),
           ),
         ),
