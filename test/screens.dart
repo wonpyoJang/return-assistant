@@ -44,17 +44,19 @@ Widget view(ReturnState state, {DateTime? startedAt}) =>
         startedAt: startedAt ?? DateTime.now(),
         fareRule: DemoServer.fareRule,
         onRideAgain: () {},
-        camera: (secondsLeft, _) => CameraFrame(
+        camera: (secondsLeft, _, onCancel) => CameraFrame(
           viewfinder: const SizedBox(),
           secondsLeft: secondsLeft,
           onShoot: null,
+          onCancel: onCancel,
         ),
       ),
     );
 
 const receipt = Receipt(minutes: 1234, fare: 1234500);
 final states = <ReturnState>[
-  const Riding(timedOut: true),
+  const Riding(stopped: StoppedReturn.timedOut),
+  const Riding(stopped: StoppedReturn.cancelled),
   const ReadingGuide(),
   const Shooting(20),
   const Judging(),

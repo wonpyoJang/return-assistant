@@ -19,10 +19,15 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
 
     ParkingPhoto? sent;
+    var cancelled = false;
     await tester.pumpWidget(
       koreanApp(
         Scaffold(
-          body: PhoneCamera(secondsLeft: 20, onPhoto: (photo) => sent = photo),
+          body: PhoneCamera(
+            secondsLeft: 20,
+            onPhoto: (photo) => sent = photo,
+            onCancel: () => cancelled = true,
+          ),
         ),
       ),
     );
@@ -34,6 +39,10 @@ void main() {
       ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(asked, 2, reason: '설정에서 허용하고 돌아오면 다시 켜 본다');
+
+    await tester.tap(find.text('계속 타기'));
+    expect(cancelled, isTrue);
+    expect(sent, isNull);
 
     await tester.tap(find.text('사진 없이 반납하기'));
     expect(sent, isNotNull);

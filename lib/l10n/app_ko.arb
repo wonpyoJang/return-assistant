@@ -28,6 +28,8 @@
     }
   },
   "ridingTimedOut": "시간이 지나 주행으로 돌아왔어요.\n다시 반납을 누르면 바로 촬영합니다.",
+  "ridingCancelled": "반납을 취소했어요.\n요금은 멈추지 않은 것으로 계산해요.",
+  "keepRidingButton": "계속 타기",
   "returnButton": "반납하기",
   "guideTitle": "자전거와 주변이\n모두 보이게 찍어 주세요",
   "guideBody": "요금은 멈춰 두었어요.\n촬영 시간은 이 안내를 닫은 뒤부터 셉니다.",

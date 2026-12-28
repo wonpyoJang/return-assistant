@@ -70,6 +70,13 @@ class ReturnCubit extends Cubit<ReturnState> {
     _startShooting();
   }
 
+  /// 사진을 보내기 전까지만 되돌린다. 멈춰 둔 요금은 탄 시간대로 다시 센다.
+  Future<void> cancel() async {
+    if (state is ReadingGuide || state is Shooting) {
+      await _backToRiding(StoppedReturn.cancelled);
+    }
+  }
+
   Future<void> takePhoto(ParkingPhoto photo) async {
     if (state is! Shooting) return;
     _timer?.cancel();
@@ -125,10 +132,12 @@ class ReturnCubit extends Cubit<ReturnState> {
     });
   }
 
-  Future<void> _backToRiding() async {
+  Future<void> _backToRiding([
+    StoppedReturn why = StoppedReturn.timedOut,
+  ]) async {
     _timer?.cancel();
     _draft = null;
-    emit(const Riding(timedOut: true));
+    emit(Riding(stopped: why));
     await store.clear();
   }
 

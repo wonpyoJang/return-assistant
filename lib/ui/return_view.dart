@@ -22,7 +22,11 @@ class ReturnView extends StatelessWidget {
 
   final DateTime startedAt;
   final FareRule fareRule;
-  final Widget Function(int secondsLeft, ValueChanged<ParkingPhoto> onPhoto)
+  final Widget Function(
+    int secondsLeft,
+    ValueChanged<ParkingPhoto> onPhoto,
+    VoidCallback onCancel,
+  )
   camera;
   final VoidCallback? onRideAgain;
 
@@ -34,10 +38,10 @@ class ReturnView extends StatelessWidget {
       listenWhen: (before, now) => before.runtimeType != now.runtimeType,
       listener: (_, state) => _vibrate(state),
       builder: (context, state) => switch (state) {
-        Riding(:final timedOut) => _Riding(
+        Riding(:final stopped) => _Riding(
           startedAt: startedAt,
           fareRule: fareRule,
-          timedOut: timedOut,
+          stopped: stopped,
           onReturn: cubit.pressReturn,
         ),
         ReadingGuide() => _Message(
@@ -46,8 +50,14 @@ class ReturnView extends StatelessWidget {
           body: l10n.guideBody,
           button: l10n.guideButton,
           onPressed: cubit.closeGuide,
+          secondary: l10n.keepRidingButton,
+          onSecondary: cubit.cancel,
         ),
-        Shooting(:final secondsLeft) => camera(secondsLeft, cubit.takePhoto),
+        Shooting(:final secondsLeft) => camera(
+          secondsLeft,
+          cubit.takePhoto,
+          cubit.cancel,
+        ),
         Judging() => _Message(
           busy: true,
           title: l10n.judgingTitle,
@@ -102,13 +112,13 @@ class _Riding extends StatefulWidget {
   const _Riding({
     required this.startedAt,
     required this.fareRule,
-    required this.timedOut,
+    required this.stopped,
     required this.onReturn,
   });
 
   final DateTime startedAt;
   final FareRule fareRule;
-  final bool timedOut;
+  final StoppedReturn? stopped;
   final VoidCallback onReturn;
 
   @override
@@ -144,7 +154,11 @@ class _RidingState extends State<_Riding> {
       title: l10n.ridingTitle(estimate.minutes),
       body: l10n.ridingFare(l10n.fare(estimate.fare)),
       announce: false,
-      alert: widget.timedOut ? l10n.ridingTimedOut : null,
+      alert: switch (widget.stopped) {
+        StoppedReturn.timedOut => l10n.ridingTimedOut,
+        StoppedReturn.cancelled => l10n.ridingCancelled,
+        null => null,
+      },
       button: l10n.returnButton,
       onPressed: widget.onReturn,
     );
