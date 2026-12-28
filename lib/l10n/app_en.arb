@@ -41,7 +41,7 @@
   "sendFailedTitle": "You're offline, so your ride\nhasn't been ended yet",
   "sendFailedBody": "You only pay up to the moment you tapped End ride.\nWe'll send it once you're back online.",
   "sendNowButton": "Try again now",
-  "returnedMayNotify": "AI is still checking your photo.\nWe'll notify you once if it finds a problem.",
+  "returnedMayNotify": "If AI finds a problem later,\nwe'll notify you once.",
   "returnedTitle": "Ride ended",
   "returnedReceipt": "{minutes} min · {fare}",
   "returnedReview": "Added to the operations review list\n({reason})",

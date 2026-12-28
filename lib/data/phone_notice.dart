@@ -19,9 +19,13 @@ class PhoneNotice implements LateNotice {
   static const _askLimit = Duration(seconds: 10);
   Future<void>? _asking;
 
+  /// 허용 창이 까닭을 적은 글을 가리므로 읽을 틈을 먼저 준다.
+  static const _readingTime = Duration(seconds: 2);
+
   /// 이미 정한 사람에게는 iOS가 다시 묻지 않는다.
   @override
-  void prepare() => _asking = _call('askPermission');
+  void prepare() =>
+      _asking = Future.delayed(_readingTime, () => _call('askPermission'));
 
   @override
   void waitFor(String photoId) => unawaited(_call('waitFor', {'id': photoId}));
