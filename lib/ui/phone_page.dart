@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/demo_world.dart';
 import '../data/device_draft_store.dart';
+import '../data/phone_notice.dart';
 import '../data/server_judge.dart';
 import '../domain/return_policy.dart';
 import '../return_cubit.dart';
@@ -35,6 +36,7 @@ class _PhonePageState extends State<PhonePage> {
   void initState() {
     super.initState();
     unawaited(_connect());
+    unawaited(const PhoneNotice().askPermission());
   }
 
   /// 처음 깨울 때 걸리는 시간을 사진을 보내기 전에 치른다.
@@ -50,6 +52,7 @@ class _PhonePageState extends State<PhonePage> {
       server: ReportingServer(_server, widget.judge),
       store: _store,
       policy: () => const ReturnPolicy(),
+      notice: const PhoneNotice(),
     );
     unawaited(cubit.resume());
     return cubit;
