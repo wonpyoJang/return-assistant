@@ -12,6 +12,7 @@ import '../domain/return_policy.dart';
 import '../l10n/labels.dart';
 import '../return_cubit.dart';
 import 'answer_bar.dart';
+import 'notice_banner.dart';
 import 'phone_camera.dart';
 import 'return_view.dart';
 
@@ -70,6 +71,7 @@ class _PhonePageState extends State<PhonePage> {
     await _cubit.close();
     if (!mounted) return;
     widget.judge.lastAnswer.value = null;
+    _notice.inApp.value = null;
     setState(() {
       _server.newRide(_rideStart());
       _cubit = _openCubit();
@@ -87,25 +89,28 @@ class _PhonePageState extends State<PhonePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: BlocProvider.value(
-                value: _cubit,
-                child: ReturnView(
-                  startedAt: _server.rideStartedAt,
-                  fareRule: DemoServer.fareRule,
-                  camera: (secondsLeft, onPhoto, onCancel) => PhoneCamera(
-                    secondsLeft: secondsLeft,
-                    onPhoto: onPhoto,
-                    onCancel: onCancel,
+        child: NoticeOverlay(
+          notice: _notice.inApp,
+          child: Column(
+            children: [
+              Expanded(
+                child: BlocProvider.value(
+                  value: _cubit,
+                  child: ReturnView(
+                    startedAt: _server.rideStartedAt,
+                    fareRule: DemoServer.fareRule,
+                    camera: (secondsLeft, onPhoto, onCancel) => PhoneCamera(
+                      secondsLeft: secondsLeft,
+                      onPhoto: onPhoto,
+                      onCancel: onCancel,
+                    ),
+                    onRideAgain: _rideAgain,
                   ),
-                  onRideAgain: _rideAgain,
                 ),
               ),
-            ),
-            _status(),
-          ],
+              _status(),
+            ],
+          ),
         ),
       ),
     );
