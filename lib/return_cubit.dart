@@ -38,6 +38,7 @@ class ReturnCubit extends Cubit<ReturnState> {
   ReturnDraft? _draft;
   ParkingPhoto? _photo;
   bool _guideSeen = false;
+  bool _mayNotify = false;
 
   /// 앱을 켤 때 끝내지 못한 반납이 있으면 이어 간다.
   Future<void> resume() async {
@@ -152,6 +153,7 @@ class ReturnCubit extends Cubit<ReturnState> {
       notice.finish(photo.id);
       return verdict;
     } on TimeoutException {
+      _mayNotify = policy().mayAsk(retakes: retakes);
       unawaited(_noticeLate(photo.id, answer, askedAt, retakes));
       return null;
     } on Object {
@@ -180,6 +182,7 @@ class ReturnCubit extends Cubit<ReturnState> {
     } on Object {
       // 끝내 답이 없으면 운영팀 확인 목록에만 남는다.
     }
+    _mayNotify = false;
     notice.finish(photoId, issue: late);
   }
 
@@ -200,7 +203,8 @@ class ReturnCubit extends Cubit<ReturnState> {
       final receipt = await server.finish(draft);
       if (isClosed) return;
       _draft = null;
-      emit(Returned(receipt, review: draft.review));
+      emit(Returned(receipt, review: draft.review, mayNotify: _mayNotify));
+      if (_mayNotify) notice.prepare();
       await store.clear();
     } on ConnectionLost {
       if (isClosed) return;

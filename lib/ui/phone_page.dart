@@ -39,7 +39,6 @@ class _PhonePageState extends State<PhonePage> {
   void initState() {
     super.initState();
     unawaited(_connect());
-    unawaited(_notice.askPermission());
   }
 
   @override

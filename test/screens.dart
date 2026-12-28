@@ -64,4 +64,5 @@ final states = <ReturnState>[
   const Sending(),
   const Sending(failures: 1),
   for (final reason in ReviewReason.values) Returned(receipt, review: reason),
+  const Returned(receipt, review: ReviewReason.noAnswer, mayNotify: true),
 ];

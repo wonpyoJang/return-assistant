@@ -82,12 +82,13 @@ class ReturnView extends StatelessWidget {
           onPressed: cubit.sendNow,
         ),
         Sending() => _Message(busy: true, title: l10n.sendingTitle),
-        Returned(:final receipt, :final review) => _Message(
+        Returned(:final receipt, :final review, :final mayNotify) => _Message(
           icon: Icons.check_circle_outline,
           title: l10n.returnedTitle,
           body: [
             l10n.returnedReceipt(receipt.minutes, l10n.fare(receipt.fare)),
             if (review != null) l10n.returnedReview(l10n.reviewReason(review)),
+            if (mayNotify) l10n.returnedMayNotify,
           ].join('\n\n'),
           button: onRideAgain == null ? null : l10n.rideAgainButton,
           onPressed: onRideAgain,

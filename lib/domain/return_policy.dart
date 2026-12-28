@@ -43,6 +43,10 @@ class ReturnPolicy {
   final double minConfidence;
   final int maxRetakes;
 
+  /// 문제가 보이면 이용자에게 말할 수 있는 사진인지.
+  bool mayAsk({required int retakes}) =>
+      stage != RolloutStage.shadow && retakes < maxRetakes;
+
   Decision decide(Verdict? verdict, {required int retakes}) {
     if (verdict == null) return const Accept(review: ReviewReason.noAnswer);
     if (verdict.confidence < minConfidence) {

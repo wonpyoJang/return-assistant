@@ -78,6 +78,7 @@
   "sendFailedTitle": "통신이 끊겨\n반납을 아직 못 보냈어요",
   "sendFailedBody": "요금은 반납을 누른 시각까지만 계산해요.\n통신이 돌아오면 저절로 보냅니다.",
   "sendNowButton": "지금 다시 보내기",
+  "returnedMayNotify": "AI가 아직 사진을 보고 있어요.\n문제가 보이면 알림으로 한 번 알려 드릴게요.",
   "returnedTitle": "반납했어요",
   "returnedReceipt": "{minutes}분 이용 · {fare}",
   "@returnedReceipt": {
