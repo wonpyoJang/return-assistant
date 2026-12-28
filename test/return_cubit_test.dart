@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/data/demo_world.dart';
+import 'package:return_assistant/domain/late_notice.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/return_draft.dart';
 import 'package:return_assistant/domain/return_policy.dart';
@@ -40,6 +41,34 @@ class RememberingJudge extends DemoJudge {
   }
 }
 
+class SlowJudge extends DemoJudge {
+  SlowJudge(this.seconds, {this.breaks = false});
+  final int seconds;
+  final bool breaks;
+
+  @override
+  Future<Verdict> judge(ParkingPhoto photo) async {
+    final verdict = scene.verdict;
+    await Future<void>.delayed(Duration(seconds: seconds));
+    if (breaks) throw StateError('모델 고장');
+    return verdict;
+  }
+}
+
+class RememberingNotice implements LateNotice {
+  final waiting = <String>[];
+  final shown = <ParkingIssue>[];
+
+  @override
+  void waitFor(String photoId) => waiting.add(photoId);
+
+  @override
+  void finish(String photoId, {ParkingIssue? issue}) {
+    waiting.remove(photoId);
+    if (issue != null) shown.add(issue);
+  }
+}
+
 class World {
   World(this.time, {this.stage = RolloutStage.advise, DemoJudge? judge})
     : judge = judge ?? DemoJudge() {
@@ -52,6 +81,7 @@ class World {
   final FakeAsync time;
   final RolloutStage stage;
   final store = MemoryStore();
+  final notice = RememberingNotice();
   final DemoJudge judge;
   late final DemoServer server;
   late ReturnCubit cubit;
@@ -63,6 +93,7 @@ class World {
       server: server,
       store: store,
       policy: () => ReturnPolicy(stage: stage),
+      notice: notice,
       newId: () => 'return-${_ids++}',
     );
     cubit.resume();
@@ -132,6 +163,98 @@ void main() {
     w.wait(5);
     expect((w.cubit.state as Returned).review, ReviewReason.noAnswer);
   });
+
+  scenario('반납이 끝난 뒤 문제라는 답이 오면 한 번 알린다', (w) {
+    w.judge
+      ..slow = true
+      ..scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(9);
+    expect(w.cubit.state, isA<Returned>());
+    expect(w.notice.waiting, ['photo']);
+    expect(w.notice.shown, isEmpty);
+    w.wait(60);
+    expect(w.notice.shown, [ParkingIssue.tactilePaving]);
+    expect(w.notice.waiting, isEmpty);
+    expect(w.cubit.state, isA<Returned>());
+    expect(w.server.charges, 1);
+  });
+
+  scenario('새로 타기 시작해도 앞 반납의 늦은 답은 알린다', (w) {
+    w.judge
+      ..slow = true
+      ..scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(6);
+    w.restartApp();
+    w.wait(6);
+    expect(w.notice.shown, [ParkingIssue.tactilePaving]);
+  });
+
+  scenario('제때 온 답은 화면에서만 말하고 알림을 보내지 않는다', (w) {
+    w.judge.scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    expect(w.cubit.state, isA<NeedsMove>());
+    expect(w.notice.shown, isEmpty);
+    expect(w.notice.waiting, isEmpty);
+  });
+
+  for (final scene in [Scene.good, Scene.dark, Scene.missing]) {
+    scenario('늦은 답이 「${scene.label}」이면 알리지 않는다', (w) {
+      w.judge
+        ..slow = true
+        ..scene = scene;
+      w.toCamera();
+      w.shoot();
+      w.wait(12);
+      expect(w.notice.shown, isEmpty);
+      expect(w.notice.waiting, isEmpty);
+    });
+  }
+
+  scenario('몰래 판정 단계에서는 늦은 답도 알리지 않는다', (w) {
+    w.judge
+      ..slow = true
+      ..scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(12);
+    expect(w.notice.shown, isEmpty);
+  }, stage: RolloutStage.shadow);
+
+  scenario('이미 한 번 안내한 반납은 늦은 답으로 또 알리지 않는다', (w) {
+    w.judge.scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    w.judge.slow = true;
+    w.cubit.retake();
+    w.shoot();
+    w.wait(12);
+    expect(w.cubit.state, isA<Returned>());
+    expect(w.notice.shown, isEmpty);
+  });
+
+  for (final (name, judge) in [
+    ('30초가 넘은 답은', SlowJudge(31)),
+    ('늦게 고장 나면', SlowJudge(8, breaks: true)),
+  ]) {
+    test('$name 알리지 않는다', () {
+      fakeAsync((time) {
+        final w = World(time, judge: judge..scene = Scene.tactile);
+        w.toCamera();
+        w.shoot();
+        w.wait(40);
+        expect(w.cubit.state, isA<Returned>());
+        expect(w.notice.shown, isEmpty);
+        expect(w.notice.waiting, isEmpty);
+      });
+    });
+  }
 
   test('다시 찍은 사진도 같은 반납 번호로 묻는다', () {
     fakeAsync((time) {

@@ -6,11 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/demo_world.dart';
 import '../data/device_draft_store.dart';
+import '../domain/late_notice.dart';
 import '../domain/parking_judge.dart';
 import '../domain/return_policy.dart';
 import '../return_cubit.dart';
 import 'camera_frame.dart';
 import 'control_panel.dart';
+import 'notice_banner.dart';
 import 'return_view.dart';
 import 'street_scene.dart';
 
@@ -21,12 +23,13 @@ class DemoPage extends StatefulWidget {
   State<DemoPage> createState() => _DemoPageState();
 }
 
-class _DemoPageState extends State<DemoPage> {
+class _DemoPageState extends State<DemoPage> implements LateNotice {
   final _judge = DemoJudge();
   final _store = DeviceDraftStore();
   final _server = DemoServer(rideStartedAt: _rideStart());
   RolloutStage _stage = RolloutStage.advise;
   bool _appOpen = true;
+  ParkingIssue? _notice;
   late ReturnCubit _cubit = _openCubit();
 
   static DateTime _rideStart() =>
@@ -38,9 +41,20 @@ class _DemoPageState extends State<DemoPage> {
       server: _server,
       store: _store,
       policy: () => ReturnPolicy(stage: _stage),
+      notice: this,
     );
     unawaited(cubit.resume());
     return cubit;
+  }
+
+  @override
+  void waitFor(String photoId) {}
+
+  /// 앱이 꺼지면 늦은 답을 받을 수 없다. 실제 앱도 같다.
+  @override
+  void finish(String photoId, {ParkingIssue? issue}) {
+    if (issue == null || !mounted || !_appOpen) return;
+    setState(() => _notice = issue);
   }
 
   void _toggleApp() {
@@ -64,6 +78,7 @@ class _DemoPageState extends State<DemoPage> {
         ..network = Network.normal;
       _cubit = _openCubit();
       _appOpen = true;
+      _notice = null;
     });
   }
 
@@ -76,6 +91,13 @@ class _DemoPageState extends State<DemoPage> {
   @override
   Widget build(BuildContext context) {
     final phone = _PhoneFrame(
+      notice: switch (_notice) {
+        final issue? => NoticeBanner(
+          issue,
+          onClose: () => setState(() => _notice = null),
+        ),
+        null => null,
+      },
       child: _appOpen
           ? BlocProvider.value(
               value: _cubit,
@@ -132,8 +154,9 @@ class _DemoPageState extends State<DemoPage> {
 }
 
 class _PhoneFrame extends StatelessWidget {
-  const _PhoneFrame({required this.child});
+  const _PhoneFrame({required this.child, this.notice});
   final Widget child;
+  final Widget? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +169,14 @@ class _PhoneFrame extends StatelessWidget {
         borderRadius: BorderRadius.circular(36),
         border: Border.all(color: const Color(0xFF1B211F), width: 8),
       ),
-      child: child,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          child,
+          if (notice case final notice?)
+            Positioned(top: 12, left: 12, right: 12, child: notice),
+        ],
+      ),
     );
   }
 }
