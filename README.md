@@ -124,9 +124,20 @@ flutter test --platform chrome
 
 브라우저 테스트도 함께 돌린다. 반납 번호를 만드는 코드가 맥에서는 통과했지만 브라우저에서만 실패한 적이 있다.
 
+## 어디에 무엇이 있나
+
 | 위치 | 내용 |
 |---|---|
-| `lib/domain/` | 판정 규칙, 저장할 반납 기록, 바깥과의 약속 |
-| `lib/return_cubit.dart` | 반납 흐름 |
-| `lib/data/` | 가짜 AI와 서버, 기기 저장 |
-| `lib/ui/` | 휴대폰 화면과 상황 조작판 |
+| `lib/main.dart` | 웹 데모의 시작점. AI와 서버가 가짜다 |
+| `lib/main_phone.dart` | 아이폰 앱의 시작점. 서버 주소와 비밀 글자를 넘겨야 켜진다. [설치 방법](tool/judge/README.md#반납-앱이-쓰는-서버) |
+| `lib/domain/` | 업무 규칙, 저장할 반납 기록, 바깥과의 약속. Flutter를 부르지 않는다 |
+| `lib/return_cubit.dart` | 반납 흐름. 규칙에 묻고 화면 상태를 바꾼다 |
+| `lib/data/` | 바깥과의 약속을 실제로 지키는 곳. 가짜 AI와 서버(`demo_world.dart`), 진짜 판정 서버, 기기 저장, 아이폰 알림 |
+| `lib/ui/` | 휴대폰 화면과 웹 데모의 상황 조작판. 색과 글자 모양은 `theme.dart`에만 둔다 |
+| `lib/l10n/` | 한국어와 영어 문구. `generated/`는 저절로 만들어지고 저장소에 올리지 않는다 |
+| `ios/Runner/LateNotice.swift` | 늦은 답 알림. `AppDelegate.swift`가 켜고 `lib/data/phone_notice.dart`가 부른다 |
+| `test/` | 앱 테스트. `screens.dart`와 `korean_app.dart`는 테스트가 함께 쓰는 도우미다 |
+| `tool/judge/` | AI를 재 보는 도구, 앱이 쓰는 판정 서버, 관리 화면. [자세히](tool/judge/README.md) |
+| `docs/` | [결정 기록](docs/decisions.md), [라이브러리 기록](docs/dependencies.md), [용어 사전](docs/glossary.md), 일하는 방법(`guides/`), 원칙(`principles/`) |
+
+고치기 전에는 [작업 안내](AGENTS.md)를 먼저 읽는다.
