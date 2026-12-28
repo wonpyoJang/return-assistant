@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 
+import '../domain/fare_rule.dart';
 import '../domain/parking_judge.dart';
 import '../domain/return_draft.dart';
 import '../domain/return_server.dart';
@@ -32,8 +33,7 @@ class DemoJudge implements ParkingJudge {
 class DemoServer implements ReturnServer {
   DemoServer({required this.rideStartedAt});
 
-  static const unlockFare = 1200;
-  static const farePerMinute = 250;
+  static const fareRule = FareRule(unlock: 1200, perMinute: 250);
 
   DateTime rideStartedAt;
   Network network = Network.normal;
@@ -60,14 +60,8 @@ class DemoServer implements ReturnServer {
   /// 기기 시계는 틀릴 수 있어 대여 시작과 지금 사이로 맞춘다.
   Receipt _price(DateTime pressedAt) {
     final now = clock.now();
-    var end = pressedAt.isAfter(now) ? now : pressedAt;
-    if (end.isBefore(rideStartedAt)) end = rideStartedAt;
-    final seconds = end.difference(rideStartedAt).inSeconds;
-    final minutes = (seconds / 60).ceil().clamp(1, 24 * 60);
-    return Receipt(
-      minutes: minutes,
-      fare: unlockFare + farePerMinute * minutes,
-    );
+    final end = pressedAt.isAfter(now) ? now : pressedAt;
+    return fareRule.price(end.difference(rideStartedAt));
   }
 
   void newRide(DateTime startedAt) {

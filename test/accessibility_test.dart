@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/data/demo_world.dart';
 import 'package:return_assistant/data/server_judge.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/l10n/labels.dart';
@@ -133,6 +134,7 @@ void main() {
           value: cubit,
           child: ReturnView(
             startedAt: DateTime.now(),
+            fareRule: DemoServer.fareRule,
             camera: (_, _) => const SizedBox(),
           ),
         ),
