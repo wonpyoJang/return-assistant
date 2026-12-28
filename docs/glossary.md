@@ -1,0 +1,45 @@
+# 용어 사전
+
+같은 것을 같은 이름으로 부르기 위한 표다. 새 이름을 만들기 전에 여기부터 본다. 앱과 서버의 이름이 어긋나거나 여기에 빠지면 `test/shared_names_test.dart`가 실패한다.
+
+## 반납
+
+| 말 | 뜻 | 코드 |
+|---|---|---|
+| 반납 | 「반납하기」를 누른 때부터 영수증을 받을 때까지. 번호 하나에 결제도 한 번이다 | `ReturnDraft`, `returnId` |
+| 요금 멈춤 | 반납을 누른 뒤 3분까지 요금을 세지 않는 것 | `holdLimit` |
+| 판정 | AI가 사진을 보고 낸 답. 이용자를 막을지는 정하지 않는다 | `Verdict` |
+| 결정 | 판정을 보고 통과시킬지 옮겨 달라고 할지 정한 것 | `Decision`, `ReturnPolicy` |
+| 영수증 | 서버가 정한 이용 시간과 요금 | `Receipt` |
+
+「판정」은 관리 화면에서 뜻이 다르다. 거기서는 운영팀이 사진을 보고 낸 정답(`VERDICTS`)이다. 섞어 쓸 때는 「AI 판정」과 「운영팀 판정」으로 적는다.
+
+## 주차 문제
+
+한 가지를 곳마다 다르게 부른다. 이미 저장된 자료가 있어 서버의 이름은 바꾸지 않고, 바꾸는 곳을 하나씩만 둔다.
+
+| 말 | 앱 `ParkingIssue` | AI의 답 `Check` | 운영팀 판정, 시험 정답 |
+|---|---|---|---|
+| 점자블록 | `tactilePaving` | `on_tactile` | `tactile` |
+| 횡단보도 | `crosswalk` | `blocks_crosswalk` | `crosswalk` |
+| 차도 | `road` | `on_road` | `road` |
+| 쓰러짐 | `fallen` | `fallen` | `fallen` |
+| 기기 없음 | `noVehicle` | `vehicle`이 거짓 | `missing` (시험에만 있음) |
+
+- AI의 답을 앱 이름으로 바꾸는 곳: `lib/data/server_judge.dart`의 `verdictFrom`
+- AI의 답을 시험 이름으로 바꾸는 곳: `tool/judge/testset.py`의 `ISSUES`
+- `tactile_paving`은 옛 채점 도구 `tool/judge/judge.py`, `score.py`에 남은 이름이고, `upload_testset.py`가 `tactile`로 바꾼다. 새 코드에 쓰지 않는다.
+
+## 확인 까닭
+
+반납은 끝났지만 사람이 다시 봐야 하는 까닭이다. 앱의 `ReviewReason`과 서버의 `RESULTS`가 같은 이름을 쓴다.
+
+| 이름 | 뜻 |
+|---|---|
+| `noAnswer` | AI가 제때 답하지 못했다 |
+| `unsure` | AI가 확신하지 못했다 |
+| `shadow` | 몰래 판정하는 단계라 이용자에게 알리지 않았다 |
+| `skipped` | 안내를 받고 그대로 반납했다 |
+| `stillBlocked` | 다시 찍어도 같은 문제였다 |
+
+까닭이 없으면 앱은 `passed`로 알린다.
