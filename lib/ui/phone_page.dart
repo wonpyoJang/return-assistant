@@ -95,6 +95,7 @@ class _PhonePageState extends State<PhonePage> {
                 value: _cubit,
                 child: ReturnView(
                   startedAt: _server.rideStartedAt,
+                  fareRule: DemoServer.fareRule,
                   camera: (secondsLeft, onPhoto) =>
                       PhoneCamera(secondsLeft: secondsLeft, onPhoto: onPhoto),
                   onRideAgain: _rideAgain,

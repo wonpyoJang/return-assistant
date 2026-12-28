@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/demo_world.dart';
+import '../domain/fare_rule.dart';
 import '../domain/parking_judge.dart';
 import '../l10n/labels.dart';
 import '../return_cubit.dart';
@@ -14,12 +14,14 @@ import '../return_state.dart';
 class ReturnView extends StatelessWidget {
   const ReturnView({
     required this.startedAt,
+    required this.fareRule,
     required this.camera,
     this.onRideAgain,
     super.key,
   });
 
   final DateTime startedAt;
+  final FareRule fareRule;
   final Widget Function(int secondsLeft, ValueChanged<ParkingPhoto> onPhoto)
   camera;
   final VoidCallback? onRideAgain;
@@ -34,6 +36,7 @@ class ReturnView extends StatelessWidget {
       builder: (context, state) => switch (state) {
         Riding(:final timedOut) => _Riding(
           startedAt: startedAt,
+          fareRule: fareRule,
           timedOut: timedOut,
           onReturn: cubit.pressReturn,
         ),
@@ -98,11 +101,13 @@ void _vibrate(ReturnState state) {
 class _Riding extends StatefulWidget {
   const _Riding({
     required this.startedAt,
+    required this.fareRule,
     required this.timedOut,
     required this.onReturn,
   });
 
   final DateTime startedAt;
+  final FareRule fareRule;
   final bool timedOut;
   final VoidCallback onReturn;
 
@@ -131,13 +136,13 @@ class _RidingState extends State<_Riding> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final seconds = clock.now().difference(widget.startedAt).inSeconds;
-    final minutes = (seconds / 60).ceil();
-    final fare = DemoServer.unlockFare + DemoServer.farePerMinute * minutes;
+    final estimate = widget.fareRule.price(
+      clock.now().difference(widget.startedAt),
+    );
     return _Message(
       icon: Icons.pedal_bike,
-      title: l10n.ridingTitle(minutes),
-      body: l10n.ridingFare(l10n.fare(fare)),
+      title: l10n.ridingTitle(estimate.minutes),
+      body: l10n.ridingFare(l10n.fare(estimate.fare)),
       announce: false,
       alert: widget.timedOut ? l10n.ridingTimedOut : null,
       button: l10n.returnButton,

@@ -27,9 +27,6 @@ class ReturnCubit extends Cubit<ReturnState> {
   /// 이보다 늦은 답은 이용자가 이미 떠났을 때라 알리지 않는다.
   static const lateLimit = Duration(seconds: 30);
 
-  /// 반납을 누른 뒤 요금을 멈춰 두는 최대 시간.
-  static const holdLimit = Duration(minutes: 3);
-
   final ParkingJudge judge;
   final ReturnServer server;
   final DraftStore store;
@@ -115,8 +112,8 @@ class ReturnCubit extends Cubit<ReturnState> {
   void _waitForUser(ReturnState waiting) {
     _timer?.cancel();
     emit(waiting);
-    final held = clock.now().difference(_draft!.pressedAt);
-    _timer = Timer(holdLimit - held, () => unawaited(_backToRiding()));
+    final left = _draft!.holdLeft(clock.now());
+    _timer = Timer(left, () => unawaited(_backToRiding()));
   }
 
   void _startShooting() {
@@ -205,7 +202,7 @@ class ReturnCubit extends Cubit<ReturnState> {
   }
 
   bool _holdExpired(ReturnDraft draft) =>
-      clock.now().difference(draft.pressedAt) >= holdLimit;
+      draft.holdLeft(clock.now()) <= Duration.zero;
 
   static String randomId() {
     final random = Random.secure();

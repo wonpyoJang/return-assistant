@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:return_assistant/data/demo_world.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/return_policy.dart';
 import 'package:return_assistant/domain/return_server.dart';
@@ -36,18 +37,20 @@ Widget app(
   home: Scaffold(body: home),
 );
 
-Widget view(ReturnState state) => BlocProvider<ReturnCubit>.value(
-  value: StillCubit(state),
-  child: ReturnView(
-    startedAt: DateTime.now(),
-    onRideAgain: () {},
-    camera: (secondsLeft, _) => CameraFrame(
-      viewfinder: const SizedBox(),
-      secondsLeft: secondsLeft,
-      onShoot: null,
-    ),
-  ),
-);
+Widget view(ReturnState state, {DateTime? startedAt}) =>
+    BlocProvider<ReturnCubit>.value(
+      value: StillCubit(state),
+      child: ReturnView(
+        startedAt: startedAt ?? DateTime.now(),
+        fareRule: DemoServer.fareRule,
+        onRideAgain: () {},
+        camera: (secondsLeft, _) => CameraFrame(
+          viewfinder: const SizedBox(),
+          secondsLeft: secondsLeft,
+          onShoot: null,
+        ),
+      ),
+    );
 
 const receipt = Receipt(minutes: 1234, fare: 1234500);
 final states = <ReturnState>[

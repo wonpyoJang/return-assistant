@@ -30,6 +30,9 @@ class ReturnDraft extends Equatable {
     },
   );
 
+  /// 반납을 누른 뒤 요금을 멈춰 두는 최대 시간.
+  static const holdLimit = Duration(minutes: 3);
+
   /// 같은 반납을 여러 번 보내도 서버가 한 번으로 알아보게 하는 번호.
   final String returnId;
   final DateTime pressedAt;
@@ -37,6 +40,8 @@ class ReturnDraft extends Equatable {
   final int retakes;
   final String? photoId;
   final ReviewReason? review;
+
+  Duration holdLeft(DateTime now) => holdLimit - now.difference(pressedAt);
 
   Map<String, dynamic> toJson() => {
     'returnId': returnId,
