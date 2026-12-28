@@ -156,7 +156,7 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
       child: Column(
@@ -171,19 +171,12 @@ class _Message extends StatelessWidget {
                   child: CircularProgressIndicator(),
                 )
               else
-                Icon(icon, size: 56, color: primary),
+                Icon(icon, size: 56, color: theme.colorScheme.primary),
               const SizedBox(height: 24),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 26,
-                  height: 1.3,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              Text(title, style: theme.textTheme.headlineMedium),
               const SizedBox(height: 12),
               if (body case final body?)
-                Text(body, style: const TextStyle(fontSize: 16, height: 1.5)),
+                Text(body, style: theme.textTheme.bodyLarge),
               const Spacer(flex: 2),
             ]),
           ),

@@ -16,6 +16,7 @@ import 'control_panel.dart';
 import 'notice_banner.dart';
 import 'return_view.dart';
 import 'street_scene.dart';
+import 'theme.dart';
 
 class DemoPage extends StatefulWidget {
   const DemoPage({super.key});
@@ -31,6 +32,7 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
   RolloutStage _stage = RolloutStage.advise;
   bool _appOpen = true;
   Locale? _locale;
+  Brightness? _brightness;
   ParkingIssue? _notice;
   late ReturnCubit _cubit = _openCubit();
 
@@ -92,6 +94,9 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
 
   @override
   Widget build(BuildContext context) {
+    final theme = appTheme(
+      _brightness ?? MediaQuery.platformBrightnessOf(context),
+    );
     final phone = _PhoneFrame(
       notice: switch (_notice) {
         final issue? => NoticeBanner(
@@ -121,13 +126,14 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
       stage: _stage,
       appOpen: _appOpen,
       onLocale: (locale) => setState(() => _locale = locale),
+      onBrightness: (v) => setState(() => _brightness = v),
       onStage: (stage) => setState(() => _stage = stage),
       onChanged: () => setState(() {}),
       onToggleApp: _toggleApp,
       onNewRide: _newRide,
     );
     final page = Scaffold(
-      backgroundColor: const Color(0xFFE9EDEB),
+      backgroundColor: theme.colorScheme.surfaceContainerHigh,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, box) {
@@ -156,7 +162,7 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
     return Localizations.override(
       context: context,
       locale: _locale,
-      child: page,
+      child: Theme(data: theme, child: page),
     );
   }
 }
@@ -168,14 +174,15 @@ class _PhoneFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       width: 360,
       height: 720,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(36),
-        border: Border.all(color: const Color(0xFF1B211F), width: 8),
+        border: Border.all(color: colors.inverseSurface, width: 8),
       ),
       child: Stack(
         fit: StackFit.expand,
@@ -195,7 +202,7 @@ class _ClosedApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: const Color(0xFF1B211F),
+      color: CameraColors.backdrop,
       child: Center(
         child: Text(
           AppLocalizations.of(context).demoAppClosed,

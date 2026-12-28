@@ -13,6 +13,7 @@ class ControlPanel extends StatelessWidget {
     required this.appOpen,
     required this.onStage,
     required this.onLocale,
+    required this.onBrightness,
     required this.onChanged,
     required this.onToggleApp,
     required this.onNewRide,
@@ -25,6 +26,7 @@ class ControlPanel extends StatelessWidget {
   final bool appOpen;
   final ValueChanged<RolloutStage> onStage;
   final ValueChanged<Locale> onLocale;
+  final ValueChanged<Brightness> onBrightness;
   final VoidCallback onChanged;
   final VoidCallback onToggleApp;
   final VoidCallback onNewRide;
@@ -37,7 +39,7 @@ class ControlPanel extends StatelessWidget {
       children: [
         Text(
           l10n.demoPanelTitle,
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 4),
         Text(l10n.demoPanelBody),
@@ -48,6 +50,16 @@ class ControlPanel extends StatelessWidget {
           // 언어 이름은 그 언어를 쓰는 사람이 알아보게 번역하지 않는다.
           label: (v) => v.languageCode == 'ko' ? '한국어' : 'English',
           onSelected: onLocale,
+        ),
+        _Choices(
+          title: l10n.demoBrightness,
+          values: const [Brightness.light, Brightness.dark],
+          selected: Theme.of(context).brightness,
+          label: (v) => switch (v) {
+            Brightness.light => l10n.demoBrightnessLight,
+            Brightness.dark => l10n.demoBrightnessDark,
+          },
+          onSelected: onBrightness,
         ),
         _Choices(
           title: l10n.demoScene,

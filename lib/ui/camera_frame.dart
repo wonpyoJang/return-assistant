@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/labels.dart';
+import 'theme.dart';
 
 class CameraFrame extends StatelessWidget {
   const CameraFrame({
@@ -27,13 +28,13 @@ class CameraFrame extends StatelessWidget {
             margin: const EdgeInsets.only(top: 40),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xE61B211F),
+              color: CameraColors.chip,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Text(
               l10n.cameraSecondsLeft(secondsLeft),
               style: const TextStyle(
-                color: Colors.white,
+                color: CameraColors.onBackdrop,
                 fontWeight: FontWeight.w700,
               ),
             ),

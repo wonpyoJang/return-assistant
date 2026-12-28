@@ -1,0 +1,44 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/domain/parking_judge.dart';
+import 'package:return_assistant/main.dart';
+import 'package:return_assistant/ui/notice_banner.dart';
+
+import 'screens.dart';
+
+void main() {
+  for (final brightness in Brightness.values) {
+    testWidgets('${brightness.name}: 글자와 배경의 대비가 충분하다', (tester) async {
+      final semantics = tester.ensureSemantics();
+      for (final state in states) {
+        await tester.pumpWidget(app(view(state), brightness: brightness));
+        await tester.pump(const Duration(seconds: 1));
+        await expectLater(
+          tester,
+          meetsGuideline(textContrastGuideline),
+          reason: '$state',
+        );
+      }
+      await tester.pumpWidget(
+        app(
+          NoticeBanner(ParkingIssue.tactilePaving, onClose: () {}),
+          brightness: brightness,
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await tester.pumpWidget(const SizedBox());
+      semantics.dispose();
+      // Flutter 3.44의 대비 검사는 웹에서 이미 버린 그림을 읽어 실패한다.
+    }, skip: kIsWeb);
+
+    testWidgets('기기가 ${brightness.name}이면 앱도 따른다', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await tester.pumpWidget(const ReturnAssistantApp(home: Scaffold()));
+      final context = tester.element(find.byType(Scaffold));
+      expect(Theme.of(context).brightness, brightness);
+    });
+  }
+}

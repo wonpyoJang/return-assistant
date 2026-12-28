@@ -87,7 +87,6 @@ class _PhonePageState extends State<PhonePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -122,7 +121,7 @@ class _PhonePageState extends State<PhonePage> {
         }
         return ListTile(
           dense: true,
-          tileColor: const Color(0xFFE9EDEB),
+          tileColor: Theme.of(context).colorScheme.surfaceContainerHigh,
           title: Text(switch (_connected) {
             null => _l10n.serverConnecting,
             true => _l10n.serverConnected,
