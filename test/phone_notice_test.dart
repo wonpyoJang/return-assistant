@@ -40,13 +40,15 @@ void main() {
     ]);
   });
 
-  test('알림이 없거나 고장 나도 오류가 새지 않는다', () async {
-    await const PhoneNotice().askPermission();
-    messenger.setMockMethodCallHandler(
-      channel,
-      (_) => throw PlatformException(code: '고장'),
-    );
-    const PhoneNotice().finish('a', issue: ParkingIssue.road);
-    await pumpEventQueue();
-  });
+  for (final problem in [
+    MissingPluginException(),
+    PlatformException(code: '고장'),
+  ]) {
+    test('알림이 ${problem.runtimeType}이어도 오류가 새지 않는다', () async {
+      messenger.setMockMethodCallHandler(channel, (_) => throw problem);
+      await const PhoneNotice().askPermission();
+      const PhoneNotice().finish('a', issue: ParkingIssue.road);
+      await pumpEventQueue();
+    });
+  }
 }
