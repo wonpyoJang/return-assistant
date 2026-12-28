@@ -51,6 +51,7 @@ flutter test
 flutter test --platform chrome
 ```
 
+- PR을 올리면 GitHub에서도 같은 확인이 돈다. 번역이 빠지거나 문구를 코드에 바로 적으면 `test/l10n_resources_test.dart`가 막는다.
 - 셋 다 통과해야 PR을 올린다. 브라우저에서만 실패한 적이 있어 마지막 줄도 빼지 않는다.
 - 버그는 실패하는 테스트로 먼저 재현한 뒤 고친다.
 - 화면을 바꾸면 브라우저에서 직접 눌러 본다. 돌리지 못한 확인은 PR에 적는다.
