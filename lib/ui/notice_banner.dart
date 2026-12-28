@@ -15,7 +15,7 @@ class NoticeBanner extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Material(
-        color: const Color(0xFFF4F6F5),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         elevation: 6,
         borderRadius: BorderRadius.circular(18),
         child: ListTile(

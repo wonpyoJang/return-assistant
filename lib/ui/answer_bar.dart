@@ -35,7 +35,7 @@ class _AnswerBarState extends State<AnswerBar> {
     final shotId = answer.shotId;
     return ListTile(
       dense: true,
-      tileColor: const Color(0xFFE9EDEB),
+      tileColor: Theme.of(context).colorScheme.surfaceContainerHigh,
       title: Text(switch (answer) {
         Judged(:final where, :final seconds) => l10n.answerJudged(
           where,
