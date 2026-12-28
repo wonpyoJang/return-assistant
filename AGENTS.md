@@ -37,6 +37,9 @@ AI 반납 도우미를 고치는 사람과 AI 에이전트가 먼저 읽는 글�
 | 스스로 진행하기 | 되돌릴 수 있고 위험이 낮으면 묻지 않고 실행하고 검증한다 | [06](docs/principles/06-autonomous-policy.md) |
 | 외부 라이브러리 | 있는 것으로 먼저 풀어 본다. 더하면 까닭과 확인 결과를 [기록](docs/dependencies.md)한다 | [09](docs/principles/09-dependencies.md) |
 | 네이티브 코드 | Flutter와 기존 플러그인으로 안 될 때만 쓴다 | [10](docs/principles/10-native-code.md) |
+| 다국어화 | 이용자가 읽는 문구는 번역 리소스에 둔다. 도메인은 문장 대신 코드와 값을 준다 | [12](docs/principles/12-localization.md) |
+
+**다국어화는 아직 준비되지 않았다.** 번역 리소스가 없고 한국어가 `lib/`, `ios/`, `tool/judge/`에 바로 적혀 있다. 리소스를 들이기 전까지는 도메인에 새 문장을 더하지 않고, 지키지 못한 규칙을 PR에 적는다.
 
 **머지, 배포, 저장소 공개는 사람이 정한다.** 에이전트는 PR을 올리는 데까지 한다.
 
