@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/demo_world.dart';
@@ -27,7 +28,9 @@ class ReturnView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<ReturnCubit>();
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<ReturnCubit, ReturnState>(
+    return BlocConsumer<ReturnCubit, ReturnState>(
+      listenWhen: (before, now) => before.runtimeType != now.runtimeType,
+      listener: (_, state) => _vibrate(state),
       builder: (context, state) => switch (state) {
         Riding(:final timedOut) => _Riding(
           startedAt: startedAt,
@@ -81,6 +84,17 @@ class ReturnView extends StatelessWidget {
   }
 }
 
+/// 화면을 보지 않고 기기를 옮기는 동안에도 알 수 있게 한다.
+void _vibrate(ReturnState state) {
+  switch (state) {
+    case NeedsMove():
+      unawaited(HapticFeedback.warningNotification());
+    case Returned():
+      unawaited(HapticFeedback.successNotification());
+    default:
+  }
+}
+
 class _Riding extends StatefulWidget {
   const _Riding({
     required this.startedAt,
@@ -123,10 +137,9 @@ class _RidingState extends State<_Riding> {
     return _Message(
       icon: Icons.pedal_bike,
       title: l10n.ridingTitle(minutes),
-      body: [
-        l10n.ridingFare(l10n.fare(fare)),
-        if (widget.timedOut) l10n.ridingTimedOut,
-      ].join('\n\n'),
+      body: l10n.ridingFare(l10n.fare(fare)),
+      announce: false,
+      alert: widget.timedOut ? l10n.ridingTimedOut : null,
       button: l10n.returnButton,
       onPressed: widget.onReturn,
     );
@@ -137,6 +150,8 @@ class _Message extends StatelessWidget {
   const _Message({
     required this.title,
     this.body,
+    this.announce = true,
+    this.alert,
     this.icon,
     this.busy = false,
     this.button,
@@ -147,6 +162,10 @@ class _Message extends StatelessWidget {
 
   final String title;
   final String? body;
+
+  /// 스크린 리더가 바뀐 글을 바로 읽는다. 계속 바뀌는 글에는 끈다.
+  final bool announce;
+  final String? alert;
   final IconData? icon;
   final bool busy;
   final String? button;
@@ -157,6 +176,20 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    // 글자가 아주 크면 버튼이 안내를 가리므로 글과 함께 스크롤한다.
+    final pinned = textScaler.scale(10) <= 15;
+    final actions = [
+      if (button case final button?)
+        FilledButton(
+          onPressed: onPressed,
+          child: Text(button, textAlign: TextAlign.center),
+        ),
+      if (secondary case final secondary?)
+        Center(
+          child: TextButton(onPressed: onSecondary, child: Text(secondary)),
+        ),
+    ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
       child: Column(
@@ -173,25 +206,43 @@ class _Message extends StatelessWidget {
               else
                 Icon(icon, size: 56, color: theme.colorScheme.primary),
               const SizedBox(height: 24),
-              Text(title, style: theme.textTheme.headlineMedium),
-              const SizedBox(height: 12),
-              if (body case final body?)
-                Text(body, style: theme.textTheme.bodyLarge),
+              MergeSemantics(
+                child: Semantics(
+                  liveRegion: announce,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.headlineMedium,
+                        // iOS처럼 이미 큰 제목은 본문보다 덜 키워 본문이 보이게 한다.
+                        textScaler: textScaler.clamp(maxScaleFactor: 2),
+                      ),
+                      const SizedBox(height: 12),
+                      if (body case final body?)
+                        Text(body, style: theme.textTheme.bodyLarge),
+                    ],
+                  ),
+                ),
+              ),
+              if (alert case final alert?) ...[
+                const SizedBox(height: 24),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(alert, style: theme.textTheme.bodyLarge),
+                ),
+              ],
               const Spacer(flex: 2),
+              if (!pinned) ...[const SizedBox(height: 24), ...actions],
             ]),
           ),
-          if (button case final button?)
-            FilledButton(onPressed: onPressed, child: Text(button)),
-          if (secondary case final secondary?)
-            Center(
-              child: TextButton(onPressed: onSecondary, child: Text(secondary)),
-            ),
+          if (pinned) ...actions,
         ],
       ),
     );
   }
 
-  /// 글자를 키우거나 말이 긴 언어에서도 버튼은 늘 보이게 한다.
+  /// 말이 긴 언어나 작은 화면에서도 넘치지 않게 한다.
   Widget _scrollWhenLong(List<Widget> children) {
     return LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(

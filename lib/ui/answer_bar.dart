@@ -46,7 +46,8 @@ class _AnswerBarState extends State<AnswerBar> {
       subtitle: switch ((shotId, _saved)) {
         (null, _) => Text(l10n.answerNotSaved),
         (_, true) => Text(l10n.opinionSaved),
-        (final id?, final saved) => Row(
+        (final id?, final saved) => Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(saved == false ? l10n.opinionFailed : l10n.answerAsk),
             TextButton(

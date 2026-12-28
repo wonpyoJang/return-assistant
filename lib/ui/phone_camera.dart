@@ -132,21 +132,22 @@ class _NoCamera extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.cameraFailedTitle, style: texts.headlineMedium),
-          const SizedBox(height: 12),
-          Text(l10n.cameraFailedBody, style: texts.bodyLarge),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: onReturn,
-            child: Text(l10n.returnWithoutPhoto),
-          ),
-        ],
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.cameraFailedTitle, style: texts.headlineMedium),
+            const SizedBox(height: 12),
+            Text(l10n.cameraFailedBody, style: texts.bodyLarge),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: onReturn,
+              child: Text(l10n.returnWithoutPhoto),
+            ),
+          ],
+        ),
       ),
     );
   }
