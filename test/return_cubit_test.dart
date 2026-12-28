@@ -58,6 +58,10 @@ class SlowJudge extends DemoJudge {
 class RememberingNotice implements LateNotice {
   final waiting = <String>[];
   final shown = <ParkingIssue>[];
+  int prepared = 0;
+
+  @override
+  void prepare() => prepared++;
 
   @override
   void waitFor(String photoId) => waiting.add(photoId);
@@ -222,6 +226,32 @@ void main() {
     expect(w.server.charges, 1);
   });
 
+  scenario('늦은 답을 기다리는 반납이 끝났을 때만 알림 허락을 묻는다', (w) {
+    w.toCamera();
+    w.shoot();
+    expect(w.notice.prepared, 0);
+    w.wait(2);
+    expect((w.cubit.state as Returned).mayNotify, isFalse);
+    expect(w.notice.prepared, 0);
+
+    w.restartApp();
+    w.judge.slow = true;
+    w.toCamera();
+    w.shoot();
+    w.wait(5);
+    expect((w.cubit.state as Returned).mayNotify, isTrue);
+    expect(w.notice.prepared, 1);
+  });
+
+  scenario('늦은 답을 알리지 않을 단계에서는 허락도 묻지 않는다', (w) {
+    w.judge.slow = true;
+    w.toCamera();
+    w.shoot();
+    w.wait(5);
+    expect((w.cubit.state as Returned).mayNotify, isFalse);
+    expect(w.notice.prepared, 0);
+  }, stage: RolloutStage.shadow);
+
   scenario('새로 타기 시작해도 앞 반납의 늦은 답은 알린다', (w) {
     w.judge
       ..slow = true
@@ -267,7 +297,7 @@ void main() {
     expect(w.notice.shown, isEmpty);
   }, stage: RolloutStage.shadow);
 
-  scenario('이미 한 번 안내한 반납은 늦은 답으로 또 알리지 않는다', (w) {
+  scenario('이미 한 번 안내한 반납은 묻지도 또 알리지도 않는다', (w) {
     w.judge.scene = Scene.tactile;
     w.toCamera();
     w.shoot();
@@ -277,6 +307,7 @@ void main() {
     w.shoot();
     w.wait(12);
     expect(w.cubit.state, isA<Returned>());
+    expect(w.notice.prepared, 0);
     expect(w.notice.shown, isEmpty);
   });
 

@@ -6,6 +6,10 @@ abstract interface class LateNotice {
   /// 화면이 꺼져도 이 사진의 답을 받을 수 있게 붙들어 둔다.
   void waitFor(String photoId);
 
+  /// 반납이 끝났는데 알릴 답이 아직 오는 중이면 불린다.
+  /// 허락을 받아야 하는 기기는 까닭이 보이는 이때 묻는다.
+  void prepare();
+
   /// 그만 기다린다. [issue]가 있으면 이용자에게 알린다.
   void finish(String photoId, {ParkingIssue? issue});
 }
@@ -15,6 +19,9 @@ class NoNotice implements LateNotice {
 
   @override
   void waitFor(String photoId) {}
+
+  @override
+  void prepare() {}
 
   @override
   void finish(String photoId, {ParkingIssue? issue}) {}

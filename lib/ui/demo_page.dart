@@ -54,6 +54,9 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
   @override
   void waitFor(String photoId) {}
 
+  @override
+  void prepare() {}
+
   /// 앱이 꺼지면 늦은 답을 받을 수 없다. 실제 앱도 같다.
   @override
   void finish(String photoId, {ParkingIssue? issue}) {
