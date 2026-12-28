@@ -92,9 +92,9 @@
   "ridingCancelled": "반납을 취소했어요.\n요금은 멈추지 않은 것으로 계산해요.",
   "keepRidingButton": "계속 타기",
   "returnButton": "주행 종료하기",
-  "guideTitle": "자전거와 주변이\n모두 보이게 찍어 주세요",
-  "guideBody": "요금은 멈춰 두었어요.\n촬영 시간은 이 안내를 닫은 뒤부터 셉니다.",
-  "guideButton": "촬영하기",
+  "guideTitle": "기기와 주변 환경이\n모두 보이게 촬영해 주세요",
+  "guideBody": "안내를 닫은 뒤부터 시간을 세요 · 요금 멈춤",
+  "guideButton": "안내 닫고 촬영하기",
   "cameraSecondsLeft": "{seconds}초 남음 · 요금 멈춤",
   "@cameraSecondsLeft": {
     "placeholders": {
@@ -104,7 +104,7 @@
     }
   },
   "cameraTitle": "반납 사진 촬영",
-  "cameraTip": "자전거와 바닥이 모두 보이게 찍어 주세요.\n시간이 지나면 주행 중 화면으로 돌아가요.",
+  "cameraTip": "반납 사진 촬영 중에는 요금이 부과되지 않아요.\n지금 바로 사진을 촬영하지 않으면 주행 중\n화면으로 되돌아가요.",
   "cameraShoot": "사진 찍기",
   "cameraFailedTitle": "카메라를 켜지 못했어요",
   "cameraFailedBody": "설정에서 카메라를 허용할 수 있어요.\n지금은 사진 없이 반납해도 됩니다.",
@@ -141,28 +141,36 @@
   "sendFailedTitle": "통신이 끊겨\n반납을 아직 못 보냈어요",
   "sendFailedBody": "요금은 주행 종료를 누른 시각까지만 계산해요.\n통신이 돌아오면 저절로 보냅니다.",
   "sendNowButton": "지금 다시 보내기",
-  "returnedMayNotify": "늦게라도 문제가 보이면\n알림으로 한 번 알려 드릴게요.",
-  "returnedTitle": "반납했어요",
-  "returnedReceipt": "{minutes}분 이용 · {fare}",
-  "@returnedReceipt": {
+  "returnedMayNotify": "늦게 문제가 보이면 알림을 드릴게요.",
+  "returnedTitle": "반납 완료!",
+  "returnedRide": "{minutes}분 이용 · 전기자전거",
+  "@returnedRide": {
     "placeholders": {
       "minutes": {
         "type": "int"
-      },
+      }
+    }
+  },
+  "returnedFullFare": "이용 금액",
+  "returnedDiscount": "할인 금액",
+  "returnedTotal": "총 결제 금액",
+  "doneButton": "확인",
+  "closeButton": "닫기",
+  "judgeCardLabel": "AI가 본 주차 사진",
+  "judgedTitle": "세운 자리를",
+  "judgedHighlight": "확인했어요!",
+  "judgedFooter": "다음 사람과 보행자를 위해 고마워요",
+  "reviewTitle": "운영팀이",
+  "reviewHighlight": "한 번 더 확인해요",
+  "savedLabel": "멤버십으로",
+  "savedAmount": "이번에 {fare} 아꼈어요",
+  "@savedAmount": {
+    "placeholders": {
       "fare": {
         "type": "String"
       }
     }
   },
-  "returnedReview": "운영팀 확인 목록에 추가됨\n({reason})",
-  "@returnedReview": {
-    "placeholders": {
-      "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "rideAgainButton": "새로 타기",
   "reviewNoAnswer": "AI가 제때 답하지 못함",
   "reviewUnsure": "AI가 확신하지 못함",
   "reviewShadow": "몰래 판정 단계",
@@ -206,6 +214,7 @@
   "serverDisconnected": "서버에 연결 안 됨 · 눌러서 다시 연결",
   "demoPanelTitle": "상황 바꿔 보기",
   "demoPanelBody": "AI와 서버는 정해 둔 대로 답하는 가짜입니다.",
+  "rideAgainButton": "새로 타기",
   "demoAppClosed": "앱이 꺼져 있어요",
   "demoCloseApp": "앱 끄기",
   "demoOpenApp": "앱 다시 켜기",

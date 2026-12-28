@@ -44,16 +44,19 @@ Widget view(ReturnState state, {DateTime? startedAt}) =>
         startedAt: startedAt ?? DateTime.now(),
         fareRule: DemoServer.fareRule,
         onRideAgain: () {},
-        camera: (secondsLeft, _, onCancel) => CameraFrame(
+        camera: (step) => CameraFrame(
           viewfinder: const SizedBox(),
-          secondsLeft: secondsLeft,
+          secondsLeft: step.secondsLeft,
+          covered: step.covered,
           onShoot: null,
-          onCancel: onCancel,
+          onCloseGuide: step.onCloseGuide,
+          onCancel: step.onCancel,
         ),
       ),
     );
 
 const receipt = Receipt(minutes: 1234, fare: 1234500);
+const discounted = Receipt(minutes: 13, fare: 1750, discount: 2700);
 final states = <ReturnState>[
   const Riding(stopped: StoppedReturn.timedOut),
   const Riding(stopped: StoppedReturn.cancelled),
@@ -63,6 +66,7 @@ final states = <ReturnState>[
   for (final issue in ParkingIssue.values) NeedsMove(issue, canSkip: true),
   const Sending(),
   const Sending(failures: 1),
+  const Returned(discounted),
   for (final reason in ReviewReason.values) Returned(receipt, review: reason),
   const Returned(receipt, review: ReviewReason.noAnswer, mayNotify: true),
 ];
