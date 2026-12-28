@@ -144,16 +144,30 @@ class _PhonePageState extends State<PhonePage> {
             onLabel: widget.judge.label,
           );
         }
-        return ListTile(
-          dense: true,
-          tileColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-          title: Text(switch (_connected) {
-            null => _l10n.serverConnecting,
-            true => _l10n.serverConnected,
-            false => _l10n.serverDisconnected,
-          }),
-          subtitle: Text(_l10n.notOfficialApp),
-          onTap: _connected == false ? _connect : null,
+        final theme = Theme.of(context);
+        final server = switch (_connected) {
+          null => _l10n.serverConnecting,
+          true => _l10n.serverConnected,
+          false => _l10n.serverDisconnected,
+        };
+        return Material(
+          color: theme.colorScheme.surface,
+          child: InkWell(
+            onTap: _connected == false ? _connect : null,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: 48,
+                minWidth: double.infinity,
+              ),
+              child: Text(
+                '$server\n${_l10n.notOfficialApp}',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
         );
       },
     );

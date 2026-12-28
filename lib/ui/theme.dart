@@ -2,8 +2,18 @@ import 'package:flutter/material.dart';
 
 const _ink = Color(0xFF151618);
 
-/// 전기 동력을 나타내는 그림에만 쓴다. 글자에는 대비가 모자란다.
-const boltColor = Color(0xFFFFC107);
+/// 더스윙 앱의 화면에서 보고 맞춘 색.
+abstract final class HostColors {
+  /// 그림에만 쓴다. 글자에는 대비가 모자란다.
+  static const bolt = Color(0xFFFFC107);
+
+  /// 원본(FC8A06)보다 어둡다. 흰 글자와의 대비가 3대 1은 되어야 읽힌다.
+  static const membership = Color(0xFFDD7200);
+  static const badge = Color(0xFFFCEFDC);
+  static const onBadge = Color(0xFFA35000);
+  static const toast = Color(0xFF4A4C50);
+  static const pin = Color(0xFF2B63F0);
+}
 
 /// 카메라 위에 겹치는 것은 화면 밝기와 상관없이 늘 어둡다.
 abstract final class CameraColors {
@@ -24,6 +34,8 @@ ThemeData appTheme(Brightness brightness) {
     Brightness.light => seeded.copyWith(
       primary: _ink,
       surface: Colors.white,
+      onSurfaceVariant: const Color(0xFF6B6F76),
+      outlineVariant: const Color(0xFFEDEEF1),
       surfaceContainerLow: const Color(0xFFF4F5F7),
       surfaceContainerHigh: const Color(0xFFE7E9ED),
       inverseSurface: _ink,
@@ -57,7 +69,7 @@ ThemeData appTheme(Brightness brightness) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(56),
+        minimumSize: const Size.fromHeight(60),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
       ),

@@ -37,9 +37,14 @@
       }
     }
   },
-  "ridingHere": "지금 위치",
+  "ridingAddress": "서울특별시 중구 소공동",
+  "@ridingAddress": {
+    "description": "지어낸 위치"
+  },
   "ridingReturnZone": "반납 가능 지역",
+  "ridingAddRider": "라이더 추가",
   "ridingPowerAssist": "전기 동력 사용",
+  "ridingSpeed": "터보",
   "ridingPerMinute": "{fare}/분",
   "@ridingPerMinute": {
     "placeholders": {
@@ -50,6 +55,38 @@
   },
   "ridingPayment": "결제수단",
   "ridingPaymentCard": "등록한 카드",
+  "ridingDiscount": "할인/포인트",
+  "discountAmount": "-{fare}",
+  "@discountAmount": {
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "membershipName": "Basic",
+  "membershipApplied": "{minutes}분까지 {fare} 적용 중",
+  "@membershipApplied": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "membershipDetail": "{minutes}분에 {fare}",
+  "@membershipDetail": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
   "ridingEstimatedFare": "예상 요금",
   "ridingTimedOut": "시간이 지나 주행으로 돌아왔어요.\n주행 종료하기를 누르면 바로 촬영합니다.",
   "ridingCancelled": "반납을 취소했어요.\n요금은 멈추지 않은 것으로 계산해요.",

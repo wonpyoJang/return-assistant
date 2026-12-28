@@ -19,6 +19,34 @@ void main() {
     });
   }
 
+  for (final (minutes, fare, discount) in [
+    (1, 500, 600),
+    (10, 500, 1500),
+    (11, 600, 1500),
+  ]) {
+    test('$minutes분 타면 멤버십으로 $discount원 덜 낸다', () {
+      const member = FareRule(
+        unlock: 1000,
+        perMinute: 100,
+        flatStart: FlatStart(minutes: 10, fare: 500),
+      );
+      final receipt = member.price(Duration(minutes: minutes));
+      expect(receipt.fare, fare);
+      expect(receipt.discount, discount);
+      expect(receipt.fullFare, rule.price(Duration(minutes: minutes)).fare);
+    });
+  }
+
+  test('할인가가 더 비싸면 원래 요금을 받는다', () {
+    const member = FareRule(
+      unlock: 100,
+      perMinute: 100,
+      flatStart: FlatStart(minutes: 10, fare: 500),
+    );
+    final receipt = member.price(const Duration(minutes: 1));
+    expect((receipt.fare, receipt.discount), (200, 0));
+  });
+
   test('반납을 누른 뒤 3분까지만 요금을 멈춘다', () {
     final pressedAt = DateTime.utc(2026, 12, 28, 9);
     final draft = ReturnDraft(returnId: 'r', pressedAt: pressedAt);

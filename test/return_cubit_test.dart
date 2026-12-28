@@ -138,7 +138,7 @@ void main() {
     w.wait(2);
     final done = w.cubit.state as Returned;
     expect(done.receipt.minutes, 13);
-    expect(done.receipt.fare, 4450);
+    expect(done.receipt.fare, 1750);
     expect(done.review, isNull);
     expect(w.store.text, isNull);
   });
@@ -398,7 +398,7 @@ void main() {
     expect((w.cubit.state as Sending).failures, greaterThan(3));
     w.server.network = Network.normal;
     w.wait(40);
-    expect((w.cubit.state as Returned).receipt.fare, 4450);
+    expect((w.cubit.state as Returned).receipt.fare, 1750);
   });
 
   scenario('서버의 답만 사라져도 결제는 한 번이다', (w) {
@@ -418,7 +418,7 @@ void main() {
     w.wait(2);
     w.restartApp();
     w.wait(2);
-    expect((w.cubit.state as Returned).receipt.fare, 4450);
+    expect((w.cubit.state as Returned).receipt.fare, 1750);
     expect(w.server.charges, 1);
   });
 
