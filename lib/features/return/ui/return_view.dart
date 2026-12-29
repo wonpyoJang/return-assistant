@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/core/screen_slide.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
@@ -8,7 +8,7 @@ import 'package:return_assistant/design/components/popup.dart';
 import 'package:return_assistant/design/layouts/waiting_layout.dart';
 
 import '../application/check_parking.dart';
-import '../application/return_cubit.dart';
+import '../application/return_notifier.dart';
 import '../application/return_state.dart';
 import '../domain/value_object/fare_rule.dart';
 import '../domain/value_object/verdict.dart';
@@ -19,7 +19,7 @@ import 'parts/busy_pictures.dart';
 import 'returned/returned_view.dart';
 import 'riding/riding_view.dart';
 
-class ReturnView extends StatelessWidget {
+class ReturnView extends ConsumerWidget {
   const ReturnView({
     required this.startedAt,
     required this.fareRule,
@@ -40,51 +40,51 @@ class ReturnView extends StatelessWidget {
   final ParkingIssue? lateIssue;
 
   @override
-  Widget build(BuildContext context) {
-    final cubit = context.read<ReturnCubit>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(returnProvider);
+    final notifier = ref.watch(returnProvider.notifier);
     final l10n = AppLocalizations.of(context);
-    return BlocConsumer<ReturnCubit, ReturnState>(
-      listenWhen: (before, now) => before.runtimeType != now.runtimeType,
-      listener: (_, state) => _vibrate(state),
-      builder: (context, state) => ScreenSwitcher(
-        screen: _Step.of(state),
-        change: _Step.change,
-        child: _Ground(
-          step: _Step.of(state),
-          child: switch (state) {
-            Riding(:final stopped) => RidingView(
-              startedAt: startedAt,
-              fareRule: fareRule,
-              stopped: stopped,
-              onReturn: cubit.pressReturn,
-              onReportFault: onReportFault,
-            ),
-            ReadingGuide() ||
-            Shooting() ||
-            NeedsMove() => _CameraStage(state: state, camera: camera),
-            Judging() => WaitingLayout(
-              picture: const LookingPicture(),
-              title: l10n.judgingTitle,
-              body: l10n.judgingBody(CheckParking.judgeTimeout.inSeconds),
-            ),
-            Sending(:final failures) when failures > 0 => Popup(
-              picture: const Icon(Icons.cloud_off),
-              title: l10n.sendFailedTitle,
-              body: l10n.sendFailedBody,
-              button: l10n.sendNowButton,
-              onPressed: cubit.sendNow,
-            ),
-            Sending() => WaitingLayout(
-              picture: const LockingPicture(),
-              title: l10n.sendingTitle,
-            ),
-            Returned() => ReturnedView(
-              state: state,
-              lateIssue: lateIssue,
-              onDone: onRideAgain,
-            ),
-          },
-        ),
+    ref.listen(returnProvider, (before, now) {
+      if (before.runtimeType != now.runtimeType) _vibrate(now);
+    });
+    return ScreenSwitcher(
+      screen: _Step.of(state),
+      change: _Step.change,
+      child: _Ground(
+        step: _Step.of(state),
+        child: switch (state) {
+          Riding(:final stopped) => RidingView(
+            startedAt: startedAt,
+            fareRule: fareRule,
+            stopped: stopped,
+            onReturn: notifier.pressReturn,
+            onReportFault: onReportFault,
+          ),
+          ReadingGuide() ||
+          Shooting() ||
+          NeedsMove() => _CameraStage(state: state, camera: camera),
+          Judging() => WaitingLayout(
+            picture: const LookingPicture(),
+            title: l10n.judgingTitle,
+            body: l10n.judgingBody(CheckParking.judgeTimeout.inSeconds),
+          ),
+          Sending(:final failures) when failures > 0 => Popup(
+            picture: const Icon(Icons.cloud_off),
+            title: l10n.sendFailedTitle,
+            body: l10n.sendFailedBody,
+            button: l10n.sendNowButton,
+            onPressed: notifier.sendNow,
+          ),
+          Sending() => WaitingLayout(
+            picture: const LockingPicture(),
+            title: l10n.sendingTitle,
+          ),
+          Returned() => ReturnedView(
+            state: state,
+            lateIssue: lateIssue,
+            onDone: onRideAgain,
+          ),
+        },
       ),
     );
   }
@@ -135,14 +135,14 @@ class _Ground extends StatelessWidget {
 
 /// 안내를 닫거나 다시 찍을 때 카메라를 새로 켜느라 촬영 시간을 쓰지 않게
 /// 한다. 그래서 세 상태가 같은 카메라 위에 그려진다.
-class _CameraStage extends StatelessWidget {
+class _CameraStage extends ConsumerWidget {
   const _CameraStage({required this.state, required this.camera});
   final ReturnState state;
   final Widget Function(CameraStep step) camera;
 
   @override
-  Widget build(BuildContext context) {
-    final cubit = context.read<ReturnCubit>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.watch(returnProvider.notifier);
     final l10n = AppLocalizations.of(context);
     final state = this.state;
     final covered = state is NeedsMove;
@@ -156,9 +156,9 @@ class _CameraStage extends StatelessWidget {
             child: camera((
               secondsLeft: state is Shooting ? state.secondsLeft : null,
               covered: covered,
-              onPhoto: cubit.takePhoto,
-              onCloseGuide: cubit.closeGuide,
-              onCancel: cubit.cancel,
+              onPhoto: notifier.takePhoto,
+              onCloseGuide: notifier.closeGuide,
+              onCancel: notifier.cancel,
             )),
           ),
         ),
@@ -172,9 +172,9 @@ class _CameraStage extends StatelessWidget {
             button: issue.needsMove
                 ? l10n.movedRetakeButton
                 : l10n.retakeButton,
-            onPressed: cubit.retake,
+            onPressed: notifier.retake,
             secondary: canSkip ? l10n.returnAnywayButton : null,
-            onSecondary: cubit.skipMove,
+            onSecondary: notifier.skipMove,
             warns: true,
           ),
       ],

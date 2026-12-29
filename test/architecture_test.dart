@@ -34,7 +34,6 @@ const _pure = {
   'application': {
     'dart:async',
     'dart:math',
-    'package:bloc',
     'package:clock',
     'package:equatable',
     'package:riverpod',

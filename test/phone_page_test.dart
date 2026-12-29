@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
 import 'package:return_assistant/app/fault_report_page.dart';
@@ -12,7 +12,7 @@ import 'package:return_assistant/app/splash.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/features/fault_report/infrastructure/fake/fake_fault_server.dart';
 import 'package:return_assistant/features/fault_report/ui/shooting/fault_camera.dart';
-import 'package:return_assistant/features/return/application/return_cubit.dart';
+import 'package:return_assistant/features/return/application/return_notifier.dart';
 import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/domain/interface/port/answer_feedback.dart';
@@ -111,11 +111,25 @@ void main() {
     await tester.pump();
   }
 
+  /// 가려진 화면은 Riverpod이 구독을 멈춘다.
+  Future<void> cover(WidgetTester tester) async {
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(MaterialPageRoute<void>(builder: (_) => const Scaffold())),
+    );
+    await settleScreen(tester);
+    await settleScreen(tester);
+    expect(find.byType(ReturnView), findsNothing);
+  }
+
   Future<void> returnLate(WidgetTester tester, String photoId) async {
-    final cubit = tester.element(find.byType(ReturnView)).read<ReturnCubit>();
-    await cubit.pressReturn();
-    await cubit.closeGuide();
-    unawaited(cubit.takePhoto(ParkingPhoto(photoId)));
+    final notifier = ProviderScope.containerOf(
+      tester.element(find.byType(ReturnView)),
+    ).read(returnProvider.notifier);
+    await notifier.pressReturn();
+    await notifier.closeGuide();
+    unawaited(notifier.takePhoto(ParkingPhoto(photoId)));
     await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
@@ -164,6 +178,39 @@ void main() {
     expect(find.text('반납 완료!').hitTestable(), findsOneWidget);
     expect(ride.charges, 1);
   }, skip: kIsWeb);
+
+  testWidgets('다른 화면에 가려져도 제한 시간이 지나면 요금이 다시 흐른다', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('주행 종료하기'));
+    await settleScreen(tester);
+    expect(drafts.saved, isNotNull);
+    await cover(tester);
+    await tester.pump(const Duration(seconds: 181));
+    expect(drafts.saved, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('다른 화면에 가려져도 통신이 돌아오면 반납을 끝낸다', (tester) async {
+    ride.network = Network.offline;
+    drafts.saved = ReturnDraft(
+      returnId: 'r',
+      pressedAt: DateTime.now(),
+      step: DraftStep.sending,
+    );
+    await open(tester);
+    await tester.pump(const Duration(seconds: 1));
+    await cover(tester);
+    ride.network = Network.normal;
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect((ride.charges, drafts.saved), (1, null));
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await settleScreen(tester);
+    await settleScreen(tester);
+    expect(find.text('반납 완료!').hitTestable(), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('서버가 꺼져 있으면 알리고, 눌러서 다시 잇는다', (tester) async {
     feedback.problem = Failure.denied;
