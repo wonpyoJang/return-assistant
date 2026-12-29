@@ -57,6 +57,16 @@ void main() {
     });
   }
 
+  test('아이폰 첫 그림의 높이가 로티와 같다', () {
+    final screen = File(
+      'ios/Runner/Base.lproj/LaunchScreen.storyboard',
+    ).readAsStringSync();
+    final ratio = RegExp(
+      'firstAttribute="centerY".*multiplier="([0-9.]+)"',
+    ).firstMatch(screen)!.group(1)!;
+    expect(double.parse(ratio) / 2, closeTo(SplashMotion.height, 0.001));
+  });
+
   test('아이폰 첫 화면의 바탕이 앱의 바탕과 같다', () {
     final set =
         jsonDecode(

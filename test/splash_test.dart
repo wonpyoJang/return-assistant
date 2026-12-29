@@ -6,7 +6,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lottie/lottie.dart';
 import 'package:return_assistant/app/splash.dart';
+import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
 import 'screens.dart';
 
@@ -31,6 +33,8 @@ void main() {
     bool hasMotion = true,
     bool reduceMotion = false,
     bool screenReader = false,
+    Locale? locale,
+    double textScale = 1,
   }) async {
     await tester.pumpWidget(
       app(
@@ -52,6 +56,8 @@ void main() {
             ),
           ),
         ),
+        locale: locale,
+        textScale: textScale,
       ),
     );
     await tester.pump();
@@ -88,6 +94,27 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
       expect((done, loaded), (true, null));
+    });
+  }
+
+  testWidgets('그림의 가운데가 정한 높이에 있다', (tester) async {
+    await open(tester);
+    final screen = tester.getSize(find.byType(Splash));
+    final picture = tester.getCenter(find.byType(Lottie));
+    expect(picture.dx, screen.width / 2);
+    expect(picture.dy, closeTo(screen.height * SplashMotion.height, 0.5));
+  });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('$locale: 작은 화면에서 글자를 두 배로 키워도 넘치지 않는다', (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 568)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await open(tester, locale: locale, textScale: 2);
+      await tester.pump(const Duration(milliseconds: 500));
+      final l10n = lookupAppLocalizations(locale);
+      expect(tester.getRect(find.text(l10n.splashLine)).bottom, lessThan(568));
     });
   }
 

@@ -3,7 +3,7 @@
 import json
 import pathlib
 
-FPS, END, SIZE = 60, 66, 200
+FPS, END, SIZE = 60, 54, 200
 BLUE, SKY, PALE = "#2B63F0", "#5C93FF", "#9CC0FF"
 GRAY, YELLOW, INK, NAVY = "#7A808A", "#FFC107", "#151618", "#1B3FA8"
 

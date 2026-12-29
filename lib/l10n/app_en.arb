@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "AI Return Assistant",
+  "splashLine": "A second look at how you parked",
   "fare": "₩{amount}",
   "ridingTitle": "{minutes} min ride",
   "ridingDistance": "{km} km ridden",

@@ -1,6 +1,7 @@
 {
   "@@locale": "ko",
   "appTitle": "AI 반납 도우미",
+  "splashLine": "잘 세웠는지 함께 봐요",
   "fare": "{amount}원",
   "@fare": {
     "description": "원화 금액. 통화 표시의 위치는 언어마다 다르다",

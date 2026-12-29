@@ -3,13 +3,18 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
+import '../l10n/generated/app_localizations.dart';
+
 /// 켤 때 한 번 보이는 움직임. 첫 장면은 아이폰의 LaunchImage와 같아야 한다.
 class SplashMotion {
   const SplashMotion._(this._composition);
   final LottieComposition _composition;
 
   static const size = 200.0;
-  static const fade = Duration(milliseconds: 200);
+  static const fade = Duration(milliseconds: 400);
+
+  /// 그림의 가운데가 놓이는 높이. LaunchScreen.storyboard와 같아야 한다.
+  static const height = 0.34;
 
   Duration get play => _composition.duration;
 
@@ -108,14 +113,10 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
                 onTapDown: (_) => _skip(),
                 child: ColoredBox(
                   color: Theme.of(context).colorScheme.surface,
-                  child: Center(
-                    child: Lottie(
-                      composition: motion._composition,
-                      controller: _time.drive(
-                        CurveTween(curve: Interval(0, _fadeFrom)),
-                      ),
-                      width: SplashMotion.size,
-                      height: SplashMotion.size,
+                  child: _Scene(
+                    composition: motion._composition,
+                    time: _time.drive(
+                      CurveTween(curve: Interval(0, _fadeFrom)),
                     ),
                   ),
                 ),
@@ -125,4 +126,62 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
         ),
     ],
   );
+}
+
+class _Scene extends StatelessWidget {
+  const _Scene({required this.composition, required this.time});
+  final LottieComposition composition;
+  final Animation<double> time;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return LayoutBuilder(
+      builder: (context, box) => Stack(
+        children: [
+          Positioned(
+            top: box.maxHeight * SplashMotion.height - SplashMotion.size / 2,
+            left: 24,
+            right: 24,
+            child: Column(
+              children: [
+                Lottie(
+                  composition: composition,
+                  controller: time,
+                  width: SplashMotion.size,
+                  height: SplashMotion.size,
+                ),
+                FadeTransition(
+                  opacity: time.drive(
+                    CurveTween(curve: const Interval(0, 0.35)),
+                  ),
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.3,
+                    child: Column(
+                      children: [
+                        Text(
+                          l10n.appTitle,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineSmall,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l10n.splashLine,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
