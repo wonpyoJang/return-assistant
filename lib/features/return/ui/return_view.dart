@@ -15,6 +15,7 @@ import '../domain/value_object/verdict.dart';
 import 'camera/camera_step.dart';
 import 'labels.dart';
 import 'parts/busy.dart';
+import 'parts/busy_pictures.dart';
 import 'parts/popup.dart';
 import 'returned/returned_view.dart';
 import 'riding/riding_view.dart';
@@ -63,6 +64,7 @@ class ReturnView extends StatelessWidget {
             Shooting() ||
             NeedsMove() => _CameraStage(state: state, camera: camera),
             Judging() => Busy(
+              picture: const LookingPicture(),
               title: l10n.judgingTitle,
               body: l10n.judgingBody(CheckParking.judgeTimeout.inSeconds),
             ),
@@ -73,7 +75,10 @@ class ReturnView extends StatelessWidget {
               button: l10n.sendNowButton,
               onPressed: cubit.sendNow,
             ),
-            Sending() => Busy(title: l10n.sendingTitle),
+            Sending() => Busy(
+              picture: const LockingPicture(),
+              title: l10n.sendingTitle,
+            ),
             Returned() => ReturnedView(
               state: state,
               lateIssue: lateIssue,

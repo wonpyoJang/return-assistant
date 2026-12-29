@@ -89,6 +89,12 @@ ThemeData appTheme(Brightness brightness) {
   return ThemeData(
     colorScheme: colors,
     fontFamily: _font,
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: colors.primary,
+      strokeWidth: 3,
+      strokeCap: StrokeCap.round,
+      constraints: BoxConstraints.tight(const Size.square(24)),
+    ),
     pageTransitionsTheme: PageTransitionsTheme(
       builders: {
         for (final platform in TargetPlatform.values)
