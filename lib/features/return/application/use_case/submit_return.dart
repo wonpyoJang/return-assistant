@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:return_assistant/core/result.dart';
 
-import '../domain/entity/return_draft.dart';
-import '../domain/interface/port/return_server.dart';
-import '../domain/interface/repository/draft_repository.dart';
+import '../../domain/entity/return_draft.dart';
+import '../../domain/interface/port/return_server.dart';
+import '../../domain/interface/repository/draft_repository.dart';
 
 /// 반납을 잃지 않게 기기에 먼저 남기고 서버에 보낸다. 서버가 받아야 지운다.
 /// 실패하면 기록이 남으므로 같은 반납으로 다시 부르면 된다.

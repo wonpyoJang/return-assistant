@@ -7,9 +7,9 @@ import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/components/popup.dart';
 import 'package:return_assistant/design/layouts/waiting_layout.dart';
 
-import '../application/check_parking.dart';
-import '../application/return_notifier.dart';
-import '../application/return_state.dart';
+import '../application/use_case/check_parking.dart';
+import '../application/state/return_notifier.dart';
+import '../application/state/return_state.dart';
 import '../domain/value_object/fare_rule.dart';
 import '../domain/value_object/verdict.dart';
 import 'camera/camera_step.dart';

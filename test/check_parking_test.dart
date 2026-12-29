@@ -1,8 +1,8 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/result.dart';
-import 'package:return_assistant/features/return/application/check_parking.dart';
-import 'package:return_assistant/features/return/application/no_notice.dart';
+import 'package:return_assistant/features/return/application/use_case/check_parking.dart';
+import 'package:return_assistant/features/return/infrastructure/fake/no_notice.dart';
 import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
 import 'package:return_assistant/features/return/domain/interface/port/parking_judge.dart';
 import 'package:return_assistant/features/return/domain/service/return_policy.dart';

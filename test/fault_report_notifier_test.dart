@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/result.dart';
-import 'package:return_assistant/features/fault_report/application/fault_report_notifier.dart';
-import 'package:return_assistant/features/fault_report/application/fault_report_state.dart';
+import 'package:return_assistant/features/fault_report/application/fault_report_parts.dart';
+import 'package:return_assistant/features/fault_report/application/state/fault_report_notifier.dart';
+import 'package:return_assistant/features/fault_report/application/state/fault_report_state.dart';
 import 'package:return_assistant/features/fault_report/domain/entity/fault_report.dart';
 import 'package:return_assistant/features/fault_report/domain/interface/port/fault_server.dart';
 import 'package:return_assistant/features/fault_report/domain/value_object/fault_part.dart';

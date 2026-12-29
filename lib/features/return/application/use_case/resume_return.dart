@@ -1,7 +1,7 @@
 import 'package:clock/clock.dart';
 
-import '../domain/entity/return_draft.dart';
-import '../domain/interface/repository/draft_repository.dart';
+import '../../domain/entity/return_draft.dart';
+import '../../domain/interface/repository/draft_repository.dart';
 
 enum NextStep { send, shoot, giveUp }
 

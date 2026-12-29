@@ -1,7 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/prefs_client.dart';
-import 'package:return_assistant/features/return/application/resume_return.dart';
+import 'package:return_assistant/features/return/application/use_case/resume_return.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
 import 'package:return_assistant/features/return/infrastructure/device/draft_client.dart';

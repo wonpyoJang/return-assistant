@@ -6,7 +6,7 @@ import 'package:return_assistant/app/assembly/phone_fault_report.dart';
 import 'package:return_assistant/app/assembly/phone_ride.dart';
 import 'package:return_assistant/core/api_client.dart';
 import 'package:return_assistant/core/prefs_client.dart';
-import 'package:return_assistant/features/fault_report/application/fault_report_notifier.dart';
+import 'package:return_assistant/features/fault_report/application/fault_report_parts.dart';
 import 'package:return_assistant/features/return/application/return_parts.dart';
 import 'package:return_assistant/features/return/infrastructure/server/server_feedback.dart';
 import 'package:return_assistant/features/return/infrastructure/server/server_judge.dart';

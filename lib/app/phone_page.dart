@@ -6,10 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../core/result.dart';
-import '../features/return/application/late_notice_notifier.dart';
-import '../features/return/application/return_notifier.dart';
+import '../features/return/application/state/late_notice_notifier.dart';
+import '../features/return/application/state/return_notifier.dart';
 import '../features/return/application/return_parts.dart';
-import '../features/return/application/return_state.dart';
+import '../features/return/application/state/return_state.dart';
 import '../features/return/domain/value_object/server_answer.dart';
 import '../features/return/infrastructure/fake/fake_world.dart';
 import '../features/return/ui/answer/answer_bar.dart';

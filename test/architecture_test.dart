@@ -192,6 +192,39 @@ void main() {
     expect(users, everyElement(endsWith('_client.dart')));
   });
 
+  test('application은 use_case, state, 부품 목록으로 나눈다', () {
+    final useCase = RegExp(r'^  \S.* call\(', multiLine: true);
+    final notifier = RegExp(r'extends Notifier<');
+    final folders = <String>{};
+    for (final file in _dartFiles(Directory('lib/features'))) {
+      final path = file.path.split('/application/');
+      if (path.length < 2) continue;
+      final [folder, ...rest] = path.last.split('/');
+      final code = file.readAsStringSync();
+      if (rest.isEmpty) {
+        expect(folder, endsWith('_parts.dart'), reason: file.path);
+      } else {
+        expect(['use_case', 'state'], contains(folder), reason: file.path);
+        folders.add(folder);
+      }
+      expect(useCase.hasMatch(code), folder == 'use_case', reason: file.path);
+      if (notifier.hasMatch(code)) expect(folder, 'state', reason: file.path);
+    }
+    expect(folders, {'use_case', 'state'});
+  });
+
+  test('유스케이스는 화면 상태도 Riverpod도 모른다', () {
+    final wrong = [
+      for (final file in _dartFiles(Directory('lib/features')))
+        if (file.path.contains('/use_case/'))
+          for (final target in _imports(file))
+            if (target.contains('riverpod') ||
+                (_inside(file, target)?.contains('/application/') ?? false))
+              '${file.path} → $target',
+    ];
+    expect(wrong, isEmpty);
+  });
+
   test('앱에 넣은 글꼴의 굵기만 쓴다', () {
     final bundled = RegExp(r'^ +weight: (\d+)$', multiLine: true)
         .allMatches(File('pubspec.yaml').readAsStringSync())

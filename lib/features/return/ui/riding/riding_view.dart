@@ -4,7 +4,7 @@ import 'package:return_assistant/design/components/buttons.dart';
 import 'package:return_assistant/design/components/toast.dart';
 import 'package:return_assistant/design/layouts/actions_layout.dart';
 
-import '../../application/return_state.dart';
+import '../../application/state/return_state.dart';
 import '../../domain/value_object/fare_rule.dart';
 import '../labels.dart';
 import 'dart:async';
