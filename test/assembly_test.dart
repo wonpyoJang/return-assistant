@@ -1,3 +1,6 @@
+@TestOn('vm')
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/app/assembly/phone_fault_report.dart';
 import 'package:return_assistant/app/assembly/phone_ride.dart';
