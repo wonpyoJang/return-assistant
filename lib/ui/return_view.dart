@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../application/check_parking.dart';
 import '../domain/fare_rule.dart';
 import '../domain/parking_judge.dart';
 import '../l10n/labels.dart';
@@ -55,7 +56,7 @@ class ReturnView extends StatelessWidget {
         NeedsMove() => _onCamera(context, state),
         Judging() => _Busy(
           title: l10n.judgingTitle,
-          body: l10n.judgingBody(ReturnCubit.judgeTimeout.inSeconds),
+          body: l10n.judgingBody(CheckParking.judgeTimeout.inSeconds),
         ),
         Sending(:final failures) when failures > 0 => ColoredBox(
           color: CameraColors.backdrop,

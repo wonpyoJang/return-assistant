@@ -135,6 +135,7 @@ flutter test --platform chrome
 | `lib/main_phone.dart` | 아이폰 앱의 시작점. 서버 주소와 비밀 글자를 넘겨야 켜진다. [설치 방법](tool/judge/README.md#반납-앱이-쓰는-서버) |
 | `lib/domain/` | 업무 규칙, 이어 갈 반납 기록, 바깥과의 약속. 다른 층도 Flutter도 부르지 않는다 |
 | `lib/app/` | 진짜와 가짜를 골라 조립하는 곳. 아이폰 화면(`phone_page.dart`)과 웹 데모(`demo_page.dart`), 데모의 조작판 |
+| `lib/application/` | 규칙과 약속을 엮어 한 가지 일을 끝내는 곳. `check_parking.dart`가 AI를 4초까지 기다리고 늦은 답을 넘긴다. Flutter를 부르지 않는다 |
 | `lib/data/` | 바깥과의 약속을 실제로 지키는 곳. 가짜 AI와 서버(`demo_world.dart`), 진짜 판정 서버, 기기 저장, 아이폰 알림. `domain`만 부른다 |
 | `lib/ui/` | 휴대폰 화면과 그 상태. `data`를 부르지 않는다. `return_cubit.dart`가 규칙에 묻고 화면을 바꾼다. 색과 글자 모양은 `theme.dart`에만 둔다 |
 | `lib/l10n/` | 한국어와 영어 문구. `generated/`는 저절로 만들어지고 저장소에 올리지 않는다 |

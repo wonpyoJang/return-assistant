@@ -8,14 +8,16 @@ import 'package:flutter_test/flutter_test.dart';
 /// 층마다 부를 수 있는 다른 층. `app`과 시작점은 모두를 조립하므로 뺀다.
 const _mayUse = {
   'domain': <String>{},
+  'application': {'domain'},
   'data': {'domain'},
   'l10n': {'domain'},
-  'ui': {'domain', 'l10n'},
+  'ui': {'application', 'domain', 'l10n'},
 };
 
 /// 기기나 화면 없이도 돌아야 하는 층이 쓸 수 있는 바깥 코드.
 const _pure = {
   'domain': {'dart:math', 'package:equatable'},
+  'application': {'dart:async', 'package:clock'},
 };
 
 final _import = RegExp(r"^(?:import|export) '([^']+)'", multiLine: true);

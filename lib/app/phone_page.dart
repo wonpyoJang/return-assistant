@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../application/check_parking.dart';
 import '../data/demo_world.dart';
 import '../data/device_draft_store.dart';
 import '../data/phone_notice.dart';
@@ -62,11 +63,13 @@ class _PhonePageState extends State<PhonePage> {
 
   ReturnCubit _openCubit() {
     final cubit = ReturnCubit(
-      judge: widget.judge,
+      checkParking: CheckParking(
+        judge: widget.judge,
+        policy: () => const ReturnPolicy(),
+        notice: _notice,
+      ),
       server: ReportingServer(_server, widget.judge),
       store: _store,
-      policy: () => const ReturnPolicy(),
-      notice: _notice,
     );
     unawaited(cubit.resume());
     return cubit;
