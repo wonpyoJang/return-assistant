@@ -46,4 +46,25 @@ void main() {
       hasLength(2),
     );
   });
+
+  test('푸시의 묶음과 누르면 열 화면의 이름이 서버와 같다', () {
+    String kotlin(String name) =>
+        read('kotlin/dev/sample/return_assistant/$name.kt');
+    final server = File('tool/judge/fcm.py').readAsStringSync();
+    expect(kotlin('LateNotice'), contains('CHANNEL = "late_notice"'));
+    expect(server, contains('CHANNEL = "late_notice"'));
+    expect(kotlin('MainActivity'), contains('getStringExtra("link")'));
+    expect(server, contains('message["data"] = {"link": link}'));
+  });
+
+  test('앱을 켜기만 한 사람을 구글에 알리지 않는다', () {
+    expect(
+      read('AndroidManifest.xml'),
+      matches(
+        RegExp(
+          r'"firebase_messaging_auto_init_enabled"\s+android:value="false"',
+        ),
+      ),
+    );
+  });
 }

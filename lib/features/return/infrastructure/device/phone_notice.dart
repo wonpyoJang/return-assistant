@@ -7,8 +7,8 @@ import '../../domain/interface/port/late_notice.dart';
 import '../../domain/value_object/verdict.dart';
 import '../dto/notice_dto.dart';
 
-/// 아이폰 시스템 알림과 진동. 앱 안의 배너는 화면이 띄운다.
-/// 짝이 되는 코드는 ios/Runner/LateNotice.swift에 있다.
+/// 휴대폰의 시스템 알림과 진동. 앱 안의 배너는 화면이 띄운다.
+/// 짝이 되는 코드는 LateNotice.swift(아이폰)와 LateNotice.kt에 있다.
 class PhoneNotice implements LateNotice {
   PhoneNotice(this.words);
 
@@ -20,7 +20,7 @@ class PhoneNotice implements LateNotice {
   /// 허용 창이 까닭을 적은 글을 가리므로 읽을 틈을 먼저 준다.
   static const _readingTime = Duration(seconds: 2);
 
-  /// 이미 정한 사람에게는 iOS가 다시 묻지 않는다.
+  /// 이미 정한 사람에게는 휴대폰이 다시 묻지 않는다.
   @override
   void prepare() => unawaited(
     Future.delayed(_readingTime, () => _call<void>('askPermission')),
@@ -35,7 +35,7 @@ class PhoneNotice implements LateNotice {
   void entrust(String photoId, Set<ParkingIssue> issues) {}
 
   /// 애플이나 구글이 이 기기에 준 푸시 주소. 바뀔 수 있어 앱에 저장하지 않는다.
-  /// 푸시 권한 없이 만든 앱이거나 아직 받지 못했으면 null이다.
+  /// 푸시 설정 없이 만든 앱이거나 아직 받지 못했으면 null이다.
   Future<PushAddress?> pushAddress() async {
     final device = await _call<String>('pushAddress');
     if (device == null) return null;
@@ -43,7 +43,7 @@ class PhoneNotice implements LateNotice {
     return (device: device, os: android ? PushOs.android : PushOs.ios);
   }
 
-  /// 앱을 보고 있으면 iOS가 시스템 알림을 숨기므로 두 번 보이지 않는다.
+  /// 앱을 보고 있으면 시스템 알림은 뜨지 않으므로 두 번 보이지 않는다.
   @override
   void finish(String photoId, {ParkingIssue? issue}) {
     // 옮길 것이 없는 답으로 다른 일을 하는 사람을 부르지 않는다.
@@ -57,7 +57,7 @@ class PhoneNotice implements LateNotice {
     );
   }
 
-  /// 알림이 고장 나거나 안드로이드처럼 아직 없어도 반납은 이어 간다.
+  /// 알림이 고장 나거나 웹처럼 없어도 반납은 이어 간다.
   Future<T?> _call<T>(String method, [Map<String, String>? values]) async {
     try {
       return await _channel.invokeMethod<T>(method, values);

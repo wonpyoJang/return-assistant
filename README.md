@@ -146,8 +146,8 @@ flutter test --platform chrome
 | `return/infrastructure/` | 바깥과의 약속을 실제로 지키는 곳. 우리 서버(`server/`), 휴대폰의 기능(`device/`), 주고받는 JSON의 모양(`dto/`), 아무 데도 부르지 않는 가짜(`fake/`). 폴더끼리는 `dto/`만 함께 쓴다. 우리 서버의 주소와 주고받는 모양은 `server/judge_client.dart` 하나만, 휴대폰에 저장하는 이름과 모양은 `device/draft_client.dart` 하나만 안다. 앱이 다른 회사의 서버를 직접 부르게 되면 `external/`을 만든다. Gemini는 우리 서버가 부른다 |
 | `return/ui/` | 상태를 그리는 휴대폰 화면. `return_view.dart`가 상태에 맞는 화면을 고른다. 타는 중(`riding/`), 촬영(`camera/`), 완료(`returned/`), AI의 답 알림(`answer/`)으로 나누고, 함께 쓰는 조각은 `parts/`에 둔다. 화면 폴더끼리는 서로 부르지 않고 `infrastructure`도 부르지 않는다. `labels.dart`가 도메인의 값을 문구로 바꾼다 |
 | `lib/l10n/` | 모든 기능의 한국어와 영어 문구. `generated/`는 저절로 만들어지고 저장소에 올리지 않는다 |
-| `android/app/src/main/` | 안드로이드 앱의 권한, 켜질 때의 바탕색, 백업 규칙. 직접 쓴 네이티브 코드는 없다 |
-| `ios/Runner/LateNotice.swift` | 늦은 답 알림과 푸시 주소 받기. `AppDelegate.swift`가 켜고 `lib/features/return/infrastructure/device/phone_notice.dart`가 부른다 |
+| `android/app/src/main/` | 안드로이드 앱의 권한, 켜질 때의 바탕색, 백업 규칙. `LateNotice.kt`는 늦은 답 알림과 푸시 주소 받기, `MainActivity.kt`는 누른 푸시를 링크처럼 넘기기를 맡는다 |
+| `ios/Runner/LateNotice.swift` | 늦은 답 알림과 푸시 주소 받기. `AppDelegate.swift`가 켜고 누른 알림을 링크처럼 넘긴다. `lib/features/return/infrastructure/device/phone_notice.dart`가 부른다 |
 | `test/` | 앱 테스트. 층을 넘어 부르면 `architecture_test.dart`가 막는다. `screens.dart`와 `korean_app.dart`는 테스트가 함께 쓰는 도우미다 |
 | `tool/judge/` | AI를 재 보는 도구, 앱이 쓰는 판정 서버, 관리 화면. [자세히](tool/judge/README.md) |
 | `docs/` | [결정 기록](docs/decisions.md), [라이브러리 기록](docs/dependencies.md), [용어 사전](docs/glossary.md), [링크와 푸시로 화면 열기](docs/landing.md), [디자인 시스템 명세](docs/design/system.md), [그림 명세](docs/design/pictures.md), [스플래시 명세](docs/design/splash.md), 일하는 방법(`guides/`), 원칙(`principles/`) |

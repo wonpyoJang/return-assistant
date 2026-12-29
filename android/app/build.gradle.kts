@@ -4,6 +4,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// 구글 프로젝트의 값. 저장소에 올리지 않는다. 없으면 푸시만 빠진다.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "dev.sample.return_assistant"
     compileSdk = flutter.compileSdkVersion
@@ -35,6 +40,10 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    implementation("com.google.firebase:firebase-messaging:26.0.3")
 }
 
 flutter {
