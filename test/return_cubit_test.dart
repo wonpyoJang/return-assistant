@@ -8,8 +8,8 @@ import 'package:return_assistant/domain/late_notice.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/return_draft.dart';
 import 'package:return_assistant/domain/return_policy.dart';
-import 'package:return_assistant/return_cubit.dart';
-import 'package:return_assistant/return_state.dart';
+import 'package:return_assistant/ui/return_cubit.dart';
+import 'package:return_assistant/ui/return_state.dart';
 
 class MemoryStore implements DraftStore {
   String? text;

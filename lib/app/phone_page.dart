@@ -11,13 +11,13 @@ import '../data/phone_notice.dart';
 import '../data/server_judge.dart';
 import '../domain/return_policy.dart';
 import '../l10n/labels.dart';
-import '../return_cubit.dart';
-import '../return_state.dart';
-import 'answer_bar.dart';
-import 'notice_banner.dart';
-import 'phone_camera.dart';
-import 'return_view.dart';
-import 'theme.dart';
+import '../ui/answer_bar.dart';
+import '../ui/notice_banner.dart';
+import '../ui/phone_camera.dart';
+import '../ui/return_cubit.dart';
+import '../ui/return_state.dart';
+import '../ui/return_view.dart';
+import '../ui/theme.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.
 class PhonePage extends StatefulWidget {

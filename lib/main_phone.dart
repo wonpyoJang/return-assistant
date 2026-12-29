@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'app/phone_page.dart';
 import 'data/server_judge.dart';
 import 'main.dart';
-import 'ui/phone_page.dart';
 
 /// 저장소에 남지 않게 빌드할 때 넘긴다. 비밀 글자는 앱 파일에서 꺼낼 수
 /// 있으므로 혼자 시험하는 앱에만 쓴다.
