@@ -6,6 +6,7 @@ import '../../domain/value_object/fault_part.dart';
 import '../labels.dart';
 import 'part_grid.dart';
 import 'photo_tile.dart';
+import '../../../../design/tokens/shape.dart';
 
 class WritingView extends StatelessWidget {
   const WritingView({
@@ -120,7 +121,7 @@ class _Unsafe extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: NoticeColors.ground,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Corner.md),
       ),
       child: Row(
         spacing: 10,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
+import '../../../../design/tokens/shape.dart';
+import '../../../../design/tokens/motion.dart';
 
 /// 원본의 「주행 중 화면으로 돌아갑니다」 팝업과 같은 모양.
 class Popup extends StatelessWidget {
@@ -53,7 +55,7 @@ class Popup extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 32, 16, 14),
               decoration: BoxDecoration(
                 color: ground,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(Corner.md),
               ),
               child: Column(
                 children: [
@@ -120,7 +122,7 @@ class _FadeIn extends StatelessWidget {
     tween: Tween(begin: 0.0, end: 1.0),
     duration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 300),
+        : Motion.fade,
     curve: Curves.easeOut,
     builder: (_, shown, child) =>
         Opacity(opacity: shown, alwaysIncludeSemantics: true, child: child),

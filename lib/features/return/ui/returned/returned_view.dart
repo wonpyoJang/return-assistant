@@ -9,6 +9,7 @@ import '../parts/ends_row.dart';
 import '../parts/membership.dart';
 import 'judge_card.dart';
 import 'late_card.dart';
+import '../../../../design/tokens/shape.dart';
 
 class ReturnedView extends StatelessWidget {
   const ReturnedView({
@@ -149,7 +150,7 @@ class _MayNotify extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(Corner.sm),
       ),
       child: Row(
         spacing: 10,

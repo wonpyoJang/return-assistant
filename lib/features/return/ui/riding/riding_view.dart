@@ -11,6 +11,7 @@ import 'fare_sheet.dart';
 import 'map_buttons.dart';
 import 'map_sketch.dart';
 import 'ride_card.dart';
+import '../../../../design/tokens/shape.dart';
 
 class RidingView extends StatefulWidget {
   const RidingView({
@@ -118,7 +119,7 @@ class _StoppedToast extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: HostColors.toast,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Corner.sm),
       ),
       child: Semantics(
         liveRegion: true,

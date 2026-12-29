@@ -12,7 +12,7 @@ class FakeFaultCamera extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ShootingFrame(
     viewfinder: const ColoredBox(
-      color: CameraColors.fakeScene,
+      color: Color(0xFF55585E),
       child: Icon(Icons.pedal_bike, size: 200, color: CameraColors.onBackdrop),
     ),
     onShoot: () => step.onPhoto('fake.jpg'),

@@ -3,6 +3,7 @@ import 'package:return_assistant/core/camera/shutter_button.dart';
 import 'package:return_assistant/core/theme.dart';
 
 import '../labels.dart';
+import '../../../../design/tokens/shape.dart';
 
 /// 반납과 달리 서두를 일이 없어 시간을 재지 않는다.
 class ShootingFrame extends StatelessWidget {
@@ -43,7 +44,7 @@ class ShootingFrame extends StatelessWidget {
         const SizedBox(height: 10),
         Expanded(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(Corner.lg),
             child: Stack(
               fit: StackFit.expand,
               children: [

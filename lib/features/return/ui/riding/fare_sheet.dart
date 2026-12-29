@@ -6,6 +6,7 @@ import '../../domain/value_object/receipt.dart';
 import '../labels.dart';
 import '../parts/ends_row.dart';
 import '../parts/membership.dart';
+import '../../../../design/tokens/shape.dart';
 
 class FareSheet extends StatelessWidget {
   const FareSheet({
@@ -25,7 +26,7 @@ class FareSheet extends StatelessWidget {
     final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
     final quiet = texts.bodyMedium?.copyWith(color: colors.onSurfaceVariant);
     final value = texts.bodyLarge?.copyWith(height: 1.2);
-    const round = BorderRadius.vertical(top: Radius.circular(18));
+    const round = BorderRadius.vertical(top: Radius.circular(Corner.lg));
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: HostColors.membership,

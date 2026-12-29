@@ -5,6 +5,7 @@ import 'package:return_assistant/core/theme.dart';
 import '../labels.dart';
 import 'camera_guide.dart';
 import 'camera_tip.dart';
+import '../../../../design/tokens/shape.dart';
 
 class CameraFrame extends StatelessWidget {
   const CameraFrame({
@@ -100,7 +101,7 @@ class _Finder extends StatelessWidget {
           const SizedBox(height: 10),
           Expanded(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(Corner.lg),
               child: Stack(
                 fit: StackFit.expand,
                 children: [

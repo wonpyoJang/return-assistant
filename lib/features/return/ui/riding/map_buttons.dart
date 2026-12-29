@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../labels.dart';
 import 'pin_dot.dart';
+import '../../../../design/tokens/colors.dart';
 
 /// 「고장 신고」만 눌린다. 나머지는 원본의 모양만 있어 스크린 리더가 읽지 않는다.
 class MapButtons extends StatelessWidget {
@@ -49,7 +50,7 @@ class MapButtons extends StatelessWidget {
                   ),
                   const CircleAvatar(
                     radius: 24,
-                    backgroundColor: Color(0xFF3B3C40),
+                    backgroundColor: DesignColors.control,
                     child: Icon(Icons.replay, size: 20, color: Colors.white),
                   ),
                 ],

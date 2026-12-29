@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/pictures.dart';
-import 'package:return_assistant/core/theme.dart';
 
 import '../../domain/value_object/decision.dart';
 import '../labels.dart';
+import '../../../../design/tokens/shape.dart';
+
+/// 이 칸에만 쓰는 밤하늘 색. 밝기와 상관없이 늘 어둡다.
+abstract final class _Night {
+  static const sky = Color(0xFF05070D);
+  static const glow = Color(0xFF123C86);
+  static const quiet = Color(0xFFB9BDC6);
+  static const highlight = Color(0xFF9AD5FF);
+  static const footer = Color(0xFF93D3FD);
+}
 
 /// 원본의 광고 자리에 AI가 사진을 보고 내린 결과를 둔다.
 class JudgeCard extends StatelessWidget {
@@ -19,9 +28,9 @@ class JudgeCard extends StatelessWidget {
         : (l10n.reviewTitle, l10n.reviewHighlight, l10n.reviewReason(review));
     final textScaler = MediaQuery.textScalerOf(context);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(Corner.lg),
       child: ColoredBox(
-        color: JudgeCardColors.night,
+        color: _Night.sky,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -30,7 +39,7 @@ class JudgeCard extends StatelessWidget {
                 gradient: RadialGradient(
                   center: Alignment(0.65, 0.1),
                   radius: 0.9,
-                  colors: [JudgeCardColors.glow, JudgeCardColors.night],
+                  colors: [_Night.glow, _Night.sky],
                 ),
               ),
               child: LayoutBuilder(
@@ -57,7 +66,7 @@ class JudgeCard extends StatelessWidget {
                             Text(
                               l10n.judgeCardLabel,
                               style: const TextStyle(
-                                color: JudgeCardColors.quiet,
+                                color: _Night.quiet,
                                 fontSize: 12,
                               ),
                             ),
@@ -69,7 +78,7 @@ class JudgeCard extends StatelessWidget {
                                   TextSpan(
                                     text: highlight,
                                     style: const TextStyle(
-                                      color: JudgeCardColors.highlight,
+                                      color: _Night.highlight,
                                     ),
                                   ),
                                 ],
@@ -91,12 +100,12 @@ class JudgeCard extends StatelessWidget {
               ),
             ),
             Container(
-              color: JudgeCardColors.footer,
+              color: _Night.footer,
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
               child: Text(
                 footer,
                 style: const TextStyle(
-                  color: JudgeCardColors.night,
+                  color: _Night.sky,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),

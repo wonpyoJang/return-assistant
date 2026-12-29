@@ -1,11 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../design/tokens/colors.dart';
+import '../design/tokens/motion.dart';
 
 /// 화면이 바뀌는 움직임. 잰 값은 docs/design/motion.md에 있다.
-const _slideTime = Duration(milliseconds: 300);
 const _curve = Curves.easeInOut;
 const _coveredShift = Offset(-0.3, 0);
-const _coveredDim = Color(0x80000000);
 
 /// 들어올 때 오른쪽에서 밀려오고, 덮일 때 왼쪽으로 조금 밀리며 어두워진다.
 class ScreenSlide extends StatelessWidget {
@@ -43,7 +43,7 @@ class ScreenSlide extends StatelessWidget {
           decoration: covered.drive(
             DecorationTween(
               begin: const BoxDecoration(color: Colors.transparent),
-              end: const BoxDecoration(color: _coveredDim),
+              end: const BoxDecoration(color: DesignColors.covered),
             ),
           ),
           child: RepaintBoundary(child: child),
@@ -58,7 +58,7 @@ class SlidePageTransitions extends PageTransitionsBuilder {
   const SlidePageTransitions();
 
   @override
-  Duration get transitionDuration => _slideTime;
+  Duration get transitionDuration => Motion.slide;
 
   @override
   Widget buildTransitions<T>(
@@ -116,7 +116,7 @@ class _ScreenSwitcherState<T extends Object> extends State<ScreenSwitcher<T>>
   @override
   void initState() {
     super.initState();
-    _time = AnimationController(vsync: this, duration: _slideTime)
+    _time = AnimationController(vsync: this, duration: Motion.slide)
       ..addStatusListener((status) {
         if (status.isCompleted) setState(() => _leaving = null);
       });

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
 
 import '../labels.dart';
+import '../../../../design/tokens/colors.dart';
 
 class MembershipBadge extends StatelessWidget {
   const MembershipBadge({super.key});
@@ -62,10 +63,7 @@ class DiscountLabel extends StatelessWidget {
 }
 
 TextStyle discountStyle(BuildContext context) => TextStyle(
-  color: switch (Theme.of(context).brightness) {
-    Brightness.light => HostColors.discountOnLight,
-    Brightness.dark => HostColors.membership,
-  },
+  color: DesignColors.discount.on(Theme.of(context).brightness),
   fontSize: 16,
   fontWeight: FontWeight.w600,
 );

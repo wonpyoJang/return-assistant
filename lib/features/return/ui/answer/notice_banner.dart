@@ -4,6 +4,8 @@ import 'package:return_assistant/core/theme.dart';
 
 import '../../domain/value_object/verdict.dart';
 import '../labels.dart';
+import '../../../../design/tokens/shape.dart';
+import '../../../../design/tokens/motion.dart';
 
 /// 늦은 답이 오면 화면 위에 배너를 띄운다. 이용자가 닫을 때까지 남는다.
 /// [builder]에는 닫은 뒤에만 문제를 넘긴다. 같은 말이 겹쳐 보이지 않게 한다.
@@ -56,7 +58,7 @@ class _SlideDown extends StatelessWidget {
       tween: Tween(begin: -1.0, end: 0.0),
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
-          : const Duration(milliseconds: 250),
+          : Motion.drop,
       curve: Curves.easeOutCubic,
       builder: (context, y, child) =>
           FractionalTranslation(translation: Offset(0, y), child: child),
@@ -79,7 +81,9 @@ class NoticeBanner extends StatelessWidget {
       child: Material(
         color: NoticeColors.ground,
         elevation: 12,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(
+          bottom: Radius.circular(Corner.xl),
+        ),
         child: SafeArea(
           bottom: false,
           child: SingleChildScrollView(

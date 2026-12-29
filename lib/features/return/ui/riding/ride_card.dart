@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../labels.dart';
 import '../parts/ends_row.dart';
 import 'pin_dot.dart';
+import '../../../../design/tokens/shape.dart';
 
 /// 화면을 채우려고 지어낸 값. 기기에서 읽지 않는다.
 const _sampleKilometers = 1.4;
@@ -20,7 +21,9 @@ class RideCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 28, 12, 12),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
+        borderRadius: const BorderRadius.vertical(
+          bottom: Radius.circular(Corner.lg),
+        ),
       ),
       child: Column(
         children: [
@@ -68,7 +71,7 @@ class RideCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
               color: colors.tertiaryContainer,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(Corner.md),
             ),
             child: EndsRow(
               start: Text.rich(
