@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/data/server_judge.dart';
+import 'package:return_assistant/domain/server_answer.dart';
 import 'package:return_assistant/ui/answer_bar.dart';
 
 import 'korean_app.dart';

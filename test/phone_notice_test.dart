@@ -6,7 +6,9 @@ import 'package:return_assistant/data/phone_notice.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/l10n/labels.dart';
 
-AppLocalizations _korean() => lookupAppLocalizations(const Locale('ko'));
+final _l10n = lookupAppLocalizations(const Locale('ko'));
+NoticeWords _korean(ParkingIssue issue) =>
+    (title: _l10n.issueTitle(issue), body: _l10n.issueLate(issue));
 
 void main() {
   final messenger =

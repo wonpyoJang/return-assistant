@@ -32,7 +32,9 @@ class _PhonePageState extends State<PhonePage> {
   final _store = DeviceDraftStore();
   final _server = DemoServer(rideStartedAt: _rideStart());
   late AppLocalizations _l10n;
-  late final _notice = PhoneNotice(() => _l10n);
+  late final _notice = PhoneNotice(
+    (issue) => (title: _l10n.issueTitle(issue), body: _l10n.issueLate(issue)),
+  );
   late ReturnCubit _cubit = _openCubit();
   bool? _connected;
 

@@ -133,13 +133,13 @@ flutter test --platform chrome
 |---|---|
 | `lib/main.dart` | 웹 데모의 시작점. AI와 서버가 가짜다 |
 | `lib/main_phone.dart` | 아이폰 앱의 시작점. 서버 주소와 비밀 글자를 넘겨야 켜진다. [설치 방법](tool/judge/README.md#반납-앱이-쓰는-서버) |
-| `lib/domain/` | 업무 규칙, 저장할 반납 기록, 바깥과의 약속. Flutter를 부르지 않는다 |
+| `lib/domain/` | 업무 규칙, 이어 갈 반납 기록, 바깥과의 약속. 다른 층도 Flutter도 부르지 않는다 |
 | `lib/app/` | 진짜와 가짜를 골라 조립하는 곳. 아이폰 화면(`phone_page.dart`)과 웹 데모(`demo_page.dart`), 데모의 조작판 |
-| `lib/data/` | 바깥과의 약속을 실제로 지키는 곳. 가짜 AI와 서버(`demo_world.dart`), 진짜 판정 서버, 기기 저장, 아이폰 알림 |
-| `lib/ui/` | 휴대폰 화면과 그 상태. `return_cubit.dart`가 규칙에 묻고 화면을 바꾼다. 색과 글자 모양은 `theme.dart`에만 둔다 |
+| `lib/data/` | 바깥과의 약속을 실제로 지키는 곳. 가짜 AI와 서버(`demo_world.dart`), 진짜 판정 서버, 기기 저장, 아이폰 알림. `domain`만 부른다 |
+| `lib/ui/` | 휴대폰 화면과 그 상태. `data`를 부르지 않는다. `return_cubit.dart`가 규칙에 묻고 화면을 바꾼다. 색과 글자 모양은 `theme.dart`에만 둔다 |
 | `lib/l10n/` | 한국어와 영어 문구. `generated/`는 저절로 만들어지고 저장소에 올리지 않는다 |
 | `ios/Runner/LateNotice.swift` | 늦은 답 알림. `AppDelegate.swift`가 켜고 `lib/data/phone_notice.dart`가 부른다 |
-| `test/` | 앱 테스트. `screens.dart`와 `korean_app.dart`는 테스트가 함께 쓰는 도우미다 |
+| `test/` | 앱 테스트. 층을 넘어 부르면 `architecture_test.dart`가 막는다. `screens.dart`와 `korean_app.dart`는 테스트가 함께 쓰는 도우미다 |
 | `tool/judge/` | AI를 재 보는 도구, 앱이 쓰는 판정 서버, 관리 화면. [자세히](tool/judge/README.md) |
 | `docs/` | [결정 기록](docs/decisions.md), [라이브러리 기록](docs/dependencies.md), [용어 사전](docs/glossary.md), 일하는 방법(`guides/`), 원칙(`principles/`) |
 

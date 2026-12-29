@@ -1,0 +1,56 @@
+@TestOn('vm')
+library;
+
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// 층마다 부를 수 있는 다른 층. `app`과 시작점은 모두를 조립하므로 뺀다.
+const _mayUse = {
+  'domain': <String>{},
+  'data': {'domain'},
+  'l10n': {'domain'},
+  'ui': {'domain', 'l10n'},
+};
+
+/// 기기나 화면 없이도 돌아야 하는 층이 쓸 수 있는 바깥 코드.
+const _pure = {
+  'domain': {'dart:math', 'package:equatable'},
+};
+
+final _import = RegExp(r"^(?:import|export) '([^']+)'", multiLine: true);
+
+Iterable<String> _imports(File file) =>
+    _import.allMatches(file.readAsStringSync()).map((match) => match[1]!);
+
+void main() {
+  for (final MapEntry(key: layer, value: allowed) in _mayUse.entries) {
+    test('$layer 층은 허락된 층만 부른다', () {
+      final files = Directory('lib/$layer')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.dart'));
+      expect(files, isNotEmpty);
+      final wrong = [
+        for (final file in files)
+          for (final target in _imports(file))
+            if (!_isAllowed(file, target, layer, allowed))
+              '${file.path} → $target',
+      ];
+      expect(wrong, isEmpty);
+    });
+  }
+}
+
+bool _isAllowed(File file, String target, String layer, Set<String> allowed) {
+  final uri = Uri.parse(target);
+  if (uri.hasScheme && !target.startsWith('package:return_assistant/')) {
+    final outside = _pure[layer];
+    return outside == null || outside.contains(target.split('/').first);
+  }
+  final path = uri.hasScheme
+      ? 'lib/${target.split('/').skip(1).join('/')}'
+      : file.uri.resolveUri(uri).path;
+  final used = path.split('/')[1];
+  return used == layer || allowed.contains(used);
+}
