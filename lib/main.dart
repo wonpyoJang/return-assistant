@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app/demo_page.dart';
 import 'l10n/labels.dart';
-import 'ui/demo_page.dart';
 import 'ui/theme.dart';
 
 void main() {

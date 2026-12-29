@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/l10n/labels.dart';
-import 'package:return_assistant/return_state.dart';
 import 'package:return_assistant/ui/notice_banner.dart';
+import 'package:return_assistant/ui/return_state.dart';
 
 import 'screens.dart';
 

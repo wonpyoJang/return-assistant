@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/data/demo_world.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
-import 'package:return_assistant/return_cubit.dart';
-import 'package:return_assistant/return_state.dart';
+import 'package:return_assistant/ui/return_cubit.dart';
+import 'package:return_assistant/ui/return_state.dart';
 import 'package:return_assistant/ui/return_view.dart';
 
 import 'screens.dart';

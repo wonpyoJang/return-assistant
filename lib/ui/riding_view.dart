@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import '../domain/fare_rule.dart';
 import '../domain/return_server.dart';
 import '../l10n/labels.dart';
-import '../return_state.dart';
 import 'map_sketch.dart';
 import 'parts.dart';
+import 'return_state.dart';
 import 'theme.dart';
 
 /// 화면을 채우려고 지어낸 값. 기기에서 읽지 않는다.

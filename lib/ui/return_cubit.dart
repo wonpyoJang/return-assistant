@@ -4,11 +4,11 @@ import 'dart:math';
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'domain/late_notice.dart';
-import 'domain/parking_judge.dart';
-import 'domain/return_draft.dart';
-import 'domain/return_policy.dart';
-import 'domain/return_server.dart';
+import '../domain/late_notice.dart';
+import '../domain/parking_judge.dart';
+import '../domain/return_draft.dart';
+import '../domain/return_policy.dart';
+import '../domain/return_server.dart';
 import 'return_state.dart';
 
 class ReturnCubit extends Cubit<ReturnState> {

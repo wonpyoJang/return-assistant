@@ -10,13 +10,13 @@ import '../domain/late_notice.dart';
 import '../domain/parking_judge.dart';
 import '../domain/return_policy.dart';
 import '../l10n/labels.dart';
-import '../return_cubit.dart';
-import 'camera_frame.dart';
+import '../ui/camera_frame.dart';
+import '../ui/notice_banner.dart';
+import '../ui/return_cubit.dart';
+import '../ui/return_view.dart';
+import '../ui/theme.dart';
 import 'control_panel.dart';
-import 'notice_banner.dart';
-import 'return_view.dart';
 import 'street_scene.dart';
-import 'theme.dart';
 
 class DemoPage extends StatefulWidget {
   const DemoPage({super.key});
