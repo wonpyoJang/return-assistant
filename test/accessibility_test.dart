@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/features/return/application/return_cubit.dart';
 import 'package:return_assistant/features/return/application/return_state.dart';
 import 'package:return_assistant/features/return/domain/value_object/server_answer.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
@@ -155,12 +153,12 @@ void main() {
         return null;
       },
     );
-    final cubit = StillCubit(const Judging());
+    final still = StillReturn(const Judging());
     await tester.pumpWidget(
       app(
-        BlocProvider<ReturnCubit>.value(
-          value: cubit,
-          child: ReturnView(
+        withReturn(
+          still,
+          ReturnView(
             startedAt: DateTime.now(),
             fareRule: FakeServer.fareRule,
             camera: (_) => const SizedBox(),
@@ -171,11 +169,12 @@ void main() {
     );
     for (final state in <ReturnState>[
       const NeedsMove(ParkingIssue.road, canSkip: true),
+      const NeedsMove(ParkingIssue.fallen, canSkip: true),
       const Sending(),
       const Sending(failures: 1),
       const Returned(receipt),
     ]) {
-      cubit.emit(state);
+      still.show(state);
       await tester.pump();
     }
     expect(haptics, [

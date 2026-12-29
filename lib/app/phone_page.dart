@@ -2,22 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../core/result.dart';
-import '../features/return/application/check_parking.dart';
-import '../features/return/application/late_notice_cubit.dart';
-import '../features/return/application/return_cubit.dart';
+import '../features/return/application/late_notice_notifier.dart';
+import '../features/return/application/return_notifier.dart';
+import '../features/return/application/return_parts.dart';
 import '../features/return/application/return_state.dart';
 import '../features/return/domain/interface/port/answer_feedback.dart';
 import '../features/return/domain/interface/repository/draft_repository.dart';
 import '../features/return/domain/interface/port/late_notice.dart';
 import '../features/return/domain/interface/port/parking_judge.dart';
 import '../features/return/domain/interface/port/return_server.dart';
-import '../features/return/domain/service/return_policy.dart';
 import '../features/return/domain/value_object/server_answer.dart';
-import '../features/return/domain/value_object/verdict.dart';
 import '../features/return/infrastructure/fake/fake_world.dart';
 import '../features/return/ui/answer/answer_bar.dart';
 import '../features/return/ui/answer/notice_banner.dart';
@@ -29,7 +27,7 @@ import 'splash.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.
 /// 부품은 `main_phone.dart`가 골라 넘긴다. 여기서 만들지 않는다.
-class PhonePage extends StatefulWidget {
+class PhonePage extends StatelessWidget {
   const PhonePage({
     required this.judge,
     required this.feedback,
@@ -52,13 +50,33 @@ class PhonePage extends StatefulWidget {
   final SplashMotion? splash;
 
   @override
-  State<PhonePage> createState() => _PhonePageState();
+  Widget build(BuildContext context) => ProviderScope(
+    overrides: [
+      parkingJudgeProvider.overrideWithValue(judge),
+      returnServerProvider.overrideWithValue(server),
+      draftRepositoryProvider.overrideWithValue(drafts),
+      deviceNoticeProvider.overrideWithValue(notice),
+    ],
+    child: _PhoneRide(feedback: feedback, ride: ride, splash: splash),
+  );
 }
 
-class _PhonePageState extends State<PhonePage> {
+class _PhoneRide extends ConsumerStatefulWidget {
+  const _PhoneRide({
+    required this.feedback,
+    required this.ride,
+    required this.splash,
+  });
+  final AnswerFeedback feedback;
+  final FakeServer ride;
+  final SplashMotion? splash;
+
+  @override
+  ConsumerState<_PhoneRide> createState() => _PhoneRideState();
+}
+
+class _PhoneRideState extends ConsumerState<_PhoneRide> {
   late final StreamSubscription<ServerAnswer?> _answers;
-  late final _late = LateNoticeCubit(device: widget.notice);
-  late ReturnCubit _cubit = _openCubit();
   bool _connecting = true;
   Failure? _problem;
   ServerAnswer? _answer;
@@ -83,107 +101,71 @@ class _PhonePageState extends State<PhonePage> {
     });
   }
 
-  ReturnCubit _openCubit() {
-    final cubit = ReturnCubit(
-      checkParking: CheckParking(
-        judge: widget.judge,
-        policy: () => const ReturnPolicy(),
-        notice: _late,
-      ),
-      server: widget.server,
-      drafts: widget.drafts,
-    );
-    unawaited(cubit.resume());
-    return cubit;
-  }
-
-  Future<void> _rideAgain() async {
-    await _cubit.close();
-    if (!mounted) return;
-    _late.clear();
-    setState(() {
-      _answer = null;
-      widget.ride.newRide();
-      _cubit = _openCubit();
-    });
+  void _rideAgain() {
+    widget.ride.newRide();
+    ref.read(lateNoticeProvider.notifier).clear();
+    ref.invalidate(returnProvider);
+    setState(() => _answer = null);
   }
 
   Future<void> _reportFault() async {
     final stopRiding = await openFaultReport(context);
-    if (stopRiding && mounted) await _cubit.pressReturn();
+    if (stopRiding && mounted) {
+      await ref.read(returnProvider.notifier).pressReturn();
+    }
   }
 
   @override
   void dispose() {
-    unawaited(_cubit.close());
-    unawaited(_late.close());
     unawaited(_answers.cancel());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final page = BlocBuilder<ReturnCubit, ReturnState>(
-      bloc: _cubit,
-      buildWhen: (before, now) => _onBlack(before) != _onBlack(now),
-      builder: (context, state) {
-        final onBlack = _onBlack(state);
-        final page = Scaffold(
+    final onBlack = ref.watch(returnProvider.select(_onBlack));
+    final onDark = onBlack || Theme.of(context).brightness == Brightness.dark;
+    return Splash(
+      motion: widget.splash,
+      wanted: ref.watch(returnProvider.select((state) => state is Riding)),
+      child: AnnotatedRegion(
+        value: onDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: Scaffold(
           backgroundColor: onBlack ? DesignColors.camera : null,
-          body: BlocBuilder<LateNoticeCubit, ParkingIssue?>(
-            bloc: _late,
-            builder: (context, issue) => NoticeOverlay(
-              issue: issue,
-              builder: (seenIssue) => SafeArea(
-                top: false,
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: BlocProvider.value(
-                        value: _cubit,
-                        child: ReturnView(
-                          startedAt: widget.ride.rideStartedAt,
-                          fareRule: FakeServer.fareRule,
-                          camera: (step) => PhoneCamera(step: step),
-                          onReportFault: _reportFault,
-                          onRideAgain: _rideAgain,
-                          lateIssue: seenIssue,
-                        ),
-                      ),
+          body: NoticeOverlay(
+            issue: ref.watch(lateNoticeProvider),
+            builder: (seenIssue) => SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: ReturnView(
+                      startedAt: widget.ride.rideStartedAt,
+                      fareRule: FakeServer.fareRule,
+                      camera: (step) => PhoneCamera(step: step),
+                      onReportFault: _reportFault,
+                      onRideAgain: _rideAgain,
+                      lateIssue: seenIssue,
                     ),
-                    if (_answer case final answer?)
-                      AnswerBar(
-                        key: ObjectKey(answer),
-                        answer: answer,
-                        onLabel: widget.feedback.label,
-                      )
-                    else
-                      _ServerStatus(
-                        connecting: _connecting,
-                        problem: _problem,
-                        onRetry: _connect,
-                      ),
-                  ],
-                ),
+                  ),
+                  if (_answer case final answer?)
+                    AnswerBar(
+                      key: ObjectKey(answer),
+                      answer: answer,
+                      onLabel: widget.feedback.label,
+                    )
+                  else
+                    _ServerStatus(
+                      connecting: _connecting,
+                      problem: _problem,
+                      onRetry: _connect,
+                    ),
+                ],
               ),
             ),
           ),
-        );
-        final onDark =
-            onBlack || Theme.of(context).brightness == Brightness.dark;
-        return AnnotatedRegion(
-          value: onDark
-              ? SystemUiOverlayStyle.light
-              : SystemUiOverlayStyle.dark,
-          child: page,
-        );
-      },
-    );
-    return BlocSelector<ReturnCubit, ReturnState, bool>(
-      bloc: _cubit,
-      selector: (state) => state is Riding,
-      builder: (_, riding) =>
-          Splash(motion: widget.splash, wanted: riding, child: page),
+        ),
+      ),
     );
   }
 

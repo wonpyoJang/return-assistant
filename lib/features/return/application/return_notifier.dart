@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:bloc/bloc.dart';
 import 'package:clock/clock.dart';
 import 'package:return_assistant/core/random_id.dart';
 import 'package:return_assistant/core/result.dart';
+import 'package:riverpod/riverpod.dart';
 
 import '../domain/entity/parking_photo.dart';
 import '../domain/entity/return_draft.dart';
@@ -12,32 +12,56 @@ import '../domain/interface/repository/draft_repository.dart';
 import '../domain/interface/port/return_server.dart';
 import '../domain/value_object/decision.dart';
 import 'check_parking.dart';
+import 'late_notice_notifier.dart';
+import 'return_parts.dart';
 import 'return_state.dart';
 
-class ReturnCubit extends Cubit<ReturnState> {
-  ReturnCubit({
-    required this.checkParking,
-    required this.server,
-    required this.drafts,
-    this.newId = randomId,
-  }) : super(const Riding());
+/// 다른 화면에 가려져도 제한 시간과 다시 보내기는 계속 돈다.
+/// 새로 타면 `invalidate`로 처음부터 다시 만든다.
+final returnProvider = NotifierProvider<ReturnNotifier, ReturnState>(
+  ReturnNotifier.new,
+);
+
+/// `invalidate`는 이 객체를 다시 쓴다. 앞 주행의 것이 섞이지 않게 [build]에서
+/// 필드를 비우고, 기다리는 메서드는 시작할 때의 `ref`로 끝났는지 묻는다.
+class ReturnNotifier extends Notifier<ReturnState> {
+  ReturnNotifier({this.newId = randomId});
 
   static const shootingSeconds = 20;
 
-  final CheckParking checkParking;
-  final ReturnServer server;
-  final DraftRepository drafts;
   final String Function() newId;
+
+  late CheckParking _checkParking;
+  late ReturnServer _server;
+  late DraftRepository _drafts;
 
   Timer? _timer;
   ReturnDraft? _draft;
   ParkingPhoto? _photo;
   bool _guideSeen = false;
 
+  @override
+  ReturnState build() {
+    _checkParking = CheckParking(
+      judge: ref.watch(parkingJudgeProvider),
+      policy: ref.watch(returnPolicyProvider),
+      notice: ref.watch(lateNoticeProvider.notifier),
+    );
+    _server = ref.watch(returnServerProvider);
+    _drafts = ref.watch(draftRepositoryProvider);
+    _draft = null;
+    _photo = null;
+    _guideSeen = false;
+    ref.onDispose(() => _timer?.cancel());
+    unawaited(_resume());
+    return const Riding();
+  }
+
   /// 앱을 켤 때 끝내지 못한 반납이 있으면 이어 간다.
-  Future<void> resume() async {
-    final draft = await drafts.load();
-    if (draft == null || _draft != null || isClosed) return;
+  Future<void> _resume() async {
+    final ref = this.ref;
+    final draft = await _drafts.load();
+    if (!ref.mounted || draft == null || _draft != null) return;
     if (draft.step == DraftStep.sending) {
       _draft = draft;
       return _send();
@@ -50,10 +74,11 @@ class ReturnCubit extends Cubit<ReturnState> {
 
   Future<void> pressReturn() async {
     if (state is! Riding || _draft != null) return;
+    final ref = this.ref;
     final draft = ReturnDraft(returnId: newId(), pressedAt: clock.now());
     _draft = draft;
-    await drafts.save(draft);
-    if (isClosed) return;
+    await _drafts.save(draft);
+    if (!ref.mounted) return;
     if (_guideSeen) return _startShooting();
     _guideSeen = true;
     _waitForUser(const ReadingGuide());
@@ -74,14 +99,15 @@ class ReturnCubit extends Cubit<ReturnState> {
 
   Future<void> takePhoto(ParkingPhoto photo) async {
     if (state is! Shooting) return;
+    final ref = this.ref;
     _timer?.cancel();
     _photo = photo;
-    emit(const Judging());
-    final decision = await checkParking(
+    state = const Judging();
+    final decision = await _checkParking(
       photo.of(_draft!.returnId),
       retakes: _draft!.retakes,
     );
-    if (isClosed) return;
+    if (!ref.mounted) return;
     switch (decision) {
       case Accept(:final review):
         await _accept(review);
@@ -95,7 +121,7 @@ class ReturnCubit extends Cubit<ReturnState> {
     if (_holdExpired(_draft!)) return _backToRiding();
     _startShooting();
     _draft = _draft!.retaking();
-    await drafts.save(_draft!);
+    await _drafts.save(_draft!);
   }
 
   Future<void> skipMove() async {
@@ -115,17 +141,21 @@ class ReturnCubit extends Cubit<ReturnState> {
   /// 이용자가 화면을 띄워 둔 채 요금을 계속 멈춰 두지 못하게 한다.
   void _waitForUser(ReturnState waiting) {
     _timer?.cancel();
-    emit(waiting);
+    state = waiting;
     final left = _draft!.holdLeft(clock.now());
     _timer = Timer(left, () => unawaited(_backToRiding()));
   }
 
   void _startShooting() {
     _timer?.cancel();
-    emit(const Shooting(shootingSeconds));
+    state = const Shooting(shootingSeconds);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       final left = (state as Shooting).secondsLeft - 1;
-      left > 0 ? emit(Shooting(left)) : unawaited(_backToRiding());
+      if (left > 0) {
+        state = Shooting(left);
+      } else {
+        unawaited(_backToRiding());
+      }
     });
   }
 
@@ -134,34 +164,35 @@ class ReturnCubit extends Cubit<ReturnState> {
   ]) async {
     _timer?.cancel();
     _draft = null;
-    emit(Riding(stopped: why));
-    await drafts.clear();
+    state = Riding(stopped: why);
+    await _drafts.clear();
   }
 
   Future<void> _accept(ReviewReason? review) async {
+    final ref = this.ref;
     _timer?.cancel();
     _draft = _draft!.sending(photoId: _photo!.id, review: review);
-    emit(const Sending());
-    await drafts.save(_draft!);
-    await _send();
+    state = const Sending();
+    await _drafts.save(_draft!);
+    if (ref.mounted) await _send();
   }
 
   Future<void> _send() async {
-    if (isClosed) return;
+    final ref = this.ref;
     final failures = state is Sending ? (state as Sending).failures : 0;
-    emit(Sending(failures: failures));
+    state = Sending(failures: failures);
     final draft = _draft!;
-    final result = await server.finish(draft);
-    if (isClosed) return;
+    final result = await _server.finish(draft);
+    if (!ref.mounted) return;
     switch (result) {
       case Ok(value: final receipt):
         _draft = null;
-        final mayNotify = checkParking.mayNotify;
-        emit(Returned(receipt, review: draft.review, mayNotify: mayNotify));
-        if (mayNotify) checkParking.prepareNotice();
-        await drafts.clear();
+        final mayNotify = _checkParking.mayNotify;
+        state = Returned(receipt, review: draft.review, mayNotify: mayNotify);
+        if (mayNotify) _checkParking.prepareNotice();
+        await _drafts.clear();
       case Failed():
-        emit(Sending(failures: failures + 1));
+        state = Sending(failures: failures + 1);
         final wait = Duration(seconds: min(30, 2 << min(failures, 4)));
         _timer = Timer(wait, () => unawaited(_send()));
     }
@@ -169,10 +200,4 @@ class ReturnCubit extends Cubit<ReturnState> {
 
   bool _holdExpired(ReturnDraft draft) =>
       draft.holdLeft(clock.now()) <= Duration.zero;
-
-  @override
-  Future<void> close() {
-    _timer?.cancel();
-    return super.close();
-  }
 }

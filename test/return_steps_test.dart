@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/features/return/application/return_cubit.dart';
 import 'package:return_assistant/features/return/application/return_state.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
@@ -25,13 +23,12 @@ void main() {
     ('새로 타면', const Returned(receipt), const Riding(), _Move.toRight),
   ]) {
     testWidgets('$name 화면이 ${expected.name}로 바뀐다', (tester) async {
-      final cubit = StillCubit(before);
-      addTearDown(cubit.close);
+      final still = StillReturn(before);
       await tester.pumpWidget(
         app(
-          BlocProvider<ReturnCubit>.value(
-            value: cubit,
-            child: ReturnView(
+          withReturn(
+            still,
+            ReturnView(
               startedAt: DateTime.now(),
               fareRule: FakeServer.fareRule,
               camera: (_) => const SizedBox(),
@@ -41,7 +38,7 @@ void main() {
           ),
         ),
       );
-      cubit.emit(now);
+      still.show(now);
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));

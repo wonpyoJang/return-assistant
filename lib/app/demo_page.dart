@@ -2,19 +2,18 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../core/theme.dart';
-import '../features/return/application/check_parking.dart';
-import '../features/return/application/late_notice_cubit.dart';
-import '../features/return/application/return_cubit.dart';
+import '../features/return/application/late_notice_notifier.dart';
+import '../features/return/application/return_notifier.dart';
+import '../features/return/application/return_parts.dart';
 import '../features/return/application/return_state.dart';
 import '../features/return/domain/entity/parking_photo.dart';
 import '../features/return/domain/interface/repository/draft_repository.dart';
 import '../features/return/domain/service/return_policy.dart';
-import '../features/return/domain/value_object/verdict.dart';
 import '../features/return/infrastructure/fake/fake_world.dart';
 import '../features/return/ui/answer/notice_banner.dart';
 import '../features/return/ui/camera/camera_frame.dart';
@@ -53,63 +52,62 @@ class _DemoPageState extends State<DemoPage> {
   bool _appOpen = true;
   Locale? _locale;
   Brightness? _brightness;
-  var _late = LateNoticeCubit();
-  late ReturnCubit _cubit = _openCubit();
 
-  ReturnCubit _openCubit() {
-    final cubit = ReturnCubit(
-      checkParking: CheckParking(
-        judge: _judge,
-        policy: () => ReturnPolicy(stage: _stage),
-        notice: _late,
-      ),
-      server: _server,
-      drafts: _drafts,
-    );
-    unawaited(cubit.resume());
-    return cubit;
-  }
+  /// 휴대폰 속 앱의 상태. 앱을 끄면 함께 버린다.
+  late ProviderContainer _app = _openApp();
+
+  ProviderContainer _openApp() => ProviderContainer(
+    overrides: [
+      parkingJudgeProvider.overrideWithValue(_judge),
+      returnPolicyProvider.overrideWithValue(() => ReturnPolicy(stage: _stage)),
+      returnServerProvider.overrideWithValue(_server),
+      draftRepositoryProvider.overrideWithValue(_drafts),
+    ],
+  );
 
   /// 앱이 꺼지면 늦은 답을 받을 수 없다. 실제 앱도 같다.
   void _toggleApp() {
     context.go(AppPaths.ride);
     setState(() {
       if (_appOpen) {
-        unawaited(_cubit.close());
-        unawaited(_late.close());
+        _app.dispose();
       } else {
-        _late = LateNoticeCubit();
-        _cubit = _openCubit();
+        _app = _openApp();
       }
       _appOpen = !_appOpen;
     });
   }
 
   Future<void> _newRide() async {
-    await _cubit.close();
+    // 하던 반납을 먼저 멈춰야 기록을 지운 뒤에 다시 남기지 않는다.
+    if (_appOpen) _app.invalidate(returnProvider);
     await _drafts.clear();
     if (!mounted) return;
-    _late.clear();
     context.go(AppPaths.ride);
     setState(() {
-      if (!_appOpen) _late = LateNoticeCubit();
       _server
         ..newRide()
         ..network = Network.normal;
-      _cubit = _openCubit();
+      if (_appOpen) {
+        _app.read(lateNoticeProvider.notifier).clear();
+        _app.invalidate(returnProvider);
+      } else {
+        _app = _openApp();
+      }
       _appOpen = true;
     });
   }
 
   Future<void> _reportFault() async {
     final stopRiding = await openFaultReport(context);
-    if (stopRiding && mounted) await _cubit.pressReturn();
+    if (stopRiding && mounted) {
+      await _app.read(returnProvider.notifier).pressReturn();
+    }
   }
 
   @override
   void dispose() {
-    unawaited(_cubit.close());
-    unawaited(_late.close());
+    if (_appOpen) _app.dispose();
     super.dispose();
   }
 
@@ -118,39 +116,39 @@ class _DemoPageState extends State<DemoPage> {
     final theme = appTheme(
       _brightness ?? MediaQuery.platformBrightnessOf(context),
     );
-    final ride = BlocBuilder<LateNoticeCubit, ParkingIssue?>(
-      bloc: _late,
-      builder: (context, issue) => NoticeOverlay(
-        issue: issue,
-        builder: (seenIssue) => BlocProvider.value(
-          value: _cubit,
-          child: ReturnView(
-            startedAt: _server.rideStartedAt,
-            fareRule: FakeServer.fareRule,
-            onReportFault: _reportFault,
-            onRideAgain: _newRide,
-            lateIssue: seenIssue,
-            camera: (step) => CameraFrame(
-              viewfinder: StreetScene(_judge.scene),
-              secondsLeft: step.secondsLeft,
-              covered: step.covered,
-              onShoot: () =>
-                  step.onPhoto(ParkingPhoto(ParkingPhoto.newId(clock.now()))),
-              onCloseGuide: step.onCloseGuide,
-              onCancel: step.onCancel,
-            ),
+    final ride = Consumer(
+      builder: (context, ref, _) => NoticeOverlay(
+        issue: ref.watch(lateNoticeProvider),
+        builder: (seenIssue) => ReturnView(
+          startedAt: _server.rideStartedAt,
+          fareRule: FakeServer.fareRule,
+          onReportFault: _reportFault,
+          onRideAgain: _newRide,
+          lateIssue: seenIssue,
+          camera: (step) => CameraFrame(
+            viewfinder: StreetScene(_judge.scene),
+            secondsLeft: step.secondsLeft,
+            covered: step.covered,
+            onShoot: () =>
+                step.onPhoto(ParkingPhoto(ParkingPhoto.newId(clock.now()))),
+            onCloseGuide: step.onCloseGuide,
+            onCancel: step.onCancel,
           ),
         ),
       ),
     );
     final phone = _PhoneFrame(
       child: _appOpen
-          ? BlocSelector<ReturnCubit, ReturnState, bool>(
-              bloc: _cubit,
-              selector: (state) => state is Riding,
-              builder: (_, riding) => Splash(
-                motion: widget.splash,
-                wanted: riding,
+          ? UncontrolledProviderScope(
+              container: _app,
+              child: Consumer(
+                builder: (_, ref, screen) => Splash(
+                  motion: widget.splash,
+                  wanted: ref.watch(
+                    returnProvider.select((state) => state is Riding),
+                  ),
+                  child: screen!,
+                ),
                 child: _RideScope(ride: ride, child: widget.screen),
               ),
             )

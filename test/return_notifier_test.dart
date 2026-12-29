@@ -3,8 +3,8 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/prefs_client.dart';
 import 'package:return_assistant/core/result.dart';
-import 'package:return_assistant/features/return/application/check_parking.dart';
-import 'package:return_assistant/features/return/application/return_cubit.dart';
+import 'package:return_assistant/features/return/application/return_notifier.dart';
+import 'package:return_assistant/features/return/application/return_parts.dart';
 import 'package:return_assistant/features/return/application/return_state.dart';
 import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
@@ -17,6 +17,7 @@ import 'package:return_assistant/features/return/domain/value_object/verdict.dar
 import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
 import 'package:return_assistant/features/return/infrastructure/device/draft_client.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
+import 'package:riverpod/riverpod.dart';
 
 import 'memory_prefs.dart';
 
@@ -105,37 +106,53 @@ class World {
   final notice = RememberingNotice();
   final FakeJudge judge;
   late final FakeServer server;
-  late ReturnCubit cubit;
+  late ProviderContainer app;
   int _ids = 0;
 
   void openApp() {
-    cubit = ReturnCubit(
-      checkParking: CheckParking(
-        judge: judge,
-        policy: () => ReturnPolicy(stage: stage),
-        notice: notice,
-      ),
-      server: server,
-      drafts: drafts,
-      newId: () => 'return-${_ids++}',
-    );
-    cubit.resume();
+    app = ProviderContainer(
+      overrides: [
+        parkingJudgeProvider.overrideWithValue(judge),
+        returnPolicyProvider.overrideWithValue(
+          () => ReturnPolicy(stage: stage),
+        ),
+        deviceNoticeProvider.overrideWithValue(notice),
+        returnServerProvider.overrideWithValue(server),
+        draftRepositoryProvider.overrideWithValue(drafts),
+        returnProvider.overrideWith(
+          () => ReturnNotifier(newId: () => 'return-${_ids++}'),
+        ),
+      ],
+    )..listen(returnProvider, (_, _) {});
+    time.flushMicrotasks();
+  }
+
+  ReturnNotifier get notifier => app.read(returnProvider.notifier);
+  ReturnState get state => app.read(returnProvider);
+
+  /// 「새로 타기」. 앱은 켜 둔 채 반납만 처음부터 다시 만든다.
+  void rideAgain() {
+    app.invalidate(returnProvider);
+    drafts.clear();
+    time.flushMicrotasks();
+    app.invalidate(returnProvider);
+    expect(state, const Riding());
     time.flushMicrotasks();
   }
 
   void restartApp() {
-    cubit.close();
+    app.dispose();
     openApp();
   }
 
   void toCamera() {
-    cubit.pressReturn();
+    notifier.pressReturn();
     time.flushMicrotasks();
-    cubit.closeGuide();
+    notifier.closeGuide();
   }
 
   void shoot() {
-    cubit.takePhoto(const ParkingPhoto('photo'));
+    notifier.takePhoto(const ParkingPhoto('photo'));
     time.flushMicrotasks();
   }
 
@@ -155,7 +172,7 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(2);
-    final done = w.cubit.state as Returned;
+    final done = w.state as Returned;
     expect(done.receipt.minutes, 13);
     expect(done.receipt.fare, 1750);
     expect(done.review, isNull);
@@ -163,36 +180,36 @@ void main() {
   });
 
   scenario('안내를 읽는 동안에는 촬영 시간이 줄지 않는다', (w) {
-    w.cubit.pressReturn();
+    w.notifier.pressReturn();
     w.wait(60);
-    expect(w.cubit.state, const ReadingGuide());
-    w.cubit.closeGuide();
-    expect(w.cubit.state, const Shooting(20));
+    expect(w.state, const ReadingGuide());
+    w.notifier.closeGuide();
+    expect(w.state, const Shooting(20));
   });
 
   scenario('시간이 지나면 주행으로 돌아가고 안내는 다시 안 뜬다', (w) {
     w.toCamera();
     w.wait(20);
-    expect(w.cubit.state, const Riding(stopped: StoppedReturn.timedOut));
-    w.cubit.pressReturn();
+    expect(w.state, const Riding(stopped: StoppedReturn.timedOut));
+    w.notifier.pressReturn();
     w.time.flushMicrotasks();
-    expect(w.cubit.state, const Shooting(20));
+    expect(w.state, const Shooting(20));
   });
 
   for (final (name, open) in <(String, void Function(World))>[
-    ('안내', (w) => w.cubit.pressReturn()),
+    ('안내', (w) => w.notifier.pressReturn()),
     ('촬영', (w) => w.toCamera()),
   ]) {
     scenario('$name 화면에서 취소하면 바로 이어 타고 기록도 지운다', (w) {
       open(w);
       w.time.flushMicrotasks();
-      w.cubit.cancel();
+      w.notifier.cancel();
       w.wait(300);
       const cancelled = Riding(stopped: StoppedReturn.cancelled);
-      expect(w.cubit.state, cancelled);
+      expect(w.state, cancelled);
       expect(w.prefs.text, isNull);
       w.restartApp();
-      expect(w.cubit.state, const Riding());
+      expect(w.state, const Riding());
       expect(w.server.charges, 0);
     });
   }
@@ -203,7 +220,7 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(2);
-    expect(w.cubit.state, isA<Returned>());
+    expect(w.state, isA<Returned>());
     expect(w.server.charges, 1);
   });
 
@@ -212,7 +229,7 @@ void main() {
     w.prefs.broken = true;
     w.shoot();
     w.wait(2);
-    expect(w.cubit.state, isA<Returned>());
+    expect(w.state, isA<Returned>());
     expect(w.server.charges, 1);
   });
 
@@ -220,35 +237,35 @@ void main() {
     w.prefs.text = '{"returnId": "cut off';
     w.restartApp();
     w.time.flushMicrotasks();
-    expect(w.cubit.state, const Riding());
+    expect(w.state, const Riding());
     w.toCamera();
     w.shoot();
     w.wait(5);
-    expect(w.cubit.state, isA<Returned>());
+    expect(w.state, isA<Returned>());
     expect(w.server.charges, 1);
   });
 
   scenario('반납과 취소를 되풀이해도 요금은 탄 시간만큼 낸다', (w) {
     for (var i = 0; i < 5; i++) {
-      w.cubit.pressReturn();
+      w.notifier.pressReturn();
       w.wait(10);
-      w.cubit.cancel();
+      w.notifier.cancel();
       w.wait(50);
     }
     w.toCamera();
     w.shoot();
     w.wait(2);
-    expect((w.cubit.state as Returned).receipt.minutes, 18);
+    expect((w.state as Returned).receipt.minutes, 18);
     expect(w.server.charges, 1);
   });
 
   scenario('사진을 보낸 뒤에는 취소할 수 없다', (w) {
     w.toCamera();
     w.shoot();
-    w.cubit.cancel();
-    expect(w.cubit.state, const Judging());
+    w.notifier.cancel();
+    expect(w.state, const Judging());
     w.wait(2);
-    expect(w.cubit.state, isA<Returned>());
+    expect(w.state, isA<Returned>());
   });
 
   scenario('AI가 늦으면 4초 뒤 통과한다', (w) {
@@ -256,7 +273,7 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(5);
-    expect((w.cubit.state as Returned).review, ReviewReason.noAnswer);
+    expect((w.state as Returned).review, ReviewReason.noAnswer);
   });
 
   scenario('반납이 끝난 뒤 문제라는 답이 오면 한 번 알린다', (w) {
@@ -266,13 +283,13 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(9);
-    expect(w.cubit.state, isA<Returned>());
+    expect(w.state, isA<Returned>());
     expect(w.notice.waiting, ['photo']);
     expect(w.notice.shown, isEmpty);
     w.wait(60);
     expect(w.notice.shown, [ParkingIssue.tactilePaving]);
     expect(w.notice.waiting, isEmpty);
-    expect(w.cubit.state, isA<Returned>());
+    expect(w.state, isA<Returned>());
     expect(w.server.charges, 1);
   });
 
@@ -281,7 +298,7 @@ void main() {
     w.shoot();
     expect(w.notice.prepared, 0);
     w.wait(2);
-    expect((w.cubit.state as Returned).mayNotify, isFalse);
+    expect((w.state as Returned).mayNotify, isFalse);
     expect(w.notice.prepared, 0);
 
     w.restartApp();
@@ -289,7 +306,7 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(5);
-    expect((w.cubit.state as Returned).mayNotify, isTrue);
+    expect((w.state as Returned).mayNotify, isTrue);
     expect(w.notice.prepared, 1);
   });
 
@@ -298,7 +315,7 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(5);
-    expect((w.cubit.state as Returned).mayNotify, isFalse);
+    expect((w.state as Returned).mayNotify, isFalse);
     expect(w.notice.prepared, 0);
   }, stage: RolloutStage.shadow);
 
@@ -314,12 +331,46 @@ void main() {
     expect(w.notice.shown, [ParkingIssue.tactilePaving]);
   });
 
+  scenario('판정을 기다리다 새로 타면 앞 반납의 답이 새 주행을 바꾸지 않는다', (w) {
+    w.judge.scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    expect(w.state, const Judging());
+    w.rideAgain();
+    w.wait(10);
+    expect(w.state, const Riding());
+    expect(w.prefs.text, isNull);
+  });
+
+  scenario('보내다가 새로 타면 다시 보내기를 멈춘다', (w) {
+    w.server.network = Network.offline;
+    w.toCamera();
+    w.shoot();
+    w.wait(5);
+    expect(w.state, isA<Sending>());
+    w.rideAgain();
+    final requests = w.server.requests;
+    w.wait(60);
+    expect(w.state, const Riding());
+    expect(w.server.requests, requests);
+  });
+
+  scenario('새로 타면 앞 반납을 잊고 안내부터 다시 보인다', (w) {
+    w.toCamera();
+    w.rideAgain();
+    w.wait(30);
+    expect(w.state, const Riding(), reason: '앞 촬영의 시계가 멈춘다');
+    w.notifier.pressReturn();
+    w.time.flushMicrotasks();
+    expect(w.state, const ReadingGuide());
+  });
+
   scenario('제때 온 답은 화면에서만 말하고 알림을 보내지 않는다', (w) {
     w.judge.scene = Scene.tactile;
     w.toCamera();
     w.shoot();
     w.wait(2);
-    expect(w.cubit.state, isA<NeedsMove>());
+    expect(w.state, isA<NeedsMove>());
     expect(w.notice.shown, isEmpty);
     expect(w.notice.waiting, isEmpty);
   });
@@ -332,7 +383,7 @@ void main() {
     w.shoot();
     w.wait(12);
     expect(w.notice.shown, [ParkingIssue.noVehicle]);
-    expect(w.cubit.state, isA<Returned>());
+    expect(w.state, isA<Returned>());
   });
 
   for (final scene in [Scene.good, Scene.dark]) {
@@ -364,10 +415,10 @@ void main() {
     w.shoot();
     w.wait(2);
     w.judge.slow = true;
-    w.cubit.retake();
+    w.notifier.retake();
     w.shoot();
     w.wait(12);
-    expect(w.cubit.state, isA<Returned>());
+    expect(w.state, isA<Returned>());
     expect(w.notice.prepared, 0);
     expect(w.notice.shown, isEmpty);
   });
@@ -382,7 +433,7 @@ void main() {
         w.toCamera();
         w.shoot();
         w.wait(40);
-        expect(w.cubit.state, isA<Returned>());
+        expect(w.state, isA<Returned>());
         expect(w.notice.shown, isEmpty);
         expect(w.notice.waiting, isEmpty);
       });
@@ -395,11 +446,11 @@ void main() {
       final w = World(time, judge: judge);
       w.toCamera();
       w.shoot();
-      w.cubit.retake();
+      w.notifier.retake();
       time.flushMicrotasks();
       w.shoot();
       expect(judge.returnIds, ['return-0', 'return-0']);
-      w.cubit.close();
+      w.app.dispose();
     });
   });
 
@@ -409,7 +460,7 @@ void main() {
       w.toCamera();
       w.shoot();
       w.wait(1);
-      expect((w.cubit.state as Returned).review, ReviewReason.noAnswer);
+      expect((w.state as Returned).review, ReviewReason.noAnswer);
     });
   });
 
@@ -418,12 +469,12 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(1);
-    expect(w.cubit.state, isA<NeedsMove>());
+    expect(w.state, isA<NeedsMove>());
     w.judge.scene = Scene.good;
-    w.cubit.retake();
+    w.notifier.retake();
     w.shoot();
     w.wait(2);
-    expect((w.cubit.state as Returned).review, isNull);
+    expect((w.state as Returned).review, isNull);
   });
 
   scenario('기기가 안 보이면 한 번만 다시 찍게 하고 두 번째는 받는다', (w) {
@@ -431,11 +482,11 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(1);
-    expect((w.cubit.state as NeedsMove).issue, ParkingIssue.noVehicle);
-    w.cubit.retake();
+    expect((w.state as NeedsMove).issue, ParkingIssue.noVehicle);
+    w.notifier.retake();
     w.shoot();
     w.wait(2);
-    expect((w.cubit.state as Returned).review, ReviewReason.stillBlocked);
+    expect((w.state as Returned).review, ReviewReason.stillBlocked);
   }, stage: RolloutStage.enforce);
 
   scenario('AI가 계속 틀려도 두 번째에는 반납된다', (w) {
@@ -443,12 +494,12 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(1);
-    w.cubit.skipMove();
-    expect(w.cubit.state, isA<NeedsMove>(), reason: '건너뛸 수 없는 단계');
-    w.cubit.retake();
+    w.notifier.skipMove();
+    expect(w.state, isA<NeedsMove>(), reason: '건너뛸 수 없는 단계');
+    w.notifier.retake();
     w.shoot();
     w.wait(2);
-    expect((w.cubit.state as Returned).review, ReviewReason.stillBlocked);
+    expect((w.state as Returned).review, ReviewReason.stillBlocked);
   }, stage: RolloutStage.enforce);
 
   scenario('통신이 돌아오면 저절로 끝나고 요금은 늘지 않는다', (w) {
@@ -456,10 +507,10 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(300);
-    expect((w.cubit.state as Sending).failures, greaterThan(3));
+    expect((w.state as Sending).failures, greaterThan(3));
     w.server.network = Network.normal;
     w.wait(40);
-    expect((w.cubit.state as Returned).receipt.fare, 1750);
+    expect((w.state as Returned).receipt.fare, 1750);
   });
 
   for (final why in Failure.values) {
@@ -469,9 +520,9 @@ void main() {
           ..toCamera()
           ..shoot()
           ..wait(1);
-        expect((w.cubit.state as Sending).failures, greaterThan(0));
+        expect((w.state as Sending).failures, greaterThan(0));
         w.wait(10);
-        expect(w.cubit.state, isA<Returned>());
+        expect(w.state, isA<Returned>());
         expect(w.server.charges, 1);
       });
     });
@@ -482,7 +533,7 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(10);
-    expect(w.cubit.state, isA<Returned>());
+    expect(w.state, isA<Returned>());
     expect(w.server.requests, 2);
     expect(w.server.charges, 1);
   });
@@ -494,7 +545,7 @@ void main() {
     w.wait(2);
     w.restartApp();
     w.wait(2);
-    expect((w.cubit.state as Returned).receipt.fare, 1750);
+    expect((w.state as Returned).receipt.fare, 1750);
     expect(w.server.charges, 1);
   });
 
@@ -502,29 +553,29 @@ void main() {
     w.toCamera();
     w.wait(5);
     w.restartApp();
-    expect(w.cubit.state, const Shooting(20));
+    expect(w.state, const Shooting(20));
   });
 
   scenario('요금을 멈춰 둔 시간이 지나면 주행으로 돌아간다', (w) {
     w.toCamera();
-    w.cubit.close();
+    w.app.dispose();
     w.wait(181);
     w.openApp();
-    expect(w.cubit.state, const Riding(stopped: StoppedReturn.timedOut));
+    expect(w.state, const Riding(stopped: StoppedReturn.timedOut));
     expect(w.prefs.text, isNull);
   });
 
   scenario('안내를 3분 넘게 띄워 두면 요금이 다시 흐른다', (w) {
-    w.cubit.pressReturn();
+    w.notifier.pressReturn();
     w.wait(181);
-    expect(w.cubit.state, const Riding(stopped: StoppedReturn.timedOut));
+    expect(w.state, const Riding(stopped: StoppedReturn.timedOut));
     expect(w.prefs.text, isNull);
-    w.cubit.pressReturn();
+    w.notifier.pressReturn();
     w.time.flushMicrotasks();
-    expect(w.cubit.state, const Shooting(20));
+    expect(w.state, const Shooting(20));
     w.shoot();
     w.wait(2);
-    expect((w.cubit.state as Returned).receipt.minutes, 17);
+    expect((w.state as Returned).receipt.minutes, 17);
   });
 
   scenario('옮기라는 안내를 3분 넘게 띄워 두면 요금이 다시 흐른다', (w) {
@@ -532,7 +583,7 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(181);
-    expect(w.cubit.state, const Riding(stopped: StoppedReturn.timedOut));
+    expect(w.state, const Riding(stopped: StoppedReturn.timedOut));
     expect(w.server.requests, 0);
   });
 
@@ -541,30 +592,30 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(2);
-    expect(w.cubit.state, isA<NeedsMove>());
+    expect(w.state, isA<NeedsMove>());
     final later = clock.now().add(const Duration(minutes: 4));
-    withClock(Clock.fixed(later), w.cubit.skipMove);
+    withClock(Clock.fixed(later), w.notifier.skipMove);
     w.time.flushMicrotasks();
-    expect(w.cubit.state, const Riding(stopped: StoppedReturn.timedOut));
+    expect(w.state, const Riding(stopped: StoppedReturn.timedOut));
     expect(w.server.requests, 0);
   });
 
   scenario('3분이 되기 전에 시작한 촬영은 20초를 다 쓴다', (w) {
-    w.cubit.pressReturn();
+    w.notifier.pressReturn();
     w.wait(175);
-    w.cubit.closeGuide();
+    w.notifier.closeGuide();
     w.wait(15);
-    expect(w.cubit.state, const Shooting(5));
+    expect(w.state, const Shooting(5));
     w.shoot();
     w.wait(2);
-    expect((w.cubit.state as Returned).receipt.minutes, 13);
+    expect((w.state as Returned).receipt.minutes, 13);
   });
 
   scenario('반납과 촬영을 연달아 눌러도 한 번만 처리한다', (w) {
-    w.cubit.pressReturn();
-    w.cubit.pressReturn();
+    w.notifier.pressReturn();
+    w.notifier.pressReturn();
     w.time.flushMicrotasks();
-    w.cubit.closeGuide();
+    w.notifier.closeGuide();
     w.shoot();
     w.shoot();
     w.wait(3);

@@ -6,15 +6,18 @@ import '../domain/interface/port/fault_server.dart';
 import '../domain/value_object/fault_part.dart';
 import 'fault_report_state.dart';
 
+/// 웹 데모처럼 다른 `ProviderScope` 안에서도 바꿀 수 있게 `dependencies`를 적는다.
 /// 진짜와 가짜 가운데 무엇을 쓸지는 `lib/app/`이 정해 넣는다.
 final faultServerProvider = Provider<FaultServer>(
   (_) => throw StateError('faultServerProvider에 서버를 넣어야 한다'),
+  dependencies: const [],
 );
 
 /// 보는 화면이 없어지면 상태를 버려, 다시 열면 새 신고를 쓴다.
 final faultReportProvider =
     NotifierProvider.autoDispose<FaultReportNotifier, FaultReportState>(
       FaultReportNotifier.new,
+      dependencies: [faultServerProvider],
     );
 
 class FaultReportNotifier extends Notifier<FaultReportState> {

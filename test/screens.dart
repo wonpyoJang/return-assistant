@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/theme.dart';
-import 'package:return_assistant/features/return/application/return_cubit.dart';
+import 'package:return_assistant/features/return/application/return_notifier.dart';
 import 'package:return_assistant/features/return/application/return_state.dart';
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/domain/value_object/receipt.dart';
@@ -12,12 +12,22 @@ import 'package:return_assistant/features/return/ui/camera/camera_frame.dart';
 import 'package:return_assistant/features/return/ui/labels.dart';
 import 'package:return_assistant/features/return/ui/return_view.dart';
 
-class StillCubit extends Cubit<ReturnState> implements ReturnCubit {
-  StillCubit(super.state);
+/// 테스트가 정한 상태에 멈춰 있고, [show]로만 바뀐다.
+class StillReturn extends ReturnNotifier {
+  StillReturn(this._first);
+  final ReturnState _first;
 
   @override
-  Object? noSuchMethod(Invocation invocation) => null;
+  ReturnState build() => _first;
+
+  void show(ReturnState now) => state = now;
 }
+
+Widget withReturn(StillReturn still, Widget child) => ProviderScope(
+  key: ObjectKey(still),
+  overrides: [returnProvider.overrideWith(() => still)],
+  child: child,
+);
 
 Widget app(
   Widget home, {
@@ -49,9 +59,9 @@ Widget view(
   ReturnState state, {
   DateTime? startedAt,
   ParkingIssue? lateIssue,
-}) => BlocProvider<ReturnCubit>.value(
-  value: StillCubit(state),
-  child: ReturnView(
+}) => withReturn(
+  StillReturn(state),
+  ReturnView(
     startedAt: startedAt ?? DateTime.now(),
     fareRule: FakeServer.fareRule,
     onReportFault: () {},
