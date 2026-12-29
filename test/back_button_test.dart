@@ -9,10 +9,11 @@ import 'screens.dart';
 
 /// 안드로이드의 뒤로 가기. 처리하지 않으면 앱 밖으로 나간다.
 void main() {
-  testWidgets('촬영하다 뒤로 가면 반납을 그만두고 계속 탄다', (tester) async {
-    final demo = Demo();
-    await demo.open(tester);
-    for (final closesGuide in [false, true]) {
+  for (final closesGuide in [false, true]) {
+    final step = closesGuide ? '촬영하다' : '촬영 안내에서';
+    testWidgets('$step 뒤로 가면 반납을 그만두고 계속 탄다', (tester) async {
+      final demo = Demo();
+      await demo.open(tester);
       await demo.tap(tester, '주행 종료하기');
       if (closesGuide) {
         await tester.tap(find.byTooltip('안내 닫고 촬영하기'));
@@ -22,9 +23,9 @@ void main() {
       await demo.settle(tester);
       expect(find.text('주행 종료하기').hitTestable(), findsOneWidget);
       expect(demo.server.requests, 0);
-    }
-    await tester.pumpWidget(const SizedBox());
-  });
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   for (final (name, state, stays) in <(String, ReturnState, bool)>[
     ('주행', const Riding(), false),
