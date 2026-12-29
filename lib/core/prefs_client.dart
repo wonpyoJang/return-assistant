@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer' as developer;
 
+import 'package:riverpod/riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'result.dart';
@@ -12,6 +13,8 @@ enum PrefsFailure {
   /// 기기의 저장소가 읽거나 쓰지 못했다.
   unavailable,
 }
+
+final prefsClientProvider = Provider((_) => PrefsClient());
 
 /// 기기의 저장소에 JSON 객체를 두고 꺼낸다. 이름마다 무엇이 들었는지는
 /// 부르는 쪽이 안다. 저장소가 고장 나도 던지지 않고 실패를 돌려준다.

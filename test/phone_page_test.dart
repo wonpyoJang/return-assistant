@@ -10,9 +10,10 @@ import 'package:return_assistant/app/phone_page.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/app/splash.dart';
 import 'package:return_assistant/core/result.dart';
+import 'package:return_assistant/features/fault_report/application/fault_report_notifier.dart';
 import 'package:return_assistant/features/fault_report/infrastructure/fake/fake_fault_server.dart';
-import 'package:return_assistant/features/fault_report/ui/shooting/fault_camera.dart';
 import 'package:return_assistant/features/return/application/return_notifier.dart';
+import 'package:return_assistant/features/return/application/return_parts.dart';
 import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/domain/interface/port/answer_feedback.dart';
@@ -94,20 +95,21 @@ void main() {
     ride = FakeServer();
   });
 
+  Widget withParts(Widget child) => ProviderScope(
+    overrides: [
+      parkingJudgeProvider.overrideWithValue(judge),
+      answerFeedbackProvider.overrideWithValue(feedback),
+      fakeRideProvider.overrideWithValue(ride),
+      returnServerProvider.overrideWithValue(ride),
+      draftRepositoryProvider.overrideWithValue(drafts),
+      deviceNoticeProvider.overrideWithValue(notice),
+      faultServerProvider.overrideWithValue(FakeFaultServer()),
+    ],
+    child: child,
+  );
+
   Future<void> open(WidgetTester tester, {SplashMotion? splash}) async {
-    await tester.pumpWidget(
-      koreanApp(
-        PhonePage(
-          judge: judge,
-          feedback: feedback,
-          ride: ride,
-          server: ride,
-          drafts: drafts,
-          notice: notice,
-          splash: splash,
-        ),
-      ),
-    );
+    await tester.pumpWidget(koreanApp(withParts(PhonePage(splash: splash))));
     await tester.pump();
   }
 
@@ -242,23 +244,12 @@ void main() {
   testWidgets('위험한 고장을 신고하고 주행을 끝내면 반납이 시작된다', (tester) async {
     tester.platformDispatcher.localesTestValue = [const Locale('ko')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    final page = PhonePage(
-      judge: judge,
-      feedback: feedback,
-      ride: ride,
-      server: ride,
-      drafts: drafts,
-      notice: notice,
-    );
     final router = appRouter(
-      ride: (_) => page,
-      faultReport: (_) => FaultReportPage(
-        server: FakeFaultServer(),
-        camera: (step) => FaultCamera(step: step),
-      ),
+      ride: (_) => const PhonePage(),
+      faultReport: (_) => const FaultReportPage(),
     );
     addTearDown(router.dispose);
-    await tester.pumpWidget(ReturnAssistantApp(router: router));
+    await tester.pumpWidget(withParts(ReturnAssistantApp(router: router)));
     await tester.pump();
     for (final button in ['고장 신고', '브레이크', '신고하기', '주행 종료하기']) {
       await tester.tap(find.text(button).hitTestable());

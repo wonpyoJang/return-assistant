@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../core/theme.dart';
+import '../features/fault_report/application/fault_report_notifier.dart';
+import '../features/fault_report/domain/interface/port/fault_server.dart';
 import '../features/return/application/late_notice_notifier.dart';
 import '../features/return/application/return_notifier.dart';
 import '../features/return/application/return_parts.dart';
@@ -29,12 +31,14 @@ class DemoPage extends StatefulWidget {
   const DemoPage({
     required this.server,
     required this.drafts,
+    required this.faults,
     required this.screen,
     this.splash,
     super.key,
   });
   final FakeServer server;
   final DraftRepository drafts;
+  final FaultServer faults;
 
   /// 주소에 맞는 화면. 주행 화면이면 [DemoRide]다.
   final Widget screen;
@@ -62,6 +66,7 @@ class _DemoPageState extends State<DemoPage> {
       returnPolicyProvider.overrideWithValue(() => ReturnPolicy(stage: _stage)),
       returnServerProvider.overrideWithValue(_server),
       draftRepositoryProvider.overrideWithValue(_drafts),
+      faultServerProvider.overrideWithValue(widget.faults),
     ],
   );
 
