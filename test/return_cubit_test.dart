@@ -13,7 +13,7 @@ import 'package:return_assistant/features/return/domain/port/return_server.dart'
 import 'package:return_assistant/features/return/domain/service/return_policy.dart';
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
-import 'package:return_assistant/features/return/infrastructure/device/device_draft_store.dart';
+import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
 
 import 'memory_prefs.dart';
@@ -97,7 +97,7 @@ class World {
   final FakeAsync time;
   final RolloutStage stage;
   final prefs = MemoryPrefs();
-  late final store = DeviceDraftStore(prefs: prefs);
+  late final drafts = DeviceDraftRepository(prefs: prefs);
   final notice = RememberingNotice();
   final FakeJudge judge;
   late final FakeServer server;
@@ -112,7 +112,7 @@ class World {
         notice: notice,
       ),
       server: server,
-      store: store,
+      drafts: drafts,
       newId: () => 'return-${_ids++}',
     );
     cubit.resume();

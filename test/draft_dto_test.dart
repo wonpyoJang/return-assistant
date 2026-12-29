@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
-import 'package:return_assistant/features/return/infrastructure/device/device_draft_store.dart';
+import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
 import 'package:return_assistant/features/return/infrastructure/dto/draft_dto.dart';
 
 import 'memory_prefs.dart';
@@ -20,7 +20,7 @@ const _saved = {
 void main() {
   final prefs = MemoryPrefs();
   final lines = <String>[];
-  final store = DeviceDraftStore(prefs: prefs, log: lines.add);
+  final drafts = DeviceDraftRepository(prefs: prefs, log: lines.add);
 
   setUp(() {
     prefs.text = null;
@@ -46,13 +46,13 @@ void main() {
       returnId: 'return-1',
       pressedAt: DateTime.utc(2026, 12, 29),
     );
-    await store.save(draft);
-    expect(await store.load(), draft);
+    await drafts.save(draft);
+    expect(await drafts.load(), draft);
     expect(lines, isEmpty);
   });
 
   test('기록이 없으면 까닭도 남기지 않는다', () async {
-    expect(await store.load(), isNull);
+    expect(await drafts.load(), isNull);
     expect(lines, isEmpty);
   });
 
@@ -67,7 +67,7 @@ void main() {
   ]) {
     test('$name: 없는 기록으로 보고 까닭을 남긴다', () async {
       prefs.text = text;
-      expect(await store.load(), isNull);
+      expect(await drafts.load(), isNull);
       expect(lines.single, startsWith('이어 갈 반납 기록을 읽지 못함'));
       expect(lines.single, isNot(contains('return-1')));
     });

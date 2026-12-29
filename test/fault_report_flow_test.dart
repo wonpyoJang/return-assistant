@@ -7,7 +7,7 @@ import 'package:return_assistant/app/fault_report_page.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/features/fault_report/domain/value_object/fault_part.dart';
 import 'package:return_assistant/features/fault_report/infrastructure/fake/fake_fault_server.dart';
-import 'package:return_assistant/features/return/infrastructure/device/device_draft_store.dart';
+import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
 import 'package:return_assistant/main.dart';
 
@@ -21,12 +21,13 @@ void main() {
 
   setUp(() {
     server = FakeServer();
-    final store = DeviceDraftStore(prefs: MemoryPrefs());
+    final drafts = DeviceDraftRepository(prefs: MemoryPrefs());
     faults = FakeFaultServer(
       isOffline: () => server.network == Network.offline,
     );
     router = appRouter(
-      frame: (screen) => DemoPage(server: server, store: store, screen: screen),
+      frame: (screen) =>
+          DemoPage(server: server, drafts: drafts, screen: screen),
       ride: (_) => const DemoRide(),
       faultReport: (_) =>
           FaultReportPage(server: faults, camera: FakeFaultCamera.new),

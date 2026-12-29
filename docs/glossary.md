@@ -12,6 +12,7 @@
 | 결정 | 판정을 보고 통과시킬지 옮겨 달라고 할지 정한 것 | `Decision`, `ReturnPolicy` |
 | 주차 확인 | 사진을 판정에 보내고 제때 온 답으로 결정까지 내리는 일 | `CheckParking` |
 | 맡기기 | 4초가 지난 사진의 답을 서버가 대신 기다렸다가 푸시로 알리게 하는 것 | `LateNotice.entrust` |
+| 보관 | 끝내지 못한 반납을 휴대폰에 두고 앱을 켤 때 이어 가는 것 | `DraftRepository` |
 | 의견 | AI의 답이 맞았는지 시험하는 사람이 고른 것 | `AnswerFeedback` |
 | 영수증 | 서버가 정한 이용 시간, 할인, 내는 요금 | `Receipt` |
 
