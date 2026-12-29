@@ -79,7 +79,7 @@ class _PartTile extends StatelessWidget {
                     AppLocalizations.of(context).faultPart(part),
                     textAlign: TextAlign.center,
                     style: texts.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],

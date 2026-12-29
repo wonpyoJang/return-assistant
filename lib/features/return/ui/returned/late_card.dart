@@ -38,7 +38,7 @@ class LateCard extends StatelessWidget {
                     l10n.noticeLate,
                     style: const TextStyle(
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -52,7 +52,7 @@ class LateCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 23,
                 height: 1.35,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
             ),
             Text(

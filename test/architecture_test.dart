@@ -190,6 +190,21 @@ void main() {
     expect(users, everyElement(endsWith('_client.dart')));
   });
 
+  test('앱에 넣은 글꼴의 굵기만 쓴다', () {
+    final bundled = RegExp(r'^ +weight: (\d+)$', multiLine: true)
+        .allMatches(File('pubspec.yaml').readAsStringSync())
+        .map((match) => match[1])
+        .toSet();
+    final weight = RegExp(r'FontWeight\.(?:w(\d+)|(\w+))');
+    final users = [
+      for (final file in _dartFiles(Directory('lib')))
+        for (final match in weight.allMatches(file.readAsStringSync()))
+          if (!bundled.contains(match[1])) '${file.path}: ${match[0]}',
+    ];
+    expect(bundled, isNotEmpty);
+    expect(users, isEmpty);
+  });
+
   test('화면 조각은 함수가 아니라 위젯 클래스로 나눈다', () {
     final helper = RegExp(
       r'^ *(?:static )?(?:Widget|List<Widget>) (?!(?:build|Function)\()\w+\(',
