@@ -44,6 +44,24 @@ void main() {
     expect(cubit.state, const WritingReport(chain));
   });
 
+  test('사진을 붙인 뒤 고른 곳을 바꾸거나 다시 찍어도 나머지는 그대로다', () async {
+    cubit
+      ..attach('a.jpg')
+      ..toggle(FaultPart.pedalOrChain);
+    expect(cubit.state.report.photo, 'a.jpg');
+    cubit.attach('b.jpg');
+    const both = FaultReport(
+      'f',
+      parts: {FaultPart.pedalOrChain},
+      photo: 'b.jpg',
+    );
+    expect(cubit.state, const WritingReport(both));
+    unawaited(cubit.send());
+    cubit.attach('c.jpg');
+    await server.answer(Failure.unreachable);
+    expect(cubit.state, const ReportNotSent(both));
+  });
+
   test('아무 곳도 고르지 않으면 보내지 않는다', () async {
     await cubit.send();
     expect(cubit.state, const WritingReport(FaultReport('f')));

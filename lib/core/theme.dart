@@ -44,6 +44,7 @@ abstract final class CameraColors {
   static const popupScrim = Color(0x99000000);
   static const close = Color(0xFF3A3B3E);
   static const shutterOff = Color(0xFF8A8D93);
+  static const fakeScene = Color(0xFF55585E);
 }
 
 /// 노란 바탕 위의 버튼은 어두운 화면에서도 검다.

@@ -7,20 +7,19 @@ import 'package:return_assistant/features/return/domain/entity/parking_photo.dar
 import 'package:return_assistant/features/return/ui/camera/phone_camera.dart';
 
 import 'korean_app.dart';
-
-const _channel = MethodChannel('plugins.flutter.io/camera');
+import 'mock_camera.dart';
 
 void main() {
   testWidgets('카메라를 켜지 못해도 사진 없이 반납할 수 있다', (tester) async {
     final messenger = tester.binding.defaultBinaryMessenger;
     var asked = 0;
     final again = Completer<void>();
-    messenger.setMockMethodCallHandler(_channel, (call) async {
+    messenger.setMockMethodCallHandler(cameraChannel, (call) async {
       asked++;
       if (asked == 2) await again.future;
       throw PlatformException(code: 'CameraAccessDenied');
     });
-    addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
+    addTearDown(() => messenger.setMockMethodCallHandler(cameraChannel, null));
 
     final lines = <String>[];
     ParkingPhoto? sent;
@@ -78,7 +77,7 @@ void main() {
       calls = [];
       lines = [];
       sent = [];
-      _mockCamera(tester, calls, () => shoot());
+      mockCamera(tester, calls, () => shoot());
       await tester.pumpWidget(
         koreanApp(
           Scaffold(
@@ -146,45 +145,4 @@ void main() {
       expect(sent.single.path, 'photo.jpg');
     });
   });
-}
-
-void _mockCamera(
-  WidgetTester tester,
-  List<String> calls,
-  Future<Object?> Function() shoot,
-) {
-  final messenger = tester.binding.defaultBinaryMessenger;
-  const codec = StandardMethodCodec();
-  messenger.setMockMethodCallHandler(_channel, (call) async {
-    calls.add(call.method);
-    switch (call.method) {
-      case 'availableCameras':
-        return [
-          {'name': 'back', 'lensFacing': 'back', 'sensorOrientation': 90},
-        ];
-      case 'create':
-        return {'cameraId': 1};
-      case 'initialize':
-        unawaited(
-          messenger.handlePlatformMessage(
-            'flutter.io/cameraPlugin/camera1',
-            codec.encodeMethodCall(
-              const MethodCall('initialized', {
-                'previewWidth': 1920.0,
-                'previewHeight': 1080.0,
-                'exposureMode': 'auto',
-                'exposurePointSupported': false,
-                'focusMode': 'auto',
-                'focusPointSupported': false,
-              }),
-            ),
-            (_) {},
-          ),
-        );
-      case 'takePicture':
-        return shoot();
-    }
-    return null;
-  });
-  addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
 }

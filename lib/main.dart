@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app/demo_page.dart';
+import 'app/fake_fault_camera.dart';
 import 'app/fault_report_page.dart';
 import 'app/router.dart';
 import 'core/theme.dart';
@@ -23,7 +24,8 @@ void main() {
         frame: (screen) =>
             DemoPage(server: server, store: store, screen: screen),
         ride: (_) => const DemoRide(),
-        faultReport: (_) => FaultReportPage(server: faults),
+        faultReport: (_) =>
+            FaultReportPage(server: faults, camera: FakeFaultCamera.new),
       ),
     ),
   );

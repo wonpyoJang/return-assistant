@@ -165,7 +165,18 @@
   "faultStopBody": "It may not be safe to keep riding.\nPark somewhere safe and end your ride.",
   "faultBackToRide": "Back to ride",
   "faultNotSentTitle": "We couldn’t send your report",
-  "faultNotSentBody": "Check your internet connection.\nYour choices are still here.",
+  "faultNotSentBody": "Check your internet connection.\nYour report is still here.",
   "faultSendAgain": "Send again",
-  "faultGiveUp": "Discard report"
+  "faultGiveUp": "Discard report",
+  "faultPhotoSkip": "Optional",
+  "faultPhotoAttached": "1 photo added",
+  "faultPhotoRetake": "Tap to retake",
+  "faultPhotoLabel": "Photo",
+  "faultPhotoOne": "1 photo",
+  "faultPhotoNone": "None",
+  "faultCameraTitle": "Photo of the issue",
+  "faultCameraTip": "Get close so the issue is easy to see.",
+  "faultNoCameraTitle": "Couldn’t take a photo",
+  "faultNoCameraBody": "You can allow camera access in Settings.\nYou can still send your report without a photo.",
+  "faultNoCameraBack": "Back to report"
 }

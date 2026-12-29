@@ -131,14 +131,19 @@ class _Summary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 4,
         children: [
-          Text(
-            l10n.faultPartsLabel,
-            style: texts.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-          ),
-          Text(
-            report.parts.map(l10n.faultPart).join(', '),
-            style: texts.titleMedium,
-          ),
+          for (final (label, value) in [
+            (l10n.faultPartsLabel, report.parts.map(l10n.faultPart).join(', ')),
+            (
+              l10n.faultPhotoLabel,
+              report.photo == null ? l10n.faultPhotoNone : l10n.faultPhotoOne,
+            ),
+          ]) ...[
+            Text(
+              label,
+              style: texts.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+            ),
+            Text(value, style: texts.titleMedium),
+          ],
         ],
       ),
     );

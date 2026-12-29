@@ -7,6 +7,7 @@ import 'app/phone_page.dart';
 import 'app/router.dart';
 import 'core/api_client.dart';
 import 'features/fault_report/infrastructure/fake/fake_fault_server.dart';
+import 'features/fault_report/ui/shooting/fault_camera.dart';
 import 'features/return/domain/value_object/verdict.dart';
 import 'features/return/infrastructure/device/device_draft_store.dart';
 import 'features/return/infrastructure/device/phone_notice.dart';
@@ -42,7 +43,10 @@ void main() {
     ReturnAssistantApp(
       router: appRouter(
         ride: (_) => page,
-        faultReport: (_) => FaultReportPage(server: faults),
+        faultReport: (_) => FaultReportPage(
+          server: faults,
+          camera: (step) => FaultCamera(step: step),
+        ),
       ),
     ),
   );

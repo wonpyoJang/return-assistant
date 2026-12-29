@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:return_assistant/core/camera/device_camera.dart';
+import 'package:return_assistant/core/camera/viewfinder.dart';
+
+import 'no_camera.dart';
+import 'shooting_frame.dart';
+import 'shooting_step.dart';
+
+/// 기기의 카메라로 고장 난 곳을 찍는다.
+class FaultCamera extends StatefulWidget {
+  const FaultCamera({required this.step, super.key});
+  final ShootingStep step;
+
+  @override
+  State<FaultCamera> createState() => _FaultCameraState();
+}
+
+class _FaultCameraState extends State<FaultCamera> {
+  bool _failed = false;
+
+  Future<void> _shoot(Future<String?> Function() shoot) async {
+    final path = await shoot();
+    if (!mounted) return;
+    if (path == null) {
+      setState(() => _failed = true);
+    } else {
+      widget.step.onPhoto(path);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_failed) return NoCamera(onClose: widget.step.onClose);
+    return DeviceCamera(
+      builder: (context, camera) => switch (camera) {
+        CameraFailed() || CameraOpening(afterFailure: true) => NoCamera(
+          onClose: widget.step.onClose,
+        ),
+        _ => ShootingFrame(
+          viewfinder: Viewfinder(camera),
+          onShoot: switch (camera) {
+            CameraReady(:final shoot) => () => _shoot(shoot),
+            _ => null,
+          },
+          onClose: widget.step.onClose,
+        ),
+      },
+    );
+  }
+}

@@ -5,12 +5,14 @@ import '../../domain/entity/fault_report.dart';
 import '../../domain/value_object/fault_part.dart';
 import '../labels.dart';
 import 'part_grid.dart';
+import 'photo_tile.dart';
 
 class WritingView extends StatelessWidget {
   const WritingView({
     required this.report,
     required this.sending,
     required this.onToggle,
+    required this.onPhoto,
     required this.onSend,
     required this.onClose,
     super.key,
@@ -19,6 +21,7 @@ class WritingView extends StatelessWidget {
   final FaultReport report;
   final bool sending;
   final ValueChanged<FaultPart> onToggle;
+  final VoidCallback onPhoto;
   final VoidCallback onSend;
   final VoidCallback onClose;
 
@@ -89,6 +92,11 @@ class WritingView extends StatelessWidget {
                         const SizedBox(height: 16),
                         const _Unsafe(),
                       ],
+                      const SizedBox(height: 16),
+                      PhotoTile(
+                        attached: report.photo != null,
+                        onTap: sending ? null : onPhoto,
+                      ),
                     ],
                   ),
                 ),
