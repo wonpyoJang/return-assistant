@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/pictures.dart';
 
 import '../design/components/amount_row.dart';
 import '../design/components/buttons.dart';
@@ -12,6 +13,7 @@ import '../design/components/small_badge.dart';
 import '../design/components/summary_card.dart';
 import '../design/components/toast.dart';
 import '../design/layouts/actions_layout.dart';
+import '../design/layouts/outcome_layout.dart';
 import '../design/layouts/shooting_layout.dart';
 import '../design/layouts/waiting_layout.dart';
 import '../design/tokens/colors.dart';
@@ -248,6 +250,20 @@ List<DesignGroup> designGroups(AppLocalizations l10n) => [
             MainButton(l10n.faultSendAgain, onPressed: _nothing),
           ],
           child: Text(l10n.faultNotSentTitle, style: DesignText.titleXl),
+        ),
+        height: 640,
+      ),
+      DesignSample(
+        'OutcomeLayout',
+        OutcomeLayout(
+          picture: const WarningSign(),
+          urgent: true,
+          title: l10n.faultStopTitle,
+          body: l10n.faultStopBody,
+          actions: [
+            QuietButton(l10n.faultBackToRide, onPressed: _nothing),
+            MainButton(l10n.returnButton, onPressed: _nothing),
+          ],
         ),
         height: 640,
       ),

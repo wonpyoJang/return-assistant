@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/design/components/buttons.dart';
 import 'package:return_assistant/design/components/summary_card.dart';
-import 'package:return_assistant/design/layouts/actions_layout.dart';
-import 'package:return_assistant/design/tokens/colors.dart';
+import 'package:return_assistant/design/layouts/outcome_layout.dart';
 
 import '../../domain/entity/fault_report.dart';
 import '../labels.dart';
@@ -32,66 +31,19 @@ class OutcomeView extends StatelessWidget {
   final bool urgent;
 
   @override
-  Widget build(BuildContext context) {
-    final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
-    return ActionsLayout(
-      centered: true,
-      actions: [
-        // 아래에 두면 「신고하기」를 두 번 누른 이용자가 모르고 나가게 된다.
-        if (secondary case final secondary?)
-          QuietButton(secondary, onPressed: onSecondary),
-        MainButton(button, onPressed: onPressed),
-      ],
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CircleAvatar(
-              radius: 36,
-              backgroundColor: urgent
-                  ? DesignColors.warning
-                  : colors.surfaceContainerLow,
-              foregroundColor: urgent
-                  ? DesignColors.onWarning
-                  : colors.onSurface,
-              child: IconTheme.merge(
-                data: const IconThemeData(size: 38),
-                child: picture,
-              ),
-            ),
-            const SizedBox(height: 20),
-            MergeSemantics(
-              child: Semantics(
-                liveRegion: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: texts.headlineMedium,
-                      textScaler: MediaQuery.textScalerOf(
-                        context,
-                      ).clamp(maxScaleFactor: 2),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      body,
-                      style: texts.bodyLarge?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            _Summary(report),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => OutcomeLayout(
+    picture: picture,
+    title: title,
+    body: body,
+    urgent: urgent,
+    details: _Summary(report),
+    actions: [
+      // 아래에 두면 「신고하기」를 두 번 누른 이용자가 모르고 나가게 된다.
+      if (secondary case final secondary?)
+        QuietButton(secondary, onPressed: onSecondary),
+      MainButton(button, onPressed: onPressed),
+    ],
+  );
 }
 
 class _Summary extends StatelessWidget {
