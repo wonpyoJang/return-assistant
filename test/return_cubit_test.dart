@@ -279,7 +279,18 @@ void main() {
     expect(w.notice.waiting, isEmpty);
   });
 
-  for (final scene in [Scene.good, Scene.dark, Scene.missing]) {
+  scenario('늦은 답이 기기가 없다는 것이어도 알린다', (w) {
+    w.judge
+      ..slow = true
+      ..scene = Scene.missing;
+    w.toCamera();
+    w.shoot();
+    w.wait(12);
+    expect(w.notice.shown, [ParkingIssue.noVehicle]);
+    expect(w.cubit.state, isA<Returned>());
+  });
+
+  for (final scene in [Scene.good, Scene.dark]) {
     scenario('늦은 답이 「${scene.name}」이면 알리지 않는다', (w) {
       w.judge
         ..slow = true

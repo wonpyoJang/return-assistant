@@ -117,6 +117,7 @@ class ReturnView extends StatelessWidget {
             onPressed: cubit.retake,
             secondary: canSkip ? l10n.returnAnywayButton : null,
             onSecondary: cubit.skipMove,
+            aboutParking: true,
           ),
       ],
     );
@@ -193,6 +194,7 @@ class _Popup extends StatelessWidget {
     required this.onPressed,
     this.secondary,
     this.onSecondary,
+    this.aboutParking = false,
   });
 
   final IconData icon;
@@ -203,9 +205,25 @@ class _Popup extends StatelessWidget {
   final String? secondary;
   final VoidCallback? onSecondary;
 
+  /// AI가 본 문제는 늦은 알림과 같은 노란색으로 말한다.
+  final bool aboutParking;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
+    final (ground, ink, quiet, picture) = aboutParking
+        ? (
+            NoticeColors.ground,
+            NoticeColors.ink,
+            NoticeColors.ink,
+            NoticeColors.ink,
+          )
+        : (
+            colors.surface,
+            colors.onSurface,
+            colors.onSurfaceVariant,
+            HostColors.bolt,
+          );
     return ColoredBox(
       color: CameraColors.popupScrim,
       child: Center(
@@ -215,12 +233,12 @@ class _Popup extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(16, 32, 16, 14),
             decoration: BoxDecoration(
-              color: colors.surface,
+              color: ground,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
               children: [
-                Icon(icon, size: 52, color: HostColors.bolt),
+                Icon(icon, size: 52, color: picture),
                 const SizedBox(height: 20),
                 MergeSemantics(
                   child: Semantics(
@@ -230,7 +248,7 @@ class _Popup extends StatelessWidget {
                         Text(
                           title,
                           textAlign: TextAlign.center,
-                          style: texts.titleLarge,
+                          style: texts.titleLarge?.copyWith(color: ink),
                           // iOS처럼 이미 큰 제목은 본문보다 덜 키운다.
                           textScaler: MediaQuery.textScalerOf(
                             context,
@@ -240,9 +258,7 @@ class _Popup extends StatelessWidget {
                         Text(
                           body,
                           textAlign: TextAlign.center,
-                          style: texts.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                          style: texts.bodyMedium?.copyWith(color: quiet),
                         ),
                       ],
                     ),
@@ -250,11 +266,15 @@ class _Popup extends StatelessWidget {
                 ),
                 const SizedBox(height: 26),
                 FilledButton(
+                  style: aboutParking ? noticeButton : null,
                   onPressed: onPressed,
                   child: Text(button, textAlign: TextAlign.center),
                 ),
                 if (secondary case final secondary?)
                   TextButton(
+                    style: aboutParking
+                        ? TextButton.styleFrom(foregroundColor: ink)
+                        : null,
                     onPressed: onSecondary,
                     child: Text(secondary, textAlign: TextAlign.center),
                   ),

@@ -67,9 +67,7 @@ class CheckParking {
     try {
       final decision = policy().decide(await answer, retakes: retakes);
       final inTime = clock.now().difference(askedAt) <= lateLimit;
-      if (decision case AskToMove(
-        :final issue,
-      ) when inTime && issue.needsMove) {
+      if (decision case AskToMove(:final issue) when inTime) {
         late = issue;
       }
     } on Object {

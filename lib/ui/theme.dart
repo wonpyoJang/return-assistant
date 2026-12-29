@@ -26,7 +26,7 @@ abstract final class JudgeCardColors {
   static const footer = Color(0xFF93D3FD);
 }
 
-/// 늦은 알림. 낮에도 밤에도 눈에 띄도록 밝기와 상관없이 늘 노랗다.
+/// AI가 문제를 봤다고 말하는 곳. 낮에도 밤에도 눈에 띄도록 밝기와 상관없이 늘 노랗다.
 abstract final class NoticeColors {
   static const ground = HostColors.bolt;
   static const ink = _ink;
@@ -45,6 +45,12 @@ abstract final class CameraColors {
   static const close = Color(0xFF3A3B3E);
   static const shutterOff = Color(0xFF8A8D93);
 }
+
+/// 노란 바탕 위의 버튼은 어두운 화면에서도 검다.
+final noticeButton = FilledButton.styleFrom(
+  backgroundColor: NoticeColors.ink,
+  foregroundColor: Colors.white,
+);
 
 ThemeData appTheme(Brightness brightness) {
   final seeded = ColorScheme.fromSeed(
