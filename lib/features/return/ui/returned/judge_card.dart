@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/pictures.dart';
+import 'package:return_assistant/design/tokens/shape.dart';
+import 'package:return_assistant/design/tokens/type.dart';
 
 import '../../domain/value_object/decision.dart';
 import '../labels.dart';
-import '../../../../design/tokens/shape.dart';
 
 /// 이 칸에만 쓰는 밤하늘 색. 밝기와 상관없이 늘 어둡다.
 abstract final class _Night {
@@ -65,9 +66,8 @@ class JudgeCard extends StatelessWidget {
                           children: [
                             Text(
                               l10n.judgeCardLabel,
-                              style: const TextStyle(
+                              style: DesignText.caption.copyWith(
                                 color: _Night.quiet,
-                                fontSize: 12,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -84,11 +84,8 @@ class JudgeCard extends StatelessWidget {
                                 ],
                               ),
                               textScaler: textScaler.clamp(maxScaleFactor: 2),
-                              style: const TextStyle(
+                              style: DesignText.titleLg.copyWith(
                                 color: Colors.white,
-                                fontSize: 23,
-                                height: 1.35,
-                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -104,9 +101,8 @@ class JudgeCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
               child: Text(
                 footer,
-                style: const TextStyle(
+                style: DesignText.caption.copyWith(
                   color: _Night.sky,
-                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),

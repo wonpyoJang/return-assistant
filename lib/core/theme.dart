@@ -4,7 +4,7 @@ import '../design/tokens/colors.dart';
 import '../design/tokens/type.dart';
 import 'screen_slide.dart';
 
-// 아래 세 이름은 화면을 디자인 부품으로 옮기면서 없앤다. 값은 토큰에만 있다.
+// 아래 두 이름은 화면을 디자인 부품으로 옮기면서 없앤다. 값은 토큰에만 있다.
 abstract final class HostColors {
   static const bolt = DesignColors.warning;
   static const membership = DesignColors.member;
@@ -13,12 +13,6 @@ abstract final class HostColors {
   static const onBadge = DesignColors.onMemberGround;
   static const toast = DesignColors.toast;
   static const pin = DesignColors.pin;
-  static const onSaved = DesignColors.onMember;
-}
-
-abstract final class NoticeColors {
-  static const ground = DesignColors.warning;
-  static const ink = DesignColors.onWarning;
 }
 
 abstract final class CameraColors {
@@ -29,7 +23,6 @@ abstract final class CameraColors {
   static const tip = DesignColors.cameraTip;
   static const side = DesignColors.cameraSide;
   static const scrim = DesignColors.scrimStrong;
-  static const popupScrim = DesignColors.scrim;
   static const close = DesignColors.control;
   static const shutterOff = DesignColors.cameraOff;
 }

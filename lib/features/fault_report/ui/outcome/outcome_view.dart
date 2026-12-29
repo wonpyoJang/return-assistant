@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/summary_card.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../../domain/entity/fault_report.dart';
 import '../labels.dart';
-import '../../../../design/components/buttons.dart';
-import '../../../../design/components/summary_card.dart';
 
 class OutcomeView extends StatelessWidget {
   const OutcomeView({
@@ -60,10 +61,10 @@ class OutcomeView extends StatelessWidget {
                         CircleAvatar(
                           radius: 36,
                           backgroundColor: urgent
-                              ? NoticeColors.ground
+                              ? DesignColors.warning
                               : colors.surfaceContainerLow,
                           foregroundColor: urgent
-                              ? NoticeColors.ink
+                              ? DesignColors.onWarning
                               : colors.onSurface,
                           child: IconTheme.merge(
                             data: const IconThemeData(size: 38),

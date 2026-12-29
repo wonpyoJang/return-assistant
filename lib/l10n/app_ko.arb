@@ -180,7 +180,6 @@
   "reviewSkipped": "이용자가 그대로 반납",
   "reviewStillBlocked": "다시 찍어도 같은 판정",
   "noticeSeen": "확인했어요",
-  "noticeLate": "AI가 늦게 답했어요",
   "answerJudged": "Gemini: {where} ({seconds}초)",
   "@answerJudged": {
     "description": "where는 AI가 쓴 문장이라 번역하지 않는다",
