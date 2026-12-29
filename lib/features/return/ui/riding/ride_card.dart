@@ -90,7 +90,7 @@ class RideCard extends StatelessWidget {
                 l10n.ridingReturnZone,
                 style: texts.bodyMedium?.copyWith(
                   color: colors.onTertiaryContainer,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

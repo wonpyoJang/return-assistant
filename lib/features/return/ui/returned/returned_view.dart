@@ -108,7 +108,7 @@ class ReturnedView extends StatelessWidget {
                           start: DiscountLabel(l10n.returnedDiscount),
                           end: Text(
                             l10n.discountAmount(l10n.fare(receipt.discount)),
-                            style: discountStyle,
+                            style: discountStyle(context),
                           ),
                         ),
                         const Divider(height: 36),
@@ -191,7 +191,7 @@ class _Saved extends StatelessWidget {
                     text: l10n.savedAmount(l10n.fare(discount)),
                     style: const TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],

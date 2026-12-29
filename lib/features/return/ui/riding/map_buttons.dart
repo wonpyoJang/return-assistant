@@ -96,7 +96,7 @@ class _Pill extends StatelessWidget {
                       context,
                     ).clamp(maxScaleFactor: onTap == null ? 1 : 1.5),
                     style: texts.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

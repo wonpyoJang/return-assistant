@@ -29,3 +29,12 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/fonts/suit/LICENSE
+  fonts:
+    - family: SUIT
+      fonts:
+        - asset: assets/fonts/suit/SUIT-Regular.otf
+          weight: 400
+        - asset: assets/fonts/suit/SUIT-SemiBold.otf
+          weight: 600

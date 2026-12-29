@@ -45,9 +45,9 @@ class FareSheet extends StatelessWidget {
                   Text(
                     l10n.membershipApplied(flat.minutes, l10n.fare(flat.fare)),
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: HostColors.onMembership,
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -109,7 +109,7 @@ class FareSheet extends StatelessWidget {
                           end: _More(
                             Text(
                               l10n.discountAmount(l10n.fare(estimate.discount)),
-                              style: discountStyle,
+                              style: discountStyle(context),
                             ),
                           ),
                         ),

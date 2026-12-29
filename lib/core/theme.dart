@@ -2,13 +2,20 @@ import 'package:flutter/material.dart';
 
 const _ink = Color(0xFF151618);
 
+/// 더스윙 앱의 글자와 모양이 가장 비슷한 글꼴. 굵기는 400과 600만 넣었다.
+const _font = 'SUIT';
+
 /// 더스윙 앱의 화면에서 보고 맞춘 색.
 abstract final class HostColors {
   /// 그림에만 쓴다. 글자에는 대비가 모자란다.
   static const bolt = Color(0xFFFFC107);
 
-  /// 원본(FC8A06)보다 어둡다. 흰 글자와의 대비가 3대 1은 되어야 읽힌다.
+  /// 원본(FC8A06)보다 어둡다. 흰 그림과의 대비가 3대 1은 되어야 보인다.
   static const membership = Color(0xFFDD7200);
+  static const onMembership = _ink;
+
+  /// [membership]은 밝은 바탕에서 글자로 읽기에 흐리다.
+  static const discountOnLight = Color(0xFFBC5B00);
   static const badge = Color(0xFFFCEFDC);
   static const onBadge = Color(0xFFA35000);
   static const toast = Color(0xFF4A4C50);
@@ -80,27 +87,42 @@ ThemeData appTheme(Brightness brightness) {
   };
   return ThemeData(
     colorScheme: colors,
+    fontFamily: _font,
     textTheme: const TextTheme(
       headlineMedium: TextStyle(
-        fontSize: 27,
+        fontSize: 28,
         height: 1.3,
-        letterSpacing: 0.25,
-        fontWeight: FontWeight.w800,
+        letterSpacing: 0,
+        fontWeight: FontWeight.w600,
       ),
       headlineSmall: TextStyle(
         fontSize: 24,
-        letterSpacing: 0.25,
-        fontWeight: FontWeight.w800,
+        letterSpacing: 0,
+        fontWeight: FontWeight.w600,
       ),
-      titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-      titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-      bodyLarge: TextStyle(fontSize: 16, height: 1.5, letterSpacing: 0.25),
+      titleLarge: TextStyle(
+        fontSize: 20,
+        letterSpacing: 0,
+        fontWeight: FontWeight.w600,
+      ),
+      titleMedium: TextStyle(
+        fontSize: 16,
+        letterSpacing: 0,
+        fontWeight: FontWeight.w600,
+      ),
+      bodyLarge: TextStyle(fontSize: 16, height: 1.5, letterSpacing: 0),
+      bodyMedium: TextStyle(letterSpacing: 0),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(60),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(
+          fontFamily: _font,
+          fontSize: 16,
+          letterSpacing: 0,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ),
   );

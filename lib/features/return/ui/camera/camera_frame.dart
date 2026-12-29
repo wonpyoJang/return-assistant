@@ -195,7 +195,7 @@ class _TimeLeft extends StatelessWidget {
         textScaler: textScaler,
         style: const TextStyle(
           color: CameraColors.onChip,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );

@@ -28,7 +28,7 @@ class MembershipBadge extends StatelessWidget {
             style: const TextStyle(
               color: HostColors.onBadge,
               fontSize: 12,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -61,8 +61,11 @@ class DiscountLabel extends StatelessWidget {
   }
 }
 
-const discountStyle = TextStyle(
-  color: HostColors.membership,
+TextStyle discountStyle(BuildContext context) => TextStyle(
+  color: switch (Theme.of(context).brightness) {
+    Brightness.light => HostColors.discountOnLight,
+    Brightness.dark => HostColors.membership,
+  },
   fontSize: 16,
-  fontWeight: FontWeight.w700,
+  fontWeight: FontWeight.w600,
 );

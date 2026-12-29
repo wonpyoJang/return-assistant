@@ -80,7 +80,7 @@ class JudgeCard extends StatelessWidget {
                               color: Colors.white,
                               fontSize: 23,
                               height: 1.35,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -98,7 +98,7 @@ class JudgeCard extends StatelessWidget {
                 style: const TextStyle(
                   color: JudgeCardColors.night,
                   fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
