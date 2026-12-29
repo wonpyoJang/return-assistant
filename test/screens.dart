@@ -7,7 +7,7 @@ import 'package:return_assistant/features/return/data/fake/fake_world.dart';
 import 'package:return_assistant/features/return/domain/parking_judge.dart';
 import 'package:return_assistant/features/return/domain/return_policy.dart';
 import 'package:return_assistant/features/return/domain/return_server.dart';
-import 'package:return_assistant/features/return/ui/camera_frame.dart';
+import 'package:return_assistant/features/return/ui/camera/camera_frame.dart';
 import 'package:return_assistant/features/return/ui/labels.dart';
 import 'package:return_assistant/features/return/ui/return_view.dart';
 

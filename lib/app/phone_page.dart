@@ -17,10 +17,10 @@ import '../features/return/domain/return_draft.dart';
 import '../features/return/domain/return_policy.dart';
 import '../features/return/domain/return_server.dart';
 import '../features/return/domain/server_answer.dart';
-import '../features/return/ui/answer_bar.dart';
+import '../features/return/ui/answer/answer_bar.dart';
 import '../features/return/ui/labels.dart';
-import '../features/return/ui/notice_banner.dart';
-import '../features/return/ui/phone_camera.dart';
+import '../features/return/ui/answer/notice_banner.dart';
+import '../features/return/ui/camera/phone_camera.dart';
 import '../features/return/ui/return_view.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.

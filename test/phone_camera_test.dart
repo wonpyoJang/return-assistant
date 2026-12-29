@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/features/return/domain/parking_judge.dart';
-import 'package:return_assistant/features/return/ui/phone_camera.dart';
+import 'package:return_assistant/features/return/ui/camera/phone_camera.dart';
 
 import 'korean_app.dart';
 

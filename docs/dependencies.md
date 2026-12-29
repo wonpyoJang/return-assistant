@@ -10,7 +10,7 @@
 - **함께 들어온 것:** `camera_android_camerax`, `camera_avfoundation`, `camera_platform_interface`, `camera_web`, `cross_file`, `flutter_plugin_android_lifecycle`, `stream_transform`. 기존 패키지의 버전은 바뀌지 않았다.
 - **실패할 때:** 권한 거부나 고장이면 사진 없이 반납한다. 앱을 내리면 카메라를 놓고, 돌아오면 다시 켠다.
 - **미확인:** 앱 크기와 빌드 시간이 얼마나 늘었는지, 안드로이드 동작.
-- **빼는 방법:** `lib/features/return/ui/phone_camera.dart`에서만 쓴다. 이 파일을 바꾸면 된다.
+- **빼는 방법:** `lib/features/return/ui/camera/phone_camera.dart`에서만 쓴다. 이 파일을 바꾸면 된다.
 
 ## vercel-blob 0.6.6 (2026-12-27, 서버)
 

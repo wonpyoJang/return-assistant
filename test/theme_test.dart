@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/features/return/domain/parking_judge.dart';
-import 'package:return_assistant/features/return/ui/notice_banner.dart';
+import 'package:return_assistant/features/return/ui/answer/notice_banner.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/main.dart';
 
