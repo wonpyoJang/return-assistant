@@ -28,10 +28,12 @@ const _fine = {
   'on_road': false,
 };
 
-class _Paid implements ReturnServer {
+class _Answering implements ReturnServer {
+  _Answering(this.result);
+  final ReturnResult result;
+
   @override
-  Future<Receipt> finish(ReturnDraft draft) async =>
-      const Receipt(minutes: 1, fare: 1200);
+  Future<ReturnResult> finish(ReturnDraft draft) async => result;
 }
 
 void main() {
@@ -48,12 +50,14 @@ void main() {
     Map<String, Object?> reply = {};
     var status = 200;
     late HttpRequest asked;
+    final paths = <String>[];
     List<int> received = [];
 
     setUp(() async {
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
         asked = request;
+        paths.add(request.uri.path);
         received = await request.expand((chunk) => chunk).toList();
         request.response
           ..statusCode = status
@@ -210,8 +214,23 @@ void main() {
         returnId: 'r',
         pressedAt: DateTime.utc(2026),
       ).sending(photoId: 'a');
-      final receipt = await ReportingServer(_Paid(), feedback).finish(draft);
-      expect(receipt.fare, 1200);
+      const paid = Ok<Receipt, Failure>(Receipt(minutes: 1, fare: 1200));
+      final reporting = ReportingServer(_Answering(paid), feedback);
+      expect(await reporting.finish(draft), same(paid));
+    });
+
+    test('반납을 보내지 못했으면 끝났다고 알리지 않는다', () async {
+      reply = {'ok': true};
+      paths.clear();
+      final draft = ReturnDraft(
+        returnId: 'r',
+        pressedAt: DateTime.utc(2026),
+      ).sending(photoId: 'a');
+      const lost = Failed<Receipt, Failure>(Failure.unreachable);
+      final reporting = ReportingServer(_Answering(lost), feedback);
+      expect(await reporting.finish(draft), same(lost));
+      await feedback.connect();
+      expect(paths, ['/api/judge']);
     });
 
     test('서버가 꺼져 있으면 연결 안 됨으로 본다', () async {

@@ -7,7 +7,6 @@ import 'package:return_assistant/core/result.dart';
 import '../../domain/entity/return_draft.dart';
 import '../../domain/port/answer_feedback.dart';
 import '../../domain/port/return_server.dart';
-import '../../domain/value_object/receipt.dart';
 import '../../domain/value_object/server_answer.dart';
 
 /// 판정이 맞았는지, 반납이 어떻게 끝났는지 우리 서버에 남긴다.
@@ -59,9 +58,9 @@ class ReportingServer implements ReturnServer {
   final ServerFeedback feedback;
 
   @override
-  Future<Receipt> finish(ReturnDraft draft) async {
-    final receipt = await server.finish(draft);
-    unawaited(feedback.report(draft));
-    return receipt;
+  Future<ReturnResult> finish(ReturnDraft draft) async {
+    final result = await server.finish(draft);
+    if (result is Ok) unawaited(feedback.report(draft));
+    return result;
   }
 }

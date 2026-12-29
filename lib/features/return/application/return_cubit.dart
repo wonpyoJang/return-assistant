@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:bloc/bloc.dart';
 import 'package:clock/clock.dart';
+import 'package:return_assistant/core/result.dart';
 
 import '../domain/entity/parking_photo.dart';
 import '../domain/entity/return_draft.dart';
@@ -149,19 +150,19 @@ class ReturnCubit extends Cubit<ReturnState> {
     final failures = state is Sending ? (state as Sending).failures : 0;
     emit(Sending(failures: failures));
     final draft = _draft!;
-    try {
-      final receipt = await server.finish(draft);
-      if (isClosed) return;
-      _draft = null;
-      final mayNotify = checkParking.mayNotify;
-      emit(Returned(receipt, review: draft.review, mayNotify: mayNotify));
-      if (mayNotify) checkParking.prepareNotice();
-      await store.clear();
-    } on ConnectionLost {
-      if (isClosed) return;
-      emit(Sending(failures: failures + 1));
-      final wait = Duration(seconds: min(30, 2 << min(failures, 4)));
-      _timer = Timer(wait, () => unawaited(_send()));
+    final result = await server.finish(draft);
+    if (isClosed) return;
+    switch (result) {
+      case Ok(value: final receipt):
+        _draft = null;
+        final mayNotify = checkParking.mayNotify;
+        emit(Returned(receipt, review: draft.review, mayNotify: mayNotify));
+        if (mayNotify) checkParking.prepareNotice();
+        await store.clear();
+      case Failed():
+        emit(Sending(failures: failures + 1));
+        final wait = Duration(seconds: min(30, 2 << min(failures, 4)));
+        _timer = Timer(wait, () => unawaited(_send()));
     }
   }
 
