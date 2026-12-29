@@ -5,6 +5,8 @@ import 'package:return_assistant/core/theme.dart';
 import 'package:return_assistant/design/components/amount_row.dart';
 import 'package:return_assistant/design/components/buttons.dart';
 import 'package:return_assistant/design/components/map_pill.dart';
+import 'package:return_assistant/design/components/notice.dart';
+import 'package:return_assistant/design/components/popup.dart';
 import 'package:return_assistant/design/components/small_badge.dart';
 import 'package:return_assistant/design/components/toast.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
@@ -26,6 +28,33 @@ void main() {
     for (final kind in AmountKind.values)
       (kind.name, AmountRow('Name', '1,000', kind: kind), null),
     ('toast', const Toast('Back to riding'), null),
+    ('line', const Notice.line('Please stop'), null),
+    ('card', const Notice.card(title: 'Blocked', body: 'Move it'), null),
+    (
+      'top',
+      TopNotice(
+        title: 'Blocked',
+        body: 'Move',
+        button: 'OK',
+        onPressed: nothing,
+      ),
+      null,
+    ),
+    for (final warns in [true, false])
+      (
+        warns ? 'warning popup' : 'popup',
+        Popup(
+          picture: const Icon(Icons.info),
+          title: 'Blocked',
+          body: 'Move it',
+          button: 'Moved',
+          onPressed: nothing,
+          secondary: 'Return anyway',
+          onSecondary: nothing,
+          warns: warns,
+        ),
+        null,
+      ),
     for (final (on, ground) in [
       (ButtonGround.surface, null),
       (ButtonGround.warning, DesignColors.warning),
@@ -45,6 +74,7 @@ void main() {
       testWidgets('${brightness.name} $name: 글자가 바탕에서 잘 보인다', (tester) async {
         final semantics = tester.ensureSemantics();
         await tester.pumpWidget(_alone(part, brightness, ground: ground));
+        await tester.pump(const Duration(seconds: 1));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
         semantics.dispose();
         // Flutter 3.44의 대비 검사는 웹에서 이미 버린 그림을 읽어 실패한다.

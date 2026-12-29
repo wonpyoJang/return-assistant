@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/components/notice.dart';
+import 'package:return_assistant/design/tokens/motion.dart';
 
 import '../../domain/value_object/verdict.dart';
 import '../labels.dart';
-import '../../../../design/tokens/shape.dart';
-import '../../../../design/tokens/motion.dart';
-import '../../../../design/components/buttons.dart';
 
 /// 늦은 답이 오면 화면 위에 배너를 띄운다. 이용자가 닫을 때까지 남는다.
 /// [builder]에는 닫은 뒤에만 문제를 넘긴다. 같은 말이 겹쳐 보이지 않게 한다.
@@ -76,72 +73,11 @@ class NoticeBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texts = Theme.of(context).textTheme;
-    return AnnotatedRegion(
-      value: SystemUiOverlayStyle.dark,
-      child: Material(
-        color: NoticeColors.ground,
-        elevation: 12,
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(Corner.xl),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 14,
-              children: [
-                MergeSemantics(
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 8,
-                      children: [
-                        const Icon(
-                          Icons.warning_amber_rounded,
-                          size: 28,
-                          color: NoticeColors.ink,
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 6,
-                            children: [
-                              Text(
-                                l10n.issueTitle(issue),
-                                style: texts.titleLarge?.copyWith(
-                                  color: NoticeColors.ink,
-                                ),
-                              ),
-                              Text(
-                                l10n.issueLate(issue),
-                                style: texts.bodyLarge?.copyWith(
-                                  color: NoticeColors.ink,
-                                  fontSize: 15,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                MainButton(
-                  l10n.noticeSeen,
-                  on: ButtonGround.warning,
-                  compact: true,
-                  onPressed: onClose,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return TopNotice(
+      title: l10n.issueTitle(issue),
+      body: l10n.issueLate(issue),
+      button: l10n.noticeSeen,
+      onPressed: onClose,
     );
   }
 }

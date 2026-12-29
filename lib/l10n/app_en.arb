@@ -83,7 +83,6 @@
   "reviewSkipped": "Rider ended the ride anyway",
   "reviewStillBlocked": "Same result after a retake",
   "noticeSeen": "Got it",
-  "noticeLate": "A late answer from the AI",
   "answerJudged": "Gemini: {where} ({seconds}s)",
   "answerNoVehicle": "no vehicle in view",
   "answerMissing": "Gemini: no answer ({error})",

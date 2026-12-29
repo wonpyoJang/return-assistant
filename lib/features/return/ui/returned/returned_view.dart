@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/components/amount_row.dart';
+import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/notice.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
+import 'package:return_assistant/design/tokens/shape.dart';
+import 'package:return_assistant/design/tokens/type.dart';
 
 import '../../application/return_state.dart';
 import '../../domain/value_object/verdict.dart';
 import '../labels.dart';
 import 'judge_card.dart';
-import 'late_card.dart';
-import '../../../../design/tokens/shape.dart';
-import '../../../../design/components/buttons.dart';
-import '../../../../design/components/amount_row.dart';
 
 class ReturnedView extends StatelessWidget {
   const ReturnedView({
@@ -72,7 +74,11 @@ class ReturnedView extends StatelessWidget {
                           ),
                           const SizedBox(height: 20),
                           if (lateIssue case final issue?)
-                            LateCard(issue)
+                            // 배너를 닫은 뒤에도 무엇을 옮길지 볼 수 있게 남긴다.
+                            Notice.card(
+                              title: l10n.issueTitle(issue),
+                              body: l10n.issueLate(issue),
+                            )
                           else ...[
                             JudgeCard(state.review),
                             if (state.mayNotify) ...[
@@ -174,18 +180,11 @@ class _Saved extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: l10n.savedAmount(l10n.fare(discount)),
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: DesignText.titleSm,
                   ),
                 ],
               ),
-              style: const TextStyle(
-                color: HostColors.onSaved,
-                fontSize: 13,
-                height: 1.5,
-              ),
+              style: DesignText.bodySm.copyWith(color: DesignColors.onMember),
             ),
           ),
         ],

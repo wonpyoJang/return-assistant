@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/notice.dart';
 
 import '../../domain/entity/fault_report.dart';
 import '../../domain/value_object/fault_part.dart';
 import '../labels.dart';
 import 'part_grid.dart';
 import 'photo_tile.dart';
-import '../../../../design/tokens/shape.dart';
-import '../../../../design/components/buttons.dart';
 
 class WritingView extends StatelessWidget {
   const WritingView({
@@ -88,7 +88,7 @@ class WritingView extends StatelessWidget {
                       ),
                       if (report.shouldStopRiding) ...[
                         const SizedBox(height: 16),
-                        const _Unsafe(),
+                        Notice.line(l10n.faultUnsafe),
                       ],
                       const SizedBox(height: 16),
                       PhotoTile(
@@ -105,40 +105,6 @@ class WritingView extends StatelessWidget {
         ),
         if (pinned) send,
       ],
-    );
-  }
-}
-
-class _Unsafe extends StatelessWidget {
-  const _Unsafe();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: NoticeColors.ground,
-        borderRadius: BorderRadius.circular(Corner.md),
-      ),
-      child: Row(
-        spacing: 10,
-        children: [
-          const Icon(Icons.warning_rounded, color: NoticeColors.ink),
-          Expanded(
-            child: Semantics(
-              liveRegion: true,
-              child: Text(
-                AppLocalizations.of(context).faultUnsafe,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: NoticeColors.ink,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -15,15 +15,6 @@ const _pictures = {
   'lib/features/return/ui/riding/map_sketch.dart',
 };
 
-/// 아직 글자 크기를 직접 적는 파일. 디자인 부품으로 옮기면 여기서 뺀다.
-const _notMovedYet = {
-  'lib/features/fault_report/ui/writing/writing_view.dart',
-  'lib/features/return/ui/answer/notice_banner.dart',
-  'lib/features/return/ui/returned/judge_card.dart',
-  'lib/features/return/ui/returned/late_card.dart',
-  'lib/features/return/ui/returned/returned_view.dart',
-};
-
 /// 명세의 표에서 토큰의 이름과 값만 읽는다. 부품의 이름은 대문자로 시작한다.
 Map<String, List<String>> _written() {
   final row = RegExp(r'^\| `([a-z]\w*)` \| (.+) \| [^|]+ \|$', multiLine: true);
@@ -85,9 +76,10 @@ void main() {
     });
   });
 
-  test('글자 크기를 직접 적는 화면이 늘지 않는다', () {
+  test('글자 크기는 토큰에서만 적는다', () {
+    // 웹 데모의 조작판은 앱 화면이 아니다.
     final files = _filesWith(RegExp(r'fontSize: \d'));
-    expect(files.difference({'lib/app/demo_page.dart'}), _notMovedYet);
+    expect(files, {'lib/app/demo_page.dart'});
   });
 
   for (final brightness in Brightness.values) {

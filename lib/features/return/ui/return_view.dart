@@ -1,11 +1,10 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/core/screen_slide.dart';
 import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/components/popup.dart';
 
 import '../application/check_parking.dart';
 import '../application/return_cubit.dart';
@@ -13,10 +12,10 @@ import '../application/return_state.dart';
 import '../domain/value_object/fare_rule.dart';
 import '../domain/value_object/verdict.dart';
 import 'camera/camera_step.dart';
+import 'dart:async';
 import 'labels.dart';
 import 'parts/busy.dart';
 import 'parts/busy_pictures.dart';
-import 'parts/popup.dart';
 import 'returned/returned_view.dart';
 import 'riding/riding_view.dart';
 
@@ -176,7 +175,7 @@ class _CameraStage extends StatelessWidget {
             onPressed: cubit.retake,
             secondary: canSkip ? l10n.returnAnywayButton : null,
             onSecondary: cubit.skipMove,
-            aboutParking: true,
+            warns: true,
           ),
       ],
     );

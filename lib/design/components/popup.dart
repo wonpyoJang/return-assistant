@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/theme.dart';
-import '../../../../design/tokens/shape.dart';
-import '../../../../design/tokens/motion.dart';
-import '../../../../design/components/buttons.dart';
 
-/// 원본의 「주행 중 화면으로 돌아갑니다」 팝업과 같은 모양.
+import '../tokens/colors.dart';
+import '../tokens/motion.dart';
+import '../tokens/shape.dart';
+import 'buttons.dart';
+
+/// 하던 일을 멈추고 하나를 고르게 하는 안내 창.
 class Popup extends StatelessWidget {
   const Popup({
     required this.picture,
@@ -14,7 +15,7 @@ class Popup extends StatelessWidget {
     required this.onPressed,
     this.secondary,
     this.onSecondary,
-    this.aboutParking = false,
+    this.warns = false,
     super.key,
   });
 
@@ -26,35 +27,33 @@ class Popup extends StatelessWidget {
   final String? secondary;
   final VoidCallback? onSecondary;
 
-  /// AI가 본 문제는 늦은 알림과 같은 노란색으로 말한다.
-  final bool aboutParking;
+  /// 이용자가 고칠 문제면 `Notice`와 같은 노란색으로 말한다.
+  final bool warns;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
-    final (ground, ink, quiet, pictureColor) = aboutParking
-        ? (
-            NoticeColors.ground,
-            NoticeColors.ink,
-            NoticeColors.ink,
-            NoticeColors.ink,
-          )
-        : (
-            colors.surface,
-            colors.onSurface,
-            colors.onSurfaceVariant,
-            HostColors.bolt,
-          );
-    final on = aboutParking ? ButtonGround.warning : ButtonGround.surface;
+    final on = warns ? ButtonGround.warning : ButtonGround.surface;
+    final (ground, ink, quiet) = warns
+        ? (DesignColors.warning, DesignColors.onWarning, DesignColors.onWarning)
+        : (colors.surface, colors.onSurface, colors.onSurfaceVariant);
     return ColoredBox(
-      color: CameraColors.popupScrim,
+      color: DesignColors.scrim,
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.s24,
+            vertical: Space.s16,
+          ),
           child: _FadeIn(
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 32, 16, 14),
+              padding: const EdgeInsets.fromLTRB(
+                Space.s16,
+                Space.s32,
+                Space.s16,
+                Space.s16,
+              ),
               decoration: BoxDecoration(
                 color: ground,
                 borderRadius: BorderRadius.circular(Corner.md),
@@ -62,10 +61,10 @@ class Popup extends StatelessWidget {
               child: Column(
                 children: [
                   IconTheme(
-                    data: IconThemeData(size: 52, color: pictureColor),
+                    data: IconThemeData(size: 52, color: ink),
                     child: picture,
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: Space.s20),
                   MergeSemantics(
                     child: Semantics(
                       liveRegion: true,
@@ -80,7 +79,7 @@ class Popup extends StatelessWidget {
                               context,
                             ).clamp(maxScaleFactor: 2),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: Space.s8),
                           Text(
                             body,
                             textAlign: TextAlign.center,
@@ -90,7 +89,7 @@ class Popup extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 26),
+                  const SizedBox(height: Space.s24),
                   MainButton(button, on: on, onPressed: onPressed),
                   if (secondary case final secondary?)
                     QuietButton(secondary, on: on, onPressed: onSecondary),
