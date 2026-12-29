@@ -92,8 +92,8 @@ class _PhonePageState extends State<PhonePage> {
   Widget build(BuildContext context) {
     return BlocBuilder<ReturnCubit, ReturnState>(
       bloc: _cubit,
-      buildWhen: (before, now) => (before is Shooting) != (now is Shooting),
-      builder: (context, state) => state is Shooting
+      buildWhen: (before, now) => _onBlack(before) != _onBlack(now),
+      builder: (context, state) => _onBlack(state)
           ? AnnotatedRegion(
               value: SystemUiOverlayStyle.light,
               child: _page(CameraColors.backdrop),
@@ -101,6 +101,13 @@ class _PhonePageState extends State<PhonePage> {
           : _page(null),
     );
   }
+
+  /// 카메라와 팝업은 상태 표시줄까지 검게 잇는다.
+  static bool _onBlack(ReturnState state) => switch (state) {
+    ReadingGuide() || Shooting() || NeedsMove() => true,
+    Sending(:final failures) => failures > 0,
+    Riding() || Judging() || Returned() => false,
+  };
 
   Widget _page(Color? background) {
     return Scaffold(
@@ -116,11 +123,7 @@ class _PhonePageState extends State<PhonePage> {
                   child: ReturnView(
                     startedAt: _server.rideStartedAt,
                     fareRule: DemoServer.fareRule,
-                    camera: (secondsLeft, onPhoto, onCancel) => PhoneCamera(
-                      secondsLeft: secondsLeft,
-                      onPhoto: onPhoto,
-                      onCancel: onCancel,
-                    ),
+                    camera: (step) => PhoneCamera(step: step),
                     onRideAgain: _rideAgain,
                   ),
                 ),

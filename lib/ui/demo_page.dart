@@ -114,12 +114,16 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
               child: ReturnView(
                 startedAt: _server.rideStartedAt,
                 fareRule: DemoServer.fareRule,
-                camera: (secondsLeft, onPhoto, onCancel) => CameraFrame(
+                onRideAgain: _newRide,
+                camera: (step) => CameraFrame(
                   viewfinder: StreetScene(_judge.scene),
-                  secondsLeft: secondsLeft,
-                  onShoot: () =>
-                      onPhoto(ParkingPhoto(ParkingPhoto.newId(clock.now()))),
-                  onCancel: onCancel,
+                  secondsLeft: step.secondsLeft,
+                  covered: step.covered,
+                  onShoot: () => step.onPhoto(
+                    ParkingPhoto(ParkingPhoto.newId(clock.now())),
+                  ),
+                  onCloseGuide: step.onCloseGuide,
+                  onCancel: step.onCancel,
                 ),
               ),
             )

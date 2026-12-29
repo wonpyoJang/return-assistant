@@ -13,6 +13,17 @@ abstract final class HostColors {
   static const onBadge = Color(0xFFA35000);
   static const toast = Color(0xFF4A4C50);
   static const pin = Color(0xFF2B63F0);
+  static const onSaved = Color(0xFF26272A);
+}
+
+/// 반납 완료 화면의 AI 결과 칸. 밝기와 상관없이 늘 어둡다.
+abstract final class JudgeCardColors {
+  static const night = Color(0xFF05070D);
+  static const glow = Color(0xFF123C86);
+  static const picture = Color(0xFF3F6FC4);
+  static const quiet = Color(0xFFB9BDC6);
+  static const highlight = Color(0xFF9AD5FF);
+  static const footer = Color(0xFF93D3FD);
 }
 
 /// 카메라 위에 겹치는 것은 화면 밝기와 상관없이 늘 어둡다.
@@ -21,6 +32,11 @@ abstract final class CameraColors {
   static const onBackdrop = Colors.white;
   static const chip = Color(0xF2FFFFFF);
   static const onChip = _ink;
+  static const tip = Color(0xFF222325);
+  static const side = Color(0x59000000);
+  static const scrim = Color(0xD1000000);
+  static const popupScrim = Color(0x99000000);
+  static const close = Color(0xFF3A3B3E);
   static const shutterOff = Color(0xFF8A8D93);
 }
 
@@ -53,7 +69,7 @@ ThemeData appTheme(Brightness brightness) {
     colorScheme: colors,
     textTheme: const TextTheme(
       headlineMedium: TextStyle(
-        fontSize: 26,
+        fontSize: 27,
         height: 1.3,
         letterSpacing: 0.25,
         fontWeight: FontWeight.w800,

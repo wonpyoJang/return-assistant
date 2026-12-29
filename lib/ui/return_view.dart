@@ -9,8 +9,18 @@ import '../domain/parking_judge.dart';
 import '../l10n/labels.dart';
 import '../return_cubit.dart';
 import '../return_state.dart';
+import 'returned_view.dart';
 import 'riding_view.dart';
 import 'theme.dart';
+
+/// `secondsLeft`가 없으면 촬영 안내를 읽는 중이거나 팝업에 가려져 있다.
+typedef CameraStep = ({
+  int? secondsLeft,
+  bool covered,
+  ValueChanged<ParkingPhoto> onPhoto,
+  VoidCallback onCloseGuide,
+  VoidCallback onCancel,
+});
 
 class ReturnView extends StatelessWidget {
   const ReturnView({
@@ -23,12 +33,7 @@ class ReturnView extends StatelessWidget {
 
   final DateTime startedAt;
   final FareRule fareRule;
-  final Widget Function(
-    int secondsLeft,
-    ValueChanged<ParkingPhoto> onPhoto,
-    VoidCallback onCancel,
-  )
-  camera;
+  final Widget Function(CameraStep step) camera;
   final VoidCallback? onRideAgain;
 
   @override
@@ -45,56 +50,66 @@ class ReturnView extends StatelessWidget {
           stopped: stopped,
           onReturn: cubit.pressReturn,
         ),
-        ReadingGuide() => _Message(
-          icon: Icons.photo_camera_outlined,
-          title: l10n.guideTitle,
-          body: l10n.guideBody,
-          button: l10n.guideButton,
-          onPressed: cubit.closeGuide,
-          secondary: l10n.keepRidingButton,
-          onSecondary: cubit.cancel,
-        ),
-        Shooting(:final secondsLeft) => camera(
-          secondsLeft,
-          cubit.takePhoto,
-          cubit.cancel,
-        ),
-        Judging() => _Message(
-          busy: true,
+        ReadingGuide() ||
+        Shooting() ||
+        NeedsMove() => _onCamera(context, state),
+        Judging() => _Busy(
           title: l10n.judgingTitle,
           body: l10n.judgingBody(ReturnCubit.judgeTimeout.inSeconds),
         ),
-        NeedsMove(:final issue, :final canSkip) => _Message(
-          icon: Icons.warning_amber_rounded,
-          title: l10n.issueTitle(issue),
-          body:
-              '${l10n.issueGuide(issue)}\n'
-              '${issue.needsMove ? l10n.moveFarePaused : l10n.retakeFarePaused}',
-          button: issue.needsMove ? l10n.movedRetakeButton : l10n.retakeButton,
-          onPressed: cubit.retake,
-          secondary: canSkip ? l10n.returnAnywayButton : null,
-          onSecondary: cubit.skipMove,
+        Sending(:final failures) when failures > 0 => ColoredBox(
+          color: CameraColors.backdrop,
+          child: _Popup(
+            icon: Icons.cloud_off,
+            title: l10n.sendFailedTitle,
+            body: l10n.sendFailedBody,
+            button: l10n.sendNowButton,
+            onPressed: cubit.sendNow,
+          ),
         ),
-        Sending(:final failures) when failures > 0 => _Message(
-          icon: Icons.cloud_off_outlined,
-          title: l10n.sendFailedTitle,
-          body: l10n.sendFailedBody,
-          button: l10n.sendNowButton,
-          onPressed: cubit.sendNow,
-        ),
-        Sending() => _Message(busy: true, title: l10n.sendingTitle),
-        Returned(:final receipt, :final review, :final mayNotify) => _Message(
-          icon: Icons.check_circle_outline,
-          title: l10n.returnedTitle,
-          body: [
-            l10n.returnedReceipt(receipt.minutes, l10n.fare(receipt.fare)),
-            if (review != null) l10n.returnedReview(l10n.reviewReason(review)),
-            if (mayNotify) l10n.returnedMayNotify,
-          ].join('\n\n'),
-          button: onRideAgain == null ? null : l10n.rideAgainButton,
-          onPressed: onRideAgain,
-        ),
+        Sending() => _Busy(title: l10n.sendingTitle),
+        Returned() => ReturnedView(state: state, onDone: onRideAgain),
       },
+    );
+  }
+
+  /// 안내를 닫거나 다시 찍을 때 카메라를 새로 켜느라 촬영 시간을 쓰지 않게
+  /// 한다. 그래서 세 상태가 같은 카메라 위에 그려진다.
+  Widget _onCamera(BuildContext context, ReturnState state) {
+    final cubit = context.read<ReturnCubit>();
+    final l10n = AppLocalizations.of(context);
+    final covered = state is NeedsMove;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ExcludeFocus(
+          excluding: covered,
+          child: ExcludeSemantics(
+            excluding: covered,
+            child: camera((
+              secondsLeft: state is Shooting ? state.secondsLeft : null,
+              covered: covered,
+              onPhoto: cubit.takePhoto,
+              onCloseGuide: cubit.closeGuide,
+              onCancel: cubit.cancel,
+            )),
+          ),
+        ),
+        if (state case NeedsMove(:final issue, :final canSkip))
+          _Popup(
+            icon: Icons.warning_rounded,
+            title: l10n.issueTitle(issue),
+            body:
+                '${l10n.issueGuide(issue)}\n'
+                '${issue.needsMove ? l10n.moveFarePaused : l10n.retakeFarePaused}',
+            button: issue.needsMove
+                ? l10n.movedRetakeButton
+                : l10n.retakeButton,
+            onPressed: cubit.retake,
+            secondary: canSkip ? l10n.returnAnywayButton : null,
+            onSecondary: cubit.skipMove,
+          ),
+      ],
     );
   }
 }
@@ -110,101 +125,131 @@ void _vibrate(ReturnState state) {
   }
 }
 
-class _Message extends StatelessWidget {
-  const _Message({
+class _Busy extends StatelessWidget {
+  const _Busy({required this.title, this.body});
+  final String title;
+  final String? body;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            const SizedBox.square(
+              dimension: 28,
+              child: CircularProgressIndicator(strokeWidth: 3),
+            ),
+            const SizedBox(height: 24),
+            MergeSemantics(
+              child: Semantics(
+                liveRegion: true,
+                child: Column(
+                  children: [
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: texts.titleMedium,
+                    ),
+                    if (body case final body?) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        body,
+                        textAlign: TextAlign.center,
+                        style: texts.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 원본의 「주행 중 화면으로 돌아갑니다」 팝업과 같은 모양.
+class _Popup extends StatelessWidget {
+  const _Popup({
+    required this.icon,
     required this.title,
-    this.body,
-    this.icon,
-    this.busy = false,
-    this.button,
-    this.onPressed,
+    required this.body,
+    required this.button,
+    required this.onPressed,
     this.secondary,
     this.onSecondary,
   });
 
+  final IconData icon;
   final String title;
-  final String? body;
-  final IconData? icon;
-  final bool busy;
-  final String? button;
-  final VoidCallback? onPressed;
+  final String body;
+  final String button;
+  final VoidCallback onPressed;
   final String? secondary;
   final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textScaler = MediaQuery.textScalerOf(context);
-    final pinned = pinsActions(context);
-    final actions = [
-      if (button case final button?)
-        FilledButton(
-          onPressed: onPressed,
-          child: Text(button, textAlign: TextAlign.center),
-        ),
-      if (secondary case final secondary?)
-        Center(
-          child: TextButton(onPressed: onSecondary, child: Text(secondary)),
-        ),
-    ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: _scrollWhenLong([
-              const Spacer(),
-              if (busy)
-                const SizedBox.square(
-                  dimension: 48,
-                  child: CircularProgressIndicator(),
-                )
-              else
-                Icon(icon, size: 56, color: theme.colorScheme.primary),
-              const SizedBox(height: 24),
-              MergeSemantics(
-                child: Semantics(
-                  liveRegion: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.headlineMedium,
-                        // iOS처럼 이미 큰 제목은 본문보다 덜 키워 본문이 보이게 한다.
-                        textScaler: textScaler.clamp(maxScaleFactor: 2),
-                      ),
-                      const SizedBox(height: 12),
-                      if (body case final body?)
-                        Text(body, style: theme.textTheme.bodyLarge),
-                    ],
+    final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
+    return ColoredBox(
+      color: CameraColors.popupScrim,
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(16, 32, 16, 14),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                Icon(icon, size: 52, color: HostColors.bolt),
+                const SizedBox(height: 20),
+                MergeSemantics(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Column(
+                      children: [
+                        Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: texts.titleLarge,
+                          // iOS처럼 이미 큰 제목은 본문보다 덜 키운다.
+                          textScaler: MediaQuery.textScalerOf(
+                            context,
+                          ).clamp(maxScaleFactor: 2),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          body,
+                          textAlign: TextAlign.center,
+                          style: texts.bodyMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const Spacer(flex: 2),
-              if (!pinned) ...[const SizedBox(height: 24), ...actions],
-            ]),
-          ),
-          if (pinned) ...actions,
-        ],
-      ),
-    );
-  }
-
-  /// 말이 긴 언어나 작은 화면에서도 넘치지 않게 한다.
-  Widget _scrollWhenLong(List<Widget> children) {
-    return LayoutBuilder(
-      builder: (context, box) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: box.maxHeight,
-            minWidth: box.maxWidth,
-          ),
-          child: IntrinsicHeight(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: children,
+                const SizedBox(height: 26),
+                FilledButton(
+                  onPressed: onPressed,
+                  child: Text(button, textAlign: TextAlign.center),
+                ),
+                if (secondary case final secondary?)
+                  TextButton(
+                    onPressed: onSecondary,
+                    child: Text(secondary, textAlign: TextAlign.center),
+                  ),
+              ],
             ),
           ),
         ),

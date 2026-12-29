@@ -7,20 +7,14 @@ import 'package:flutter/material.dart';
 import '../domain/parking_judge.dart';
 import '../l10n/labels.dart';
 import 'camera_frame.dart';
+import 'return_view.dart';
 import 'theme.dart';
 
 /// 카메라가 안 되어도 반납은 끝낼 수 있어야 한다.
 class PhoneCamera extends StatefulWidget {
-  const PhoneCamera({
-    required this.secondsLeft,
-    required this.onPhoto,
-    required this.onCancel,
-    super.key,
-  });
+  const PhoneCamera({required this.step, super.key});
 
-  final int secondsLeft;
-  final ValueChanged<ParkingPhoto> onPhoto;
-  final VoidCallback onCancel;
+  final CameraStep step;
 
   @override
   State<PhoneCamera> createState() => _PhoneCameraState();
@@ -99,8 +93,12 @@ class _PhoneCameraState extends State<PhoneCamera> with WidgetsBindingObserver {
     if (mounted) _finish(path);
   }
 
-  void _finish(String? path) =>
-      widget.onPhoto(ParkingPhoto(ParkingPhoto.newId(clock.now()), path: path));
+  void _finish(String? path) {
+    final step = widget.step;
+    // 카메라를 못 켜면 안내를 읽던 중에도 바로 반납할 수 있다.
+    if (step.secondsLeft == null) step.onCloseGuide();
+    step.onPhoto(ParkingPhoto(ParkingPhoto.newId(clock.now()), path: path));
+  }
 
   @override
   void dispose() {
@@ -114,7 +112,7 @@ class _PhoneCameraState extends State<PhoneCamera> with WidgetsBindingObserver {
     if (_failed) {
       return _NoCamera(
         onReturn: () => _finish(null),
-        onCancel: widget.onCancel,
+        onCancel: widget.step.onCancel,
       );
     }
     final controller = _controller;
@@ -123,11 +121,13 @@ class _PhoneCameraState extends State<PhoneCamera> with WidgetsBindingObserver {
         color: CameraColors.backdrop,
         child: controller == null
             ? const Center(child: CircularProgressIndicator())
-            : Center(child: CameraPreview(controller)),
+            : _FilledPreview(controller),
       ),
-      secondsLeft: widget.secondsLeft,
+      secondsLeft: widget.step.secondsLeft,
+      covered: widget.step.covered,
       onShoot: controller == null || _shooting ? null : _shoot,
-      onCancel: widget.onCancel,
+      onCloseGuide: widget.step.onCloseGuide,
+      onCancel: widget.step.onCancel,
     );
   }
 }
@@ -141,28 +141,50 @@ class _NoCamera extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.cameraFailedTitle, style: texts.headlineMedium),
-            const SizedBox(height: 12),
-            Text(l10n.cameraFailedBody, style: texts.bodyLarge),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: onReturn,
-              child: Text(l10n.returnWithoutPhoto),
-            ),
-            Center(
-              child: TextButton(
-                onPressed: onCancel,
-                child: Text(l10n.keepRidingButton),
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.cameraFailedTitle, style: texts.headlineMedium),
+              const SizedBox(height: 12),
+              Text(l10n.cameraFailedBody, style: texts.bodyLarge),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: onReturn,
+                child: Text(l10n.returnWithoutPhoto),
               ),
-            ),
-          ],
+              Center(
+                child: TextButton(
+                  onPressed: onCancel,
+                  child: Text(l10n.keepRidingButton),
+                ),
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+/// 틀을 빈틈없이 채우고 넘친 가장자리만 가린다. 비율은 바꾸지 않는다.
+class _FilledPreview extends StatelessWidget {
+  const _FilledPreview(this.controller);
+  final CameraController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final aspect = 1 / controller.value.aspectRatio;
+    return FittedBox(
+      fit: BoxFit.cover,
+      child: SizedBox(
+        width: 1000 * aspect,
+        height: 1000,
+        child: CameraPreview(controller),
       ),
     );
   }

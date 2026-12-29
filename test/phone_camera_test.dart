@@ -20,13 +20,18 @@ void main() {
 
     ParkingPhoto? sent;
     var cancelled = false;
+    var guideClosed = false;
     await tester.pumpWidget(
       koreanApp(
         Scaffold(
           body: PhoneCamera(
-            secondsLeft: 20,
-            onPhoto: (photo) => sent = photo,
-            onCancel: () => cancelled = true,
+            step: (
+              secondsLeft: null,
+              covered: false,
+              onPhoto: (photo) => sent = photo,
+              onCloseGuide: () => guideClosed = sent == null,
+              onCancel: () => cancelled = true,
+            ),
           ),
         ),
       ),
@@ -47,5 +52,6 @@ void main() {
     await tester.tap(find.text('사진 없이 반납하기'));
     expect(sent, isNotNull);
     expect(sent!.path, isNull);
+    expect(guideClosed, isTrue, reason: '안내를 닫아야 사진을 받는다');
   });
 }
