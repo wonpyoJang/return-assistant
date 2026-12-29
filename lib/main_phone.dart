@@ -8,6 +8,7 @@ import 'app/assembly/phone_ride.dart';
 import 'app/bike_page.dart';
 import 'app/fault_report_page.dart';
 import 'app/phone_page.dart';
+import 'app/place_search_page.dart';
 import 'app/router.dart';
 import 'app/splash.dart';
 import 'core/api_client.dart';
@@ -40,6 +41,7 @@ Future<void> main() async {
           frame: (screen) => AppSplash(motion: splash, child: screen),
           ride: (_) => const PhonePage(),
           faultReport: (_) => const FaultReportPage(),
+          places: (_) => const PlaceSearchPage(),
           scan: (_) => const ScanPage(),
           bike: BikePage.new,
         ),

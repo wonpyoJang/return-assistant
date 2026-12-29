@@ -27,6 +27,7 @@ class ReturnView extends ConsumerWidget {
     required this.fareRule,
     required this.camera,
     required this.onReportFault,
+    this.placeBar,
     this.onRideAgain,
     this.lateIssue,
     super.key,
@@ -36,6 +37,9 @@ class ReturnView extends ConsumerWidget {
   final FareRule fareRule;
   final Widget Function(CameraStep step) camera;
   final VoidCallback onReportFault;
+
+  /// 주행 카드 아래에 끼울 다른 기능의 한 줄.
+  final Widget? placeBar;
   final VoidCallback? onRideAgain;
 
   /// 반납이 끝난 뒤 온 답이 알린 문제.
@@ -66,6 +70,7 @@ class ReturnView extends ConsumerWidget {
               stopped: stopped,
               onReturn: notifier.pressReturn,
               onReportFault: onReportFault,
+              placeBar: placeBar,
             ),
             ReadingGuide() ||
             Shooting() ||

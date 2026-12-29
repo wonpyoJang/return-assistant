@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,6 +21,13 @@ Future<bool> openFaultReport(BuildContext context) async {
   return stopRiding ?? false;
 }
 
+/// 반납할 곳을 찾는 화면을 띄운다. 이미 떠 있으면 또 띄우지 않는다.
+void openPlaceSearch(BuildContext context) {
+  final router = GoRouter.of(context);
+  if (router.state.matchedLocation == AppPaths.places) return;
+  unawaited(router.push<void>(AppPaths.places, extra: _From.app));
+}
+
 /// 위에 뜬 화면을 모두 닫고 주행 화면으로 간다.
 void goToRide(GoRouter router) => router.go(AppPaths.ride, extra: _From.app);
 
@@ -28,6 +37,7 @@ void goToRide(GoRouter router) => router.go(AppPaths.ride, extra: _From.app);
 GoRouter appRouter({
   required WidgetBuilder ride,
   required WidgetBuilder faultReport,
+  required WidgetBuilder places,
   required WidgetBuilder scan,
   required Widget Function(BikeLanding landing) bike,
   Widget Function(Widget screen)? frame,
@@ -41,6 +51,10 @@ GoRouter appRouter({
         GoRoute(
           path: AppPaths.faultReport.substring(AppPaths.ride.length + 1),
           builder: (context, _) => faultReport(context),
+        ),
+        GoRoute(
+          path: AppPaths.places.substring(AppPaths.ride.length + 1),
+          builder: (context, _) => places(context),
         ),
       ],
     ),
@@ -70,7 +84,7 @@ GoRouter appRouter({
       if (_isUnder(AppPaths.ride, current) &&
           next.extra != _From.app &&
           (landing == null || landing is RideLanding)) {
-        // 주행 화면 위에서 쓰던 신고를 닫지 않는다.
+        // 주행 화면 위에서 쓰던 신고나 찾기를 닫지 않는다.
         return const Block.stop();
       }
       final screen = phone.currentContext;

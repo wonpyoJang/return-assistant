@@ -28,6 +28,7 @@ void main() {
     () => router = appRouter(
       ride: (_) => const _Ride(),
       faultReport: (_) => const Text('신고'),
+      places: (_) => const Text('찾기'),
       scan: (_) => const Text('찍기'),
       bike: (landing) => Text('자전거 ${landing.number}'),
     ),
@@ -49,6 +50,7 @@ void main() {
     '/ride/none',
     '/b',
     AppPaths.faultReport,
+    AppPaths.places,
   ]) {
     testWidgets('$unknown: 모르는 주소면 주행 화면으로 보낸다', (tester) async {
       await tester.pumpWidget(ReturnAssistantApp(router: router));

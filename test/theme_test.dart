@@ -41,6 +41,7 @@ void main() {
       final router = appRouter(
         ride: (_) => const Scaffold(),
         faultReport: (_) => const SizedBox(),
+        places: (_) => const SizedBox(),
         scan: (_) => const SizedBox(),
         bike: (_) => const SizedBox(),
       );

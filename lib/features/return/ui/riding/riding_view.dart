@@ -20,6 +20,7 @@ class RidingView extends StatefulWidget {
     required this.stopped,
     required this.onReturn,
     required this.onReportFault,
+    this.placeBar,
     super.key,
   });
 
@@ -28,6 +29,7 @@ class RidingView extends StatefulWidget {
   final StoppedReturn? stopped;
   final VoidCallback onReturn;
   final VoidCallback onReportFault;
+  final Widget? placeBar;
 
   @override
   State<RidingView> createState() => _RidingViewState();
@@ -74,7 +76,10 @@ class _RidingViewState extends State<RidingView> {
                     child: IntrinsicHeight(
                       child: Column(
                         children: [
-                          RideCard(minutes: estimate.minutes),
+                          RideCard(
+                            minutes: estimate.minutes,
+                            placeBar: widget.placeBar,
+                          ),
                           if (widget.stopped case final stopped?)
                             _StoppedToast(stopped),
                           Expanded(

@@ -5,9 +5,12 @@ import 'package:return_assistant/app/bike_page.dart';
 import 'package:return_assistant/app/demo_page.dart';
 import 'package:return_assistant/app/fake_fault_camera.dart';
 import 'package:return_assistant/app/fault_report_page.dart';
+import 'package:return_assistant/app/place_search_page.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/core/prefs_client.dart';
 import 'package:return_assistant/features/fault_report/infrastructure/fake/fake_fault_server.dart';
+import 'package:return_assistant/features/place_search/infrastructure/device/device_recent_words.dart';
+import 'package:return_assistant/features/place_search/infrastructure/device/recent_words_client.dart';
 import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
 import 'package:return_assistant/features/return/infrastructure/device/draft_client.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
@@ -21,6 +24,9 @@ class Demo {
   final drafts = DeviceDraftRepository(
     DraftClient(PrefsClient(prefs: MemoryPrefs())),
   );
+  final recentWords = DeviceRecentWords(
+    RecentWordsClient(PrefsClient(prefs: MemoryPrefs())),
+  );
   late final faults = FakeFaultServer(
     isOffline: () => server.network == Network.offline,
   );
@@ -29,10 +35,12 @@ class Demo {
       server: server,
       drafts: drafts,
       faults: faults,
+      recentWords: recentWords,
       screen: screen,
     ),
     ride: (_) => const DemoRide(),
     faultReport: (_) => const FaultReportPage(camera: FakeFaultCamera.new),
+    places: (_) => const PlaceSearchPage(),
     scan: (_) => const ScanPage(),
     bike: BikePage.new,
   );
