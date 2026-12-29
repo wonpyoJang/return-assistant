@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import '../domain/parking_judge.dart';
-import '../domain/result.dart';
-import '../domain/server_answer.dart';
+import '../../domain/parking_judge.dart';
+import '../../domain/result.dart';
+import '../../domain/server_answer.dart';
 import 'api_client.dart';
-import 'judge_dto.dart';
+import '../dto/judge_dto.dart';
 
 /// 우리 서버(tool/judge/api)를 거쳐 Gemini에 묻는다.
 /// 앱에 API 키를 넣지 않으려고 서버를 거친다.

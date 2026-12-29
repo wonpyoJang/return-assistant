@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../application/check_parking.dart';
-import '../data/demo_world.dart';
-import '../data/device_draft_store.dart';
+import '../data/fake/fake_world.dart';
+import '../data/device/device_draft_store.dart';
 import '../domain/late_notice.dart';
 import '../domain/parking_judge.dart';
 import '../domain/return_policy.dart';
@@ -27,9 +27,9 @@ class DemoPage extends StatefulWidget {
 }
 
 class _DemoPageState extends State<DemoPage> implements LateNotice {
-  final _judge = DemoJudge();
+  final _judge = FakeJudge();
   final _store = DeviceDraftStore();
-  final _server = DemoServer();
+  final _server = FakeServer();
   RolloutStage _stage = RolloutStage.advise;
   bool _appOpen = true;
   Locale? _locale;
@@ -109,7 +109,7 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
               value: _cubit,
               child: ReturnView(
                 startedAt: _server.rideStartedAt,
-                fareRule: DemoServer.fareRule,
+                fareRule: FakeServer.fareRule,
                 onRideAgain: _newRide,
                 lateIssue: seenIssue,
                 camera: (step) => CameraFrame(

@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import '../domain/result.dart';
-import '../domain/return_draft.dart';
-import '../domain/return_server.dart';
-import '../domain/server_answer.dart';
+import '../../domain/result.dart';
+import '../../domain/return_draft.dart';
+import '../../domain/return_server.dart';
+import '../../domain/server_answer.dart';
 import 'api_client.dart';
 
 /// 판정이 맞았는지, 반납이 어떻게 끝났는지 우리 서버에 남긴다.

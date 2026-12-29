@@ -1,10 +1,10 @@
 import 'package:clock/clock.dart';
 
-import '../domain/fare_rule.dart';
-import '../domain/parking_judge.dart';
-import '../domain/return_draft.dart';
-import '../domain/result.dart';
-import '../domain/return_server.dart';
+import '../../domain/fare_rule.dart';
+import '../../domain/parking_judge.dart';
+import '../../domain/return_draft.dart';
+import '../../domain/result.dart';
+import '../../domain/return_server.dart';
 
 enum Scene {
   good(Verdict(confidence: 0.97)),
@@ -19,7 +19,7 @@ enum Scene {
 enum Network { normal, offline, replyLost }
 
 /// 실제 AI가 아니다. 장면마다 정해 둔 판정을 돌려준다.
-class DemoJudge implements ParkingJudge {
+class FakeJudge implements ParkingJudge {
   Scene scene = Scene.good;
   bool slow = false;
 
@@ -31,8 +31,8 @@ class DemoJudge implements ParkingJudge {
   }
 }
 
-class DemoServer implements ReturnServer {
-  DemoServer({DateTime? rideStartedAt})
+class FakeServer implements ReturnServer {
+  FakeServer({DateTime? rideStartedAt})
     : rideStartedAt = rideStartedAt ?? _rideStart();
 
   static const fareRule = FareRule(

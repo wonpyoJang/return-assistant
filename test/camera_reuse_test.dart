@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/data/demo_world.dart';
+import 'package:return_assistant/data/fake/fake_world.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/ui/return_cubit.dart';
 import 'package:return_assistant/ui/return_state.dart';
@@ -39,7 +39,7 @@ void main() {
           value: cubit,
           child: ReturnView(
             startedAt: DateTime.now(),
-            fareRule: DemoServer.fareRule,
+            fareRule: FakeServer.fareRule,
             camera: (_) => _Camera(() => opened++),
           ),
         ),

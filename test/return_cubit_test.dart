@@ -2,8 +2,8 @@ import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/application/check_parking.dart';
-import 'package:return_assistant/data/demo_world.dart';
-import 'package:return_assistant/data/draft_json.dart';
+import 'package:return_assistant/data/fake/fake_world.dart';
+import 'package:return_assistant/data/dto/draft_json.dart';
 import 'package:return_assistant/domain/late_notice.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/result.dart';
@@ -25,12 +25,12 @@ class MemoryStore implements DraftStore {
   Future<void> clear() async => text = null;
 }
 
-class BrokenJudge extends DemoJudge {
+class BrokenJudge extends FakeJudge {
   @override
   Future<JudgeResult> judge(ParkingPhoto photo) => throw StateError('모델 고장');
 }
 
-class RememberingJudge extends DemoJudge {
+class RememberingJudge extends FakeJudge {
   final returnIds = <String?>[];
 
   @override
@@ -40,7 +40,7 @@ class RememberingJudge extends DemoJudge {
   }
 }
 
-class SlowJudge extends DemoJudge {
+class SlowJudge extends FakeJudge {
   SlowJudge(this.seconds, {this.breaks = false});
   final int seconds;
   final bool breaks;
@@ -73,9 +73,9 @@ class RememberingNotice implements LateNotice {
 }
 
 class World {
-  World(this.time, {this.stage = RolloutStage.advise, DemoJudge? judge})
-    : judge = judge ?? DemoJudge() {
-    server = DemoServer(
+  World(this.time, {this.stage = RolloutStage.advise, FakeJudge? judge})
+    : judge = judge ?? FakeJudge() {
+    server = FakeServer(
       rideStartedAt: clock.now().subtract(const Duration(minutes: 13)),
     );
     openApp();
@@ -85,8 +85,8 @@ class World {
   final RolloutStage stage;
   final store = MemoryStore();
   final notice = RememberingNotice();
-  final DemoJudge judge;
-  late final DemoServer server;
+  final FakeJudge judge;
+  late final FakeServer server;
   late ReturnCubit cubit;
   int _ids = 0;
 

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/app/phone_page.dart';
-import 'package:return_assistant/data/demo_world.dart';
+import 'package:return_assistant/data/fake/fake_world.dart';
 import 'package:return_assistant/domain/late_notice.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/result.dart';
@@ -61,19 +61,19 @@ class _Notice implements LateNotice {
 }
 
 void main() {
-  final judge = DemoJudge()
+  final judge = FakeJudge()
     ..scene = Scene.tactile
     ..slow = true;
   late _Store store;
   late _Feedback feedback;
   late _Notice notice;
-  late DemoServer ride;
+  late FakeServer ride;
 
   setUp(() {
     store = _Store();
     feedback = _Feedback();
     notice = _Notice();
-    ride = DemoServer();
+    ride = FakeServer();
   });
 
   Future<void> open(WidgetTester tester) async {
