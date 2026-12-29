@@ -7,6 +7,7 @@ import 'app/assembly/phone_place_search.dart';
 import 'app/assembly/phone_ride.dart';
 import 'app/bike_page.dart';
 import 'app/fault_report_page.dart';
+import 'app/launch.dart';
 import 'app/phone_page.dart';
 import 'app/place_search_page.dart';
 import 'app/router.dart';
@@ -24,6 +25,7 @@ Future<void> main() async {
   if (!_url.startsWith('https://') || _token.isEmpty) {
     throw StateError('JUDGE_URL(https)과 JUDGE_TOKEN을 넘겨야 한다');
   }
+  final launch = Launch();
   final splash = await SplashMotion.load();
   runApp(
     ProviderScope(
@@ -38,6 +40,7 @@ Future<void> main() async {
       ],
       child: ReturnAssistantApp(
         router: appRouter(
+          launch: launch,
           frame: (screen) => AppSplash(motion: splash, child: screen),
           ride: (_) => const PhonePage(),
           faultReport: (_) => const FaultReportPage(),

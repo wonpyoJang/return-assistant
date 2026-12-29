@@ -5,6 +5,7 @@ import 'package:return_assistant/app/bike_page.dart';
 import 'package:return_assistant/app/demo_page.dart';
 import 'package:return_assistant/app/fake_fault_camera.dart';
 import 'package:return_assistant/app/fault_report_page.dart';
+import 'package:return_assistant/app/launch.dart';
 import 'package:return_assistant/app/place_search_page.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/core/prefs_client.dart';
@@ -20,6 +21,10 @@ import 'memory_prefs.dart';
 
 /// 웹 데모를 통째로 띄워 여러 화면을 끝까지 눌러 본다.
 class Demo {
+  Demo({this.launch});
+
+  /// 휴대폰 앱처럼 켠 링크를 가린다.
+  final Launch? launch;
   final server = FakeServer();
   final drafts = DeviceDraftRepository(
     DraftClient(PrefsClient(prefs: MemoryPrefs())),
@@ -43,6 +48,7 @@ class Demo {
     places: (_) => const PlaceSearchPage(),
     scan: (_) => const ScanPage(),
     bike: BikePage.new,
+    launch: launch,
   );
 
   String get place => router.routerDelegate.currentConfiguration.uri.path;
