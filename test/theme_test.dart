@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/features/return/domain/parking_judge.dart';
 import 'package:return_assistant/features/return/ui/notice_banner.dart';
+import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/main.dart';
 
 import 'screens.dart';
@@ -37,7 +38,10 @@ void main() {
     testWidgets('기기가 ${brightness.name}이면 앱도 따른다', (tester) async {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      await tester.pumpWidget(const ReturnAssistantApp(home: Scaffold()));
+      final router = appRouter(ride: (_) => const Scaffold());
+      addTearDown(router.dispose);
+      await tester.pumpWidget(ReturnAssistantApp(router: router));
+      await tester.pump();
       final context = tester.element(find.byType(Scaffold));
       expect(Theme.of(context).brightness, brightness);
     });

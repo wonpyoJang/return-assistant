@@ -43,4 +43,18 @@
 - **함께 들어온 것:** 없음. `flutter_bloc`이 이미 쓰던 것을 직접 적었고 버전은 바뀌지 않았다.
 - **빼는 방법:** `lib/features/return/application/return_cubit.dart`에서만 부른다. 화면은 `flutter_bloc`을 쓴다.
 
+## go_router 17.5.0 (2026-12-29)
+
+- **목적:** 기능이 늘 때 화면의 주소와 이동을 `lib/app/router.dart` 한곳에서 다룬다.
+- **비교한 대안**
+  - Flutter의 `Navigator`와 라우트 표: 알림이나 링크로 특정 화면을 열 때 주소를 읽는 코드를 직접 만들어야 한다.
+  - `auto_route`: 코드 생성 단계가 하나 더 생긴다.
+  - `go_router` 18: `material_ui`의 `MaterialApp`만 알아본다. 이 앱은 Flutter에 든 Material을 써서 화면 전환이 빠지고, 쓰지 않는 패키지 두 개가 붙는다.
+- **라이선스와 보안:** 함께 들어온 것까지 BSD-3이다. 2026-12-29에 OSV를 조회했고 알려진 취약점은 없었다.
+- **함께 들어온 것:** `logging`. 기존 패키지의 버전은 바뀌지 않았다.
+- **실패할 때:** 모르는 주소로 들어오면 주행 화면으로 보낸다.
+- **미확인:** 앱 크기가 얼마나 늘었는지, 알림을 눌러 특정 화면을 여는 것.
+- **빼는 방법:** `lib/app/router.dart`와 `lib/main.dart`에서만 부른다.
+- **올릴 때:** 앱을 `material_ui`로 옮기면 18로 올린다.
+
 서버와의 통신은 `http` 패키지를 더하지 않고 표준 `dart:io`를 쓴다. 직접 쓴 네이티브 코드는 아이폰 알림(`ios/Runner/LateNotice.swift`) 하나이고, 까닭은 [결정 기록](decisions.md)에 있다.

@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import 'app/phone_page.dart';
+import 'app/router.dart';
 import 'core/api_client.dart';
 import 'features/return/data/device/device_draft_store.dart';
 import 'features/return/data/device/phone_notice.dart';
@@ -26,18 +27,15 @@ void main() {
   final api = ApiClient(Uri.parse(_url), token: _token);
   final feedback = ServerFeedback(api);
   final ride = FakeServer();
-  runApp(
-    ReturnAssistantApp(
-      home: PhonePage(
-        judge: ServerJudge(api, onAnswer: feedback.show),
-        feedback: feedback,
-        ride: ride,
-        server: ReportingServer(ride, feedback),
-        store: DeviceDraftStore(),
-        notice: PhoneNotice(_noticeWords),
-      ),
-    ),
+  final page = PhonePage(
+    judge: ServerJudge(api, onAnswer: feedback.show),
+    feedback: feedback,
+    ride: ride,
+    server: ReportingServer(ride, feedback),
+    store: DeviceDraftStore(),
+    notice: PhoneNotice(_noticeWords),
   );
+  runApp(ReturnAssistantApp(router: appRouter(ride: (_) => page)));
 }
 
 /// 화면 밖에서 쓰는 문구라 앱과 같은 방법으로 기기의 언어를 고른다.

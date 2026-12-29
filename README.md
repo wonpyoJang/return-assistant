@@ -135,7 +135,7 @@ flutter test --platform chrome
 |---|---|
 | `lib/main.dart` | 웹 데모의 시작점. AI와 서버가 가짜다 |
 | `lib/main_phone.dart` | 아이폰 앱의 시작점. 진짜 부품을 만들어 화면에 넘긴다. 서버 주소와 비밀 글자를 넘겨야 켜진다. [설치 방법](tool/judge/README.md#반납-앱이-쓰는-서버) |
-| `lib/app/` | 기능을 이어 한 화면으로 묶는 곳. 부품을 받아 쓰는 아이폰 화면(`phone_page.dart`), 가짜를 직접 고르는 웹 데모(`demo_page.dart`)와 그 조작판 |
+| `lib/app/` | 기능을 이어 한 화면으로 묶는 곳. 부품을 받아 쓰는 아이폰 화면(`phone_page.dart`), 가짜를 직접 고르는 웹 데모(`demo_page.dart`)와 그 조작판. 주소표는 `router.dart`에만 둔다 |
 | `lib/core/` | 기능들이 함께 쓰는 것. 실패를 값으로 돌려주는 `result.dart`, 서버 통신 `api_client.dart`, 색과 글자 모양 `theme.dart`. 기능을 부르지 않는다 |
 | `lib/features/` | 기능마다 폴더 하나. 지금은 반납(`return/`)뿐이다. 다른 기능을 직접 부르지 않고 `lib/app/`에서 잇는다. 안은 아래 네 층으로 나눈다 |
 | `return/domain/` | 업무 규칙, 이어 갈 반납 기록, 바깥과의 약속. 다른 층도 Flutter도 부르지 않는다 |

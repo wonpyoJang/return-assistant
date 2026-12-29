@@ -119,6 +119,15 @@ void main() {
     });
   }
 
+  test('주소와 화면 이동은 app과 시작점만 안다', () {
+    final users = [
+      for (final file in _dartFiles(Directory('lib')))
+        if (_imports(file).any((target) => target.contains('go_router')))
+          if (!file.path.startsWith('lib/app/')) file.path,
+    ];
+    expect(users, ['lib/main.dart']);
+  });
+
   test('HTTP는 api_client.dart 한 곳에서만 쓴다', () {
     final users = [
       for (final file in Directory('lib').listSync(recursive: true))
