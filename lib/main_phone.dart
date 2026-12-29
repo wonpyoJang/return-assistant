@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app/phone_page.dart';
+import 'data/api_client.dart';
 import 'data/server_judge.dart';
 import 'main.dart';
 
@@ -14,6 +15,6 @@ void main() {
   if (!_url.startsWith('https://') || _token.isEmpty) {
     throw StateError('JUDGE_URL(https)과 JUDGE_TOKEN을 넘겨야 한다');
   }
-  final judge = ServerJudge(Uri.parse(_url), token: _token);
+  final judge = ServerJudge(ApiClient(Uri.parse(_url), token: _token));
   runApp(ReturnAssistantApp(home: PhonePage(judge: judge)));
 }
