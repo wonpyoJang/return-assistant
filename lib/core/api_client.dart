@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
 
+import 'package:riverpod/riverpod.dart';
+
 import 'result.dart';
 
 typedef ApiReply = ({int status, Map<String, dynamic> body});
@@ -11,6 +13,11 @@ typedef ApiReply = ({int status, Map<String, dynamic> body});
 typedef ApiFailure = ({Failure problem, int? status});
 
 typedef ApiResult = Result<ApiReply, ApiFailure>;
+
+/// 주소와 비밀 글자는 시작점만 안다.
+final apiClientProvider = Provider<ApiClient>(
+  (_) => throw StateError('apiClientProvider에 부품을 넣어야 한다'),
+);
 
 /// 우리 서버와 HTTP로 JSON을 주고받는다. 주소, 인증, 연결, 시간 한도, 다시
 /// 보내기는 여기서만 다룬다. 답의 뜻은 부르는 쪽이 읽는다.

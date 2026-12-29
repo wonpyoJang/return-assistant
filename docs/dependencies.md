@@ -11,7 +11,7 @@
 - **올릴 때:** 3.5.0의 `invalidate`는 변경 기록과 달리 `Notifier` 객체를 다시 쓴다. `ReturnNotifier`가 여기에 맞춰져 있다. 「새로 타면」으로 시작하는 테스트가 지킨다.
 - **실패할 때:** 부품을 넣지 않으면 `StateError`가 무엇이 빠졌는지 알린다.
 - **앱 크기:** 서명하지 않은 아이폰 빌드가 19.7MB에서 19.9MB로 늘었다. `bloc`을 뺀 뒤에도 19.9MB다.
-- **빼는 방법:** 기능마다 `application/`의 notifier와 `return_parts.dart`, 맨 바깥 화면(`return_view.dart`, `fault_report_view.dart`), `lib/app/`의 화면 세 개에서 쓴다. 업무 규칙과 나머지 화면은 모른다.
+- **빼는 방법:** 기능마다 `application/`의 notifier와 `return_parts.dart`, 맨 바깥 화면(`return_view.dart`, `fault_report_view.dart`), `lib/app/`과 시작점, `lib/core/`의 두 client에서 쓴다. 업무 규칙과 나머지 화면은 모른다.
 
 ## lottie 3.7.0 (2026-12-29)
 

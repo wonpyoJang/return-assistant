@@ -28,12 +28,12 @@ Future<void> main() async {
         frame: (screen) => DemoPage(
           server: server,
           drafts: drafts,
+          faults: faults,
           splash: splash,
           screen: screen,
         ),
         ride: (_) => const DemoRide(),
-        faultReport: (_) =>
-            FaultReportPage(server: faults, camera: FakeFaultCamera.new),
+        faultReport: (_) => const FaultReportPage(camera: FakeFaultCamera.new),
       ),
     ),
   );

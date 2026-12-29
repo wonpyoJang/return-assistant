@@ -1,5 +1,6 @@
 import 'package:riverpod/riverpod.dart';
 
+import '../domain/interface/port/answer_feedback.dart';
 import '../domain/interface/port/late_notice.dart';
 import '../domain/interface/port/parking_judge.dart';
 import '../domain/interface/port/return_server.dart';
@@ -16,6 +17,11 @@ final returnServerProvider = Provider<ReturnServer>(
 );
 final draftRepositoryProvider = Provider<DraftRepository>(
   (_) => _missing('draftRepositoryProvider'),
+);
+
+/// AI의 답을 보여 주고 의견을 받는 앱에서만 쓴다. 웹 데모에는 없다.
+final answerFeedbackProvider = Provider<AnswerFeedback>(
+  (_) => _missing('answerFeedbackProvider'),
 );
 final deviceNoticeProvider = Provider<LateNotice>((_) => const NoNotice());
 

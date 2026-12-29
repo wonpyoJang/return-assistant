@@ -278,6 +278,24 @@ void main() {
     expect(parts.where((target) => target.contains('features/')), isEmpty);
   });
 
+  test('넣어야 하는 부품은 아이폰 앱이 빠짐없이 넣는다', () {
+    final missing = RegExp(r"(?:StateError|_missing)\('(\w+Provider)");
+    final needed = {
+      for (final file in _dartFiles(Directory('lib')))
+        for (final match in missing.allMatches(file.readAsStringSync()))
+          match[1]!,
+    };
+    final chosen = [
+      File('lib/main_phone.dart'),
+      ..._dartFiles(Directory('lib/app/assembly')),
+    ].map((file) => file.readAsStringSync()).join();
+    expect(needed, hasLength(greaterThan(1)));
+    expect(
+      needed.where((name) => !chosen.contains('$name.overrideWith')),
+      isEmpty,
+    );
+  });
+
   test('조립 파일 하나는 기능 하나만 맡는다', () {
     for (final file in _dartFiles(Directory('lib/app/assembly'))) {
       final used = {

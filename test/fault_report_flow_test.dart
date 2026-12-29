@@ -30,11 +30,14 @@ void main() {
       isOffline: () => server.network == Network.offline,
     );
     router = appRouter(
-      frame: (screen) =>
-          DemoPage(server: server, drafts: drafts, screen: screen),
+      frame: (screen) => DemoPage(
+        server: server,
+        drafts: drafts,
+        faults: faults,
+        screen: screen,
+      ),
       ride: (_) => const DemoRide(),
-      faultReport: (_) =>
-          FaultReportPage(server: faults, camera: FakeFaultCamera.new),
+      faultReport: (_) => const FaultReportPage(camera: FakeFaultCamera.new),
     );
   });
   tearDown(() => router.dispose());
@@ -83,6 +86,17 @@ void main() {
     await tap(tester, '확인');
     expect(find.text('주행 종료하기'), findsOneWidget);
     expect(find.text('반납 사진 촬영'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('쓰다가 닫고 다시 열면 새 신고를 쓴다', (tester) async {
+    await open(tester);
+    await tap(tester, '브레이크');
+    expect(find.textContaining('위험할 수'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    await tap(tester, '고장 신고');
+    expect(find.textContaining('위험할 수'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

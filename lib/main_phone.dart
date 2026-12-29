@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/assembly/phone_fault_report.dart';
 import 'app/assembly/phone_ride.dart';
+import 'app/fault_report_page.dart';
+import 'app/phone_page.dart';
 import 'app/router.dart';
 import 'app/splash.dart';
 import 'core/api_client.dart';
-import 'core/prefs_client.dart';
 import 'main.dart';
 
 /// 저장소에 남지 않게 빌드할 때 넘긴다. 비밀 글자는 앱 파일에서 꺼낼 수
@@ -18,13 +20,21 @@ Future<void> main() async {
   if (!_url.startsWith('https://') || _token.isEmpty) {
     throw StateError('JUDGE_URL(https)과 JUDGE_TOKEN을 넘겨야 한다');
   }
-  final api = ApiClient(Uri.parse(_url), token: _token);
   final splash = await SplashMotion.load();
   runApp(
-    ReturnAssistantApp(
-      router: appRouter(
-        ride: phoneRide(api, PrefsClient(), splash: splash),
-        faultReport: phoneFaultReport(),
+    ProviderScope(
+      overrides: [
+        apiClientProvider.overrideWith(
+          (_) => ApiClient(Uri.parse(_url), token: _token),
+        ),
+        ...phoneRide,
+        ...phoneFaultReport,
+      ],
+      child: ReturnAssistantApp(
+        router: appRouter(
+          ride: (_) => PhonePage(splash: splash),
+          faultReport: (_) => const FaultReportPage(),
+        ),
       ),
     ),
   );
