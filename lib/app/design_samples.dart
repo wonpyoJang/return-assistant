@@ -88,13 +88,16 @@ List<DesignGroup> designGroups(AppLocalizations l10n) => [
       for (final picked in [false, true])
         DesignSample(
           'PickTile · ${picked ? 'picked' : 'plain'}',
-          SizedBox(
-            width: 104,
-            child: PickTile(
-              icon: Icons.back_hand_outlined,
-              label: l10n.faultBrake,
-              picked: picked,
-              onTap: _nothing,
+          Builder(
+            // 앱처럼 글자가 크면 한 줄에 한 칸만 둔다.
+            builder: (context) => SizedBox(
+              width: pinsActions(context) ? 104 : null,
+              child: PickTile(
+                icon: Icons.back_hand_outlined,
+                label: l10n.faultBrake,
+                picked: picked,
+                onTap: _nothing,
+              ),
             ),
           ),
         ),
