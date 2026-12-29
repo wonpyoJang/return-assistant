@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// `app`과 시작점은 모두를 조립하므로 뺀다.
 const _mayUse = {
   'domain': ['core/result.dart'],
-  'application': ['/domain/', 'core/result.dart'],
+  'application': ['/domain/', 'core/random_id.dart', 'core/result.dart'],
   'infrastructure': ['/domain/', 'core/result.dart', 'core/api_client.dart'],
   'ui': [
     '/application/',
@@ -111,6 +111,7 @@ void main() {
 
     test('$home의 화면 폴더는 parts만 함께 쓰고 서로 부르지 않는다', () {
       final ui = '$home/ui/';
+      if (!Directory('lib/$ui').existsSync()) return;
       for (final folder in Directory('lib/$ui').listSync()) {
         if (folder is! Directory) continue;
         final wrong = _wrong(

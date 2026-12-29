@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:bloc/bloc.dart';
 import 'package:clock/clock.dart';
+import 'package:return_assistant/core/random_id.dart';
 import 'package:return_assistant/core/result.dart';
 
 import '../domain/entity/parking_photo.dart';
@@ -168,13 +169,6 @@ class ReturnCubit extends Cubit<ReturnState> {
 
   bool _holdExpired(ReturnDraft draft) =>
       draft.holdLeft(clock.now()) <= Duration.zero;
-
-  static String randomId() {
-    final random = Random.secure();
-    return List.generate(16, (_) {
-      return random.nextInt(256).toRadixString(16).padLeft(2, '0');
-    }).join();
-  }
 
   @override
   Future<void> close() {
