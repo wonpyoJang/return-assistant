@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../application/check_parking.dart';
-import '../data/demo_world.dart';
+import '../data/fake/fake_world.dart';
 import '../domain/late_notice.dart';
 import '../domain/parking_judge.dart';
 import '../domain/result.dart';
@@ -39,7 +39,7 @@ class PhonePage extends StatefulWidget {
   final AnswerFeedback feedback;
 
   /// 대여는 진짜가 없어 「새로 타기」까지 가짜가 맡는다.
-  final DemoServer ride;
+  final FakeServer ride;
   final ReturnServer server;
   final DraftStore store;
   final LateNotice notice;
@@ -159,7 +159,7 @@ class _PhonePageState extends State<PhonePage> implements LateNotice {
                   value: _cubit,
                   child: ReturnView(
                     startedAt: widget.ride.rideStartedAt,
-                    fareRule: DemoServer.fareRule,
+                    fareRule: FakeServer.fareRule,
                     camera: (step) => PhoneCamera(step: step),
                     onRideAgain: _rideAgain,
                     lateIssue: seenIssue,

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
-import '../domain/late_notice.dart';
-import '../domain/parking_judge.dart';
+import '../../domain/late_notice.dart';
+import '../../domain/parking_judge.dart';
 
 typedef NoticeWords = ({String title, String body});
 

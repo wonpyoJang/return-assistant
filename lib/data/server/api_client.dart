@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
 
-import '../domain/result.dart';
+import '../../domain/result.dart';
 
 typedef ApiReply = ({int status, Map<String, dynamic> body});
 

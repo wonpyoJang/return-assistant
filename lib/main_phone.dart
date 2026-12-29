@@ -3,12 +3,12 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import 'app/phone_page.dart';
-import 'data/api_client.dart';
-import 'data/demo_world.dart';
-import 'data/device_draft_store.dart';
-import 'data/phone_notice.dart';
-import 'data/server_feedback.dart';
-import 'data/server_judge.dart';
+import 'data/server/api_client.dart';
+import 'data/fake/fake_world.dart';
+import 'data/device/device_draft_store.dart';
+import 'data/device/phone_notice.dart';
+import 'data/server/server_feedback.dart';
+import 'data/server/server_judge.dart';
 import 'domain/parking_judge.dart';
 import 'l10n/labels.dart';
 import 'main.dart';
@@ -25,7 +25,7 @@ void main() {
   }
   final api = ApiClient(Uri.parse(_url), token: _token);
   final feedback = ServerFeedback(api);
-  final ride = DemoServer();
+  final ride = FakeServer();
   runApp(
     ReturnAssistantApp(
       home: PhonePage(

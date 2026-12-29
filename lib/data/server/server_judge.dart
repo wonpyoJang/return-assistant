@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import '../domain/parking_judge.dart';
-import '../domain/result.dart';
-import '../domain/server_answer.dart';
+import '../../domain/parking_judge.dart';
+import '../../domain/result.dart';
+import '../../domain/server_answer.dart';
 import 'api_client.dart';
 import 'judge_dto.dart';
 

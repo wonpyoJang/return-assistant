@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:return_assistant/data/demo_world.dart';
+import 'package:return_assistant/data/fake/fake_world.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/return_policy.dart';
 import 'package:return_assistant/domain/return_server.dart';
@@ -45,7 +45,7 @@ Widget view(
   value: StillCubit(state),
   child: ReturnView(
     startedAt: startedAt ?? DateTime.now(),
-    fareRule: DemoServer.fareRule,
+    fareRule: FakeServer.fareRule,
     onRideAgain: () {},
     lateIssue: lateIssue,
     camera: (step) => CameraFrame(

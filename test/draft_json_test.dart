@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/data/draft_json.dart';
+import 'package:return_assistant/data/device/draft_json.dart';
 import 'package:return_assistant/domain/return_draft.dart';
 import 'package:return_assistant/domain/return_policy.dart';
 

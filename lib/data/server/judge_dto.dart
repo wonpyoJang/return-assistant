@@ -1,4 +1,4 @@
-import '../domain/parking_judge.dart';
+import '../../domain/parking_judge.dart';
 
 /// 판정 서버가 보낸 답. 이름과 모양은 `tool/judge/api/judge.py`를 따른다.
 /// 약속과 다르면 [FormatException]을 던진다.

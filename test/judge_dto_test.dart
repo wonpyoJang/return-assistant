@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/data/judge_dto.dart';
+import 'package:return_assistant/data/server/judge_dto.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 
 const _fine = {

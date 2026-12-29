@@ -43,13 +43,28 @@ void main() {
     });
   }
 
+  test('data의 폴더는 서로 부르지 않는다', () {
+    final folders = Directory('lib/data').listSync();
+    expect(folders, everyElement(isA<Directory>()));
+    final wrong = [
+      for (final folder in folders.cast<Directory>())
+        for (final file in folder.listSync(recursive: true).whereType<File>())
+          for (final target in _imports(file))
+            if (file.uri.resolve(target).path case final used
+                when used.startsWith('lib/data/') &&
+                    !used.startsWith('${folder.path}/'))
+              '${file.path} → $target',
+    ];
+    expect(wrong, isEmpty);
+  });
+
   test('HTTP는 api_client.dart 한 곳에서만 쓴다', () {
     final users = [
       for (final file in Directory('lib').listSync(recursive: true))
         if (file is File && file.path.endsWith('.dart'))
           if (file.readAsStringSync().contains('HttpClient(')) file.path,
     ];
-    expect(users, ['lib/data/api_client.dart']);
+    expect(users, ['lib/data/server/api_client.dart']);
   });
 }
 

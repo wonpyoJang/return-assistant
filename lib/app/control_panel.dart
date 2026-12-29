@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/demo_world.dart';
+import '../data/fake/fake_world.dart';
 import '../domain/return_policy.dart';
 import '../l10n/labels.dart';
 
@@ -20,8 +20,8 @@ class ControlPanel extends StatelessWidget {
     super.key,
   });
 
-  final DemoJudge judge;
-  final DemoServer server;
+  final FakeJudge judge;
+  final FakeServer server;
   final RolloutStage stage;
   final bool appOpen;
   final ValueChanged<RolloutStage> onStage;
