@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/camera/device_camera.dart';
 import 'package:return_assistant/core/camera/viewfinder.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
-import 'package:return_assistant/features/return/application/return_state.dart';
+import 'package:return_assistant/features/return/application/state/return_state.dart';
 import 'package:return_assistant/features/return/ui/parts/busy_pictures.dart';
 
 import 'screens.dart';

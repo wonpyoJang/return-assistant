@@ -1,5 +1,5 @@
-import '../domain/interface/port/late_notice.dart';
-import '../domain/value_object/verdict.dart';
+import '../../domain/interface/port/late_notice.dart';
+import '../../domain/value_object/verdict.dart';
 
 /// 알릴 방법이 없는 기기에서 쓴다.
 class NoNotice implements LateNotice {

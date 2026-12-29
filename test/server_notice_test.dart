@@ -7,7 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/api_client.dart';
-import 'package:return_assistant/features/return/application/no_notice.dart';
+import 'package:return_assistant/features/return/infrastructure/fake/no_notice.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/infrastructure/server/judge_client.dart';
 import 'package:return_assistant/features/return/infrastructure/server/server_notice.dart';

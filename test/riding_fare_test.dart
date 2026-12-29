@@ -1,7 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/features/return/application/return_state.dart';
+import 'package:return_assistant/features/return/application/state/return_state.dart';
 
 import 'screens.dart';
 

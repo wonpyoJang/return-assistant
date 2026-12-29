@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/result.dart';
-import 'package:return_assistant/features/return/application/submit_return.dart';
+import 'package:return_assistant/features/return/application/use_case/submit_return.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/domain/interface/port/return_server.dart';
 import 'package:return_assistant/features/return/domain/interface/repository/draft_repository.dart';

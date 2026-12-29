@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
-import '../application/fault_report_notifier.dart';
-import '../application/fault_report_state.dart';
+import '../application/state/fault_report_notifier.dart';
+import '../application/state/fault_report_state.dart';
 import 'labels.dart';
 import 'outcome/outcome_view.dart';
 import 'shooting/shooting_step.dart';

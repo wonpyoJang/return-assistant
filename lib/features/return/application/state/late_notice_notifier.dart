@@ -1,8 +1,8 @@
 import 'package:riverpod/riverpod.dart';
 
-import '../domain/interface/port/late_notice.dart';
-import '../domain/value_object/verdict.dart';
-import 'return_parts.dart';
+import '../../domain/interface/port/late_notice.dart';
+import '../../domain/value_object/verdict.dart';
+import '../return_parts.dart';
 
 final lateNoticeProvider = NotifierProvider<LateNoticeNotifier, ParkingIssue?>(
   LateNoticeNotifier.new,

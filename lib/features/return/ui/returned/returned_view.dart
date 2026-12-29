@@ -8,7 +8,7 @@ import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/design/tokens/type.dart';
 
-import '../../application/return_state.dart';
+import '../../application/state/return_state.dart';
 import '../../domain/value_object/verdict.dart';
 import '../labels.dart';
 import 'judge_card.dart';

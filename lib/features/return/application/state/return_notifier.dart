@@ -6,16 +6,16 @@ import 'package:return_assistant/core/random_id.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:riverpod/riverpod.dart';
 
-import '../domain/entity/parking_photo.dart';
-import '../domain/entity/return_draft.dart';
-import '../domain/interface/repository/draft_repository.dart';
-import '../domain/value_object/decision.dart';
-import 'check_parking.dart';
+import '../../domain/entity/parking_photo.dart';
+import '../../domain/entity/return_draft.dart';
+import '../../domain/interface/repository/draft_repository.dart';
+import '../../domain/value_object/decision.dart';
 import 'late_notice_notifier.dart';
-import 'resume_return.dart';
-import 'return_parts.dart';
+import '../return_parts.dart';
 import 'return_state.dart';
-import 'submit_return.dart';
+import '../use_case/check_parking.dart';
+import '../use_case/resume_return.dart';
+import '../use_case/submit_return.dart';
 
 /// 다른 화면에 가려져도 제한 시간과 다시 보내기는 계속 돈다.
 /// 새로 타면 `invalidate`로 처음부터 다시 만든다.

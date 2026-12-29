@@ -7,16 +7,17 @@ import 'package:go_router/go_router.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../core/theme.dart';
-import '../features/fault_report/application/fault_report_notifier.dart';
+import '../features/fault_report/application/fault_report_parts.dart';
 import '../features/fault_report/domain/interface/port/fault_server.dart';
-import '../features/return/application/late_notice_notifier.dart';
-import '../features/return/application/return_notifier.dart';
+import '../features/return/application/state/late_notice_notifier.dart';
+import '../features/return/application/state/return_notifier.dart';
 import '../features/return/application/return_parts.dart';
-import '../features/return/application/return_state.dart';
+import '../features/return/application/state/return_state.dart';
 import '../features/return/domain/entity/parking_photo.dart';
 import '../features/return/domain/interface/repository/draft_repository.dart';
 import '../features/return/domain/service/return_policy.dart';
 import '../features/return/infrastructure/fake/fake_world.dart';
+import '../features/return/infrastructure/fake/no_notice.dart';
 import '../features/return/ui/answer/notice_banner.dart';
 import '../features/return/ui/camera/camera_frame.dart';
 import '../features/return/ui/labels.dart';
@@ -67,6 +68,7 @@ class _DemoPageState extends State<DemoPage> {
       returnServerProvider.overrideWithValue(_server),
       draftRepositoryProvider.overrideWithValue(_drafts),
       faultServerProvider.overrideWithValue(widget.faults),
+      deviceNoticeProvider.overrideWithValue(const NoNotice()),
     ],
   );
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/features/return/application/late_notice_notifier.dart';
+import 'package:return_assistant/features/return/application/state/late_notice_notifier.dart';
 import 'package:return_assistant/features/return/application/return_parts.dart';
 import 'package:return_assistant/features/return/domain/interface/port/late_notice.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
