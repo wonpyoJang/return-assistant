@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/core/camera/shutter_button.dart';
 import 'package:return_assistant/core/theme.dart';
 
 import '../labels.dart';
@@ -117,7 +118,10 @@ class _Finder extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           const _SideButton(Icons.sync),
-                          _Shutter(onPressed: onShoot),
+                          ShutterButton(
+                            label: l10n.cameraShoot,
+                            onPressed: onShoot,
+                          ),
                           const _SideButton(Icons.flashlight_off_outlined),
                         ],
                       ),
@@ -215,32 +219,6 @@ class _SideButton extends StatelessWidget {
           border: Border.all(color: CameraColors.onBackdrop),
         ),
         child: Icon(icon, size: 22, color: CameraColors.onBackdrop),
-      ),
-    );
-  }
-}
-
-class _Shutter extends StatelessWidget {
-  const _Shutter({required this.onPressed});
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: CameraColors.onBackdrop, width: 3),
-      ),
-      child: IconButton(
-        tooltip: AppLocalizations.of(context).cameraShoot,
-        style: IconButton.styleFrom(
-          fixedSize: const Size.square(60),
-          backgroundColor: CameraColors.onBackdrop,
-          disabledBackgroundColor: CameraColors.shutterOff,
-        ),
-        onPressed: onPressed,
-        icon: const SizedBox.shrink(),
       ),
     );
   }

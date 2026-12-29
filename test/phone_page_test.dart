@@ -8,6 +8,7 @@ import 'package:return_assistant/app/phone_page.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/features/fault_report/infrastructure/fake/fake_fault_server.dart';
+import 'package:return_assistant/features/fault_report/ui/shooting/fault_camera.dart';
 import 'package:return_assistant/features/return/application/return_cubit.dart';
 import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
@@ -175,7 +176,10 @@ void main() {
     );
     final router = appRouter(
       ride: (_) => page,
-      faultReport: (_) => FaultReportPage(server: FakeFaultServer()),
+      faultReport: (_) => FaultReportPage(
+        server: FakeFaultServer(),
+        camera: (step) => FaultCamera(step: step),
+      ),
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(ReturnAssistantApp(router: router));

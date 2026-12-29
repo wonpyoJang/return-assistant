@@ -27,7 +27,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Takes a photo of where you parked and stores it on the server for 30 days.</string>
+	<string>Takes photos of where you parked and of anything broken. Parking photos are stored on the server for 30 days.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

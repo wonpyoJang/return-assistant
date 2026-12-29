@@ -18,6 +18,12 @@ class FaultReportCubit extends Cubit<FaultReportState> {
     }
   }
 
+  void attach(String photo) {
+    if (state case WritingReport(:final report)) {
+      emit(WritingReport(report.attach(photo)));
+    }
+  }
+
   /// 반납과 달리 저절로 다시 보내지 않는다. 이용자가 그만둘 수 있어야 한다.
   Future<void> send() async {
     final report = state.report;

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:return_assistant/app/demo_page.dart';
+import 'package:return_assistant/app/fake_fault_camera.dart';
 import 'package:return_assistant/app/fault_report_page.dart';
 import 'package:return_assistant/app/router.dart';
+import 'package:return_assistant/features/fault_report/domain/value_object/fault_part.dart';
 import 'package:return_assistant/features/fault_report/infrastructure/fake/fake_fault_server.dart';
 import 'package:return_assistant/features/return/infrastructure/device/device_draft_store.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
@@ -26,7 +28,8 @@ void main() {
     router = appRouter(
       frame: (screen) => DemoPage(server: server, store: store, screen: screen),
       ride: (_) => const DemoRide(),
-      faultReport: (_) => FaultReportPage(server: faults),
+      faultReport: (_) =>
+          FaultReportPage(server: faults, camera: FakeFaultCamera.new),
     );
   });
   tearDown(() => router.dispose());
@@ -88,6 +91,24 @@ void main() {
     server.network = Network.normal;
     await tap(tester, '다시 보내기');
     expect(find.textContaining('그만 타 주세요'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('사진을 붙여 보내고, 촬영에서 뒤로 가면 쓰던 신고로 돌아온다', (tester) async {
+    await open(tester);
+    await tap(tester, '바퀴');
+    await tap(tester, '사진 찍기');
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text('사진 찍기'), findsOneWidget);
+    await tap(tester, '사진 찍기');
+    await tester.tap(find.byTooltip('사진 찍기'));
+    await settle(tester);
+    expect(find.text('사진 1장을 붙였어요'), findsOneWidget);
+    await tap(tester, '신고하기');
+    expect(find.text('1장'), findsOneWidget);
+    expect(faults.reports.values.single.photo, 'fake.jpg');
+    expect(faults.reports.values.single.parts, {FaultPart.wheel});
     await tester.pumpWidget(const SizedBox());
   });
 

@@ -285,7 +285,18 @@
   "faultStopBody": "계속 타면 위험할 수 있어요.\n안전한 곳에 세우고 주행을 종료해 주세요.",
   "faultBackToRide": "주행 화면으로",
   "faultNotSentTitle": "신고를 보내지 못했어요",
-  "faultNotSentBody": "인터넷 연결을 확인해 주세요.\n고른 내용은 그대로 있어요.",
+  "faultNotSentBody": "인터넷 연결을 확인해 주세요.\n고른 내용과 사진은 그대로 있어요.",
   "faultSendAgain": "다시 보내기",
-  "faultGiveUp": "그만두기"
+  "faultGiveUp": "그만두기",
+  "faultPhotoSkip": "없어도 신고할 수 있어요",
+  "faultPhotoAttached": "사진 1장을 붙였어요",
+  "faultPhotoRetake": "눌러서 다시 찍기",
+  "faultPhotoLabel": "사진",
+  "faultPhotoOne": "1장",
+  "faultPhotoNone": "없음",
+  "faultCameraTitle": "고장 난 곳 촬영",
+  "faultCameraTip": "고장 난 곳이 잘 보이게 가까이에서 찍어 주세요.",
+  "faultNoCameraTitle": "사진을 찍지 못했어요",
+  "faultNoCameraBody": "설정에서 카메라를 허용할 수 있어요.\n사진 없이도 신고할 수 있어요.",
+  "faultNoCameraBack": "신고로 돌아가기"
 }

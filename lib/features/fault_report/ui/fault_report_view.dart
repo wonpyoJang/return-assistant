@@ -1,19 +1,78 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:return_assistant/core/theme.dart';
 
 import '../application/fault_report_cubit.dart';
 import '../application/fault_report_state.dart';
 import 'labels.dart';
 import 'outcome/outcome_view.dart';
+import 'shooting/shooting_step.dart';
 import 'writing/writing_view.dart';
 
-class FaultReportView extends StatelessWidget {
+class FaultReportView extends StatefulWidget {
   const FaultReportView({
+    required this.camera,
     required this.onClose,
     required this.onStopRiding,
     super.key,
   });
 
+  final Widget Function(ShootingStep step) camera;
+  final VoidCallback onClose;
+  final VoidCallback onStopRiding;
+
+  @override
+  State<FaultReportView> createState() => _FaultReportViewState();
+}
+
+class _FaultReportViewState extends State<FaultReportView> {
+  bool _shooting = false;
+
+  void _closeCamera() => setState(() => _shooting = false);
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<FaultReportCubit>();
+    if (!_shooting) {
+      return SafeArea(
+        child: _Steps(
+          onPhoto: () => setState(() => _shooting = true),
+          onClose: widget.onClose,
+          onStopRiding: widget.onStopRiding,
+        ),
+      );
+    }
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (_, _) => _closeCamera(),
+      child: AnnotatedRegion(
+        value: SystemUiOverlayStyle.light,
+        child: ColoredBox(
+          color: CameraColors.backdrop,
+          child: SafeArea(
+            child: widget.camera((
+              onPhoto: (path) {
+                cubit.attach(path);
+                _closeCamera();
+              },
+              onClose: _closeCamera,
+            )),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Steps extends StatelessWidget {
+  const _Steps({
+    required this.onPhoto,
+    required this.onClose,
+    required this.onStopRiding,
+  });
+
+  final VoidCallback onPhoto;
   final VoidCallback onClose;
   final VoidCallback onStopRiding;
 
@@ -30,6 +89,7 @@ class FaultReportView extends StatelessWidget {
             report: state.report,
             sending: state is SendingReport,
             onToggle: cubit.toggle,
+            onPhoto: onPhoto,
             onSend: cubit.send,
             onClose: onClose,
           ),

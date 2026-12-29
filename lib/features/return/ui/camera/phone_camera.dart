@@ -1,7 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/camera/device_camera.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/core/camera/viewfinder.dart';
 
 import '../../domain/entity/parking_photo.dart';
 import '../labels.dart';
@@ -30,16 +30,7 @@ class PhoneCamera extends StatelessWidget {
         );
       }
       return CameraFrame(
-        viewfinder: ColoredBox(
-          color: CameraColors.backdrop,
-          child: switch (camera) {
-            CameraReady(:final preview) ||
-            CameraShooting(:final preview) => preview,
-            CameraOpening() ||
-            CameraReleased() ||
-            CameraFailed() => const Center(child: CircularProgressIndicator()),
-          },
-        ),
+        viewfinder: Viewfinder(camera),
         secondsLeft: step.secondsLeft,
         covered: step.covered,
         onShoot: switch (camera) {

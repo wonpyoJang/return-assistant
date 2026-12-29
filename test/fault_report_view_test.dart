@@ -20,11 +20,15 @@ class _StillCubit extends Cubit<FaultReportState> implements FaultReportCubit {
 
 Widget _view(FaultReportState state) => BlocProvider<FaultReportCubit>.value(
   value: _StillCubit(state),
-  child: FaultReportView(onClose: () {}, onStopRiding: () {}),
+  child: FaultReportView(
+    camera: (_) => const SizedBox(),
+    onClose: () {},
+    onStopRiding: () {},
+  ),
 );
 
 const _chain = FaultReport('f', parts: {FaultPart.pedalOrChain});
-final _all = FaultReport('f', parts: FaultPart.values.toSet());
+final _all = FaultReport('f', parts: FaultPart.values.toSet(), photo: 'a.jpg');
 final _states = <FaultReportState>[
   const WritingReport(FaultReport('f')),
   WritingReport(_all),
