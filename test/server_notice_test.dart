@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/api_client.dart';
+import 'package:return_assistant/features/return/infrastructure/dto/notice_dto.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/no_notice.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/infrastructure/server/judge_client.dart';
@@ -23,7 +24,7 @@ void main() {
   late HttpServer server;
   late _Phone phone;
   late ServerNotice notice;
-  String? address = 'ab12';
+  PushAddress? address;
   final asked = <(String, Object?)>[];
   late Completer<void> firstAsk;
 
@@ -44,13 +45,14 @@ void main() {
     );
     asked.clear();
     firstAsk = Completer();
-    address = 'ab12';
+    address = (device: 'ab12', os: PushOs.android);
     phone = _Phone();
     notice = ServerNotice(
       JudgeClient(api),
       device: phone,
       address: () async => address,
       words: (issue) => (title: issue.name, body: '옮겨 주세요.'),
+      link: '/ride',
     );
     addTearDown(() async {
       api.close();
@@ -70,6 +72,8 @@ void main() {
     expect(asked.single.$2, {
       'id': 'a',
       'device': 'ab12',
+      'os': 'android',
+      'link': '/ride',
       'notices': {
         'tactile': {'title': 'tactilePaving', 'body': '옮겨 주세요.'},
       },

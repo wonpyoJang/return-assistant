@@ -32,8 +32,13 @@ def is_device(text) -> bool:
     return isinstance(text, str) and DEVICE.fullmatch(text) is not None
 
 
-def _text(data: bytes) -> str:
+def to_text(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def join_parts(*parts: dict) -> str:
+    """증표(JWT)에서 서명할 앞부분."""
+    return ".".join(to_text(json.dumps(part).encode()) for part in parts)
 
 
 def make_pass(now: float) -> str:
@@ -44,15 +49,17 @@ def make_pass(now: float) -> str:
     head = {"alg": "ES256", "kid": os.environ["APNS_KEY_ID"]}
     made_at = int(now // PASS_SECONDS * PASS_SECONDS)
     claims = {"iss": os.environ["APNS_TEAM_ID"], "iat": made_at}
-    body = ".".join(_text(json.dumps(part).encode()) for part in (head, claims))
+    body = join_parts(head, claims)
     signature = key.sign(
         body.encode(), ec.ECDSA(hashes.SHA256(), deterministic_signing=True)
     )
     r, s = utils.decode_dss_signature(signature)
-    return f"{body}.{_text(r.to_bytes(32, 'big') + s.to_bytes(32, 'big'))}"
+    return f"{body}.{to_text(r.to_bytes(32, 'big') + s.to_bytes(32, 'big'))}"
 
 
-def send(device: str, notice_id: str, title: str, body: str) -> bool:
+def send(
+    device: str, notice_id: str, title: str, body: str, link: str | None = None
+) -> bool:
     """애플이 받았으면 True. 기기에 떴는지는 애플도 알려 주지 않는다."""
     with httpx2.Client(http2=True, timeout=5) as client:
         reply = client.post(
@@ -71,7 +78,8 @@ def send(device: str, notice_id: str, title: str, body: str) -> bool:
                     "alert": {"title": title, "body": body},
                     "sound": "default",
                 }
-            },
+            }
+            | ({"link": link} if link else {}),
         )
     if reply.status_code != 200:
         # 기기 주소는 남기지 않는다. 애플이 준 까닭만 적는다.

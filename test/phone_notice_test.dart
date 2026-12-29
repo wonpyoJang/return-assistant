@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
@@ -86,7 +87,11 @@ void main() {
     final phone = PhoneNotice(_korean);
     expect(await phone.pushAddress(), isNull);
     address = 'ab12';
-    expect(await phone.pushAddress(), 'ab12');
+    expect(await phone.pushAddress(), (device: 'ab12', os: PushOs.android));
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final onIphone = await phone.pushAddress();
+    debugDefaultTargetPlatformOverride = null;
+    expect(onIphone, (device: 'ab12', os: PushOs.ios));
   });
 
   for (final problem in [
