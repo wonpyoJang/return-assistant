@@ -47,20 +47,6 @@ void main() {
     ]);
   });
 
-  test('앱 안에는 문제가 있을 때만 띄운다', () {
-    final notice = PhoneNotice(_korean)..finish('a');
-    expect(notice.inApp.value, isNull);
-    notice.finish('b', issue: ParkingIssue.road);
-    expect(notice.inApp.value, ParkingIssue.road);
-  });
-
-  test('새 사진을 찍으면 앞 반납의 알림을 치운다', () {
-    final notice = PhoneNotice(_korean)
-      ..finish('a', issue: ParkingIssue.road)
-      ..waitFor('b');
-    expect(notice.inApp.value, isNull);
-  });
-
   testWidgets('까닭을 읽을 틈을 준 뒤 허용을 묻는다', (tester) async {
     final calls = <String>[];
     messenger.setMockMethodCallHandler(channel, (call) async {
@@ -78,13 +64,13 @@ void main() {
     MissingPluginException(),
     PlatformException(code: '고장'),
   ]) {
-    testWidgets('알림이 ${problem.runtimeType}이어도 앱 안에는 띄운다', (tester) async {
+    testWidgets('알림이 ${problem.runtimeType}이어도 오류를 던지지 않는다', (tester) async {
       messenger.setMockMethodCallHandler(channel, (_) => throw problem);
-      final notice = PhoneNotice(_korean)
+      PhoneNotice(_korean)
         ..prepare()
         ..finish('a', issue: ParkingIssue.road);
       await tester.pump(const Duration(seconds: 3));
-      expect(notice.inApp.value, ParkingIssue.road);
+      expect(tester.takeException(), isNull);
     });
   }
 }

@@ -31,7 +31,8 @@ class DemoJudge implements ParkingJudge {
 }
 
 class DemoServer implements ReturnServer {
-  DemoServer({required this.rideStartedAt});
+  DemoServer({DateTime? rideStartedAt})
+    : rideStartedAt = rideStartedAt ?? _rideStart();
 
   static const fareRule = FareRule(
     unlock: 1200,
@@ -68,8 +69,11 @@ class DemoServer implements ReturnServer {
     return fareRule.price(end.difference(rideStartedAt));
   }
 
-  void newRide(DateTime startedAt) {
-    rideStartedAt = startedAt;
+  static DateTime _rideStart() =>
+      clock.now().subtract(const Duration(minutes: 12, seconds: 30));
+
+  void newRide() {
+    rideStartedAt = _rideStart();
     charges = 0;
     requests = 0;
   }

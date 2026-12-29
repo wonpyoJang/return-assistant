@@ -1,8 +1,16 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import 'app/phone_page.dart';
 import 'data/api_client.dart';
+import 'data/demo_world.dart';
+import 'data/device_draft_store.dart';
+import 'data/phone_notice.dart';
+import 'data/server_feedback.dart';
 import 'data/server_judge.dart';
+import 'domain/parking_judge.dart';
+import 'l10n/labels.dart';
 import 'main.dart';
 
 /// 저장소에 남지 않게 빌드할 때 넘긴다. 비밀 글자는 앱 파일에서 꺼낼 수
@@ -15,6 +23,30 @@ void main() {
   if (!_url.startsWith('https://') || _token.isEmpty) {
     throw StateError('JUDGE_URL(https)과 JUDGE_TOKEN을 넘겨야 한다');
   }
-  final judge = ServerJudge(ApiClient(Uri.parse(_url), token: _token));
-  runApp(ReturnAssistantApp(home: PhonePage(judge: judge)));
+  final api = ApiClient(Uri.parse(_url), token: _token);
+  final feedback = ServerFeedback(api);
+  final ride = DemoServer();
+  runApp(
+    ReturnAssistantApp(
+      home: PhonePage(
+        judge: ServerJudge(api, onAnswer: feedback.show),
+        feedback: feedback,
+        ride: ride,
+        server: ReportingServer(ride, feedback),
+        store: DeviceDraftStore(),
+        notice: PhoneNotice(_noticeWords),
+      ),
+    ),
+  );
+}
+
+/// 화면 밖에서 쓰는 문구라 앱과 같은 방법으로 기기의 언어를 고른다.
+NoticeWords _noticeWords(ParkingIssue issue) {
+  final l10n = lookupAppLocalizations(
+    basicLocaleListResolution(
+      PlatformDispatcher.instance.locales,
+      AppLocalizations.supportedLocales,
+    ),
+  );
+  return (title: l10n.issueTitle(issue), body: l10n.issueLate(issue));
 }

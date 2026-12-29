@@ -29,16 +29,13 @@ class DemoPage extends StatefulWidget {
 class _DemoPageState extends State<DemoPage> implements LateNotice {
   final _judge = DemoJudge();
   final _store = DeviceDraftStore();
-  final _server = DemoServer(rideStartedAt: _rideStart());
+  final _server = DemoServer();
   RolloutStage _stage = RolloutStage.advise;
   bool _appOpen = true;
   Locale? _locale;
   Brightness? _brightness;
   ParkingIssue? _notice;
   late ReturnCubit _cubit = _openCubit();
-
-  static DateTime _rideStart() =>
-      clock.now().subtract(const Duration(minutes: 12, seconds: 30));
 
   ReturnCubit _openCubit() {
     final cubit = ReturnCubit(
@@ -86,7 +83,7 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
     if (!mounted) return;
     setState(() {
       _server
-        ..newRide(_rideStart())
+        ..newRide()
         ..network = Network.normal;
       _cubit = _openCubit();
       _appOpen = true;
