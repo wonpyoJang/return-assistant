@@ -19,8 +19,9 @@ class CameraReady extends CameraStatus {
   const CameraReady._(this._controller, this.shoot);
   final CameraController _controller;
 
-  /// 찍은 사진의 경로. 찍지 못했으면 null이다.
-  final Future<String?> Function() shoot;
+  /// 찍은 사진의 경로를 넘긴다. 찍지 못했으면 null이다. 이미 찍는 중이거나
+  /// 그사이 화면이 없어졌으면 부르지 않는다.
+  final Future<void> Function(void Function(String? path) onShot) shoot;
 
   Widget get preview => _FilledPreview(_controller);
 }
@@ -122,16 +123,17 @@ class _DeviceCameraState extends State<DeviceCamera>
     }
   }
 
-  Future<String?> _shoot() async {
+  Future<void> _shoot(void Function(String? path) onShot) async {
     final status = _status;
-    if (status is! CameraReady) return null;
+    if (status is! CameraReady) return;
     setState(() => _status = CameraShooting._(status._controller));
+    String? path;
     try {
-      return (await status._controller.takePicture()).path;
+      path = (await status._controller.takePicture()).path;
     } on CameraException catch (error) {
       widget.log('찍지 못함: $error');
-      return null;
     }
+    if (mounted) onShot(path);
   }
 
   @override

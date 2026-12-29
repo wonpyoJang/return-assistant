@@ -104,6 +104,102 @@ void main() {
 
   void silent(HttpRequest request) {}
 
+  group('겹친 요청', () {
+    late List<Completer<void>> answers;
+    late List<String> order;
+    setUp(() {
+      answers = List.generate(3, (_) => Completer());
+      order = [];
+      trouble.addAll([
+        for (final (at, answer) in answers.indexed)
+          (request) async {
+            order.add('$at 받음 ${request.uri.path}');
+            await answer.future;
+            order.add('$at 답함');
+            request.response.write('{"at": $at}');
+            await request.response.close();
+          },
+      ]);
+    });
+    Future<void> settle() =>
+        Future<void>.delayed(const Duration(milliseconds: 80));
+
+    test('같은 곳에 남기는 요청은 앞의 답이 온 뒤 차례로 보낸다', () async {
+      final first = api.postJson('label', {'right': true});
+      final second = api.postJson('label', {'right': false});
+      await settle();
+      expect(asks, 1);
+      answers[0].complete();
+      answers[1].complete();
+      expect(replyOf(await first).body, {'at': 0});
+      expect(replyOf(await second).body, {'at': 1});
+      expect(order, ['0 받음 /api/label', '0 답함', '1 받음 /api/label', '1 답함']);
+      expect(jsonDecode(utf8.decode(received)), {'right': false});
+    });
+
+    test('앞의 요청이 실패해도 다음 것을 보낸다', () async {
+      trouble
+        ..clear()
+        ..addAll([
+          for (var i = 0; i < 3; i++)
+            (request) async =>
+                (await request.response.detachSocket()).destroy(),
+        ]);
+      final first = api.postJson('label', {});
+      final second = api.postJson('label', {});
+      await expectLater(first, failsWith(Failure.disconnected));
+      expect(replyOf(await second).body, {'ok': true});
+    });
+
+    test('사진과 다른 곳의 요청은 앞의 답을 기다리지 않는다', () async {
+      final all = [
+        api.postBytesOnce('judge', [1]),
+        api.postBytesOnce('judge', [2]),
+        api.postJson('label', {}),
+      ];
+      await settle();
+      expect(asks, 3);
+      for (final answer in answers) {
+        answer.complete();
+      }
+      await Future.wait(all);
+    });
+
+    test('한꺼번에 오가는 요청은 한도를 넘지 않는다', () async {
+      trouble.clear();
+      final gate = Completer<void>();
+      const extra = 2;
+      for (var i = 0; i < ApiClient.maxAtOnce + extra; i++) {
+        trouble.add((request) async {
+          await gate.future;
+          request.response.write('{}');
+          await request.response.close();
+        });
+      }
+      final all = [
+        for (var i = 0; i < ApiClient.maxAtOnce + extra; i++)
+          api.postBytesOnce('judge', [i]),
+      ];
+      await settle();
+      expect(asks, ApiClient.maxAtOnce);
+      gate.complete();
+      expect(await Future.wait(all), everyElement(isA<Ok<Object?, Object?>>()));
+    });
+
+    test('같은 것을 물으면 묻고 있던 답을 함께 받고, 끝난 뒤에는 새로 묻는다', () async {
+      final both = [api.get('judge'), api.get('judge')];
+      await settle();
+      expect(asks, 1);
+      answers[0].complete();
+      for (final result in await Future.wait(both)) {
+        expect(replyOf(result).body, {'at': 0});
+      }
+      answers[1].complete();
+      expect(replyOf(await api.get('judge')).body, {'at': 1});
+      expect(asks, 2);
+    });
+  });
+
   test('잠깐 끊기거나 서버가 바쁘면 다시 보내 답을 받는다', () async {
     trouble.addAll([busy, cut]);
     final answer = replyOf(await api.postJson('label', {'id': 'a'}));
