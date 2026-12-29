@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/core/theme.dart';
 
 import '../application/fault_report_cubit.dart';
@@ -94,7 +95,7 @@ class _Steps extends StatelessWidget {
             onClose: onClose,
           ),
           ReportNotSent(:final report) => OutcomeView(
-            icon: Icons.cloud_off,
+            picture: const Icon(Icons.cloud_off),
             title: l10n.faultNotSentTitle,
             body: l10n.faultNotSentBody,
             report: report,
@@ -104,7 +105,7 @@ class _Steps extends StatelessWidget {
             onSecondary: onClose,
           ),
           ReportSent(:final report) when report.shouldStopRiding => OutcomeView(
-            icon: Icons.warning_rounded,
+            picture: const WarningSign(),
             urgent: true,
             title: l10n.faultStopTitle,
             body: l10n.faultStopBody,
@@ -115,7 +116,7 @@ class _Steps extends StatelessWidget {
             onSecondary: onClose,
           ),
           ReportSent(:final report) => OutcomeView(
-            icon: Icons.check,
+            picture: const Icon(Icons.check),
             title: l10n.faultSentTitle,
             body: l10n.faultSentBody,
             report: report,

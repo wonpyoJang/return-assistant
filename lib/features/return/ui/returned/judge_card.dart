@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/core/theme.dart';
 
 import '../../domain/value_object/decision.dart';
@@ -32,62 +33,61 @@ class JudgeCard extends StatelessWidget {
                   colors: [JudgeCardColors.glow, JudgeCardColors.night],
                 ),
               ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    right: 14,
-                    bottom: 2,
-                    child: Icon(
-                      review == null
-                          ? Icons.pedal_bike
-                          : Icons.manage_search_rounded,
-                      size: 88,
-                      color: JudgeCardColors.picture,
-                    ),
-                  ),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: 157,
-                      minWidth: double.infinity,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(28, 22, 28, 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.judgeCardLabel,
-                            style: const TextStyle(
-                              color: JudgeCardColors.quiet,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text.rich(
-                            TextSpan(
-                              text: '$title\n',
-                              children: [
-                                TextSpan(
-                                  text: highlight,
-                                  style: const TextStyle(
-                                    color: JudgeCardColors.highlight,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            textScaler: textScaler.clamp(maxScaleFactor: 2),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 23,
-                              height: 1.35,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+              child: LayoutBuilder(
+                builder: (context, card) => Stack(
+                  children: [
+                    Positioned(
+                      right: 14,
+                      bottom: 8,
+                      child: ReturnedBike(
+                        needsReview: review != null,
+                        faint: card.maxWidth < 340 || textScaler.scale(10) > 13,
                       ),
                     ),
-                  ),
-                ],
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: 157,
+                        minWidth: double.infinity,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(28, 22, 28, 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.judgeCardLabel,
+                              style: const TextStyle(
+                                color: JudgeCardColors.quiet,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text.rich(
+                              TextSpan(
+                                text: '$title\n',
+                                children: [
+                                  TextSpan(
+                                    text: highlight,
+                                    style: const TextStyle(
+                                      color: JudgeCardColors.highlight,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              textScaler: textScaler.clamp(maxScaleFactor: 2),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 23,
+                                height: 1.35,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             Container(

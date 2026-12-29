@@ -27,7 +27,6 @@ abstract final class HostColors {
 abstract final class JudgeCardColors {
   static const night = Color(0xFF05070D);
   static const glow = Color(0xFF123C86);
-  static const picture = Color(0xFF3F6FC4);
   static const quiet = Color(0xFFB9BDC6);
   static const highlight = Color(0xFF9AD5FF);
   static const footer = Color(0xFF93D3FD);

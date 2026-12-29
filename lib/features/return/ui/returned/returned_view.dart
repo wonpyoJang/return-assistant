@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/core/theme.dart';
 
 import '../../application/return_state.dart';
@@ -181,7 +182,7 @@ class _Saved extends StatelessWidget {
       child: Row(
         spacing: 14,
         children: [
-          const Icon(Icons.savings, size: 38, color: HostColors.membership),
+          const PiggyBank(),
           Expanded(
             child: Text.rich(
               TextSpan(

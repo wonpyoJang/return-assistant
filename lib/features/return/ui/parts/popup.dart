@@ -4,7 +4,7 @@ import 'package:return_assistant/core/theme.dart';
 /// 원본의 「주행 중 화면으로 돌아갑니다」 팝업과 같은 모양.
 class Popup extends StatelessWidget {
   const Popup({
-    required this.icon,
+    required this.picture,
     required this.title,
     required this.body,
     required this.button,
@@ -15,7 +15,7 @@ class Popup extends StatelessWidget {
     super.key,
   });
 
-  final IconData icon;
+  final Widget picture;
   final String title;
   final String body;
   final String button;
@@ -29,7 +29,7 @@ class Popup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
-    final (ground, ink, quiet, picture) = aboutParking
+    final (ground, ink, quiet, pictureColor) = aboutParking
         ? (
             NoticeColors.ground,
             NoticeColors.ink,
@@ -56,7 +56,10 @@ class Popup extends StatelessWidget {
             ),
             child: Column(
               children: [
-                Icon(icon, size: 52, color: picture),
+                IconTheme(
+                  data: IconThemeData(size: 52, color: pictureColor),
+                  child: picture,
+                ),
                 const SizedBox(height: 20),
                 MergeSemantics(
                   child: Semantics(
