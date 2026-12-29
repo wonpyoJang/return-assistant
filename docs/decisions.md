@@ -2,6 +2,20 @@
 
 고른 까닭과 다시 볼 조건을 남긴다. 새 결정은 위에 더한다.
 
+## 자료를 보관하는 약속만 Repository로 부른다 (2026-12-29)
+
+**문제:** `port/` 한 폴더에 자료를 보관하는 약속과 바깥에 일을 맡기는 약속이 섞여 있었다. 이용 내역처럼 서버와 휴대폰에 함께 두는 자료가 생기면 어디에 둘지 헷갈린다.
+
+| 폴더 | 기준 | 지금 있는 것 |
+|---|---|---|
+| `domain/repository/` | entity를 저장하고 꺼낸다 | `DraftRepository`(앞 이름 `DraftStore`) |
+| `domain/port/` | 바깥에 일을 맡기고 답을 받는다 | `ParkingJudge`, `ReturnServer`, `LateNotice`, `AnswerFeedback`, `FaultServer` |
+
+- 구현은 지금처럼 자료가 있는 곳(`server/`, `device/`)에 둔다. 두 곳을 함께 쓰는 Repository가 생기면 그 구현을 둘 `infrastructure/repository/`를 만든다.
+- `SharedPreferencesAsync`를 한 번 더 감싸지 않는다. 받은 것을 그대로 넘기기만 하게 된다.
+
+**다시 볼 때:** 같은 자료를 서버에서 받고 휴대폰에도 둘 때.
+
 ## 부품은 기능마다 조립 함수 하나가 고른다 (2026-12-29)
 
 **문제:** `main_phone.dart`가 모든 기능의 부품을 알고 있었다. 기능이 늘면 여러 사람이 이 파일을 함께 고치다 부딪친다.

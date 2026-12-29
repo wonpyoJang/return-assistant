@@ -11,7 +11,7 @@ import '../features/return/application/late_notice_cubit.dart';
 import '../features/return/application/return_cubit.dart';
 import '../features/return/application/return_state.dart';
 import '../features/return/domain/port/answer_feedback.dart';
-import '../features/return/domain/port/draft_store.dart';
+import '../features/return/domain/repository/draft_repository.dart';
 import '../features/return/domain/port/late_notice.dart';
 import '../features/return/domain/port/parking_judge.dart';
 import '../features/return/domain/port/return_server.dart';
@@ -34,7 +34,7 @@ class PhonePage extends StatefulWidget {
     required this.feedback,
     required this.ride,
     required this.server,
-    required this.store,
+    required this.drafts,
     required this.notice,
     super.key,
   });
@@ -45,7 +45,7 @@ class PhonePage extends StatefulWidget {
   /// 대여는 진짜가 없어 「새로 타기」까지 가짜가 맡는다.
   final FakeServer ride;
   final ReturnServer server;
-  final DraftStore store;
+  final DraftRepository drafts;
   final LateNotice notice;
 
   @override
@@ -88,7 +88,7 @@ class _PhonePageState extends State<PhonePage> {
         notice: _late,
       ),
       server: widget.server,
-      store: widget.store,
+      drafts: widget.drafts,
     );
     unawaited(cubit.resume());
     return cubit;

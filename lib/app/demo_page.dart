@@ -10,7 +10,7 @@ import '../features/return/application/check_parking.dart';
 import '../features/return/application/late_notice_cubit.dart';
 import '../features/return/application/return_cubit.dart';
 import '../features/return/domain/entity/parking_photo.dart';
-import '../features/return/domain/port/draft_store.dart';
+import '../features/return/domain/repository/draft_repository.dart';
 import '../features/return/domain/service/return_policy.dart';
 import '../features/return/domain/value_object/verdict.dart';
 import '../features/return/infrastructure/fake/fake_world.dart';
@@ -26,12 +26,12 @@ import 'street_scene.dart';
 class DemoPage extends StatefulWidget {
   const DemoPage({
     required this.server,
-    required this.store,
+    required this.drafts,
     required this.screen,
     super.key,
   });
   final FakeServer server;
-  final DraftStore store;
+  final DraftRepository drafts;
 
   /// 주소에 맞는 화면. 주행 화면이면 [DemoRide]다.
   final Widget screen;
@@ -42,7 +42,7 @@ class DemoPage extends StatefulWidget {
 
 class _DemoPageState extends State<DemoPage> {
   final _judge = FakeJudge();
-  late final _store = widget.store;
+  late final _drafts = widget.drafts;
   late final _server = widget.server;
   RolloutStage _stage = RolloutStage.advise;
   bool _appOpen = true;
@@ -59,7 +59,7 @@ class _DemoPageState extends State<DemoPage> {
         notice: _late,
       ),
       server: _server,
-      store: _store,
+      drafts: _drafts,
     );
     unawaited(cubit.resume());
     return cubit;
@@ -82,7 +82,7 @@ class _DemoPageState extends State<DemoPage> {
 
   Future<void> _newRide() async {
     await _cubit.close();
-    await _store.clear();
+    await _drafts.clear();
     if (!mounted) return;
     _late.clear();
     context.go(AppPaths.ride);

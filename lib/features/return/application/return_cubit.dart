@@ -8,7 +8,7 @@ import 'package:return_assistant/core/result.dart';
 
 import '../domain/entity/parking_photo.dart';
 import '../domain/entity/return_draft.dart';
-import '../domain/port/draft_store.dart';
+import '../domain/repository/draft_repository.dart';
 import '../domain/port/return_server.dart';
 import '../domain/value_object/decision.dart';
 import 'check_parking.dart';
@@ -18,7 +18,7 @@ class ReturnCubit extends Cubit<ReturnState> {
   ReturnCubit({
     required this.checkParking,
     required this.server,
-    required this.store,
+    required this.drafts,
     this.newId = randomId,
   }) : super(const Riding());
 
@@ -26,7 +26,7 @@ class ReturnCubit extends Cubit<ReturnState> {
 
   final CheckParking checkParking;
   final ReturnServer server;
-  final DraftStore store;
+  final DraftRepository drafts;
   final String Function() newId;
 
   Timer? _timer;
@@ -36,7 +36,7 @@ class ReturnCubit extends Cubit<ReturnState> {
 
   /// 앱을 켤 때 끝내지 못한 반납이 있으면 이어 간다.
   Future<void> resume() async {
-    final draft = await store.load();
+    final draft = await drafts.load();
     if (draft == null || _draft != null || isClosed) return;
     if (draft.step == DraftStep.sending) {
       _draft = draft;
@@ -52,7 +52,7 @@ class ReturnCubit extends Cubit<ReturnState> {
     if (state is! Riding || _draft != null) return;
     final draft = ReturnDraft(returnId: newId(), pressedAt: clock.now());
     _draft = draft;
-    await store.save(draft);
+    await drafts.save(draft);
     if (isClosed) return;
     if (_guideSeen) return _startShooting();
     _guideSeen = true;
@@ -95,7 +95,7 @@ class ReturnCubit extends Cubit<ReturnState> {
     if (_holdExpired(_draft!)) return _backToRiding();
     _startShooting();
     _draft = _draft!.retaking();
-    await store.save(_draft!);
+    await drafts.save(_draft!);
   }
 
   Future<void> skipMove() async {
@@ -135,14 +135,14 @@ class ReturnCubit extends Cubit<ReturnState> {
     _timer?.cancel();
     _draft = null;
     emit(Riding(stopped: why));
-    await store.clear();
+    await drafts.clear();
   }
 
   Future<void> _accept(ReviewReason? review) async {
     _timer?.cancel();
     _draft = _draft!.sending(photoId: _photo!.id, review: review);
     emit(const Sending());
-    await store.save(_draft!);
+    await drafts.save(_draft!);
     await _send();
   }
 
@@ -159,7 +159,7 @@ class ReturnCubit extends Cubit<ReturnState> {
         final mayNotify = checkParking.mayNotify;
         emit(Returned(receipt, review: draft.review, mayNotify: mayNotify));
         if (mayNotify) checkParking.prepareNotice();
-        await store.clear();
+        await drafts.clear();
       case Failed():
         emit(Sending(failures: failures + 1));
         final wait = Duration(seconds: min(30, 2 << min(failures, 4)));

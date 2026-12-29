@@ -7,14 +7,14 @@ import 'app/fault_report_page.dart';
 import 'app/router.dart';
 import 'core/theme.dart';
 import 'features/fault_report/infrastructure/fake/fake_fault_server.dart';
-import 'features/return/infrastructure/device/device_draft_store.dart';
+import 'features/return/infrastructure/device/device_draft_repository.dart';
 import 'features/return/infrastructure/fake/fake_world.dart';
 import 'l10n/generated/app_localizations.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final server = FakeServer();
-  final store = DeviceDraftStore();
+  final drafts = DeviceDraftRepository();
   final faults = FakeFaultServer(
     isOffline: () => server.network == Network.offline,
   );
@@ -22,7 +22,7 @@ void main() {
     ReturnAssistantApp(
       router: appRouter(
         frame: (screen) =>
-            DemoPage(server: server, store: store, screen: screen),
+            DemoPage(server: server, drafts: drafts, screen: screen),
         ride: (_) => const DemoRide(),
         faultReport: (_) =>
             FaultReportPage(server: faults, camera: FakeFaultCamera.new),

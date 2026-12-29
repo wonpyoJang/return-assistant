@@ -134,6 +134,7 @@ void main() {
     'entity': ['value_object', 'entity'],
     'service': ['value_object', 'entity', 'service'],
     'port': ['value_object', 'entity', 'port'],
+    'repository': ['value_object', 'entity', 'repository'],
   };
   for (final feature in features) {
     test('${feature.path}의 도메인은 값부터 한 방향으로만 부른다', () {

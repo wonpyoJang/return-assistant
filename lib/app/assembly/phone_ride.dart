@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/api_client.dart';
 import '../../features/return/domain/value_object/verdict.dart';
-import '../../features/return/infrastructure/device/device_draft_store.dart';
+import '../../features/return/infrastructure/device/device_draft_repository.dart';
 import '../../features/return/infrastructure/device/phone_notice.dart';
 import '../../features/return/infrastructure/dto/notice_dto.dart';
 import '../../features/return/infrastructure/fake/fake_world.dart';
@@ -25,7 +25,7 @@ WidgetBuilder phoneRide(ApiClient api) {
     feedback: feedback,
     ride: ride,
     server: ReportingServer(ride, feedback),
-    store: DeviceDraftStore(),
+    drafts: DeviceDraftRepository(),
     notice: ServerNotice(
       api,
       device: phone,

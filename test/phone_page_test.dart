@@ -13,7 +13,7 @@ import 'package:return_assistant/features/return/application/return_cubit.dart';
 import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/domain/port/answer_feedback.dart';
-import 'package:return_assistant/features/return/domain/port/draft_store.dart';
+import 'package:return_assistant/features/return/domain/repository/draft_repository.dart';
 import 'package:return_assistant/features/return/domain/port/late_notice.dart';
 import 'package:return_assistant/features/return/domain/value_object/server_answer.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
@@ -24,7 +24,7 @@ import 'package:return_assistant/main.dart';
 
 import 'korean_app.dart';
 
-class _Store implements DraftStore {
+class _Drafts implements DraftRepository {
   ReturnDraft? saved;
 
   @override
@@ -77,13 +77,13 @@ void main() {
   final judge = FakeJudge()
     ..scene = Scene.tactile
     ..slow = true;
-  late _Store store;
+  late _Drafts drafts;
   late _Feedback feedback;
   late _Notice notice;
   late FakeServer ride;
 
   setUp(() {
-    store = _Store();
+    drafts = _Drafts();
     feedback = _Feedback();
     notice = _Notice();
     ride = FakeServer();
@@ -97,7 +97,7 @@ void main() {
           feedback: feedback,
           ride: ride,
           server: ride,
-          store: store,
+          drafts: drafts,
           notice: notice,
         ),
       ),
@@ -126,7 +126,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NoticeBanner), findsOneWidget);
     expect(notice.calls.last, 'finish a tactilePaving');
-    expect((ride.charges, store.saved), (1, null));
+    expect((ride.charges, drafts.saved), (1, null));
 
     final again = find.text('확인');
     await tester.tap(find.text('확인했어요'));
@@ -175,7 +175,7 @@ void main() {
       feedback: feedback,
       ride: ride,
       server: ride,
-      store: store,
+      drafts: drafts,
       notice: notice,
     );
     final router = appRouter(

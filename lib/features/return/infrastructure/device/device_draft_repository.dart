@@ -4,12 +4,14 @@ import 'dart:developer' as developer;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/entity/return_draft.dart';
-import '../../domain/port/draft_store.dart';
+import '../../domain/repository/draft_repository.dart';
 import '../dto/draft_dto.dart';
 
-class DeviceDraftStore implements DraftStore {
-  DeviceDraftStore({SharedPreferencesAsync? prefs, this.log = _developerLog})
-    : _prefs = prefs ?? SharedPreferencesAsync();
+class DeviceDraftRepository implements DraftRepository {
+  DeviceDraftRepository({
+    SharedPreferencesAsync? prefs,
+    this.log = _developerLog,
+  }) : _prefs = prefs ?? SharedPreferencesAsync();
 
   static const _key = 'return_draft';
   final SharedPreferencesAsync _prefs;
