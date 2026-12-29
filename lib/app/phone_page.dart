@@ -4,23 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../application/return/check_parking.dart';
-import '../data/fake/fake_world.dart';
-import '../domain/late_notice.dart';
-import '../domain/parking_judge.dart';
-import '../domain/result.dart';
-import '../domain/return_draft.dart';
-import '../domain/return_policy.dart';
-import '../domain/return_server.dart';
-import '../domain/server_answer.dart';
-import '../l10n/labels.dart';
-import '../ui/answer_bar.dart';
-import '../ui/notice_banner.dart';
-import '../ui/phone_camera.dart';
-import '../application/return/return_cubit.dart';
-import '../application/return/return_state.dart';
-import '../ui/return_view.dart';
-import '../ui/theme.dart';
+import '../core/result.dart';
+import '../core/theme.dart';
+import '../features/return/application/check_parking.dart';
+import '../features/return/application/return_cubit.dart';
+import '../features/return/application/return_state.dart';
+import '../features/return/data/fake/fake_world.dart';
+import '../features/return/domain/late_notice.dart';
+import '../features/return/domain/parking_judge.dart';
+import '../features/return/domain/return_draft.dart';
+import '../features/return/domain/return_policy.dart';
+import '../features/return/domain/return_server.dart';
+import '../features/return/domain/server_answer.dart';
+import '../features/return/ui/answer_bar.dart';
+import '../features/return/ui/labels.dart';
+import '../features/return/ui/notice_banner.dart';
+import '../features/return/ui/phone_camera.dart';
+import '../features/return/ui/return_view.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.
 /// 부품은 `main_phone.dart`가 골라 넘긴다. 여기서 만들지 않는다.

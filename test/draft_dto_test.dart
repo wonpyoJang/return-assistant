@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/data/device/device_draft_store.dart';
-import 'package:return_assistant/data/dto/draft_dto.dart';
-import 'package:return_assistant/domain/return_draft.dart';
-import 'package:return_assistant/domain/return_policy.dart';
+import 'package:return_assistant/features/return/data/device/device_draft_store.dart';
+import 'package:return_assistant/features/return/data/dto/draft_dto.dart';
+import 'package:return_assistant/features/return/domain/return_draft.dart';
+import 'package:return_assistant/features/return/domain/return_policy.dart';
 
 import 'memory_prefs.dart';
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/fake/fake_world.dart';
+import '../features/return/data/fake/fake_world.dart';
 
 /// 카메라에 비친 거리를 흉내 낸 그림.
 class StreetScene extends StatelessWidget {

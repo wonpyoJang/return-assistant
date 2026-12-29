@@ -3,14 +3,14 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import 'app/phone_page.dart';
-import 'data/server/api_client.dart';
-import 'data/fake/fake_world.dart';
-import 'data/device/device_draft_store.dart';
-import 'data/device/phone_notice.dart';
-import 'data/server/server_feedback.dart';
-import 'data/server/server_judge.dart';
-import 'domain/parking_judge.dart';
-import 'l10n/labels.dart';
+import 'core/api_client.dart';
+import 'features/return/data/device/device_draft_store.dart';
+import 'features/return/data/device/phone_notice.dart';
+import 'features/return/data/fake/fake_world.dart';
+import 'features/return/data/server/server_feedback.dart';
+import 'features/return/data/server/server_judge.dart';
+import 'features/return/domain/parking_judge.dart';
+import 'features/return/ui/labels.dart';
 import 'main.dart';
 
 /// 저장소에 남지 않게 빌드할 때 넘긴다. 비밀 글자는 앱 파일에서 꺼낼 수

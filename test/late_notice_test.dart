@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/domain/parking_judge.dart';
-import 'package:return_assistant/ui/notice_banner.dart';
-import 'package:return_assistant/application/return/return_state.dart';
-import 'package:return_assistant/ui/theme.dart';
+import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/features/return/application/return_state.dart';
+import 'package:return_assistant/features/return/domain/parking_judge.dart';
+import 'package:return_assistant/features/return/ui/notice_banner.dart';
 
 import 'korean_app.dart';
 import 'screens.dart';

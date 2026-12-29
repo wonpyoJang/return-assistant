@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:return_assistant/core/theme.dart';
 
 import '../domain/parking_judge.dart';
-import '../l10n/labels.dart';
-import 'theme.dart';
+import 'labels.dart';
 
 /// 늦은 답이 오면 화면 위에 배너를 띄운다. 이용자가 닫을 때까지 남는다.
 /// [builder]에는 닫은 뒤에만 문제를 넘긴다. 같은 말이 겹쳐 보이지 않게 한다.

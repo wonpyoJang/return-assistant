@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:camera/camera.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:return_assistant/core/theme.dart';
 
 import '../domain/parking_judge.dart';
-import '../l10n/labels.dart';
 import 'camera_frame.dart';
+import 'labels.dart';
 import 'return_view.dart';
-import 'theme.dart';
 
 /// 카메라가 안 되어도 반납은 끝낼 수 있어야 한다.
 class PhoneCamera extends StatefulWidget {

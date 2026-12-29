@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/data/fake/fake_world.dart';
-import 'package:return_assistant/domain/parking_judge.dart';
-import 'package:return_assistant/domain/server_answer.dart';
-import 'package:return_assistant/l10n/labels.dart';
-import 'package:return_assistant/ui/answer_bar.dart';
-import 'package:return_assistant/ui/notice_banner.dart';
-import 'package:return_assistant/ui/phone_camera.dart';
-import 'package:return_assistant/application/return/return_cubit.dart';
-import 'package:return_assistant/application/return/return_state.dart';
-import 'package:return_assistant/ui/return_view.dart';
+import 'package:return_assistant/features/return/application/return_cubit.dart';
+import 'package:return_assistant/features/return/application/return_state.dart';
+import 'package:return_assistant/features/return/data/fake/fake_world.dart';
+import 'package:return_assistant/features/return/domain/parking_judge.dart';
+import 'package:return_assistant/features/return/domain/server_answer.dart';
+import 'package:return_assistant/features/return/ui/answer_bar.dart';
+import 'package:return_assistant/features/return/ui/labels.dart';
+import 'package:return_assistant/features/return/ui/notice_banner.dart';
+import 'package:return_assistant/features/return/ui/phone_camera.dart';
+import 'package:return_assistant/features/return/ui/return_view.dart';
 
 import 'screens.dart';
 

@@ -1,9 +1,9 @@
 import 'package:clock/clock.dart';
+import 'package:return_assistant/core/result.dart';
 
 import '../../domain/fare_rule.dart';
 import '../../domain/parking_judge.dart';
 import '../../domain/return_draft.dart';
-import '../../domain/result.dart';
 import '../../domain/return_server.dart';
 
 enum Scene {

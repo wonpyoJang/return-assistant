@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/core/theme.dart';
 
-import '../l10n/labels.dart';
-import 'theme.dart';
+import 'labels.dart';
 
 class CameraFrame extends StatelessWidget {
   const CameraFrame({

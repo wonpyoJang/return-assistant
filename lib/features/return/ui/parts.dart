@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/core/theme.dart';
 
-import '../l10n/labels.dart';
-import 'theme.dart';
+import 'labels.dart';
 
 /// 양 끝에 놓고, 글자가 커서 한 줄에 안 들어가면 다음 줄로 내린다.
 class EndsRow extends StatelessWidget {

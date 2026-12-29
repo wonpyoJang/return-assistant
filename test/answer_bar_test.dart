@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/domain/result.dart';
-import 'package:return_assistant/domain/server_answer.dart';
-import 'package:return_assistant/ui/answer_bar.dart';
+import 'package:return_assistant/core/result.dart';
+import 'package:return_assistant/features/return/domain/server_answer.dart';
+import 'package:return_assistant/features/return/ui/answer_bar.dart';
 
 import 'korean_app.dart';
 

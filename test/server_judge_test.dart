@@ -5,16 +5,16 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/application/return/check_parking.dart';
-import 'package:return_assistant/data/server/api_client.dart';
-import 'package:return_assistant/data/server/server_feedback.dart';
-import 'package:return_assistant/data/server/server_judge.dart';
-import 'package:return_assistant/domain/parking_judge.dart';
-import 'package:return_assistant/domain/return_draft.dart';
-import 'package:return_assistant/domain/return_policy.dart';
-import 'package:return_assistant/domain/return_server.dart';
-import 'package:return_assistant/domain/result.dart';
-import 'package:return_assistant/domain/server_answer.dart';
+import 'package:return_assistant/core/api_client.dart';
+import 'package:return_assistant/core/result.dart';
+import 'package:return_assistant/features/return/application/check_parking.dart';
+import 'package:return_assistant/features/return/data/server/server_feedback.dart';
+import 'package:return_assistant/features/return/data/server/server_judge.dart';
+import 'package:return_assistant/features/return/domain/parking_judge.dart';
+import 'package:return_assistant/features/return/domain/return_draft.dart';
+import 'package:return_assistant/features/return/domain/return_policy.dart';
+import 'package:return_assistant/features/return/domain/return_server.dart';
+import 'package:return_assistant/features/return/domain/server_answer.dart';
 
 const _fine = {
   'vehicle': true,

@@ -1,9 +1,10 @@
-import '../domain/parking_judge.dart';
-import '../domain/result.dart';
-import '../domain/return_policy.dart';
-import 'generated/app_localizations.dart';
+import 'package:return_assistant/core/result.dart';
+import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
-export 'generated/app_localizations.dart';
+import '../domain/parking_judge.dart';
+import '../domain/return_policy.dart';
+
+export 'package:return_assistant/l10n/generated/app_localizations.dart';
 
 /// 도메인의 값을 이용자가 읽는 말로 바꾼다. 값이 늘면 컴파일이 막힌다.
 extension Labels on AppLocalizations {
