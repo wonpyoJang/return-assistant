@@ -5,6 +5,7 @@ import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/core/screen_slide.dart';
 import 'package:return_assistant/core/theme.dart';
 import 'package:return_assistant/design/components/popup.dart';
+import 'package:return_assistant/design/layouts/waiting_layout.dart';
 
 import '../application/check_parking.dart';
 import '../application/return_cubit.dart';
@@ -14,7 +15,6 @@ import '../domain/value_object/verdict.dart';
 import 'camera/camera_step.dart';
 import 'dart:async';
 import 'labels.dart';
-import 'parts/busy.dart';
 import 'parts/busy_pictures.dart';
 import 'returned/returned_view.dart';
 import 'riding/riding_view.dart';
@@ -62,7 +62,7 @@ class ReturnView extends StatelessWidget {
             ReadingGuide() ||
             Shooting() ||
             NeedsMove() => _CameraStage(state: state, camera: camera),
-            Judging() => Busy(
+            Judging() => WaitingLayout(
               picture: const LookingPicture(),
               title: l10n.judgingTitle,
               body: l10n.judgingBody(CheckParking.judgeTimeout.inSeconds),
@@ -74,7 +74,7 @@ class ReturnView extends StatelessWidget {
               button: l10n.sendNowButton,
               onPressed: cubit.sendNow,
             ),
-            Sending() => Busy(
+            Sending() => WaitingLayout(
               picture: const LockingPicture(),
               title: l10n.sendingTitle,
             ),

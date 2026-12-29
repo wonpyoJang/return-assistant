@@ -1,18 +1,17 @@
-import 'dart:async';
-
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/toast.dart';
+import 'package:return_assistant/design/layouts/actions_layout.dart';
 
 import '../../application/return_state.dart';
 import '../../domain/value_object/fare_rule.dart';
 import '../labels.dart';
+import 'dart:async';
 import 'fare_sheet.dart';
 import 'map_buttons.dart';
 import 'map_sketch.dart';
 import 'ride_card.dart';
-import '../../../../design/components/buttons.dart';
-import '../../../../design/components/toast.dart';
 
 class RidingView extends StatefulWidget {
   const RidingView({

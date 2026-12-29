@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// 제목은 위에, 움직이는 그림은 화면 가운데쯤에 둔다. 글자가 크면 스크롤한다.
-class Busy extends StatelessWidget {
-  const Busy({
+import '../tokens/shape.dart';
+import '../tokens/type.dart';
+
+/// 기다리는 화면의 틀. 제목은 위에, 움직이는 그림은 화면 가운데쯤에 둔다. 글자가 크면 스크롤한다.
+class WaitingLayout extends StatelessWidget {
+  const WaitingLayout({
     required this.title,
     required this.picture,
     this.body,
@@ -14,13 +17,18 @@ class Busy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
+    final colors = Theme.of(context).colorScheme;
     return CustomScrollView(
       slivers: [
         SliverFillRemaining(
           hasScrollBody: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 72, 24, 24),
+            padding: const EdgeInsets.fromLTRB(
+              Space.s24,
+              72,
+              Space.s24,
+              Space.s24,
+            ),
             child: Column(
               children: [
                 MergeSemantics(
@@ -31,14 +39,14 @@ class Busy extends StatelessWidget {
                         Text(
                           title,
                           textAlign: TextAlign.center,
-                          style: texts.headlineSmall,
+                          style: DesignText.titleLg,
                         ),
                         if (body case final body?) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: Space.s8),
                           Text(
                             body,
                             textAlign: TextAlign.center,
-                            style: texts.bodyMedium?.copyWith(
+                            style: DesignText.bodySm.copyWith(
                               color: colors.onSurfaceVariant,
                             ),
                           ),
@@ -47,7 +55,7 @@ class Busy extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: Space.s32),
                 Expanded(
                   child: Align(
                     alignment: const Alignment(0, -0.35),

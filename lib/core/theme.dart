@@ -75,7 +75,3 @@ ThemeData appTheme(Brightness brightness) {
     ),
   );
 }
-
-/// 글자가 아주 크면 버튼이 안내를 가리므로 글과 함께 스크롤한다.
-bool pinsActions(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(10) <= 15;

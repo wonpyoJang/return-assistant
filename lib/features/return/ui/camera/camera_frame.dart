@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/camera/shutter_button.dart';
 import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/layouts/shooting_layout.dart';
 
 import '../labels.dart';
 import 'camera_guide.dart';
-import 'camera_scaler.dart';
-import '../../../../design/tokens/shape.dart';
-import '../../../../design/components/small_badge.dart';
 
 class CameraFrame extends StatelessWidget {
   const CameraFrame({
@@ -32,6 +29,7 @@ class CameraFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final guiding = secondsLeft == null && !covered;
     return ColoredBox(
       color: CameraColors.backdrop,
@@ -42,162 +40,25 @@ class CameraFrame extends StatelessWidget {
             excluding: guiding,
             child: ExcludeSemantics(
               excluding: guiding,
-              child: _Finder(
+              child: ShootingLayout(
+                title: l10n.cameraTitle,
+                backLabel: l10n.keepRidingButton,
+                onBack: onCancel,
                 viewfinder: viewfinder,
-                secondsLeft: secondsLeft,
+                timeLeft: switch (secondsLeft) {
+                  null => null,
+                  final seconds => l10n.cameraSecondsLeft(seconds),
+                },
+                sides: (Icons.sync, Icons.flashlight_off_outlined),
+                shootLabel: l10n.cameraShoot,
                 onShoot: onShoot,
-                onCancel: onCancel,
+                tip: l10n.cameraTip,
+                tipBadge: 'TIP!',
               ),
             ),
           ),
           if (guiding) CameraGuide(onClose: onCloseGuide, onCancel: onCancel),
         ],
-      ),
-    );
-  }
-}
-
-class _Finder extends StatelessWidget {
-  const _Finder({
-    required this.viewfinder,
-    required this.secondsLeft,
-    required this.onShoot,
-    required this.onCancel,
-  });
-
-  final Widget viewfinder;
-  final int? secondsLeft;
-  final VoidCallback? onShoot;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final texts = Theme.of(context).textTheme;
-    final textScaler = cameraScaler(context);
-    return LayoutBuilder(
-      builder: (context, box) => Column(
-        children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: l10n.keepRidingButton,
-                color: CameraColors.onBackdrop,
-                onPressed: onCancel,
-                icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-              ),
-              Expanded(
-                child: Text(
-                  l10n.cameraTitle,
-                  textAlign: TextAlign.center,
-                  textScaler: textScaler,
-                  style: texts.titleMedium?.copyWith(
-                    color: CameraColors.onBackdrop,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 48),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(Corner.lg),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  viewfinder,
-                  if (secondsLeft case final seconds?)
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: _TimeLeft(seconds, textScaler),
-                    ),
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 32),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          const _SideButton(Icons.sync),
-                          ShutterButton(
-                            label: l10n.cameraShoot,
-                            onPressed: onShoot,
-                          ),
-                          const _SideButton(Icons.flashlight_off_outlined),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: box.maxHeight / 4),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
-              child: Row(
-                children: [
-                  const SmallBadge('TIP!', look: BadgeLook.tip),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      l10n.cameraTip,
-                      textScaler: textScaler,
-                      style: texts.bodyMedium?.copyWith(
-                        color: CameraColors.onBackdrop,
-                        height: 1.3,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TimeLeft extends StatelessWidget {
-  const _TimeLeft(this.seconds, this.textScaler);
-  final int seconds;
-  final TextScaler textScaler;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: textScaler),
-        child: SmallBadge(
-          AppLocalizations.of(context).cameraSecondsLeft(seconds),
-          look: BadgeLook.time,
-        ),
-      ),
-    );
-  }
-}
-
-/// 모양만 있다. 누를 수 없으므로 스크린 리더도 읽지 않는다.
-class _SideButton extends StatelessWidget {
-  const _SideButton(this.icon);
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return ExcludeSemantics(
-      child: Container(
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: CameraColors.side,
-          border: Border.all(color: CameraColors.onBackdrop),
-        ),
-        child: Icon(icon, size: 22, color: CameraColors.onBackdrop),
       ),
     );
   }

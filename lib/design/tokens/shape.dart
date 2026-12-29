@@ -21,6 +21,7 @@ abstract final class Corner {
 abstract final class Extent {
   static const button = 60.0;
   static const touch = 48.0;
+  static const shutter = 72.0;
   static const iconSm = 18.0;
   static const iconLg = 28.0;
 }

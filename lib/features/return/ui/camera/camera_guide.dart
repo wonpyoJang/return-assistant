@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/small_badge.dart';
 
 import '../labels.dart';
-import 'camera_scaler.dart';
-import '../../../../design/components/buttons.dart';
-import '../../../../design/components/small_badge.dart';
 
 class CameraGuide extends StatelessWidget {
   const CameraGuide({required this.onClose, required this.onCancel, super.key});
@@ -15,84 +14,82 @@ class CameraGuide extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
-    final textScaler = cameraScaler(context);
-    return ColoredBox(
-      color: CameraColors.scrim,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 44, 24, 32),
-        child: Column(
-          children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, box) => SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: box.maxHeight),
-                    child: IntrinsicHeight(
-                      child: Column(
-                        children: [
-                          const SmallBadge('TIP!', look: BadgeLook.brightTip),
-                          const SizedBox(height: 14),
-                          Semantics(
-                            liveRegion: true,
-                            child: Text.rich(
-                              TextSpan(
-                                text: '${l10n.guideTitle}\n',
-                                children: [
-                                  TextSpan(
-                                    text: l10n.guideBody,
-                                    style: texts.bodyMedium?.copyWith(
-                                      color: CameraColors.onBackdrop,
-                                      height: 1.6,
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 2,
+      child: ColoredBox(
+        color: CameraColors.scrim,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 44, 24, 32),
+          child: Column(
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: box.maxHeight),
+                      child: IntrinsicHeight(
+                        child: Column(
+                          children: [
+                            const SmallBadge('TIP!', look: BadgeLook.brightTip),
+                            const SizedBox(height: 14),
+                            Semantics(
+                              liveRegion: true,
+                              child: Text.rich(
+                                TextSpan(
+                                  text: '${l10n.guideTitle}\n',
+                                  children: [
+                                    TextSpan(
+                                      text: l10n.guideBody,
+                                      style: texts.bodyMedium?.copyWith(
+                                        color: CameraColors.onBackdrop,
+                                        height: 1.6,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              textAlign: TextAlign.center,
-                              textScaler: textScaler,
-                              style: texts.titleLarge?.copyWith(
-                                color: CameraColors.onBackdrop,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          const Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 42),
-                              child: CustomPaint(
-                                painter: _CornersPainter(),
-                                size: Size.infinite,
+                                  ],
+                                ),
+                                textAlign: TextAlign.center,
+                                style: texts.titleLarge?.copyWith(
+                                  color: CameraColors.onBackdrop,
+                                  height: 1.35,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 20),
+                            const Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 42),
+                                child: CustomPaint(
+                                  painter: _CornersPainter(),
+                                  size: Size.infinite,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 2,
-              child: QuietButton(
+              const SizedBox(height: 16),
+              QuietButton(
                 l10n.keepRidingButton,
                 on: ButtonGround.camera,
                 onPressed: onCancel,
               ),
-            ),
-            const SizedBox(height: 16),
-            IconButton(
-              tooltip: l10n.guideButton,
-              style: IconButton.styleFrom(
-                fixedSize: const Size.square(56),
-                backgroundColor: CameraColors.close,
-                foregroundColor: CameraColors.onBackdrop,
+              const SizedBox(height: 16),
+              IconButton(
+                tooltip: l10n.guideButton,
+                style: IconButton.styleFrom(
+                  fixedSize: const Size.square(56),
+                  backgroundColor: CameraColors.close,
+                  foregroundColor: CameraColors.onBackdrop,
+                ),
+                onPressed: onClose,
+                icon: const Icon(Icons.close, size: 26),
               ),
-              onPressed: onClose,
-              icon: const Icon(Icons.close, size: 26),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
