@@ -13,6 +13,10 @@ class _Device implements LateNotice {
   void prepare() => calls.add('prepare');
 
   @override
+  void entrust(String photoId, Set<ParkingIssue> issues) =>
+      calls.add('entrust $photoId ${issues.length}');
+
+  @override
   void finish(String photoId, {ParkingIssue? issue}) =>
       calls.add('finish $photoId ${issue?.name}');
 }
@@ -31,9 +35,15 @@ void main() {
     cubit
       ..waitFor('a')
       ..prepare()
+      ..entrust('a', {ParkingIssue.road})
       ..finish('a', issue: ParkingIssue.road);
     expect(cubit.state, ParkingIssue.road);
-    expect(device.calls, ['waitFor a', 'prepare', 'finish a road']);
+    expect(device.calls, [
+      'waitFor a',
+      'prepare',
+      'entrust a 1',
+      'finish a road',
+    ]);
   });
 
   test('문제없는 답은 떠 있는 알림을 지우지 않는다', () {

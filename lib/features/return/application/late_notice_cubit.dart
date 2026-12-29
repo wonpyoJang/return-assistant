@@ -22,6 +22,10 @@ class LateNoticeCubit extends Cubit<ParkingIssue?> implements LateNotice {
   @override
   void prepare() => device.prepare();
 
+  @override
+  void entrust(String photoId, Set<ParkingIssue> issues) =>
+      device.entrust(photoId, issues);
+
   /// 새 사진을 찍은 뒤에 온 앞 반납의 문제도 같은 까닭으로 알리지 않는다.
   @override
   void finish(String photoId, {ParkingIssue? issue}) {

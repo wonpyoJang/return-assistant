@@ -4,8 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../domain/port/late_notice.dart';
 import '../../domain/value_object/verdict.dart';
-
-typedef NoticeWords = ({String title, String body});
+import '../dto/notice_dto.dart';
 
 /// 아이폰 시스템 알림과 진동. 앱 안의 배너는 화면이 띄운다.
 /// 짝이 되는 코드는 ios/Runner/LateNotice.swift에 있다.
@@ -22,11 +21,21 @@ class PhoneNotice implements LateNotice {
 
   /// 이미 정한 사람에게는 iOS가 다시 묻지 않는다.
   @override
-  void prepare() =>
-      unawaited(Future.delayed(_readingTime, () => _call('askPermission')));
+  void prepare() => unawaited(
+    Future.delayed(_readingTime, () => _call<void>('askPermission')),
+  );
 
   @override
-  void waitFor(String photoId) => unawaited(_call('waitFor', {'id': photoId}));
+  void waitFor(String photoId) =>
+      unawaited(_call<void>('waitFor', {'id': photoId}));
+
+  /// 서버에 맡기는 일은 `ServerNotice`가 한다.
+  @override
+  void entrust(String photoId, Set<ParkingIssue> issues) {}
+
+  /// 애플이 이 기기에 준 푸시 주소. 바뀔 수 있어 앱에 저장하지 않는다.
+  /// 푸시 권한 없이 만든 앱이거나 아직 받지 못했으면 null이다.
+  Future<String?> pushAddress() => _call('pushAddress');
 
   /// 앱을 보고 있으면 iOS가 시스템 알림을 숨기므로 두 번 보이지 않는다.
   @override
@@ -37,17 +46,19 @@ class PhoneNotice implements LateNotice {
     final (:title, :body) = issue == null
         ? (title: null, body: null)
         : words(issue);
-    unawaited(_call('finish', {'id': photoId, 'title': ?title, 'body': ?body}));
+    unawaited(
+      _call<void>('finish', {'id': photoId, 'title': ?title, 'body': ?body}),
+    );
   }
 
   /// 알림이 고장 나거나 안드로이드처럼 아직 없어도 반납은 이어 간다.
-  Future<void> _call(String method, [Map<String, String>? values]) async {
+  Future<T?> _call<T>(String method, [Map<String, String>? values]) async {
     try {
-      await _channel.invokeMethod<Object?>(method, values);
+      return await _channel.invokeMethod<T>(method, values);
     } on PlatformException {
-      return;
+      return null;
     } on MissingPluginException {
-      return;
+      return null;
     }
   }
 }

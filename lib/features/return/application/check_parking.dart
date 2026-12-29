@@ -56,6 +56,7 @@ class CheckParking {
       return _verdict(result);
     } on TimeoutException {
       _mayNotify = policy().mayAsk(retakes: retakes);
+      notice.entrust(photo.id, _issuesToMove(retakes));
       unawaited(_noticeLate(photo.id, answer, askedAt, retakes));
       return null;
     } on Object {
@@ -63,6 +64,17 @@ class CheckParking {
       return null;
     }
   }
+
+  /// 확실한 답으로 왔을 때 옮겨 달라고 할 문제.
+  Set<ParkingIssue> _issuesToMove(int retakes) => {
+    for (final issue in ParkingIssue.values)
+      if (policy().decide(
+            Verdict(issue: issue, confidence: 1),
+            retakes: retakes,
+          )
+          is AskToMove)
+        issue,
+  };
 
   /// 제때 왔다면 옮겨 달라고 했을 답만 알린다. 새로 타기 시작해 이 화면이
   /// 닫혔어도 앞 반납의 일이므로 알린다.
