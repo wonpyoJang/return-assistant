@@ -6,7 +6,7 @@ import '../labels.dart';
 
 class OutcomeView extends StatelessWidget {
   const OutcomeView({
-    required this.icon,
+    required this.picture,
     required this.title,
     required this.body,
     required this.report,
@@ -18,7 +18,7 @@ class OutcomeView extends StatelessWidget {
     super.key,
   });
 
-  final IconData icon;
+  final Widget picture;
   final String title;
   final String body;
   final FaultReport report;
@@ -69,7 +69,10 @@ class OutcomeView extends StatelessWidget {
                           foregroundColor: urgent
                               ? NoticeColors.ink
                               : colors.onSurface,
-                          child: Icon(icon, size: 38),
+                          child: IconTheme.merge(
+                            data: const IconThemeData(size: 38),
+                            child: picture,
+                          ),
                         ),
                         const SizedBox(height: 20),
                         MergeSemantics(

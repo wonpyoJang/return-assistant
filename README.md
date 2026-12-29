@@ -146,6 +146,6 @@ flutter test --platform chrome
 | `ios/Runner/LateNotice.swift` | 늦은 답 알림과 푸시 주소 받기. `AppDelegate.swift`가 켜고 `lib/features/return/infrastructure/device/phone_notice.dart`가 부른다 |
 | `test/` | 앱 테스트. 층을 넘어 부르면 `architecture_test.dart`가 막는다. `screens.dart`와 `korean_app.dart`는 테스트가 함께 쓰는 도우미다 |
 | `tool/judge/` | AI를 재 보는 도구, 앱이 쓰는 판정 서버, 관리 화면. [자세히](tool/judge/README.md) |
-| `docs/` | [결정 기록](docs/decisions.md), [라이브러리 기록](docs/dependencies.md), [용어 사전](docs/glossary.md), 일하는 방법(`guides/`), 원칙(`principles/`) |
+| `docs/` | [결정 기록](docs/decisions.md), [라이브러리 기록](docs/dependencies.md), [용어 사전](docs/glossary.md), [그림 명세](docs/design/pictures.md), 일하는 방법(`guides/`), 원칙(`principles/`) |
 
 고치기 전에는 [작업 안내](AGENTS.md)를 먼저 읽는다.

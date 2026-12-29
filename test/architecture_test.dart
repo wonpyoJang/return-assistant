@@ -20,6 +20,7 @@ const _mayUse = {
     '/application/',
     '/domain/',
     'core/camera/',
+    'core/pictures.dart',
     'core/result.dart',
     'core/theme.dart',
     'l10n/',
@@ -263,6 +264,17 @@ void main() {
           file.path,
     ];
     expect(users, ['lib/core/camera/device_camera.dart']);
+  });
+
+  test('그림 라이브러리는 core/pictures.dart에서만 부른다', () {
+    final users = [
+      for (final file in _dartFiles(Directory('lib')))
+        if (_imports(
+          file,
+        ).any((target) => target.startsWith('package:flutter_svg')))
+          file.path,
+    ];
+    expect(users, ['lib/core/pictures.dart']);
   });
 
   test('기기 저장소 라이브러리는 prefs_client.dart에서만 부른다', () {

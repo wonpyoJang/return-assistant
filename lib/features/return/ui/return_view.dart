@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/core/theme.dart';
 
 import '../application/check_parking.dart';
@@ -62,7 +63,7 @@ class ReturnView extends StatelessWidget {
         Sending(:final failures) when failures > 0 => ColoredBox(
           color: CameraColors.backdrop,
           child: Popup(
-            icon: Icons.cloud_off,
+            picture: const Icon(Icons.cloud_off),
             title: l10n.sendFailedTitle,
             body: l10n.sendFailedBody,
             button: l10n.sendNowButton,
@@ -111,7 +112,7 @@ class _CameraStage extends StatelessWidget {
         ),
         if (state case NeedsMove(:final issue, :final canSkip))
           Popup(
-            icon: Icons.warning_rounded,
+            picture: const WarningSign(),
             title: l10n.issueTitle(issue),
             body:
                 '${l10n.issueGuide(issue)}\n'
