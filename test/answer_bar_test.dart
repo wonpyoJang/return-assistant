@@ -41,6 +41,11 @@ void main() {
     expect(sent, [('a', false), ('a', false)]);
   });
 
+  testWidgets('기기가 없다는 답은 앱의 말로 보인다', (tester) async {
+    await show(tester, const Judged(null, seconds: 4.4));
+    expect(find.text('Gemini: 기기가 보이지 않음 (4.4초)'), findsOneWidget);
+  });
+
   testWidgets('사진이 저장되지 않았으면 의견을 묻지 않는다', (tester) async {
     await show(tester, const Judged('보도 위', seconds: 1.5));
     expect(find.text('Gemini: 보도 위 (1.5초)'), findsOneWidget);

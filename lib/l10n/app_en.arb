@@ -81,6 +81,7 @@
   "reviewStillBlocked": "Same result after a retake",
   "noticeClose": "Dismiss notification",
   "answerJudged": "Gemini: {where} ({seconds}s)",
+  "answerNoVehicle": "no vehicle in view",
   "answerMissing": "Gemini: no answer ({error})",
   "answerNotSaved": "The photo wasn't saved",
   "answerAsk": "Is this right?",

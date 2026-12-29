@@ -112,6 +112,15 @@ void main() {
       expect(answer.shotId, 'shot-1');
     });
 
+    test('기기가 없으면 AI가 쓴 위치를 넘기지 않는다', () async {
+      reply = {
+        'check': {..._fine, 'vehicle': false, 'where': 'not applicable'},
+        'seconds': 4.4,
+      };
+      await judge.judge(ParkingPhoto('a', path: photo.path));
+      expect((judge.lastAnswer.value! as Judged).where, isNull);
+    });
+
     test('답이 없으면 실패로 알린다', () async {
       reply = {'check': null, 'error': 'APITimeoutError'};
       expect(
