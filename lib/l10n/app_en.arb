@@ -8,6 +8,7 @@
   "ridingAddress": "Sogong-dong, Jung-gu, Seoul",
   "ridingReturnZone": "OK to park here",
   "ridingAddRider": "Add rider",
+  "ridingReportFault": "Report issue",
   "ridingPowerAssist": "Electric assist",
   "ridingSpeed": "Turbo",
   "ridingPerMinute": "{fare}/min",

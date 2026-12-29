@@ -22,6 +22,7 @@ class ReturnView extends StatelessWidget {
     required this.startedAt,
     required this.fareRule,
     required this.camera,
+    required this.onReportFault,
     this.onRideAgain,
     this.lateIssue,
     super.key,
@@ -30,6 +31,7 @@ class ReturnView extends StatelessWidget {
   final DateTime startedAt;
   final FareRule fareRule;
   final Widget Function(CameraStep step) camera;
+  final VoidCallback onReportFault;
   final VoidCallback? onRideAgain;
 
   /// 반납이 끝난 뒤 온 답이 알린 문제.
@@ -48,6 +50,7 @@ class ReturnView extends StatelessWidget {
           fareRule: fareRule,
           stopped: stopped,
           onReturn: cubit.pressReturn,
+          onReportFault: onReportFault,
         ),
         ReadingGuide() ||
         Shooting() ||

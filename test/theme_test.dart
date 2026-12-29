@@ -38,7 +38,10 @@ void main() {
     testWidgets('기기가 ${brightness.name}이면 앱도 따른다', (tester) async {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      final router = appRouter(ride: (_) => const Scaffold());
+      final router = appRouter(
+        ride: (_) => const Scaffold(),
+        faultReport: (_) => const SizedBox(),
+      );
       addTearDown(router.dispose);
       await tester.pumpWidget(ReturnAssistantApp(router: router));
       await tester.pump();

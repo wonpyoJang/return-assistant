@@ -43,6 +43,7 @@
   },
   "ridingReturnZone": "반납 가능 지역",
   "ridingAddRider": "라이더 추가",
+  "ridingReportFault": "고장 신고",
   "ridingPowerAssist": "전기 동력 사용",
   "ridingSpeed": "터보",
   "ridingPerMinute": "{fare}/분",

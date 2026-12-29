@@ -24,6 +24,7 @@ import '../features/return/ui/answer/notice_banner.dart';
 import '../features/return/ui/camera/phone_camera.dart';
 import '../features/return/ui/labels.dart';
 import '../features/return/ui/return_view.dart';
+import 'router.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.
 /// 부품은 `main_phone.dart`가 골라 넘긴다. 여기서 만들지 않는다.
@@ -104,6 +105,11 @@ class _PhonePageState extends State<PhonePage> {
     });
   }
 
+  Future<void> _reportFault() async {
+    final stopRiding = await openFaultReport(context);
+    if (stopRiding && mounted) await _cubit.pressReturn();
+  }
+
   @override
   void dispose() {
     unawaited(_cubit.close());
@@ -135,6 +141,7 @@ class _PhonePageState extends State<PhonePage> {
                           startedAt: widget.ride.rideStartedAt,
                           fareRule: FakeServer.fareRule,
                           camera: (step) => PhoneCamera(step: step),
+                          onReportFault: _reportFault,
                           onRideAgain: _rideAgain,
                           lateIssue: seenIssue,
                         ),

@@ -3,25 +3,38 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../core/theme.dart';
 import '../features/return/application/check_parking.dart';
 import '../features/return/application/late_notice_cubit.dart';
 import '../features/return/application/return_cubit.dart';
 import '../features/return/domain/entity/parking_photo.dart';
+import '../features/return/domain/port/draft_store.dart';
 import '../features/return/domain/service/return_policy.dart';
 import '../features/return/domain/value_object/verdict.dart';
-import '../features/return/infrastructure/device/device_draft_store.dart';
 import '../features/return/infrastructure/fake/fake_world.dart';
 import '../features/return/ui/answer/notice_banner.dart';
 import '../features/return/ui/camera/camera_frame.dart';
 import '../features/return/ui/labels.dart';
 import '../features/return/ui/return_view.dart';
 import 'control_panel.dart';
+import 'router.dart';
 import 'street_scene.dart';
 
+/// 휴대폰 그림 안에 [screen]을 그리고 옆에 조작판을 둔다.
 class DemoPage extends StatefulWidget {
-  const DemoPage({super.key});
+  const DemoPage({
+    required this.server,
+    required this.store,
+    required this.screen,
+    super.key,
+  });
+  final FakeServer server;
+  final DraftStore store;
+
+  /// 주소에 맞는 화면. 주행 화면이면 [DemoRide]다.
+  final Widget screen;
 
   @override
   State<DemoPage> createState() => _DemoPageState();
@@ -29,8 +42,8 @@ class DemoPage extends StatefulWidget {
 
 class _DemoPageState extends State<DemoPage> {
   final _judge = FakeJudge();
-  final _store = DeviceDraftStore();
-  final _server = FakeServer();
+  late final _store = widget.store;
+  late final _server = widget.server;
   RolloutStage _stage = RolloutStage.advise;
   bool _appOpen = true;
   Locale? _locale;
@@ -54,6 +67,7 @@ class _DemoPageState extends State<DemoPage> {
 
   /// 앱이 꺼지면 늦은 답을 받을 수 없다. 실제 앱도 같다.
   void _toggleApp() {
+    context.go(AppPaths.ride);
     setState(() {
       if (_appOpen) {
         unawaited(_cubit.close());
@@ -71,6 +85,7 @@ class _DemoPageState extends State<DemoPage> {
     await _store.clear();
     if (!mounted) return;
     _late.clear();
+    context.go(AppPaths.ride);
     setState(() {
       if (!_appOpen) _late = LateNoticeCubit();
       _server
@@ -79,6 +94,11 @@ class _DemoPageState extends State<DemoPage> {
       _cubit = _openCubit();
       _appOpen = true;
     });
+  }
+
+  Future<void> _reportFault() async {
+    final stopRiding = await openFaultReport(context);
+    if (stopRiding && mounted) await _cubit.pressReturn();
   }
 
   @override
@@ -93,33 +113,34 @@ class _DemoPageState extends State<DemoPage> {
     final theme = appTheme(
       _brightness ?? MediaQuery.platformBrightnessOf(context),
     );
+    final ride = BlocBuilder<LateNoticeCubit, ParkingIssue?>(
+      bloc: _late,
+      builder: (context, issue) => NoticeOverlay(
+        issue: issue,
+        builder: (seenIssue) => BlocProvider.value(
+          value: _cubit,
+          child: ReturnView(
+            startedAt: _server.rideStartedAt,
+            fareRule: FakeServer.fareRule,
+            onReportFault: _reportFault,
+            onRideAgain: _newRide,
+            lateIssue: seenIssue,
+            camera: (step) => CameraFrame(
+              viewfinder: StreetScene(_judge.scene),
+              secondsLeft: step.secondsLeft,
+              covered: step.covered,
+              onShoot: () =>
+                  step.onPhoto(ParkingPhoto(ParkingPhoto.newId(clock.now()))),
+              onCloseGuide: step.onCloseGuide,
+              onCancel: step.onCancel,
+            ),
+          ),
+        ),
+      ),
+    );
     final phone = _PhoneFrame(
       child: _appOpen
-          ? BlocBuilder<LateNoticeCubit, ParkingIssue?>(
-              bloc: _late,
-              builder: (context, issue) => NoticeOverlay(
-                issue: issue,
-                builder: (seenIssue) => BlocProvider.value(
-                  value: _cubit,
-                  child: ReturnView(
-                    startedAt: _server.rideStartedAt,
-                    fareRule: FakeServer.fareRule,
-                    onRideAgain: _newRide,
-                    lateIssue: seenIssue,
-                    camera: (step) => CameraFrame(
-                      viewfinder: StreetScene(_judge.scene),
-                      secondsLeft: step.secondsLeft,
-                      covered: step.covered,
-                      onShoot: () => step.onPhoto(
-                        ParkingPhoto(ParkingPhoto.newId(clock.now())),
-                      ),
-                      onCloseGuide: step.onCloseGuide,
-                      onCancel: step.onCancel,
-                    ),
-                  ),
-                ),
-              ),
-            )
+          ? _RideScope(ride: ride, child: widget.screen)
           : const _ClosedApp(),
     );
     final panel = ControlPanel(
@@ -167,6 +188,25 @@ class _DemoPageState extends State<DemoPage> {
       child: Theme(data: theme, child: page),
     );
   }
+}
+
+/// 주행 화면은 주소표가 만들지만 내용은 조작판을 든 [DemoPage]가 정한다.
+class DemoRide extends StatelessWidget {
+  const DemoRide({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: context.dependOnInheritedWidgetOfExactType<_RideScope>()!.ride,
+  );
+}
+
+class _RideScope extends InheritedWidget {
+  const _RideScope({required this.ride, required super.child});
+  final Widget ride;
+
+  /// 조작판을 만질 때마다 다시 그린다.
+  @override
+  bool updateShouldNotify(_RideScope old) => ride != old.ride;
 }
 
 class _PhoneFrame extends StatelessWidget {

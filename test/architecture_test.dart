@@ -157,7 +157,7 @@ void main() {
 
   test('화면 조각은 함수가 아니라 위젯 클래스로 나눈다', () {
     final helper = RegExp(
-      r'^ *(?:static )?(?:Widget|List<Widget>) (?!build\()\w+\(',
+      r'^ *(?:static )?(?:Widget|List<Widget>) (?!(?:build|Function)\()\w+\(',
       multiLine: true,
     );
     final users = [

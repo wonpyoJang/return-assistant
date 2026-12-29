@@ -46,6 +46,7 @@ Widget view(
   child: ReturnView(
     startedAt: startedAt ?? DateTime.now(),
     fareRule: FakeServer.fareRule,
+    onReportFault: () {},
     onRideAgain: () {},
     lateIssue: lateIssue,
     camera: (step) => CameraFrame(

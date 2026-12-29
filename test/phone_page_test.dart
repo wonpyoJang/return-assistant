@@ -1,9 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/app/fault_report_page.dart';
 import 'package:return_assistant/app/phone_page.dart';
+import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/core/result.dart';
+import 'package:return_assistant/features/fault_report/infrastructure/fake/fake_fault_server.dart';
 import 'package:return_assistant/features/return/application/return_cubit.dart';
 import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
@@ -15,6 +19,7 @@ import 'package:return_assistant/features/return/domain/value_object/verdict.dar
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
 import 'package:return_assistant/features/return/ui/answer/notice_banner.dart';
 import 'package:return_assistant/features/return/ui/return_view.dart';
+import 'package:return_assistant/main.dart';
 
 import 'korean_app.dart';
 
@@ -155,5 +160,33 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.textContaining('보도 위'), findsNothing);
+  });
+
+  testWidgets('위험한 고장을 신고하고 주행을 끝내면 반납이 시작된다', (tester) async {
+    tester.platformDispatcher.localesTestValue = [const Locale('ko')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final page = PhonePage(
+      judge: judge,
+      feedback: feedback,
+      ride: ride,
+      server: ride,
+      store: store,
+      notice: notice,
+    );
+    final router = appRouter(
+      ride: (_) => page,
+      faultReport: (_) => FaultReportPage(server: FakeFaultServer()),
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(ReturnAssistantApp(router: router));
+    await tester.pump();
+    for (final button in ['고장 신고', '브레이크', '신고하기', '주행 종료하기']) {
+      await tester.tap(find.text(button).hitTestable());
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+    expect(find.text('반납 사진 촬영'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 }

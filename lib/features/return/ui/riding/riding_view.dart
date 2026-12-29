@@ -18,6 +18,7 @@ class RidingView extends StatefulWidget {
     required this.fareRule,
     required this.stopped,
     required this.onReturn,
+    required this.onReportFault,
     super.key,
   });
 
@@ -25,6 +26,7 @@ class RidingView extends StatefulWidget {
   final FareRule fareRule;
   final StoppedReturn? stopped;
   final VoidCallback onReturn;
+  final VoidCallback onReportFault;
 
   @override
   State<RidingView> createState() => _RidingViewState();
@@ -77,7 +79,11 @@ class _RidingViewState extends State<RidingView> {
                           RideCard(minutes: estimate.minutes),
                           if (widget.stopped case final stopped?)
                             _StoppedToast(stopped),
-                          const Expanded(child: MapButtons()),
+                          Expanded(
+                            child: MapButtons(
+                              onReportFault: widget.onReportFault,
+                            ),
+                          ),
                           FareSheet(
                             rule: widget.fareRule,
                             estimate: estimate,
