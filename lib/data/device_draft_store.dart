@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,15 +10,14 @@ class DeviceDraftStore implements DraftStore {
   final _prefs = SharedPreferencesAsync();
 
   @override
-  Future<ReturnDraft?> load() async {
-    final text = await _prefs.getString(_key);
-    if (text == null) return null;
-    return draftFromJson(jsonDecode(text) as Map<String, dynamic>);
-  }
+  Future<ReturnDraft?> load() async => draftFromText(
+    await _prefs.getString(_key),
+    log: (line) => developer.log(line, name: 'draft'),
+  );
 
   @override
   Future<void> save(ReturnDraft draft) =>
-      _prefs.setString(_key, jsonEncode(draftToJson(draft)));
+      _prefs.setString(_key, draftToText(draft));
 
   @override
   Future<void> clear() => _prefs.remove(_key);

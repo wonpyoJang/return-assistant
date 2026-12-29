@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,13 +16,10 @@ class MemoryStore implements DraftStore {
   String? text;
 
   @override
-  Future<ReturnDraft?> load() async => text == null
-      ? null
-      : draftFromJson(jsonDecode(text!) as Map<String, dynamic>);
+  Future<ReturnDraft?> load() async => draftFromText(text, log: (_) {});
 
   @override
-  Future<void> save(ReturnDraft draft) async =>
-      text = jsonEncode(draftToJson(draft));
+  Future<void> save(ReturnDraft draft) async => text = draftToText(draft);
 
   @override
   Future<void> clear() async => text = null;
@@ -183,6 +178,18 @@ void main() {
       expect(w.server.charges, 0);
     });
   }
+
+  scenario('깨진 기록이 남아 있어도 새로 반납할 수 있다', (w) {
+    w.store.text = '{"returnId": "cut off';
+    w.restartApp();
+    w.time.flushMicrotasks();
+    expect(w.cubit.state, const Riding());
+    w.toCamera();
+    w.shoot();
+    w.wait(5);
+    expect(w.cubit.state, isA<Returned>());
+    expect(w.server.charges, 1);
+  });
 
   scenario('반납과 취소를 되풀이해도 요금은 탄 시간만큼 낸다', (w) {
     for (var i = 0; i < 5; i++) {
