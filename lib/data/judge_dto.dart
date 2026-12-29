@@ -5,6 +5,14 @@ import '../domain/parking_judge.dart';
 class JudgeReplyDto {
   const JudgeReplyDto({this.check, this.seconds = 0, this.id, this.error});
 
+  /// AI가 판정하지 못했으면 null이고, 까닭은 [error]에 있다.
+  final JudgeCheckDto? check;
+  final double seconds;
+
+  /// 서버가 사진을 저장하지 못했으면 null이다.
+  final String? id;
+  final String? error;
+
   factory JudgeReplyDto.fromJson(Map<String, dynamic> json) => switch ((
     json['check'],
     json['seconds'],
@@ -19,14 +27,6 @@ class JudgeReplyDto {
       ),
     _ => throw const FormatException('판정 서버의 답이 약속과 다르다'),
   };
-
-  /// AI가 판정하지 못했으면 null이고, 까닭은 [error]에 있다.
-  final JudgeCheckDto? check;
-  final double seconds;
-
-  /// 서버가 사진을 저장하지 못했으면 null이다.
-  final String? id;
-  final String? error;
 }
 
 /// AI가 채운 항목. `tool/judge/check.py`의 `Check`와 이름이 같다.
@@ -40,6 +40,14 @@ class JudgeCheckDto {
     required this.onRoad,
     required this.fallen,
   });
+
+  final bool vehicle;
+  final bool visible;
+  final String where;
+  final bool onTactile;
+  final bool blocksCrosswalk;
+  final bool onRoad;
+  final bool fallen;
 
   /// 항목이 하나라도 빠지면 「문제없음」으로 읽지 않으려고 실패한다.
   factory JudgeCheckDto.fromJson(Map<String, dynamic> json) => switch (json) {
@@ -63,14 +71,6 @@ class JudgeCheckDto {
       ),
     _ => throw const FormatException('판정 항목이 빠졌거나 모양이 다르다'),
   };
-
-  final bool vehicle;
-  final bool visible;
-  final String where;
-  final bool onTactile;
-  final bool blocksCrosswalk;
-  final bool onRoad;
-  final bool fallen;
 
   /// Gemini의 확신 점수는 틀릴 때도 높아서 받지 않는다.
   /// 잘 보이지 않는다고 하면 확신이 없는 것으로 본다.
