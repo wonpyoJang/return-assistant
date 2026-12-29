@@ -1,0 +1,169 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
+import 'package:camera/camera.dart';
+import 'package:flutter/widgets.dart';
+
+sealed class CameraStatus {
+  const CameraStatus();
+}
+
+class CameraOpening extends CameraStatus {
+  const CameraOpening({this.afterFailure = false});
+
+  /// 못 켰다가 다시 켜 보는 중. 카메라 없이 쓰던 화면을 그대로 두면 된다.
+  final bool afterFailure;
+}
+
+class CameraReady extends CameraStatus {
+  const CameraReady._(this._controller, this.shoot);
+  final CameraController _controller;
+
+  /// 찍은 사진의 경로. 찍지 못했으면 null이다.
+  final Future<String?> Function() shoot;
+
+  Widget get preview => _FilledPreview(_controller);
+}
+
+class CameraShooting extends CameraStatus {
+  const CameraShooting._(this._controller);
+  final CameraController _controller;
+
+  Widget get preview => _FilledPreview(_controller);
+}
+
+/// 앱을 내려서 놓아 둔 카메라.
+class CameraReleased extends CameraStatus {
+  const CameraReleased();
+}
+
+class CameraFailed extends CameraStatus {
+  const CameraFailed();
+}
+
+/// 뒤쪽 카메라를 켜고 놓는 일을 맡는다. 무엇을 그릴지는 [builder]가 정한다.
+class DeviceCamera extends StatefulWidget {
+  const DeviceCamera({
+    required this.builder,
+    this.log = developerLog,
+    super.key,
+  });
+
+  final Widget Function(BuildContext context, CameraStatus status) builder;
+  final void Function(String line) log;
+
+  /// 개발 도구에만 보이고 배포한 앱에서는 아무 일도 하지 않는다.
+  static void developerLog(String line) => developer.log(line, name: 'camera');
+
+  @override
+  State<DeviceCamera> createState() => _DeviceCameraState();
+}
+
+class _DeviceCameraState extends State<DeviceCamera>
+    with WidgetsBindingObserver {
+  CameraStatus _status = const CameraOpening();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_open());
+  }
+
+  /// 앱을 내리면 iOS가 카메라를 멈추므로 놓았다가 다시 켠다.
+  /// 권한 창이 떠도 앱이 잠깐 비활성이 되는데, 그때는 아직 켜는 중이다.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch ((state, _status)) {
+      case (AppLifecycleState.inactive, CameraReady(:final _controller)):
+        setState(() => _status = const CameraReleased());
+        unawaited(_controller.dispose());
+      case (AppLifecycleState.resumed, CameraReleased()):
+        setState(() => _status = const CameraOpening());
+        unawaited(_open());
+      case (AppLifecycleState.resumed, CameraFailed()):
+        setState(() => _status = const CameraOpening(afterFailure: true));
+        unawaited(_open());
+      default:
+    }
+  }
+
+  Future<void> _open() async {
+    final controller = await _start();
+    if (!mounted) {
+      await controller?.dispose();
+      return;
+    }
+    setState(() {
+      _status = controller == null
+          ? const CameraFailed()
+          : CameraReady._(controller, _shoot);
+    });
+  }
+
+  Future<CameraController?> _start() async {
+    CameraController? controller;
+    try {
+      final cameras = await availableCameras();
+      final back = cameras.firstWhere(
+        (c) => c.lensDirection == CameraLensDirection.back,
+      );
+      controller = CameraController(
+        back,
+        ResolutionPreset.high,
+        enableAudio: false,
+      );
+      await controller.initialize();
+      return controller;
+    } on Object catch (error) {
+      widget.log('켜지 못함: $error');
+      await controller?.dispose();
+      return null;
+    }
+  }
+
+  Future<String?> _shoot() async {
+    final status = _status;
+    if (status is! CameraReady) return null;
+    setState(() => _status = CameraShooting._(status._controller));
+    try {
+      return (await status._controller.takePicture()).path;
+    } on CameraException catch (error) {
+      widget.log('찍지 못함: $error');
+      return null;
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    if (_status
+        case CameraReady(:final _controller) ||
+            CameraShooting(:final _controller)) {
+      unawaited(_controller.dispose());
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _status);
+}
+
+/// 틀을 빈틈없이 채우고 넘친 가장자리만 가린다. 비율은 바꾸지 않는다.
+class _FilledPreview extends StatelessWidget {
+  const _FilledPreview(this.controller);
+  final CameraController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final aspect = 1 / controller.value.aspectRatio;
+    return FittedBox(
+      fit: BoxFit.cover,
+      child: SizedBox(
+        width: 1000 * aspect,
+        height: 1000,
+        child: CameraPreview(controller),
+      ),
+    );
+  }
+}
