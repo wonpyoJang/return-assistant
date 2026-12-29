@@ -44,15 +44,8 @@ class ControlPanel extends StatelessWidget {
         const SizedBox(height: 4),
         Text(l10n.demoPanelBody),
         Text(l10n.notOfficialApp),
-        _Choices(
-          title: l10n.demoLanguage,
-          values: AppLocalizations.supportedLocales,
-          selected: Localizations.localeOf(context),
-          // 언어 이름은 그 언어를 쓰는 사람이 알아보게 번역하지 않는다.
-          label: (v) => v.languageCode == 'ko' ? '한국어' : 'English',
-          onSelected: onLocale,
-        ),
-        _Choices(
+        LanguageChoices(onSelected: onLocale),
+        Choices(
           title: l10n.demoBrightness,
           values: const [Brightness.light, Brightness.dark],
           selected: Theme.of(context).brightness,
@@ -62,7 +55,7 @@ class ControlPanel extends StatelessWidget {
           },
           onSelected: onBrightness,
         ),
-        _Choices(
+        Choices(
           title: l10n.demoScene,
           values: Scene.values,
           selected: judge.scene,
@@ -77,7 +70,7 @@ class ControlPanel extends StatelessWidget {
             onChanged();
           },
         ),
-        _Choices(
+        Choices(
           title: l10n.demoAiSpeed,
           values: const [false, true],
           selected: judge.slow,
@@ -87,7 +80,7 @@ class ControlPanel extends StatelessWidget {
             onChanged();
           },
         ),
-        _Choices(
+        Choices(
           title: l10n.demoNetwork,
           values: Network.values,
           selected: server.network,
@@ -101,7 +94,7 @@ class ControlPanel extends StatelessWidget {
             onChanged();
           },
         ),
-        _Choices(
+        Choices(
           title: l10n.demoStage,
           values: RolloutStage.values,
           selected: stage,
@@ -135,13 +128,29 @@ class ControlPanel extends StatelessWidget {
   }
 }
 
-class _Choices<T> extends StatelessWidget {
-  const _Choices({
+class LanguageChoices extends StatelessWidget {
+  const LanguageChoices({required this.onSelected, super.key});
+  final ValueChanged<Locale> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Choices(
+    title: AppLocalizations.of(context).demoLanguage,
+    values: AppLocalizations.supportedLocales,
+    selected: Localizations.localeOf(context),
+    // 언어 이름은 그 언어를 쓰는 사람이 알아보게 번역하지 않는다.
+    label: (v) => v.languageCode == 'ko' ? '한국어' : 'English',
+    onSelected: onSelected,
+  );
+}
+
+class Choices<T> extends StatelessWidget {
+  const Choices({
     required this.title,
     required this.values,
     required this.selected,
     required this.label,
     required this.onSelected,
+    super.key,
   });
 
   final String title;

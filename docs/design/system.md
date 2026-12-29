@@ -128,3 +128,9 @@
 | `ActionsLayout` | 반납 완료, 고장 신고 | 버튼은 두 개까지. 글자를 1.5배보다 크게 쓰면 버튼도 함께 스크롤한다 |
 
 주행 화면은 지도 위에 카드를 얹는 한 곳뿐이라 틀을 쓰지 않는다.
+
+## 모아 보기
+
+`flutter run -d chrome -t lib/main_design.dart`를 실행하면 모든 부품과 틀이 밝은 화면과 어두운 화면에 놓인다. 언어와 글자 크기도 바꿔 볼 수 있다.
+
+부품을 새로 만들면 `lib/app/design_samples.dart`에 견본을 더한다. 빠뜨리면 `test/architecture_test.dart`가 실패한다. 글자 대비 테스트도 이 견본을 그대로 쓴다.
