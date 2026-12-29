@@ -95,6 +95,24 @@ void main() {
     semantics.dispose();
   });
 
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('$locale: 글자가 가장 커도 지도 위의 고장 신고를 누를 수 있다', (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 568)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        app(view(const Riding()), locale: locale, textScale: largestText),
+      );
+      final report = find.byIcon(Icons.build_outlined);
+      await tester.ensureVisible(report);
+      await tester.pump();
+      expect(report.hitTestable(), findsOneWidget);
+      expect(find.byIcon(Icons.replay), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('저절로 바뀐 화면을 스크린 리더가 읽는다', (tester) async {
     final semantics = tester.ensureSemantics();
     for (final (state, text) in [
@@ -146,6 +164,7 @@ void main() {
             startedAt: DateTime.now(),
             fareRule: FakeServer.fareRule,
             camera: (_) => const SizedBox(),
+            onReportFault: () {},
           ),
         ),
       ),

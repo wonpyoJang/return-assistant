@@ -2,9 +2,11 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import 'app/fault_report_page.dart';
 import 'app/phone_page.dart';
 import 'app/router.dart';
 import 'core/api_client.dart';
+import 'features/fault_report/infrastructure/fake/fake_fault_server.dart';
 import 'features/return/domain/value_object/verdict.dart';
 import 'features/return/infrastructure/device/device_draft_store.dart';
 import 'features/return/infrastructure/device/phone_notice.dart';
@@ -35,7 +37,15 @@ void main() {
     store: DeviceDraftStore(),
     notice: PhoneNotice(_noticeWords),
   );
-  runApp(ReturnAssistantApp(router: appRouter(ride: (_) => page)));
+  final faults = FakeFaultServer();
+  runApp(
+    ReturnAssistantApp(
+      router: appRouter(
+        ride: (_) => page,
+        faultReport: (_) => FaultReportPage(server: faults),
+      ),
+    ),
+  );
 }
 
 /// 화면 밖에서 쓰는 문구라 앱과 같은 방법으로 기기의 언어를 고른다.

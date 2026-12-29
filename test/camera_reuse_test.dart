@@ -41,6 +41,7 @@ void main() {
             startedAt: DateTime.now(),
             fareRule: FakeServer.fareRule,
             camera: (_) => _Camera(() => opened++),
+            onReportFault: () {},
           ),
         ),
       ),

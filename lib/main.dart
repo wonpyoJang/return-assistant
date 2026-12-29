@@ -2,13 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app/demo_page.dart';
+import 'app/fault_report_page.dart';
 import 'app/router.dart';
 import 'core/theme.dart';
-import 'features/return/ui/labels.dart';
+import 'features/fault_report/infrastructure/fake/fake_fault_server.dart';
+import 'features/return/infrastructure/device/device_draft_store.dart';
+import 'features/return/infrastructure/fake/fake_world.dart';
+import 'l10n/generated/app_localizations.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(ReturnAssistantApp(router: appRouter(ride: (_) => const DemoPage())));
+  final server = FakeServer();
+  final store = DeviceDraftStore();
+  final faults = FakeFaultServer(
+    isOffline: () => server.network == Network.offline,
+  );
+  runApp(
+    ReturnAssistantApp(
+      router: appRouter(
+        frame: (screen) =>
+            DemoPage(server: server, store: store, screen: screen),
+        ride: (_) => const DemoRide(),
+        faultReport: (_) => FaultReportPage(server: faults),
+      ),
+    ),
+  );
 }
 
 class ReturnAssistantApp extends StatelessWidget {

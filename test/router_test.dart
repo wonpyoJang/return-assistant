@@ -23,7 +23,12 @@ class _RideState extends State<_Ride> {
 
 void main() {
   late GoRouter router;
-  setUp(() => router = appRouter(ride: (_) => const _Ride()));
+  setUp(
+    () => router = appRouter(
+      ride: (_) => const _Ride(),
+      faultReport: (_) => const Text('신고'),
+    ),
+  );
   tearDown(() => router.dispose());
 
   String place() => router.routerDelegate.currentConfiguration.uri.path;
@@ -43,6 +48,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('주행 0'), findsOneWidget);
       expect(place(), AppPaths.ride);
+    });
+  }
+
+  for (final stopRiding in [true, false, null]) {
+    testWidgets('신고를 $stopRiding로 닫으면 하던 주행으로 돌아온다', (tester) async {
+      await tester.pumpWidget(ReturnAssistantApp(router: router));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('주행 0'));
+      await tester.pump();
+      final closed = openFaultReport(tester.element(find.text('주행 1')));
+      await tester.pumpAndSettle();
+      expect(find.text('신고'), findsOneWidget);
+      router.pop(stopRiding);
+      await tester.pumpAndSettle();
+      expect(await closed, stopRiding ?? false);
+      expect(find.text('주행 1'), findsOneWidget);
     });
   }
 
