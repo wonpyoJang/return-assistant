@@ -82,8 +82,8 @@ void main() {
   });
 
   testWidgets('글자와 겹칠 수 있으면 자전거가 흐려진다', (tester) async {
-    expect((await bikeOn(tester, width: 339)).faint, isTrue);
-    expect((await bikeOn(tester, width: 340)).faint, isFalse);
+    expect((await bikeOn(tester, width: 329)).faint, isTrue);
+    expect((await bikeOn(tester, width: 330)).faint, isFalse);
     expect((await bikeOn(tester, textScale: 1.4)).faint, isTrue);
     expect((await bikeOn(tester, textScale: 1.3)).faint, isFalse);
   });

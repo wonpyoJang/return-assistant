@@ -41,7 +41,7 @@ class JudgeCard extends StatelessWidget {
                       bottom: 8,
                       child: ReturnedBike(
                         needsReview: review != null,
-                        faint: card.maxWidth < 340 || textScaler.scale(10) > 13,
+                        faint: card.maxWidth < 330 || textScaler.scale(10) > 13,
                       ),
                     ),
                     ConstrainedBox(
