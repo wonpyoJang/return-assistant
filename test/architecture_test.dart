@@ -127,6 +127,33 @@ void main() {
     });
   }
 
+  /// 도메인 안에서 폴더마다 부를 수 있는 폴더.
+  const inDomain = {
+    'value_object': ['value_object'],
+    'entity': ['value_object', 'entity'],
+    'service': ['value_object', 'entity', 'service'],
+    'port': ['value_object', 'entity', 'port'],
+  };
+  for (final feature in features) {
+    test('${feature.path}의 도메인은 값부터 한 방향으로만 부른다', () {
+      final domain = '${feature.path}/domain';
+      for (final entry in Directory(domain).listSync()) {
+        final kind = entry.path.split('/').last;
+        expect(inDomain.keys, contains(kind));
+        final wrong = _wrong(
+          entry as Directory,
+          (_, inside) =>
+              inside == null ||
+              !'lib/$inside'.startsWith('$domain/') ||
+              inDomain[kind]!.any(
+                (k) => 'lib/$inside'.startsWith('$domain/$k/'),
+              ),
+        );
+        expect(wrong, isEmpty);
+      }
+    });
+  }
+
   test('화면 조각은 함수가 아니라 위젯 클래스로 나눈다', () {
     final helper = RegExp(
       r'^ *(?:static )?(?:Widget|List<Widget>) (?!build\()\w+\(',
