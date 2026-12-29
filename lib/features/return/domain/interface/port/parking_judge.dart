@@ -1,7 +1,7 @@
 import 'package:return_assistant/core/result.dart';
 
-import '../entity/parking_photo.dart';
-import '../value_object/verdict.dart';
+import '../../entity/parking_photo.dart';
+import '../../value_object/verdict.dart';
 
 typedef JudgeResult = Result<Verdict, Failure>;
 

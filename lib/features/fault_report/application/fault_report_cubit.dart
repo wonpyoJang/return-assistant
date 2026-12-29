@@ -2,7 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:return_assistant/core/random_id.dart';
 
 import '../domain/entity/fault_report.dart';
-import '../domain/port/fault_server.dart';
+import '../domain/interface/port/fault_server.dart';
 import '../domain/value_object/fault_part.dart';
 import 'fault_report_state.dart';
 

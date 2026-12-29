@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:return_assistant/core/result.dart';
 
 import '../../domain/entity/parking_photo.dart';
-import '../../domain/port/parking_judge.dart';
+import '../../domain/interface/port/parking_judge.dart';
 import '../../domain/value_object/server_answer.dart';
 import '../dto/judge_dto.dart';
 import 'judge_client.dart';

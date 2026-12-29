@@ -1,4 +1,4 @@
-import '../value_object/verdict.dart';
+import '../../value_object/verdict.dart';
 
 /// 반납을 먼저 끝낸 뒤에 온 AI의 답을 이용자에게 알린다.
 /// 알리지 못해도 반납은 그대로 끝나야 하므로 오류를 밖으로 던지지 않는다.
@@ -15,20 +15,4 @@ abstract interface class LateNotice {
 
   /// 그만 기다린다. [issue]가 있으면 이용자에게 알린다.
   void finish(String photoId, {ParkingIssue? issue});
-}
-
-class NoNotice implements LateNotice {
-  const NoNotice();
-
-  @override
-  void waitFor(String photoId) {}
-
-  @override
-  void prepare() {}
-
-  @override
-  void entrust(String photoId, Set<ParkingIssue> issues) {}
-
-  @override
-  void finish(String photoId, {ParkingIssue? issue}) {}
 }

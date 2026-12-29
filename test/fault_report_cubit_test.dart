@@ -5,7 +5,7 @@ import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/features/fault_report/application/fault_report_cubit.dart';
 import 'package:return_assistant/features/fault_report/application/fault_report_state.dart';
 import 'package:return_assistant/features/fault_report/domain/entity/fault_report.dart';
-import 'package:return_assistant/features/fault_report/domain/port/fault_server.dart';
+import 'package:return_assistant/features/fault_report/domain/interface/port/fault_server.dart';
 import 'package:return_assistant/features/fault_report/domain/value_object/fault_part.dart';
 
 /// 답을 줄 때까지 붙들어 둔다.

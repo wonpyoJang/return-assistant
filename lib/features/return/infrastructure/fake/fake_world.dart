@@ -3,8 +3,8 @@ import 'package:return_assistant/core/result.dart';
 
 import '../../domain/entity/parking_photo.dart';
 import '../../domain/entity/return_draft.dart';
-import '../../domain/port/parking_judge.dart';
-import '../../domain/port/return_server.dart';
+import '../../domain/interface/port/parking_judge.dart';
+import '../../domain/interface/port/return_server.dart';
 import '../../domain/value_object/fare_rule.dart';
 import '../../domain/value_object/receipt.dart';
 import '../../domain/value_object/verdict.dart';

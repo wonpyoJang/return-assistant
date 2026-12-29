@@ -1,6 +1,6 @@
 import 'package:return_assistant/core/result.dart';
 
-import '../value_object/server_answer.dart';
+import '../../value_object/server_answer.dart';
 
 /// 시험하는 사람에게 서버의 상태와 AI의 답을 보이고 의견을 받는다.
 abstract interface class AnswerFeedback {

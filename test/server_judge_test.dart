@@ -10,7 +10,7 @@ import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/features/return/application/check_parking.dart';
 import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
-import 'package:return_assistant/features/return/domain/port/return_server.dart';
+import 'package:return_assistant/features/return/domain/interface/port/return_server.dart';
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/domain/value_object/receipt.dart';
 import 'package:return_assistant/features/return/domain/value_object/server_answer.dart';

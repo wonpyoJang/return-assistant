@@ -1,7 +1,7 @@
 import 'package:return_assistant/core/result.dart';
 
-import '../entity/return_draft.dart';
-import '../value_object/receipt.dart';
+import '../../entity/return_draft.dart';
+import '../../value_object/receipt.dart';
 
 typedef ReturnResult = Result<Receipt, Failure>;
 

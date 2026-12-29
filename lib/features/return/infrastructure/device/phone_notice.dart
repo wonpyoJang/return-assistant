@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
-import '../../domain/port/late_notice.dart';
+import '../../domain/interface/port/late_notice.dart';
 import '../../domain/value_object/verdict.dart';
 import '../dto/notice_dto.dart';
 

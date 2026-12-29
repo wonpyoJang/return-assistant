@@ -8,8 +8,8 @@ import 'package:return_assistant/core/result.dart';
 
 import '../domain/entity/parking_photo.dart';
 import '../domain/entity/return_draft.dart';
-import '../domain/repository/draft_repository.dart';
-import '../domain/port/return_server.dart';
+import '../domain/interface/repository/draft_repository.dart';
+import '../domain/interface/port/return_server.dart';
 import '../domain/value_object/decision.dart';
 import 'check_parking.dart';
 import 'return_state.dart';
