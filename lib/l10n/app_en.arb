@@ -93,7 +93,30 @@
   "notOfficialApp": "A portfolio recreation, not the official app",
   "serverConnecting": "Connecting to the server",
   "serverConnected": "Connected · payments are simulated",
-  "serverDisconnected": "Not connected · tap to retry",
+  "serverDisconnected": "Not connected: {reason} · tap to retry",
+  "@serverDisconnected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "answerNoReply": "No reply from the server: {reason}",
+  "@answerNoReply": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "problemUnreachable": "can't reach the server",
+  "problemDisconnected": "connection dropped",
+  "problemInsecure": "certificate not trusted",
+  "problemUnreadable": "unreadable reply",
+  "problemTimedOut": "timed out",
+  "problemClosed": "closed by the app",
+  "problemDenied": "app token rejected",
+  "problemFailing": "server error",
   "demoPanelTitle": "Try different situations",
   "demoPanelBody": "The AI and server are fakes with fixed answers.",
   "rideAgainButton": "New ride",

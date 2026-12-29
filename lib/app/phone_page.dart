@@ -50,7 +50,8 @@ class PhonePage extends StatefulWidget {
 class _PhonePageState extends State<PhonePage> implements LateNotice {
   late final StreamSubscription<ServerAnswer?> _answers;
   late ReturnCubit _cubit = _openCubit();
-  bool? _connected;
+  bool _connecting = true;
+  ServerProblem? _problem;
   ServerAnswer? _answer;
   ParkingIssue? _lateIssue;
 
@@ -82,9 +83,13 @@ class _PhonePageState extends State<PhonePage> implements LateNotice {
 
   /// 처음 깨울 때 걸리는 시간을 사진을 보내기 전에 치른다.
   Future<void> _connect() async {
-    setState(() => _connected = null);
-    final connected = await widget.feedback.reachable();
-    if (mounted) setState(() => _connected = connected);
+    setState(() => _connecting = true);
+    final problem = await widget.feedback.connect();
+    if (!mounted) return;
+    setState(() {
+      _connecting = false;
+      _problem = problem;
+    });
   }
 
   ReturnCubit _openCubit() {
@@ -179,15 +184,15 @@ class _PhonePageState extends State<PhonePage> implements LateNotice {
       );
     }
     final theme = Theme.of(context);
-    final server = switch (_connected) {
-      null => l10n.serverConnecting,
-      true => l10n.serverConnected,
-      false => l10n.serverDisconnected,
+    final server = switch (_problem) {
+      _ when _connecting => l10n.serverConnecting,
+      null => l10n.serverConnected,
+      final problem => l10n.serverDisconnected(l10n.serverProblem(problem)),
     };
     return Material(
       color: theme.colorScheme.surface,
       child: InkWell(
-        onTap: _connected == false ? _connect : null,
+        onTap: _connecting || _problem == null ? null : _connect,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: 48,

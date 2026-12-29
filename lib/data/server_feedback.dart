@@ -19,7 +19,7 @@ class ServerFeedback implements AnswerFeedback {
   void show(ServerAnswer? answer) => _answers.add(answer);
 
   @override
-  Future<bool> reachable() => _succeeds(() => _api.get('judge'));
+  Future<ServerProblem?> connect() => _problem(() => _api.get('judge'));
 
   @override
   Future<bool> label(String shotId, {required bool right}) =>
@@ -29,15 +29,19 @@ class ServerFeedback implements AnswerFeedback {
   Future<bool> report(ReturnDraft draft) =>
       _note({'id': draft.photoId, 'result': draft.review?.name ?? 'passed'});
 
-  Future<bool> _note(Map<String, Object?> note) =>
-      _succeeds(() => _api.postJson('label', note));
+  Future<bool> _note(Map<String, Object?> note) async =>
+      await _problem(() => _api.postJson('label', note)) == null;
 
-  Future<bool> _succeeds(Future<ApiReply> Function() ask) async {
+  Future<ServerProblem?> _problem(Future<ApiReply> Function() ask) async {
     try {
       final (:status, body: _) = await ask();
-      return status == HttpStatus.ok;
-    } on Exception {
-      return false;
+      return switch (status) {
+        HttpStatus.ok => null,
+        HttpStatus.unauthorized || HttpStatus.forbidden => ServerProblem.denied,
+        _ => ServerProblem.failing,
+      };
+    } on ApiException catch (failed) {
+      return failed.problem;
     }
   }
 }

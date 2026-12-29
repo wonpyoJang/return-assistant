@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/data/api_client.dart';
+import 'package:return_assistant/domain/server_answer.dart';
 
 void main() {
   late HttpServer server;
@@ -19,12 +20,14 @@ void main() {
   /// 앞에서부터 하나씩 꺼내 답을 바꾼다. 비면 평소처럼 답한다.
   final trouble = <void Function(HttpRequest)>[];
   var asks = 0;
+  final lines = <String>[];
 
   setUp(() async {
     status = HttpStatus.ok;
     reply = '{"ok": true}';
     trouble.clear();
     asks = 0;
+    lines.clear();
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
       asked = request;
@@ -40,12 +43,16 @@ void main() {
       Uri.parse('http://127.0.0.1:${server.port}/api/'),
       token: 'app',
       retryWaits: const [Duration.zero, Duration.zero],
+      log: lines.add,
     );
     addTearDown(() async {
       api.close();
       await server.close(force: true);
     });
   });
+
+  Matcher failsWith(ServerProblem problem) =>
+      throwsA(isA<ApiException>().having((e) => e.problem, 'problem', problem));
 
   test('모든 요청에 인증을 붙이고, 부르는 쪽이 바꾸지 못한다', () async {
     for (final send in [
@@ -73,13 +80,6 @@ void main() {
     final answer = await api.get('judge');
     expect(answer.status, HttpStatus.unauthorized);
     expect(answer.body, {'error': 'no'});
-  });
-
-  test('JSON이 아닌 답과 끊긴 연결은 예외다', () async {
-    reply = '<html>';
-    await expectLater(api.get('judge'), throwsFormatException);
-    await server.close(force: true);
-    await expectLater(api.get('judge'), throwsA(isA<IOException>()));
   });
 
   void busy(HttpRequest request) {
@@ -127,7 +127,7 @@ void main() {
     trouble.add(cut);
     await expectLater(
       api.postBytesOnce('judge', [1]),
-      throwsA(isA<IOException>()),
+      failsWith(ServerProblem.disconnected),
     );
     expect(asks, 2);
   });
@@ -156,7 +156,7 @@ void main() {
     trouble.add(silent);
     await expectLater(
       api.postBytesOnce('judge', [1], limit: const Duration(milliseconds: 200)),
-      throwsA(isA<TimeoutException>()),
+      failsWith(ServerProblem.timedOut),
     );
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(asks, 1);
@@ -175,7 +175,7 @@ void main() {
     addTearDown(away.close);
     await expectLater(
       away.postBytesOnce('x', [1], limit: const Duration(milliseconds: 100)),
-      throwsA(isA<TimeoutException>()),
+      failsWith(ServerProblem.timedOut),
     );
     final late = await HttpServer.bind(InternetAddress.loopbackIPv4, closed);
     addTearDown(() => late.close(force: true));
@@ -195,7 +195,112 @@ void main() {
     final answer = closing.get('judge');
     await Future<void>.delayed(const Duration(milliseconds: 50));
     closing.close();
-    await expectLater(answer, throwsA(isA<IOException>()));
+    await expectLater(answer, failsWith(ServerProblem.closed));
     expect(asks, 1);
+  });
+
+  Future<void> raw(HttpRequest request, String text) async {
+    final socket = await request.response.detachSocket(writeHeaders: false);
+    socket.write(text);
+    await socket.flush();
+    socket.destroy();
+  }
+
+  void replyBytes(HttpRequest request, List<int> bytes, [int status = 200]) {
+    request.response
+      ..statusCode = status
+      ..add(bytes);
+    unawaited(request.response.close());
+  }
+
+  for (final (name, answer, problem, times) in [
+    ('답 없이 끊김', cut, ServerProblem.disconnected, 3),
+    (
+      '답하다가 끊김',
+      (HttpRequest request) =>
+          raw(request, 'HTTP/1.1 200 OK\r\ncontent-length: 99\r\n\r\n{"a"'),
+      ServerProblem.disconnected,
+      3,
+    ),
+    (
+      'HTTP가 아닌 답',
+      (HttpRequest request) => raw(request, 'hello\r\n\r\n'),
+      ServerProblem.disconnected,
+      3,
+    ),
+    (
+      'JSON이 아닌 답',
+      (HttpRequest request) => replyBytes(request, utf8.encode('<html>')),
+      ServerProblem.unreadable,
+      1,
+    ),
+    (
+      '객체가 아닌 JSON',
+      (HttpRequest request) => replyBytes(request, utf8.encode('[1]')),
+      ServerProblem.unreadable,
+      1,
+    ),
+    (
+      '깨진 글자',
+      (HttpRequest request) => replyBytes(request, [0xff, 0xfe]),
+      ServerProblem.unreadable,
+      1,
+    ),
+    (
+      'HTML로 온 502',
+      (HttpRequest request) => replyBytes(request, utf8.encode('<html>'), 502),
+      ServerProblem.unreadable,
+      3,
+    ),
+  ]) {
+    test('$name: ${problem.name}로 알리고 $times번 보낸다', () async {
+      trouble.addAll([answer, answer, answer, answer]);
+      await expectLater(api.get('judge'), failsWith(problem));
+      expect(asks, times);
+      expect(lines.where((line) => line.contains(problem.name)).length, times);
+    });
+  }
+
+  test('닿지 못함, 믿을 수 없는 인증서, 닫힌 통신도 같은 예외다', () async {
+    Future<void> check(Uri base, ServerProblem problem) async {
+      final other = ApiClient(base, token: 'app', retryWaits: const []);
+      addTearDown(other.close);
+      await expectLater(other.get('judge'), failsWith(problem));
+    }
+
+    await check(Uri.parse('http://nope.invalid/'), ServerProblem.unreachable);
+    await check(api.base.replace(scheme: 'https'), ServerProblem.insecure);
+    api.close();
+    await expectLater(api.get('judge'), failsWith(ServerProblem.closed));
+  });
+
+  test('로그로 무슨 일이 있었는지 따라갈 수 있다', () async {
+    trouble.addAll([busy, cut]);
+    await api.postJson('label', {'id': 'secret-photo'});
+    expect(lines, [
+      matches(r'^POST label: 503 \d+ms$'),
+      'POST label: 0ms 뒤 다시 보냄',
+      matches(r'^POST label: disconnected - \d+ms'),
+      'POST label: 0ms 뒤 다시 보냄',
+      matches(r'^POST label: 200 \d+ms$'),
+    ]);
+  });
+
+  test('로그와 예외에 토큰과 주고받은 내용을 남기지 않는다', () async {
+    final other = ApiClient(
+      api.base,
+      token: 'very-secret',
+      retryWaits: const [],
+      log: lines.add,
+    );
+    addTearDown(other.close);
+    reply = 'private-reply';
+    final problem = await other
+        .postJson('label', {'id': 'private-photo'})
+        .then<Object?>((_) => null, onError: (Object e) => e);
+    expect(problem, isA<ApiException>());
+    final all = '$lines $problem';
+    expect(all, isNot(contains('very-secret')));
+    expect(all, isNot(contains('private')));
   });
 }

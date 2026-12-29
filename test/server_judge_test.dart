@@ -75,6 +75,7 @@ void main() {
     final answers = <ServerAnswer?>[];
     late File photo;
     Map<String, Object?> reply = {};
+    var status = 200;
     late HttpRequest asked;
     List<int> received = [];
 
@@ -84,6 +85,7 @@ void main() {
         asked = request;
         received = await request.expand((chunk) => chunk).toList();
         request.response
+          ..statusCode = status
           ..headers.contentType = ContentType.json
           ..write(jsonEncode(reply));
         await request.response.close();
@@ -93,6 +95,7 @@ void main() {
         token: 'app',
       );
       answers.clear();
+      status = 200;
       judge = ServerJudge(api, onAnswer: answers.add);
       feedback = ServerFeedback(api);
       final folder = await Directory.systemTemp.createTemp('judge');
@@ -132,6 +135,44 @@ void main() {
       };
       await judge.judge(ParkingPhoto('a', path: photo.path));
       expect((answers.last! as Judged).where, isNull);
+    });
+
+    test('거절과 서버 오류를 나눠 알린다', () async {
+      for (final (code, problem) in [
+        (401, ServerProblem.denied),
+        (500, ServerProblem.failing),
+      ]) {
+        status = code;
+        expect(await feedback.connect(), problem);
+        expect(await feedback.label('shot-1', right: true), isFalse);
+      }
+    });
+
+    test('약속과 다른 답이면 까닭을 남기고 실패한다', () async {
+      for (final wrong in <Map<String, Object?>>[
+        {'check': 'text'},
+        {
+          'check': {..._fine}..remove('fallen'),
+          'seconds': 1,
+        },
+        {'check': _fine, 'seconds': null},
+      ]) {
+        reply = wrong;
+        await expectLater(
+          judge.judge(ParkingPhoto('a', path: photo.path)),
+          throwsA(isA<ApiException>()),
+        );
+        expect((answers.last! as NoReply).problem, ServerProblem.unreadable);
+      }
+    });
+
+    test('서버에 닿지 못한 까닭도 남긴다', () async {
+      await server.close(force: true);
+      await expectLater(
+        judge.judge(ParkingPhoto('a', path: photo.path)),
+        throwsA(isA<ApiException>()),
+      );
+      expect((answers.last! as NoReply).problem, ServerProblem.unreachable);
     });
 
     test('답이 없으면 실패로 알린다', () async {
@@ -177,9 +218,9 @@ void main() {
     });
 
     test('서버가 꺼져 있으면 연결 안 됨으로 본다', () async {
-      expect(await feedback.reachable(), isTrue);
+      expect(await feedback.connect(), isNull);
       await server.close(force: true);
-      expect(await feedback.reachable(), isFalse);
+      expect(await feedback.connect(), ServerProblem.unreachable);
       expect(await feedback.label('shot-1', right: true), isFalse);
     });
   });

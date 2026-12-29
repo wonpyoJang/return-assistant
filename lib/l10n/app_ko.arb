@@ -213,7 +213,30 @@
   "notOfficialApp": "포트폴리오용으로 재현한 화면이며 공식 앱이 아닙니다",
   "serverConnecting": "서버에 연결하는 중",
   "serverConnected": "서버에 연결됨 · 결제는 가짜입니다",
-  "serverDisconnected": "서버에 연결 안 됨 · 눌러서 다시 연결",
+  "serverDisconnected": "서버에 연결 안 됨: {reason} · 눌러서 다시 연결",
+  "@serverDisconnected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "answerNoReply": "서버의 답을 받지 못함: {reason}",
+  "@answerNoReply": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "problemUnreachable": "서버에 닿지 못함",
+  "problemDisconnected": "주고받다가 끊김",
+  "problemInsecure": "인증서를 믿을 수 없음",
+  "problemUnreadable": "답을 읽지 못함",
+  "problemTimedOut": "제때 답이 없음",
+  "problemClosed": "앱이 통신을 닫음",
+  "problemDenied": "앱 토큰이 거절됨",
+  "problemFailing": "서버 오류",
   "demoPanelTitle": "상황 바꿔 보기",
   "demoPanelBody": "AI와 서버는 정해 둔 대로 답하는 가짜입니다.",
   "rideAgainButton": "새로 타기",
