@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/features/fault_report/application/fault_report_cubit.dart';
+import 'package:return_assistant/features/fault_report/application/fault_report_notifier.dart';
 import 'package:return_assistant/features/fault_report/application/fault_report_state.dart';
 import 'package:return_assistant/features/fault_report/domain/entity/fault_report.dart';
 import 'package:return_assistant/features/fault_report/domain/value_object/fault_part.dart';
@@ -11,15 +11,17 @@ import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
 import 'screens.dart';
 
-class _StillCubit extends Cubit<FaultReportState> implements FaultReportCubit {
-  _StillCubit(super.state);
+class _StillNotifier extends FaultReportNotifier {
+  _StillNotifier(this._state);
+  final FaultReportState _state;
 
   @override
-  Object? noSuchMethod(Invocation invocation) => null;
+  FaultReportState build() => _state;
 }
 
-Widget _view(FaultReportState state) => BlocProvider<FaultReportCubit>.value(
-  value: _StillCubit(state),
+Widget _view(FaultReportState state) => ProviderScope(
+  key: ValueKey(state),
+  overrides: [faultReportProvider.overrideWith(() => _StillNotifier(state))],
   child: FaultReportView(
     camera: (_) => const SizedBox(),
     onClose: () {},

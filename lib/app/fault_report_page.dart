@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/fault_report/application/fault_report_cubit.dart';
+import '../features/fault_report/application/fault_report_notifier.dart';
 import '../features/fault_report/domain/interface/port/fault_server.dart';
 import '../features/fault_report/ui/fault_report_view.dart';
 import '../features/fault_report/ui/shooting/shooting_step.dart';
@@ -19,8 +19,8 @@ class FaultReportPage extends StatelessWidget {
   final Widget Function(ShootingStep step) camera;
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) => FaultReportCubit(server: server),
+  Widget build(BuildContext context) => ProviderScope(
+    overrides: [faultServerProvider.overrideWithValue(server)],
     child: Scaffold(
       body: FaultReportView(
         camera: camera,
