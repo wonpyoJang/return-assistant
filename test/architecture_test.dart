@@ -252,6 +252,18 @@ void main() {
     expect(wrong, isEmpty);
   });
 
+  test('디자인 부품과 틀은 모두 모아 보는 화면에 있다', () {
+    final widget = RegExp(r'^class ([A-Z]\w*) extends', multiLine: true);
+    final samples = File('lib/app/design_samples.dart').readAsStringSync();
+    final missing = [
+      for (final folder in ['components', 'layouts'])
+        for (final file in _dartFiles(Directory('lib/design/$folder')))
+          for (final match in widget.allMatches(file.readAsStringSync()))
+            if (!samples.contains(RegExp("'${match[1]}(?: ·|')"))) match[1],
+    ];
+    expect(missing, isEmpty);
+  });
+
   test('기능은 버튼을 직접 만들지 않고 디자인 부품을 쓴다', () {
     final button = RegExp(r'\b(?:Filled|Text|Outlined|Elevated)Button\b');
     final users = [
