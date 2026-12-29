@@ -1,25 +1,20 @@
 import 'dart:async';
-import 'dart:convert';
-
-import 'package:return_assistant/core/api_client.dart';
 
 import '../../domain/port/late_notice.dart';
 import '../../domain/value_object/verdict.dart';
 import '../dto/notice_dto.dart';
+import 'judge_client.dart';
 
 /// 늦은 답을 기기에서 알리면서, 앱이 꺼질 때를 대비해 서버에도 맡긴다.
 class ServerNotice implements LateNotice {
   ServerNotice(
-    this._api, {
+    this._client, {
     required this.device,
     required this.address,
     required this.words,
   });
 
-  /// 서버는 답을 기다렸다가 답하므로 그보다 먼저 끊지 않는다.
-  static const _waitLimit = Duration(seconds: 35);
-
-  final ApiClient _api;
+  final JudgeClient _client;
   final LateNotice device;
   final Future<String?> Function() address;
   final NoticeWords Function(ParkingIssue issue) words;
@@ -51,15 +46,8 @@ class ServerNotice implements LateNotice {
   ) async {
     final to = await address();
     if (to == null) return;
-    final request = NoticeRequestDto(
-      photoId: photoId,
-      device: to,
-      notices: notices,
-    );
-    await _api.postBytesOnce(
-      'notice',
-      utf8.encode(jsonEncode(request.toJson())),
-      limit: _waitLimit,
+    await _client.askNotice(
+      NoticeRequestDto(photoId: photoId, device: to, notices: notices),
     );
   }
 }

@@ -156,6 +156,16 @@ void main() {
     });
   }
 
+  test('기능에서는 이름이 Client인 파일만 서버와 통신한다', () {
+    final users = [
+      for (final file in _dartFiles(Directory('lib/features')))
+        for (final target in _imports(file))
+          if (_inside(file, target) == 'core/api_client.dart') file.path,
+    ];
+    expect(users, isNotEmpty);
+    expect(users, everyElement(endsWith('_client.dart')));
+  });
+
   test('화면 조각은 함수가 아니라 위젯 클래스로 나눈다', () {
     final helper = RegExp(
       r'^ *(?:static )?(?:Widget|List<Widget>) (?!(?:build|Function)\()\w+\(',

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/api_client.dart';
 import 'package:return_assistant/features/return/domain/port/late_notice.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
+import 'package:return_assistant/features/return/infrastructure/server/judge_client.dart';
 import 'package:return_assistant/features/return/infrastructure/server/server_notice.dart';
 
 class _Phone extends NoNotice {
@@ -42,7 +43,7 @@ void main() {
     address = 'ab12';
     phone = _Phone();
     notice = ServerNotice(
-      api,
+      JudgeClient(api),
       device: phone,
       address: () async => address,
       words: (issue) => (title: issue.name, body: '옮겨 주세요.'),
