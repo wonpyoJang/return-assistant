@@ -4,6 +4,7 @@ import 'app/assembly/phone_fault_report.dart';
 import 'app/assembly/phone_ride.dart';
 import 'app/router.dart';
 import 'core/api_client.dart';
+import 'core/prefs_client.dart';
 import 'main.dart';
 
 /// 저장소에 남지 않게 빌드할 때 넘긴다. 비밀 글자는 앱 파일에서 꺼낼 수
@@ -19,7 +20,10 @@ void main() {
   final api = ApiClient(Uri.parse(_url), token: _token);
   runApp(
     ReturnAssistantApp(
-      router: appRouter(ride: phoneRide(api), faultReport: phoneFaultReport()),
+      router: appRouter(
+        ride: phoneRide(api, PrefsClient()),
+        faultReport: phoneFaultReport(),
+      ),
     ),
   );
 }

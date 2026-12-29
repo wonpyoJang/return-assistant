@@ -1,9 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/core/prefs_client.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
+import 'package:return_assistant/features/return/infrastructure/device/draft_client.dart';
 import 'package:return_assistant/features/return/infrastructure/dto/draft_dto.dart';
 
 import 'memory_prefs.dart';
@@ -20,7 +22,9 @@ const _saved = {
 void main() {
   final prefs = MemoryPrefs();
   final lines = <String>[];
-  final drafts = DeviceDraftRepository(prefs: prefs, log: lines.add);
+  final drafts = DeviceDraftRepository(
+    DraftClient(PrefsClient(prefs: prefs, log: lines.add)),
+  );
 
   setUp(() {
     prefs.text = null;
@@ -68,8 +72,22 @@ void main() {
     test('$name: 없는 기록으로 보고 까닭을 남긴다', () async {
       prefs.text = text;
       expect(await drafts.load(), isNull);
-      expect(lines.single, startsWith('이어 갈 반납 기록을 읽지 못함'));
+      expect(lines.single, startsWith('read return_draft: '));
       expect(lines.single, isNot(contains('return-1')));
     });
   }
+
+  test('저장소가 고장 나면 던지지 않고 까닭만 남긴다', () async {
+    final draft = DraftDto.fromJson(_saved).toDraft();
+    prefs.broken = true;
+    addTearDown(() => prefs.broken = false);
+    expect(await drafts.load(), isNull);
+    await drafts.save(draft);
+    await drafts.clear();
+    expect(lines, [
+      'read return_draft: PlatformException',
+      'write return_draft: PlatformException',
+      'remove return_draft: PlatformException',
+    ]);
+  });
 }

@@ -10,7 +10,12 @@ import 'package:flutter_test/flutter_test.dart';
 const _mayUse = {
   'domain': ['core/result.dart'],
   'application': ['/domain/', 'core/random_id.dart', 'core/result.dart'],
-  'infrastructure': ['/domain/', 'core/result.dart', 'core/api_client.dart'],
+  'infrastructure': [
+    '/domain/',
+    'core/result.dart',
+    'core/api_client.dart',
+    'core/prefs_client.dart',
+  ],
   'ui': [
     '/application/',
     '/domain/',
@@ -156,11 +161,13 @@ void main() {
     });
   }
 
-  test('기능에서는 이름이 Client인 파일만 서버와 통신한다', () {
+  test('기능에서는 이름이 Client인 파일만 서버나 기기 저장소와 통신한다', () {
     final users = [
       for (final file in _dartFiles(Directory('lib/features')))
         for (final target in _imports(file))
-          if (_inside(file, target) == 'core/api_client.dart') file.path,
+          if (_inside(file, target)
+              case 'core/api_client.dart' || 'core/prefs_client.dart')
+            file.path,
     ];
     expect(users, isNotEmpty);
     expect(users, everyElement(endsWith('_client.dart')));
@@ -224,6 +231,17 @@ void main() {
           file.path,
     ];
     expect(users, ['lib/core/camera/device_camera.dart']);
+  });
+
+  test('기기 저장소 라이브러리는 prefs_client.dart에서만 부른다', () {
+    final users = [
+      for (final file in _dartFiles(Directory('lib')))
+        if (_imports(
+          file,
+        ).any((target) => target.startsWith('package:shared_preferences')))
+          file.path,
+    ];
+    expect(users, ['lib/core/prefs_client.dart']);
   });
 
   test('HTTP는 api_client.dart 한 곳에서만 쓴다', () {

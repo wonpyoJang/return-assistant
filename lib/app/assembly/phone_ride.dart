@@ -3,8 +3,10 @@ import 'dart:ui';
 import 'package:flutter/widgets.dart';
 
 import '../../core/api_client.dart';
+import '../../core/prefs_client.dart';
 import '../../features/return/domain/value_object/verdict.dart';
 import '../../features/return/infrastructure/device/device_draft_repository.dart';
+import '../../features/return/infrastructure/device/draft_client.dart';
 import '../../features/return/infrastructure/device/phone_notice.dart';
 import '../../features/return/infrastructure/dto/notice_dto.dart';
 import '../../features/return/infrastructure/fake/fake_world.dart';
@@ -17,7 +19,7 @@ import '../phone_page.dart';
 
 /// 아이폰 앱의 주행과 반납 화면. 대여와 결제만 가짜 부품을 쓴다.
 /// 화면을 다시 그려도 하던 주행이 남도록 부품은 여기서 한 번만 만든다.
-WidgetBuilder phoneRide(ApiClient api) {
+WidgetBuilder phoneRide(ApiClient api, PrefsClient prefs) {
   final client = JudgeClient(api);
   final feedback = ServerFeedback(client);
   final ride = FakeServer();
@@ -27,7 +29,7 @@ WidgetBuilder phoneRide(ApiClient api) {
     feedback: feedback,
     ride: ride,
     server: ReportingServer(ride, feedback),
-    drafts: DeviceDraftRepository(),
+    drafts: DeviceDraftRepository(DraftClient(prefs)),
     notice: ServerNotice(
       client,
       device: phone,
