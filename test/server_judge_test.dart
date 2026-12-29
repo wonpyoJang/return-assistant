@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/data/api_client.dart';
+import 'package:return_assistant/data/server_feedback.dart';
 import 'package:return_assistant/data/server_judge.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/return_draft.dart';
@@ -65,6 +66,8 @@ void main() {
   group('서버', () {
     late HttpServer server;
     late ServerJudge judge;
+    late ServerFeedback feedback;
+    final answers = <ServerAnswer?>[];
     late File photo;
     Map<String, Object?> reply = {};
     late HttpRequest asked;
@@ -80,16 +83,17 @@ void main() {
           ..write(jsonEncode(reply));
         await request.response.close();
       });
-      judge = ServerJudge(
-        ApiClient(
-          Uri.parse('http://127.0.0.1:${server.port}/api/'),
-          token: 'app',
-        ),
+      final api = ApiClient(
+        Uri.parse('http://127.0.0.1:${server.port}/api/'),
+        token: 'app',
       );
+      answers.clear();
+      judge = ServerJudge(api, onAnswer: answers.add);
+      feedback = ServerFeedback(api);
       final folder = await Directory.systemTemp.createTemp('judge');
       photo = File('${folder.path}/a.jpg')..writeAsBytesSync([1, 2, 3]);
       addTearDown(() async {
-        judge.close();
+        api.close();
         await server.close(force: true);
         await folder.delete(recursive: true);
       });
@@ -105,12 +109,13 @@ void main() {
         ParkingPhoto('a', path: photo.path, returnId: 'r'),
       );
       expect(received, [1, 2, 3]);
+      expect(answers.first, isNull, reason: '앞의 답을 먼저 치운다');
       expect(verdict.issue, ParkingIssue.crosswalk);
       expect(asked.uri.path, '/api/judge');
       expect(asked.headers.value('authorization'), 'Bearer app');
       expect(asked.headers.value('x-shot-id'), 'a');
       expect(asked.headers.value('x-return-id'), 'r');
-      final answer = judge.lastAnswer.value! as Judged;
+      final answer = answers.last! as Judged;
       expect((answer.where, answer.seconds), ('보도 위', 1.5));
       expect(answer.shotId, 'shot-1');
     });
@@ -121,7 +126,7 @@ void main() {
         'seconds': 4.4,
       };
       await judge.judge(ParkingPhoto('a', path: photo.path));
-      expect((judge.lastAnswer.value! as Judged).where, isNull);
+      expect((answers.last! as Judged).where, isNull);
     });
 
     test('답이 없으면 실패로 알린다', () async {
@@ -134,7 +139,7 @@ void main() {
 
     test('의견을 사진 번호와 함께 보낸다', () async {
       reply = {'ok': true};
-      expect(await judge.label('shot-1', right: false), isTrue);
+      expect(await feedback.label('shot-1', right: false), isTrue);
       expect(asked.uri.path, '/api/label');
       expect(jsonDecode(utf8.decode(received)), {
         'id': 'shot-1',
@@ -150,7 +155,7 @@ void main() {
         (ReviewReason.skipped, 'skipped'),
       ]) {
         final done = draft.sending(photoId: 'a', review: review);
-        expect(await judge.report(done), isTrue);
+        expect(await feedback.report(done), isTrue);
         final sent = jsonDecode(utf8.decode(received));
         expect(sent, {'id': 'a', 'result': result});
       }
@@ -162,15 +167,15 @@ void main() {
         returnId: 'r',
         pressedAt: DateTime.utc(2026),
       ).sending(photoId: 'a');
-      final receipt = await ReportingServer(_Paid(), judge).finish(draft);
+      final receipt = await ReportingServer(_Paid(), feedback).finish(draft);
       expect(receipt.fare, 1200);
     });
 
     test('서버가 꺼져 있으면 연결 안 됨으로 본다', () async {
-      expect(await judge.reachable(), isTrue);
+      expect(await feedback.reachable(), isTrue);
       await server.close(force: true);
-      expect(await judge.reachable(), isFalse);
-      expect(await judge.label('shot-1', right: true), isFalse);
+      expect(await feedback.reachable(), isFalse);
+      expect(await feedback.label('shot-1', right: true), isFalse);
     });
   });
 }

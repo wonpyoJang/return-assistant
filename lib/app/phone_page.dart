@@ -1,16 +1,17 @@
 import 'dart:async';
 
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../application/check_parking.dart';
 import '../data/demo_world.dart';
-import '../data/device_draft_store.dart';
-import '../data/phone_notice.dart';
-import '../data/server_judge.dart';
+import '../domain/late_notice.dart';
+import '../domain/parking_judge.dart';
+import '../domain/return_draft.dart';
 import '../domain/return_policy.dart';
+import '../domain/return_server.dart';
+import '../domain/server_answer.dart';
 import '../l10n/labels.dart';
 import '../ui/answer_bar.dart';
 import '../ui/notice_banner.dart';
@@ -21,43 +22,68 @@ import '../ui/return_view.dart';
 import '../ui/theme.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.
+/// 부품은 `main_phone.dart`가 골라 넘긴다. 여기서 만들지 않는다.
 class PhonePage extends StatefulWidget {
-  const PhonePage({required this.judge, super.key});
-  final ServerJudge judge;
+  const PhonePage({
+    required this.judge,
+    required this.feedback,
+    required this.ride,
+    required this.server,
+    required this.store,
+    required this.notice,
+    super.key,
+  });
+
+  final ParkingJudge judge;
+  final AnswerFeedback feedback;
+
+  /// 대여는 진짜가 없어 「새로 타기」까지 가짜가 맡는다.
+  final DemoServer ride;
+  final ReturnServer server;
+  final DraftStore store;
+  final LateNotice notice;
 
   @override
   State<PhonePage> createState() => _PhonePageState();
 }
 
-class _PhonePageState extends State<PhonePage> {
-  final _store = DeviceDraftStore();
-  final _server = DemoServer(rideStartedAt: _rideStart());
-  late AppLocalizations _l10n;
-  late final _notice = PhoneNotice(
-    (issue) => (title: _l10n.issueTitle(issue), body: _l10n.issueLate(issue)),
-  );
+class _PhonePageState extends State<PhonePage> implements LateNotice {
+  late final StreamSubscription<ServerAnswer?> _answers;
   late ReturnCubit _cubit = _openCubit();
   bool? _connected;
-
-  static DateTime _rideStart() =>
-      clock.now().subtract(const Duration(minutes: 12, seconds: 30));
+  ServerAnswer? _answer;
+  ParkingIssue? _lateIssue;
 
   @override
   void initState() {
     super.initState();
+    _answers = widget.feedback.answers.listen(
+      (answer) => setState(() => _answer = answer),
+    );
     unawaited(_connect());
   }
 
+  /// 새 사진을 보면 앞 반납의 알림은 이 반납의 것으로 읽히므로 치운다.
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _l10n = AppLocalizations.of(context);
+  void waitFor(String photoId) {
+    if (_lateIssue != null) setState(() => _lateIssue = null);
+    widget.notice.waitFor(photoId);
+  }
+
+  @override
+  void prepare() => widget.notice.prepare();
+
+  /// 시스템 알림을 거절한 사람도 앱에서는 본다.
+  @override
+  void finish(String photoId, {ParkingIssue? issue}) {
+    if (issue != null && mounted) setState(() => _lateIssue = issue);
+    widget.notice.finish(photoId, issue: issue);
   }
 
   /// 처음 깨울 때 걸리는 시간을 사진을 보내기 전에 치른다.
   Future<void> _connect() async {
     setState(() => _connected = null);
-    final connected = await widget.judge.reachable();
+    final connected = await widget.feedback.reachable();
     if (mounted) setState(() => _connected = connected);
   }
 
@@ -66,10 +92,10 @@ class _PhonePageState extends State<PhonePage> {
       checkParking: CheckParking(
         judge: widget.judge,
         policy: () => const ReturnPolicy(),
-        notice: _notice,
+        notice: this,
       ),
-      server: ReportingServer(_server, widget.judge),
-      store: _store,
+      server: widget.server,
+      store: widget.store,
     );
     unawaited(cubit.resume());
     return cubit;
@@ -78,10 +104,10 @@ class _PhonePageState extends State<PhonePage> {
   Future<void> _rideAgain() async {
     await _cubit.close();
     if (!mounted) return;
-    widget.judge.lastAnswer.value = null;
-    _notice.inApp.value = null;
     setState(() {
-      _server.newRide(_rideStart());
+      _answer = null;
+      _lateIssue = null;
+      widget.ride.newRide();
       _cubit = _openCubit();
     });
   }
@@ -89,7 +115,7 @@ class _PhonePageState extends State<PhonePage> {
   @override
   void dispose() {
     unawaited(_cubit.close());
-    widget.judge.close();
+    unawaited(_answers.cancel());
     super.dispose();
   }
 
@@ -117,28 +143,25 @@ class _PhonePageState extends State<PhonePage> {
   Widget _page(Color? background) {
     return Scaffold(
       backgroundColor: background,
-      body: ValueListenableBuilder(
-        valueListenable: _notice.inApp,
-        builder: (context, issue, _) => NoticeOverlay(
-          issue: issue,
-          builder: (seenIssue) => SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: BlocProvider.value(
-                    value: _cubit,
-                    child: ReturnView(
-                      startedAt: _server.rideStartedAt,
-                      fareRule: DemoServer.fareRule,
-                      camera: (step) => PhoneCamera(step: step),
-                      onRideAgain: _rideAgain,
-                      lateIssue: seenIssue,
-                    ),
+      body: NoticeOverlay(
+        issue: _lateIssue,
+        builder: (seenIssue) => SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: BlocProvider.value(
+                  value: _cubit,
+                  child: ReturnView(
+                    startedAt: widget.ride.rideStartedAt,
+                    fareRule: DemoServer.fareRule,
+                    camera: (step) => PhoneCamera(step: step),
+                    onRideAgain: _rideAgain,
+                    lateIssue: seenIssue,
                   ),
                 ),
-                _status(),
-              ],
-            ),
+              ),
+              _status(),
+            ],
           ),
         ),
       ),
@@ -146,42 +169,39 @@ class _PhonePageState extends State<PhonePage> {
   }
 
   Widget _status() {
-    return ValueListenableBuilder(
-      valueListenable: widget.judge.lastAnswer,
-      builder: (context, answer, _) {
-        if (answer != null) {
-          return AnswerBar(
-            key: ObjectKey(answer),
-            answer: answer,
-            onLabel: widget.judge.label,
-          );
-        }
-        final theme = Theme.of(context);
-        final server = switch (_connected) {
-          null => _l10n.serverConnecting,
-          true => _l10n.serverConnected,
-          false => _l10n.serverDisconnected,
-        };
-        return Material(
-          color: theme.colorScheme.surface,
-          child: InkWell(
-            onTap: _connected == false ? _connect : null,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: 48,
-                minWidth: double.infinity,
-              ),
-              child: Text(
-                '$server\n${_l10n.notOfficialApp}',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
+    final l10n = AppLocalizations.of(context);
+    final answer = _answer;
+    if (answer != null) {
+      return AnswerBar(
+        key: ObjectKey(answer),
+        answer: answer,
+        onLabel: widget.feedback.label,
+      );
+    }
+    final theme = Theme.of(context);
+    final server = switch (_connected) {
+      null => l10n.serverConnecting,
+      true => l10n.serverConnected,
+      false => l10n.serverDisconnected,
+    };
+    return Material(
+      color: theme.colorScheme.surface,
+      child: InkWell(
+        onTap: _connected == false ? _connect : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: 48,
+            minWidth: double.infinity,
+          ),
+          child: Text(
+            '$server\n${l10n.notOfficialApp}',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
