@@ -9,8 +9,8 @@ import 'package:return_assistant/l10n/labels.dart';
 import 'package:return_assistant/ui/answer_bar.dart';
 import 'package:return_assistant/ui/notice_banner.dart';
 import 'package:return_assistant/ui/phone_camera.dart';
-import 'package:return_assistant/ui/return_cubit.dart';
-import 'package:return_assistant/ui/return_state.dart';
+import 'package:return_assistant/application/return_cubit.dart';
+import 'package:return_assistant/application/return_state.dart';
 import 'package:return_assistant/ui/return_view.dart';
 
 import 'screens.dart';

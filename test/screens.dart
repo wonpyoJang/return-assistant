@@ -6,8 +6,8 @@ import 'package:return_assistant/domain/return_policy.dart';
 import 'package:return_assistant/domain/return_server.dart';
 import 'package:return_assistant/l10n/labels.dart';
 import 'package:return_assistant/ui/camera_frame.dart';
-import 'package:return_assistant/ui/return_cubit.dart';
-import 'package:return_assistant/ui/return_state.dart';
+import 'package:return_assistant/application/return_cubit.dart';
+import 'package:return_assistant/application/return_state.dart';
 import 'package:return_assistant/ui/return_view.dart';
 import 'package:return_assistant/ui/theme.dart';
 

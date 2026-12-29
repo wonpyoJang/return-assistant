@@ -17,7 +17,13 @@ const _mayUse = {
 /// 기기나 화면 없이도 돌아야 하는 층이 쓸 수 있는 바깥 코드.
 const _pure = {
   'domain': {'dart:math', 'package:equatable'},
-  'application': {'dart:async', 'package:clock'},
+  'application': {
+    'dart:async',
+    'dart:math',
+    'package:bloc',
+    'package:clock',
+    'package:equatable',
+  },
 };
 
 final _import = RegExp(r"^(?:import|export) '([^']+)'", multiLine: true);

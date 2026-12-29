@@ -17,8 +17,8 @@ import '../l10n/labels.dart';
 import '../ui/answer_bar.dart';
 import '../ui/notice_banner.dart';
 import '../ui/phone_camera.dart';
-import '../ui/return_cubit.dart';
-import '../ui/return_state.dart';
+import '../application/return_cubit.dart';
+import '../application/return_state.dart';
 import '../ui/return_view.dart';
 import '../ui/theme.dart';
 

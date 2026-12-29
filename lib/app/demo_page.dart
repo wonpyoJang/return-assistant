@@ -13,7 +13,7 @@ import '../domain/return_policy.dart';
 import '../l10n/labels.dart';
 import '../ui/camera_frame.dart';
 import '../ui/notice_banner.dart';
-import '../ui/return_cubit.dart';
+import '../application/return_cubit.dart';
 import '../ui/return_view.dart';
 import '../ui/theme.dart';
 import 'control_panel.dart';
