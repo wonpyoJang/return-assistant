@@ -4,11 +4,13 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/app/assembly/phone_bike_check.dart';
 import 'package:return_assistant/app/assembly/phone_fault_report.dart';
+import 'package:return_assistant/app/assembly/phone_place_search.dart';
 import 'package:return_assistant/app/assembly/phone_ride.dart';
 import 'package:return_assistant/core/api_client.dart';
 import 'package:return_assistant/core/prefs_client.dart';
 import 'package:return_assistant/features/bike_check/application/bike_check_parts.dart';
 import 'package:return_assistant/features/fault_report/application/fault_report_parts.dart';
+import 'package:return_assistant/features/place_search/application/place_search_parts.dart';
 import 'package:return_assistant/features/return/application/return_parts.dart';
 import 'package:return_assistant/features/return/infrastructure/server/server_feedback.dart';
 import 'package:return_assistant/features/return/infrastructure/server/server_judge.dart';
@@ -32,6 +34,7 @@ void main() {
         ...phoneRide,
         ...phoneFaultReport,
         ...phoneBikeCheck,
+        ...phonePlaceSearch,
       ],
     );
     expect(app.read(parkingJudgeProvider), isA<ServerJudge>());
@@ -43,6 +46,8 @@ void main() {
       draftRepositoryProvider,
       faultServerProvider,
       bikeServerProvider,
+      placeServerProvider,
+      recentWordsRepositoryProvider,
     ]) {
       expect(app.read(part), same(app.read(part)));
     }
