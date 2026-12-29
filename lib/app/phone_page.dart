@@ -115,12 +115,50 @@ class _PhonePageState extends State<PhonePage> {
     return BlocBuilder<ReturnCubit, ReturnState>(
       bloc: _cubit,
       buildWhen: (before, now) => _onBlack(before) != _onBlack(now),
-      builder: (context, state) => _onBlack(state)
-          ? AnnotatedRegion(
-              value: SystemUiOverlayStyle.light,
-              child: _page(CameraColors.backdrop),
-            )
-          : _page(null),
+      builder: (context, state) {
+        final onBlack = _onBlack(state);
+        final page = Scaffold(
+          backgroundColor: onBlack ? CameraColors.backdrop : null,
+          body: BlocBuilder<LateNoticeCubit, ParkingIssue?>(
+            bloc: _late,
+            builder: (context, issue) => NoticeOverlay(
+              issue: issue,
+              builder: (seenIssue) => SafeArea(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: BlocProvider.value(
+                        value: _cubit,
+                        child: ReturnView(
+                          startedAt: widget.ride.rideStartedAt,
+                          fareRule: FakeServer.fareRule,
+                          camera: (step) => PhoneCamera(step: step),
+                          onRideAgain: _rideAgain,
+                          lateIssue: seenIssue,
+                        ),
+                      ),
+                    ),
+                    if (_answer case final answer?)
+                      AnswerBar(
+                        key: ObjectKey(answer),
+                        answer: answer,
+                        onLabel: widget.feedback.label,
+                      )
+                    else
+                      _ServerStatus(
+                        connecting: _connecting,
+                        problem: _problem,
+                        onRetry: _connect,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        if (!onBlack) return page;
+        return AnnotatedRegion(value: SystemUiOverlayStyle.light, child: page);
+      },
     );
   }
 
@@ -130,58 +168,31 @@ class _PhonePageState extends State<PhonePage> {
     Sending(:final failures) => failures > 0,
     Riding() || Judging() || Returned() => false,
   };
+}
 
-  Widget _page(Color? background) {
-    return Scaffold(
-      backgroundColor: background,
-      body: BlocBuilder<LateNoticeCubit, ParkingIssue?>(
-        bloc: _late,
-        builder: (context, issue) => NoticeOverlay(
-          issue: issue,
-          builder: (seenIssue) => SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: BlocProvider.value(
-                    value: _cubit,
-                    child: ReturnView(
-                      startedAt: widget.ride.rideStartedAt,
-                      fareRule: FakeServer.fareRule,
-                      camera: (step) => PhoneCamera(step: step),
-                      onRideAgain: _rideAgain,
-                      lateIssue: seenIssue,
-                    ),
-                  ),
-                ),
-                _status(),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+class _ServerStatus extends StatelessWidget {
+  const _ServerStatus({
+    required this.connecting,
+    required this.problem,
+    required this.onRetry,
+  });
+  final bool connecting;
+  final Failure? problem;
+  final VoidCallback onRetry;
 
-  Widget _status() {
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final answer = _answer;
-    if (answer != null) {
-      return AnswerBar(
-        key: ObjectKey(answer),
-        answer: answer,
-        onLabel: widget.feedback.label,
-      );
-    }
     final theme = Theme.of(context);
-    final server = switch (_problem) {
-      _ when _connecting => l10n.serverConnecting,
+    final server = switch (problem) {
+      _ when connecting => l10n.serverConnecting,
       null => l10n.serverConnected,
       final problem => l10n.serverDisconnected(l10n.failure(problem)),
     };
     return Material(
       color: theme.colorScheme.surface,
       child: InkWell(
-        onTap: _connecting || _problem == null ? null : _connect,
+        onTap: connecting || problem == null ? null : onRetry,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: 48,

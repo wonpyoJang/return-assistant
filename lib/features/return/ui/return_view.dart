@@ -51,7 +51,7 @@ class ReturnView extends StatelessWidget {
         ),
         ReadingGuide() ||
         Shooting() ||
-        NeedsMove() => _onCamera(context, state),
+        NeedsMove() => _CameraStage(state: state, camera: camera),
         Judging() => Busy(
           title: l10n.judgingTitle,
           body: l10n.judgingBody(CheckParking.judgeTimeout.inSeconds),
@@ -75,12 +75,20 @@ class ReturnView extends StatelessWidget {
       },
     );
   }
+}
 
-  /// 안내를 닫거나 다시 찍을 때 카메라를 새로 켜느라 촬영 시간을 쓰지 않게
-  /// 한다. 그래서 세 상태가 같은 카메라 위에 그려진다.
-  Widget _onCamera(BuildContext context, ReturnState state) {
+/// 안내를 닫거나 다시 찍을 때 카메라를 새로 켜느라 촬영 시간을 쓰지 않게
+/// 한다. 그래서 세 상태가 같은 카메라 위에 그려진다.
+class _CameraStage extends StatelessWidget {
+  const _CameraStage({required this.state, required this.camera});
+  final ReturnState state;
+  final Widget Function(CameraStep step) camera;
+
+  @override
+  Widget build(BuildContext context) {
     final cubit = context.read<ReturnCubit>();
     final l10n = AppLocalizations.of(context);
+    final state = this.state;
     final covered = state is NeedsMove;
     return Stack(
       fit: StackFit.expand,

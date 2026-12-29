@@ -39,7 +39,12 @@ class CameraFrame extends StatelessWidget {
             excluding: guiding,
             child: ExcludeSemantics(
               excluding: guiding,
-              child: _camera(context),
+              child: _Finder(
+                viewfinder: viewfinder,
+                secondsLeft: secondsLeft,
+                onShoot: onShoot,
+                onCancel: onCancel,
+              ),
             ),
           ),
           if (guiding) CameraGuide(onClose: onCloseGuide, onCancel: onCancel),
@@ -47,8 +52,23 @@ class CameraFrame extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _camera(BuildContext context) {
+class _Finder extends StatelessWidget {
+  const _Finder({
+    required this.viewfinder,
+    required this.secondsLeft,
+    required this.onShoot,
+    required this.onCancel,
+  });
+
+  final Widget viewfinder;
+  final int? secondsLeft;
+  final VoidCallback? onShoot;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
     final textScaler = cameraScaler(context);

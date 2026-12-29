@@ -107,7 +107,36 @@ void main() {
         expect(wrong, isEmpty);
       }
     });
+
+    test('$home의 화면 폴더는 parts만 함께 쓰고 서로 부르지 않는다', () {
+      final ui = '$home/ui/';
+      for (final folder in Directory('lib/$ui').listSync()) {
+        if (folder is! Directory) continue;
+        final wrong = _wrong(
+          folder,
+          (_, inside) =>
+              inside == null ||
+              !inside.startsWith(ui) ||
+              inside == '${ui}labels.dart' ||
+              inside.startsWith('${ui}parts/') ||
+              'lib/$inside'.startsWith('${folder.path}/'),
+        );
+        expect(wrong, isEmpty);
+      }
+    });
   }
+
+  test('화면 조각은 함수가 아니라 위젯 클래스로 나눈다', () {
+    final helper = RegExp(
+      r'^ *(?:static )?(?:Widget|List<Widget>) (?!build\()\w+\(',
+      multiLine: true,
+    );
+    final users = [
+      for (final file in _dartFiles(Directory('lib')))
+        if (helper.hasMatch(file.readAsStringSync())) file.path,
+    ];
+    expect(users, isEmpty);
+  });
 
   for (final shared in ['core', 'l10n']) {
     test('$shared는 기능을 부르지 않는다', () {
