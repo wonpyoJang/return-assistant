@@ -1,25 +1,18 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'landing.dart';
 import 'return_first.dart';
 
-abstract final class AppPaths {
-  /// 주행 중부터 반납 완료까지. 그 안의 단계는 `ReturnState`가 고른다.
-  static const ride = '/ride';
-
-  /// 주행 화면 위에 뜬다. 닫으면 하던 주행이 그대로 있다.
-  static const faultReport = '$ride/report';
-
-  /// 타는 자전거가 없을 때.
-  static const scan = '/scan';
-
-  /// 자전거의 QR에 적힌다. 인쇄한 뒤에는 바꿀 수 없다.
-  static const bikes = '/b';
-}
+/// 앱이 스스로 연 화면이라는 표시. 링크와 푸시로는 붙일 수 없다.
+enum _From { app }
 
 /// 신고 화면을 띄우고, 이용자가 주행을 끝내기로 하고 닫았는지 돌려준다.
 Future<bool> openFaultReport(BuildContext context) async =>
-    await context.push<bool>(AppPaths.faultReport) ?? false;
+    await context.push<bool>(AppPaths.faultReport, extra: _From.app) ?? false;
+
+/// 위에 뜬 화면을 모두 닫고 주행 화면으로 간다.
+void goToRide(GoRouter router) => router.go(AppPaths.ride, extra: _From.app);
 
 /// 앱의 주소표. 어느 화면을 꽂을지는 시작점이 정한다.
 /// 한 번만 만든다. 다시 만들면 보던 화면을 잃는다.
@@ -28,7 +21,7 @@ GoRouter appRouter({
   required WidgetBuilder ride,
   required WidgetBuilder faultReport,
   required WidgetBuilder scan,
-  required Widget Function(String linkedNumber) bike,
+  required Widget Function(BikeLanding landing) bike,
   Widget Function(Widget screen)? frame,
 }) {
   final phone = GlobalKey<NavigatorState>();
@@ -46,7 +39,7 @@ GoRouter appRouter({
     GoRoute(path: AppPaths.scan, builder: (context, _) => scan(context)),
     GoRoute(
       path: '${AppPaths.bikes}/:number',
-      builder: (_, state) => bike(state.pathParameters['number']!),
+      builder: (_, state) => bike(BikeLanding(state.pathParameters['number']!)),
     ),
   ];
   return GoRouter(
@@ -63,18 +56,32 @@ GoRouter appRouter({
         ),
     ],
     onEnter: (_, current, next, _) {
+      // 앱을 켤 때는 아직 화면이 없어 막을 수 없다. `redirect`가 거른다.
+      if (identical(current, next)) return const Allow();
+      final landing = _landing(next);
+      if (_isUnder(AppPaths.ride, current) &&
+          next.extra != _From.app &&
+          (landing == null || landing is RideLanding)) {
+        // 주행 화면 위에서 쓰던 신고를 닫지 않는다.
+        return const Block.stop();
+      }
       final screen = phone.currentContext;
       final leavesRide =
-          _isUnder(AppPaths.ride, current) && _isUnder(AppPaths.bikes, next);
+          _isUnder(AppPaths.ride, current) && !_isUnder(AppPaths.ride, next);
       if (screen == null || !leavesRide || mayLeaveRide(screen)) {
         return const Allow();
       }
       return Block.then(() => tellToReturnFirst(screen));
     },
+    redirect: (_, state) => state.extra == _From.app || _landing(state) != null
+        ? null
+        : AppPaths.ride,
     // 모르는 주소로 들어와도 하던 반납을 이어 갈 수 있게 한다.
-    onException: (_, _, router) => router.go(AppPaths.ride),
+    onException: (_, _, router) => goToRide(router),
   );
 }
+
+Landing? _landing(GoRouterState state) => Landing.tryParse(state.uri);
 
 bool _isUnder(String path, GoRouterState state) =>
     '${state.uri.path}/'.startsWith('$path/');

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/app/router.dart';
+import 'package:return_assistant/app/landing.dart';
 import 'package:return_assistant/design/components/popup.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
@@ -64,6 +64,35 @@ void main() {
     expect(find.byType(Popup), findsOneWidget, reason: '닫은 뒤에는 다시 알린다');
     await close(tester);
   });
+
+  testWidgets('타는 중에는 자전거가 없는 화면으로도 넘어가지 않는다', (tester) async {
+    await demo.open(tester);
+    await demo.link(tester, AppPaths.scan);
+    expect(find.byType(Popup), findsOneWidget);
+    expect(demo.place, AppPaths.ride);
+    await close(tester);
+  });
+
+  for (final link in [AppPaths.faultReport, '/none']) {
+    testWidgets('$link: 밖에서 열 수 없는 주소로 켜면 주행 화면이 뜬다', (tester) async {
+      await demo.open(tester, link: link);
+      expect(demo.place, AppPaths.ride);
+      expect(find.text('주행 종료하기').hitTestable(), findsOneWidget);
+      await close(tester);
+    });
+  }
+
+  for (final link in [AppPaths.ride, AppPaths.faultReport, '/none']) {
+    testWidgets('$link: 고장 신고를 쓰는 중에 와도 쓰던 것을 잃지 않는다', (tester) async {
+      await demo.open(tester);
+      await demo.tap(tester, '고장 신고');
+      await demo.tap(tester, '페달·체인');
+      await demo.link(tester, link);
+      await demo.tap(tester, '신고하기');
+      expect(find.text('신고했어요'), findsOneWidget);
+      await close(tester);
+    });
+  }
 
   testWidgets('고장 신고를 쓰는 중에 찍어도 쓰던 것을 잃지 않는다', (tester) async {
     await demo.open(tester);

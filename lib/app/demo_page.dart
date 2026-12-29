@@ -25,6 +25,7 @@ import '../features/return/ui/labels.dart';
 import '../features/return/ui/return_view.dart';
 import 'control_panel.dart';
 import 'fake_ride.dart';
+import 'landing.dart';
 import 'router.dart';
 import 'splash.dart';
 import 'street_scene.dart';
@@ -92,7 +93,7 @@ class _DemoPageState extends State<DemoPage> {
 
   /// 앱이 꺼지면 늦은 답을 받을 수 없다. 실제 앱도 같다.
   void _toggleApp() {
-    if (_appOpen) context.go(AppPaths.ride);
+    if (_appOpen) goToRide(GoRouter.of(context));
     setState(() {
       if (_appOpen) {
         _app.dispose();
@@ -108,7 +109,7 @@ class _DemoPageState extends State<DemoPage> {
     if (_appOpen) _app.invalidate(returnProvider);
     await _drafts.clear();
     if (!mounted) return;
-    context.go(AppPaths.ride);
+    goToRide(GoRouter.of(context));
     setState(() {
       _server
         ..newRide()
