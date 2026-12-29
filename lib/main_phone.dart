@@ -13,6 +13,8 @@ import 'app/place_search_page.dart';
 import 'app/router.dart';
 import 'app/splash.dart';
 import 'core/api_client.dart';
+import 'core/connection/connection.dart';
+import 'core/connection/phone_connection.dart';
 import 'main.dart';
 
 /// 저장소에 남지 않게 빌드할 때 넘긴다. 비밀 글자는 앱 파일에서 꺼낼 수
@@ -33,6 +35,7 @@ Future<void> main() async {
         apiClientProvider.overrideWith(
           (_) => ApiClient(Uri.parse(_url), token: _token),
         ),
+        connectionProvider.overrideWithValue(const PhoneConnection()),
         ...phoneRide,
         ...phoneFaultReport,
         ...phoneBikeCheck,

@@ -39,6 +39,18 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('통신이 끊겨 확인하지 못해도 돌아오면 저절로 확인한다', (tester) async {
+    demo.server.network = Network.offline;
+    await demo.open(tester, link: _link);
+    await demo.settle(tester);
+    expect(find.text('다시 확인하기'), findsOneWidget);
+    demo.server.network = Network.normal;
+    await demo.settle(tester);
+    await demo.settle(tester);
+    expect(find.text(_ride), findsOneWidget);
+    await close(tester);
+  });
+
   testWidgets('확인을 닫으면 타지 않은 채로 다음 링크를 받는다', (tester) async {
     await demo.open(tester, link: '/b/A1230');
     expect(find.textContaining('탈 수 없는'), findsOneWidget);

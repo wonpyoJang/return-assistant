@@ -9,9 +9,15 @@ import 'package:flutter_test/flutter_test.dart';
 /// `app`과 시작점은 모두를 조립하므로 뺀다.
 const _mayUse = {
   'domain': ['core/result.dart'],
-  'application': ['/domain/', 'core/random_id.dart', 'core/result.dart'],
+  'application': [
+    '/domain/',
+    'core/connection/connection.dart',
+    'core/random_id.dart',
+    'core/result.dart',
+  ],
   'infrastructure': [
     '/domain/',
+    'core/connection/connection.dart',
     'core/result.dart',
     'core/api_client.dart',
     'core/prefs_client.dart',

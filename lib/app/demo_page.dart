@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
+import '../core/connection/connection.dart';
 import '../core/theme.dart';
 import '../features/bike_check/application/bike_check_parts.dart';
 import '../features/bike_check/infrastructure/fake/fake_bike_server.dart';
@@ -79,7 +80,7 @@ class _DemoPageState extends State<DemoPage> {
       parkingJudgeProvider.overrideWithValue(_judge),
       returnPolicyProvider.overrideWithValue(() => ReturnPolicy(stage: _stage)),
       returnServerProvider.overrideWithValue(_server),
-      connectionSignalProvider.overrideWithValue(_server),
+      connectionProvider.overrideWithValue(_server),
       draftRepositoryProvider.overrideWithValue(_drafts),
       faultServerProvider.overrideWithValue(widget.faults),
       deviceNoticeProvider.overrideWithValue(const NoNotice()),

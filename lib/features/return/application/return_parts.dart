@@ -1,7 +1,6 @@
 import 'package:riverpod/riverpod.dart';
 
 import '../domain/interface/port/answer_feedback.dart';
-import '../domain/interface/port/connection_signal.dart';
 import '../domain/interface/port/late_notice.dart';
 import '../domain/interface/port/parking_judge.dart';
 import '../domain/interface/port/return_server.dart';
@@ -14,9 +13,6 @@ final parkingJudgeProvider = Provider<ParkingJudge>(
 );
 final returnServerProvider = Provider<ReturnServer>(
   (_) => _missing('returnServerProvider'),
-);
-final connectionSignalProvider = Provider<ConnectionSignal>(
-  (_) => _missing('connectionSignalProvider'),
 );
 final draftRepositoryProvider = Provider<DraftRepository>(
   (_) => _missing('draftRepositoryProvider'),

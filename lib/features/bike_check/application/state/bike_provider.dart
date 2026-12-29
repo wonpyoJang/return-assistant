@@ -1,3 +1,4 @@
+import 'package:return_assistant/core/connection/connection.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:riverpod/riverpod.dart';
 
@@ -9,5 +10,7 @@ import '../bike_check_parts.dart';
 /// 빌린 자전거를 보여 주지 않는다.
 final bikeProvider = FutureProvider.autoDispose
     .family<Result<Bike?, Failure>, BikeNumber>(
-      (ref, number) => ref.watch(bikeServerProvider).find(number),
+      (ref, number) => ref.askUntilAnswered(
+        () => ref.watch(bikeServerProvider).find(number),
+      ),
     );

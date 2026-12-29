@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:return_assistant/core/connection/connection.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:riverpod/riverpod.dart';
 
@@ -29,7 +30,9 @@ class PlaceSearchNotifier extends Notifier<PlaceSearchState> {
   @override
   PlaceSearchState build() {
     _word = '';
-    ref.onDispose(() => _waiting?.cancel());
+    ref
+      ..onDispose(() => _waiting?.cancel())
+      ..onBackOnline(retry);
     return const NoWord();
   }
 

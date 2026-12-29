@@ -186,6 +186,19 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets('통신이 돌아오면 적은 말을 저절로 다시 찾는다', (tester) async {
+      demo = Demo()..server.network = Network.offline;
+      await demo.open(tester);
+      await demo.tap(tester, '반납할 곳 찾기');
+      await search(tester, '강변');
+      expect(find.text('다시 찾기'), findsOneWidget);
+      demo.server.network = Network.normal;
+      await demo.settle(tester);
+      await demo.settle(tester);
+      expect(find.text('강변 산책로 입구'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('통신이 끊겨 못 찾아도 닫고 반납할 수 있다', (tester) async {
       demo = Demo()..server.network = Network.offline;
       await demo.open(tester);
