@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
 import 'package:return_assistant/app/fault_report_page.dart';
+import 'package:return_assistant/app/fake_ride.dart';
 import 'package:return_assistant/app/phone_page.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/app/splash.dart';

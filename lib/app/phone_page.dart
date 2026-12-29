@@ -17,11 +17,9 @@ import '../features/return/ui/answer/notice_banner.dart';
 import '../features/return/ui/camera/phone_camera.dart';
 import '../features/return/ui/labels.dart';
 import '../features/return/ui/return_view.dart';
+import 'fake_ride.dart';
 import 'router.dart';
 import 'splash.dart';
-
-/// 대여는 진짜가 없어 「새로 타기」까지 가짜가 맡는다.
-final fakeRideProvider = Provider((_) => FakeServer());
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.
 /// 부품은 `assembly/`가 고른다.
