@@ -41,6 +41,6 @@
   - `Stream`으로 직접 만들기: 화면이 쓰는 `BlocConsumer`에 맞추는 코드가 따로 든다.
 - **라이선스와 보안:** MIT. 2026-12-29에 OSV를 조회했고 알려진 취약점은 없었다.
 - **함께 들어온 것:** 없음. `flutter_bloc`이 이미 쓰던 것을 직접 적었고 버전은 바뀌지 않았다.
-- **빼는 방법:** `lib/application/return_cubit.dart`에서만 부른다. 화면은 `flutter_bloc`을 쓴다.
+- **빼는 방법:** `lib/application/return/return_cubit.dart`에서만 부른다. 화면은 `flutter_bloc`을 쓴다.
 
 서버와의 통신은 `http` 패키지를 더하지 않고 표준 `dart:io`를 쓴다. 직접 쓴 네이티브 코드는 아이폰 알림(`ios/Runner/LateNotice.swift`) 하나이고, 까닭은 [결정 기록](decisions.md)에 있다.

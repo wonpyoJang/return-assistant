@@ -1,15 +1,15 @@
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/application/check_parking.dart';
+import 'package:return_assistant/application/return/check_parking.dart';
 import 'package:return_assistant/data/fake/fake_world.dart';
 import 'package:return_assistant/data/device/device_draft_store.dart';
 import 'package:return_assistant/domain/late_notice.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/result.dart';
 import 'package:return_assistant/domain/return_policy.dart';
-import 'package:return_assistant/application/return_cubit.dart';
-import 'package:return_assistant/application/return_state.dart';
+import 'package:return_assistant/application/return/return_cubit.dart';
+import 'package:return_assistant/application/return/return_state.dart';
 
 import 'memory_prefs.dart';
 

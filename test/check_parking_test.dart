@@ -1,6 +1,6 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/application/check_parking.dart';
+import 'package:return_assistant/application/return/check_parking.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/result.dart';
 import 'package:return_assistant/domain/return_policy.dart';

@@ -4,7 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../application/check_parking.dart';
+import '../application/return/check_parking.dart';
 import '../data/fake/fake_world.dart';
 import '../data/device/device_draft_store.dart';
 import '../domain/late_notice.dart';
@@ -13,7 +13,7 @@ import '../domain/return_policy.dart';
 import '../l10n/labels.dart';
 import '../ui/camera_frame.dart';
 import '../ui/notice_banner.dart';
-import '../application/return_cubit.dart';
+import '../application/return/return_cubit.dart';
 import '../ui/return_view.dart';
 import '../ui/theme.dart';
 import 'control_panel.dart';

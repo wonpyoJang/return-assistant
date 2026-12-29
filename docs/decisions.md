@@ -6,9 +6,11 @@
 
 **문제:** `ReturnCubit`은 3분 제한, 다시 보내기, 이어 가기를 맡는데 `lib/ui/`에 있었다. 위젯 코드가 섞여도 막을 방법이 없었다.
 
-**고른 것:** 상태와 함께 `lib/application/`으로 옮기고 `flutter_bloc` 대신 순수 Dart인 `bloc`을 부른다. Flutter를 부르면 `test/architecture_test.dart`가 막는다.
+**고른 것:** 상태와 함께 `lib/application/return/`으로 옮기고 `flutter_bloc` 대신 순수 Dart인 `bloc`을 부른다. Flutter를 부르면 `test/architecture_test.dart`가 막는다.
 
 **기준:** 화면을 통째로 바꿔도 남을 상태는 `application`에, 배너 접기나 카메라 준비처럼 화면과 함께 바뀔 상태는 `ui`에 둔다.
+
+**기능별 폴더:** 홈, 지도 같은 기능이 붙는 큰 앱을 가정해 `application` 안을 기능으로 나눈다. 지금은 `return/` 하나다.
 
 **버린 것:** `domain`에 두기. 타이머를 돌리고 상태를 알리는 일은 규칙이 아니고 `bloc`에도 기댄다.
 

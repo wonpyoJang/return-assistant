@@ -20,7 +20,7 @@
 3. 하나가 실패해 다시 해도 다른 쪽을 버리지 않는다.
 
 - 작업마다 브랜치와 작업 폴더(`git worktree`)를 따로 쓴다.
-- `lib/domain/`, `lib/application/return_cubit.dart`, `lib/application/return_state.dart`, `pubspec.yaml`은 여러 곳이 기대므로 한 번에 한 작업만 고친다. 다른 작업은 그 변경이 끝난 뒤에 시작한다.
+- `lib/domain/`, `lib/application/return/return_cubit.dart`, `lib/application/return/return_state.dart`, `pubspec.yaml`은 여러 곳이 기대므로 한 번에 한 작업만 고친다. 다른 작업은 그 변경이 끝난 뒤에 시작한다.
 - 빨라지는 시간보다 충돌을 풀거나 다시 하는 비용이 크면 차례로 한다.
 
 ## 실패하거나 바뀌었을 때

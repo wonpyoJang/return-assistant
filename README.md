@@ -137,7 +137,7 @@ flutter test --platform chrome
 | `lib/main_phone.dart` | 아이폰 앱의 시작점. 진짜 부품을 만들어 화면에 넘긴다. 서버 주소와 비밀 글자를 넘겨야 켜진다. [설치 방법](tool/judge/README.md#반납-앱이-쓰는-서버) |
 | `lib/domain/` | 업무 규칙, 이어 갈 반납 기록, 바깥과의 약속. 다른 층도 Flutter도 부르지 않는다 |
 | `lib/app/` | 층을 이어 한 화면으로 묶는 곳. 부품을 받아 쓰는 아이폰 화면(`phone_page.dart`), 가짜를 직접 고르는 웹 데모(`demo_page.dart`)와 그 조작판 |
-| `lib/application/` | 규칙과 약속을 엮어 한 가지 일을 끝내는 곳. `check_parking.dart`가 AI를 4초까지 기다리고 늦은 답을 넘긴다. `return_cubit.dart`가 규칙에 묻고 반납의 상태(`return_state.dart`)를 바꾼다. Flutter를 부르지 않는다 |
+| `lib/application/` | 규칙과 약속을 엮어 한 가지 일을 끝내는 곳. 기능마다 폴더를 나누고 지금은 `return/` 하나다. `check_parking.dart`가 AI를 4초까지 기다리고 늦은 답을 넘긴다. `return_cubit.dart`가 규칙에 묻고 반납의 상태(`return_state.dart`)를 바꾼다. Flutter를 부르지 않는다 |
 | `lib/data/` | 바깥과의 약속을 실제로 지키는 곳. 부르는 곳에 따라 폴더를 나누고, 폴더끼리는 `dto/`만 함께 쓴다. `domain`만 부른다 |
 | `lib/data/server/` | 우리 서버. 통신(`api_client.dart`), 판정(`server_judge.dart`), 의견과 반납 결과(`server_feedback.dart`) |
 | `lib/data/device/` | 휴대폰의 기능. 이어 갈 반납 기록 저장, 아이폰 알림 |

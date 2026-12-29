@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/application/check_parking.dart';
+import 'package:return_assistant/application/return/check_parking.dart';
 import 'package:return_assistant/data/server/api_client.dart';
 import 'package:return_assistant/data/server/server_feedback.dart';
 import 'package:return_assistant/data/server/server_judge.dart';
