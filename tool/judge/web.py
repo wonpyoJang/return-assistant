@@ -36,7 +36,7 @@ class JsonHandler(BaseHTTPRequestHandler):
             return {}
         return value if isinstance(value, dict) else {}
 
-    def reply(self, status: int, value: dict, **headers: str) -> None:
+    def reply(self, status: int, value: dict | list, **headers: str) -> None:
         data = json.dumps(value, ensure_ascii=False).encode()
         self.send(status, data, "application/json", **headers)
 
