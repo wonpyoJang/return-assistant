@@ -6,10 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../core/theme.dart';
 import '../features/return/application/check_parking.dart';
+import '../features/return/application/late_notice_cubit.dart';
 import '../features/return/application/return_cubit.dart';
 import '../features/return/data/device/device_draft_store.dart';
 import '../features/return/data/fake/fake_world.dart';
-import '../features/return/domain/late_notice.dart';
 import '../features/return/domain/parking_judge.dart';
 import '../features/return/domain/return_policy.dart';
 import '../features/return/ui/camera_frame.dart';
@@ -26,7 +26,7 @@ class DemoPage extends StatefulWidget {
   State<DemoPage> createState() => _DemoPageState();
 }
 
-class _DemoPageState extends State<DemoPage> implements LateNotice {
+class _DemoPageState extends State<DemoPage> {
   final _judge = FakeJudge();
   final _store = DeviceDraftStore();
   final _server = FakeServer();
@@ -34,7 +34,7 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
   bool _appOpen = true;
   Locale? _locale;
   Brightness? _brightness;
-  ParkingIssue? _notice;
+  var _late = LateNoticeCubit();
   late ReturnCubit _cubit = _openCubit();
 
   ReturnCubit _openCubit() {
@@ -42,7 +42,7 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
       checkParking: CheckParking(
         judge: _judge,
         policy: () => ReturnPolicy(stage: _stage),
-        notice: this,
+        notice: _late,
       ),
       server: _server,
       store: _store,
@@ -51,26 +51,14 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
     return cubit;
   }
 
-  @override
-  void waitFor(String photoId) {
-    if (_notice != null) setState(() => _notice = null);
-  }
-
-  @override
-  void prepare() {}
-
   /// 앱이 꺼지면 늦은 답을 받을 수 없다. 실제 앱도 같다.
-  @override
-  void finish(String photoId, {ParkingIssue? issue}) {
-    if (issue == null || !mounted || !_appOpen) return;
-    setState(() => _notice = issue);
-  }
-
   void _toggleApp() {
     setState(() {
       if (_appOpen) {
         unawaited(_cubit.close());
+        unawaited(_late.close());
       } else {
+        _late = LateNoticeCubit();
         _cubit = _openCubit();
       }
       _appOpen = !_appOpen;
@@ -81,19 +69,21 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
     await _cubit.close();
     await _store.clear();
     if (!mounted) return;
+    _late.clear();
     setState(() {
+      if (!_appOpen) _late = LateNoticeCubit();
       _server
         ..newRide()
         ..network = Network.normal;
       _cubit = _openCubit();
       _appOpen = true;
-      _notice = null;
     });
   }
 
   @override
   void dispose() {
     unawaited(_cubit.close());
+    unawaited(_late.close());
     super.dispose();
   }
 
@@ -103,24 +93,29 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
       _brightness ?? MediaQuery.platformBrightnessOf(context),
     );
     final phone = _PhoneFrame(
-      notice: _notice,
-      builder: (seenIssue) => _appOpen
-          ? BlocProvider.value(
-              value: _cubit,
-              child: ReturnView(
-                startedAt: _server.rideStartedAt,
-                fareRule: FakeServer.fareRule,
-                onRideAgain: _newRide,
-                lateIssue: seenIssue,
-                camera: (step) => CameraFrame(
-                  viewfinder: StreetScene(_judge.scene),
-                  secondsLeft: step.secondsLeft,
-                  covered: step.covered,
-                  onShoot: () => step.onPhoto(
-                    ParkingPhoto(ParkingPhoto.newId(clock.now())),
+      child: _appOpen
+          ? BlocBuilder<LateNoticeCubit, ParkingIssue?>(
+              bloc: _late,
+              builder: (context, issue) => NoticeOverlay(
+                issue: issue,
+                builder: (seenIssue) => BlocProvider.value(
+                  value: _cubit,
+                  child: ReturnView(
+                    startedAt: _server.rideStartedAt,
+                    fareRule: FakeServer.fareRule,
+                    onRideAgain: _newRide,
+                    lateIssue: seenIssue,
+                    camera: (step) => CameraFrame(
+                      viewfinder: StreetScene(_judge.scene),
+                      secondsLeft: step.secondsLeft,
+                      covered: step.covered,
+                      onShoot: () => step.onPhoto(
+                        ParkingPhoto(ParkingPhoto.newId(clock.now())),
+                      ),
+                      onCloseGuide: step.onCloseGuide,
+                      onCancel: step.onCancel,
+                    ),
                   ),
-                  onCloseGuide: step.onCloseGuide,
-                  onCancel: step.onCancel,
                 ),
               ),
             )
@@ -174,9 +169,8 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
 }
 
 class _PhoneFrame extends StatelessWidget {
-  const _PhoneFrame({required this.builder, this.notice});
-  final Widget Function(ParkingIssue? seenIssue) builder;
-  final ParkingIssue? notice;
+  const _PhoneFrame({required this.child});
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +184,7 @@ class _PhoneFrame extends StatelessWidget {
         borderRadius: BorderRadius.circular(36),
         border: Border.all(color: colors.inverseSurface, width: 8),
       ),
-      child: NoticeOverlay(issue: notice, builder: builder),
+      child: child,
     );
   }
 }

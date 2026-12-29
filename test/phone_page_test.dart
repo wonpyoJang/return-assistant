@@ -115,10 +115,16 @@ void main() {
     expect(notice.calls.last, 'finish a tactilePaving');
     expect((ride.charges, store.saved), (1, null));
 
-    (tester.state(find.byType(PhonePage)) as LateNotice).waitFor('b');
+    final again = find.text('확인');
+    await tester.tap(find.text('확인했어요'));
     await tester.pump();
-    expect(find.byType(NoticeBanner), findsNothing, reason: '새 사진이면 치운다');
-    expect(notice.calls.last, 'waitFor b');
+    await tester.ensureVisible(again);
+    await tester.tap(again);
+    await tester.pump();
+    await returnLate(tester, 'b');
+    expect(find.text('점자블록을 막고 있어요'), findsNothing, reason: '앞 반납의 문제다');
+    expect(notice.calls, contains('waitFor b'));
+    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('서버가 꺼져 있으면 알리고, 눌러서 다시 잇는다', (tester) async {

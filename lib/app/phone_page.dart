@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../core/result.dart';
 import '../core/theme.dart';
 import '../features/return/application/check_parking.dart';
+import '../features/return/application/late_notice_cubit.dart';
 import '../features/return/application/return_cubit.dart';
 import '../features/return/application/return_state.dart';
 import '../features/return/data/fake/fake_world.dart';
@@ -48,13 +49,13 @@ class PhonePage extends StatefulWidget {
   State<PhonePage> createState() => _PhonePageState();
 }
 
-class _PhonePageState extends State<PhonePage> implements LateNotice {
+class _PhonePageState extends State<PhonePage> {
   late final StreamSubscription<ServerAnswer?> _answers;
+  late final _late = LateNoticeCubit(device: widget.notice);
   late ReturnCubit _cubit = _openCubit();
   bool _connecting = true;
   Failure? _problem;
   ServerAnswer? _answer;
-  ParkingIssue? _lateIssue;
 
   @override
   void initState() {
@@ -63,23 +64,6 @@ class _PhonePageState extends State<PhonePage> implements LateNotice {
       (answer) => setState(() => _answer = answer),
     );
     unawaited(_connect());
-  }
-
-  /// 새 사진을 보면 앞 반납의 알림은 이 반납의 것으로 읽히므로 치운다.
-  @override
-  void waitFor(String photoId) {
-    if (_lateIssue != null) setState(() => _lateIssue = null);
-    widget.notice.waitFor(photoId);
-  }
-
-  @override
-  void prepare() => widget.notice.prepare();
-
-  /// 시스템 알림을 거절한 사람도 앱에서는 본다.
-  @override
-  void finish(String photoId, {ParkingIssue? issue}) {
-    if (issue != null && mounted) setState(() => _lateIssue = issue);
-    widget.notice.finish(photoId, issue: issue);
   }
 
   /// 처음 깨울 때 걸리는 시간을 사진을 보내기 전에 치른다.
@@ -98,7 +82,7 @@ class _PhonePageState extends State<PhonePage> implements LateNotice {
       checkParking: CheckParking(
         judge: widget.judge,
         policy: () => const ReturnPolicy(),
-        notice: this,
+        notice: _late,
       ),
       server: widget.server,
       store: widget.store,
@@ -110,9 +94,9 @@ class _PhonePageState extends State<PhonePage> implements LateNotice {
   Future<void> _rideAgain() async {
     await _cubit.close();
     if (!mounted) return;
+    _late.clear();
     setState(() {
       _answer = null;
-      _lateIssue = null;
       widget.ride.newRide();
       _cubit = _openCubit();
     });
@@ -121,6 +105,7 @@ class _PhonePageState extends State<PhonePage> implements LateNotice {
   @override
   void dispose() {
     unawaited(_cubit.close());
+    unawaited(_late.close());
     unawaited(_answers.cancel());
     super.dispose();
   }
@@ -149,25 +134,28 @@ class _PhonePageState extends State<PhonePage> implements LateNotice {
   Widget _page(Color? background) {
     return Scaffold(
       backgroundColor: background,
-      body: NoticeOverlay(
-        issue: _lateIssue,
-        builder: (seenIssue) => SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: BlocProvider.value(
-                  value: _cubit,
-                  child: ReturnView(
-                    startedAt: widget.ride.rideStartedAt,
-                    fareRule: FakeServer.fareRule,
-                    camera: (step) => PhoneCamera(step: step),
-                    onRideAgain: _rideAgain,
-                    lateIssue: seenIssue,
+      body: BlocBuilder<LateNoticeCubit, ParkingIssue?>(
+        bloc: _late,
+        builder: (context, issue) => NoticeOverlay(
+          issue: issue,
+          builder: (seenIssue) => SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: BlocProvider.value(
+                    value: _cubit,
+                    child: ReturnView(
+                      startedAt: widget.ride.rideStartedAt,
+                      fareRule: FakeServer.fareRule,
+                      camera: (step) => PhoneCamera(step: step),
+                      onRideAgain: _rideAgain,
+                      lateIssue: seenIssue,
+                    ),
                   ),
                 ),
-              ),
-              _status(),
-            ],
+                _status(),
+              ],
+            ),
           ),
         ),
       ),
