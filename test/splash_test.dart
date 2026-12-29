@@ -1,12 +1,28 @@
+@TestOn('vm')
+library;
+
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/app/splash.dart';
 
 import 'screens.dart';
 
+class _Bundle extends CachingAssetBundle {
+  _Bundle(this.file);
+  final Future<ByteData> file;
+
+  @override
+  Future<ByteData> load(String key) => file;
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late SplashMotion motion;
   var taps = 0;
+  setUpAll(() async => motion = (await SplashMotion.load())!);
   setUp(() => taps = 0);
 
   Future<void> open(
@@ -16,9 +32,6 @@ void main() {
     bool reduceMotion = false,
     bool screenReader = false,
   }) async {
-    if (hasMotion) {
-      motion = (await tester.runAsync<SplashMotion?>(SplashMotion.load))!;
-    }
     await tester.pumpWidget(
       app(
         Builder(
@@ -58,6 +71,25 @@ void main() {
     await tapRide(tester);
     expect(taps, 1);
   });
+
+  for (final (name, file) in <(String, Future<ByteData> Function())>[
+    ('없으면', () => Future.error(FlutterError('없다'))),
+    ('깨졌으면', () async => ByteData(3)),
+    ('끝내 안 읽히면', () => Completer<ByteData>().future),
+  ]) {
+    testWidgets('파일이 $name 1초 안에 스플래시를 포기한다', (tester) async {
+      var done = false;
+      SplashMotion? loaded;
+      unawaited(
+        SplashMotion.load(bundle: _Bundle(file())).then((motion) {
+          loaded = motion;
+          done = true;
+        }),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect((done, loaded), (true, null));
+    });
+  }
 
   testWidgets('다 합쳐 1.5초를 넘지 않는다', (tester) async {
     await open(tester);

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -145,13 +146,13 @@ void main() {
 
   testWidgets('보내던 반납이 있으면 스플래시가 가리지 않고 바로 이어진다', (tester) async {
     final splash = await tester.runAsync<SplashMotion?>(SplashMotion.load);
+    expect(splash, isNotNull);
     drafts.saved = ReturnDraft(
       returnId: 'r',
       pressedAt: DateTime.now(),
       step: DraftStep.sending,
     );
     await open(tester, splash: splash);
-    expect(splash, isNotNull);
     for (var i = 0; i < 3; i++) {
       await tester.pump();
     }
@@ -160,7 +161,7 @@ void main() {
     await tester.pump();
     expect(find.text('반납 완료!').hitTestable(), findsOneWidget);
     expect(ride.charges, 1);
-  });
+  }, skip: kIsWeb);
 
   testWidgets('서버가 꺼져 있으면 알리고, 눌러서 다시 잇는다', (tester) async {
     feedback.problem = Failure.denied;

@@ -13,11 +13,13 @@ class SplashMotion {
 
   Duration get play => _composition.duration;
 
-  /// 읽지 못하면 null이고, 스플래시 없이 앱을 연다.
-  static Future<SplashMotion?> load() async {
+  /// 읽지 못하거나 1초를 넘기면 null이고, 스플래시 없이 앱을 연다.
+  static Future<SplashMotion?> load({AssetBundle? bundle}) async {
     try {
-      final file = AssetLottie('assets/motion/splash.json');
-      return SplashMotion._(await file.load());
+      final file = AssetLottie('assets/motion/splash.json', bundle: bundle);
+      return SplashMotion._(
+        await file.load().timeout(const Duration(seconds: 1)),
+      );
     } on Object catch (error) {
       log('스플래시를 읽지 못함', error: error);
       return null;
