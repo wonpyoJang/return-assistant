@@ -5,10 +5,10 @@ sealed class ServerAnswer {
   final String? shotId;
 }
 
-/// [where]는 기기가 어디에 있는지 AI가 쓴 문장이다.
+/// [where]는 기기가 어디에 있는지 AI가 쓴 문장이다. 기기가 없으면 비운다.
 class Judged extends ServerAnswer {
   const Judged(this.where, {required this.seconds, super.shotId});
-  final String where;
+  final String? where;
   final double seconds;
 }
 

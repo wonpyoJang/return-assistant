@@ -38,7 +38,7 @@ class _AnswerBarState extends State<AnswerBar> {
       tileColor: Theme.of(context).colorScheme.surfaceContainerHigh,
       title: Text(switch (answer) {
         Judged(:final where, :final seconds) => l10n.answerJudged(
-          where,
+          where ?? l10n.answerNoVehicle,
           seconds,
         ),
         NotJudged(:final error) => l10n.answerMissing(error),

@@ -50,7 +50,9 @@ class ServerJudge implements ParkingJudge {
     final verdict = verdictFrom(check);
     _show(
       Judged(
-        check['where'] as String,
+        verdict.issue == ParkingIssue.noVehicle
+            ? null
+            : check['where'] as String,
         seconds: (body['seconds'] as num).toDouble(),
         shotId: body['id'] as String?,
       ),
