@@ -40,6 +40,12 @@ void main() {
     expect(verdict.issue, ParkingIssue.tactilePaving);
   });
 
+  for (final key in _fine.keys.where((key) => key != 'where')) {
+    test('답에 $key가 빠지면 잘 세운 것으로 보지 않는다', () {
+      expect(() => verdictFrom({..._fine}..remove(key)), throwsStateError);
+    });
+  }
+
   test('잘 보이지 않으면 문제가 있다고 해도 확신하지 않는다', () {
     final verdict = verdictFrom({
       ..._fine,

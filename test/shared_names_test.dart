@@ -63,7 +63,7 @@ void main() {
     ParkingIssue? heard(Iterable<String> found) => verdictFrom({
       'vehicle': true,
       'visible': true,
-      for (final key in found) key: true,
+      for (final key in asked) key: found.contains(key),
     }).issue;
     final alone = [
       for (final key in order) heard([key]),
