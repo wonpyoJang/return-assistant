@@ -28,7 +28,7 @@
 | 쓰러짐 | `fallen` | `fallen` | `fallen` |
 | 기기 없음 | `noVehicle` | `vehicle`이 거짓 | `missing` (시험에만 있음) |
 
-- AI의 답을 앱 이름으로 바꾸는 곳: `lib/data/server_judge.dart`의 `verdictFrom`
+- AI의 답을 앱 이름으로 바꾸는 곳: `lib/data/judge_dto.dart`의 `JudgeCheckDto.toVerdict`
 - AI의 답을 시험 이름으로 바꾸는 곳: `tool/judge/testset.py`의 `ISSUES`
 - `tactile_paving`은 옛 채점 도구 `tool/judge/judge.py`, `score.py`에 남은 이름이고, `upload_testset.py`가 `tactile`로 바꾼다. 새 코드에 쓰지 않는다.
 
