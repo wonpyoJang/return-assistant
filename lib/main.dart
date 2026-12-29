@@ -5,11 +5,14 @@ import 'app/bike_page.dart';
 import 'app/demo_page.dart';
 import 'app/fake_fault_camera.dart';
 import 'app/fault_report_page.dart';
+import 'app/place_search_page.dart';
 import 'app/router.dart';
 import 'app/splash.dart';
 import 'core/prefs_client.dart';
 import 'core/theme.dart';
 import 'features/fault_report/infrastructure/fake/fake_fault_server.dart';
+import 'features/place_search/infrastructure/device/device_recent_words.dart';
+import 'features/place_search/infrastructure/device/recent_words_client.dart';
 import 'features/return/infrastructure/device/device_draft_repository.dart';
 import 'features/return/infrastructure/device/draft_client.dart';
 import 'features/return/infrastructure/fake/fake_world.dart';
@@ -22,6 +25,7 @@ Future<void> main() async {
   final faults = FakeFaultServer(
     isOffline: () => server.network == Network.offline,
   );
+  final recentWords = DeviceRecentWords(RecentWordsClient(PrefsClient()));
   final splash = await SplashMotion.load();
   runApp(
     ReturnAssistantApp(
@@ -30,11 +34,13 @@ Future<void> main() async {
           server: server,
           drafts: drafts,
           faults: faults,
+          recentWords: recentWords,
           splash: splash,
           screen: screen,
         ),
         ride: (_) => const DemoRide(),
         faultReport: (_) => const FaultReportPage(camera: FakeFaultCamera.new),
+        places: (_) => const PlaceSearchPage(),
         scan: (_) => const ScanPage(),
         bike: BikePage.new,
       ),

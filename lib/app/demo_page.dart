@@ -11,6 +11,11 @@ import '../features/bike_check/application/bike_check_parts.dart';
 import '../features/bike_check/infrastructure/fake/fake_bike_server.dart';
 import '../features/fault_report/application/fault_report_parts.dart';
 import '../features/fault_report/domain/interface/port/fault_server.dart';
+import '../features/place_search/application/place_search_parts.dart';
+import '../features/place_search/application/state/chosen_place_notifier.dart';
+import '../features/place_search/domain/interface/repository/recent_words_repository.dart';
+import '../features/place_search/infrastructure/fake/fake_place_server.dart';
+import '../features/place_search/ui/place_bar.dart';
 import '../features/return/application/state/late_notice_notifier.dart';
 import '../features/return/application/state/return_notifier.dart';
 import '../features/return/application/return_parts.dart';
@@ -39,6 +44,7 @@ class DemoPage extends StatefulWidget {
     required this.server,
     required this.drafts,
     required this.faults,
+    required this.recentWords,
     required this.screen,
     this.splash,
     super.key,
@@ -46,6 +52,7 @@ class DemoPage extends StatefulWidget {
   final FakeServer server;
   final DraftRepository drafts;
   final FaultServer faults;
+  final RecentWordsRepository recentWords;
 
   /// 주소에 맞는 화면. 주행 화면이면 [DemoRide]다.
   final Widget screen;
@@ -76,6 +83,10 @@ class _DemoPageState extends State<DemoPage> {
       faultServerProvider.overrideWithValue(widget.faults),
       deviceNoticeProvider.overrideWithValue(const NoNotice()),
       fakeRideProvider.overrideWithValue(_server),
+      recentWordsRepositoryProvider.overrideWithValue(widget.recentWords),
+      placeServerProvider.overrideWithValue(
+        FakePlaceServer(isOffline: () => _server.network == Network.offline),
+      ),
       bikeServerProvider.overrideWithValue(
         FakeBikeServer(
           farePerMinute: fakeFarePerMinute,
@@ -116,6 +127,7 @@ class _DemoPageState extends State<DemoPage> {
         ..network = Network.normal;
       if (_appOpen) {
         _app.read(lateNoticeProvider.notifier).clear();
+        _app.read(chosenPlaceProvider.notifier).clear();
         _app.invalidate(returnProvider);
       } else {
         _app = _openApp();
@@ -149,6 +161,7 @@ class _DemoPageState extends State<DemoPage> {
           startedAt: _server.rideStartedAt,
           fareRule: FakeServer.fareRule,
           onReportFault: _reportFault,
+          placeBar: PlaceBar(onSearch: () => openPlaceSearch(context)),
           onRideAgain: _newRide,
           lateIssue: seenIssue,
           camera: (step) => CameraFrame(

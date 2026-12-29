@@ -9,11 +9,14 @@ import 'package:return_assistant/app/fault_report_page.dart';
 import 'package:return_assistant/app/bike_page.dart';
 import 'package:return_assistant/app/fake_ride.dart';
 import 'package:return_assistant/app/phone_page.dart';
+import 'package:return_assistant/app/place_search_page.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/app/splash.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/features/fault_report/application/fault_report_parts.dart';
 import 'package:return_assistant/features/fault_report/infrastructure/fake/fake_fault_server.dart';
+import 'package:return_assistant/features/place_search/application/state/chosen_place_notifier.dart';
+import 'package:return_assistant/features/place_search/infrastructure/fake/fake_places.dart';
 import 'package:return_assistant/features/return/application/state/return_notifier.dart';
 import 'package:return_assistant/features/return/application/return_parts.dart';
 import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
@@ -143,6 +146,10 @@ void main() {
 
   testWidgets('반납 뒤에 온 답을 배너와 기기 알림에 함께 넘긴다', (tester) async {
     await open(tester);
+    final parts = ProviderScope.containerOf(
+      tester.element(find.byType(ReturnView)),
+    );
+    parts.read(chosenPlaceProvider.notifier).choose(fakePlaces.first);
     await returnLate(tester, 'a');
     expect(find.text('반납 완료!'), findsOneWidget);
     expect(find.byType(NoticeBanner), findsNothing);
@@ -160,6 +167,7 @@ void main() {
     await tester.ensureVisible(again);
     await tester.tap(again);
     await tester.pump();
+    expect(parts.read(chosenPlaceProvider), isNull);
     await returnLate(tester, 'b');
     expect(find.text('점자블록을 막고 있어요'), findsNothing, reason: '앞 반납의 문제다');
     expect(notice.calls, contains('waitFor b'));
@@ -251,6 +259,7 @@ void main() {
     final router = appRouter(
       ride: (_) => const PhonePage(),
       faultReport: (_) => const FaultReportPage(),
+      places: (_) => const PlaceSearchPage(),
       scan: (_) => const ScanPage(),
       bike: BikePage.new,
     );

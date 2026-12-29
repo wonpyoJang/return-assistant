@@ -10,8 +10,9 @@ const _sampleKilometersPerMinute = 0.11;
 const _sampleBattery = 90;
 
 class RideCard extends StatelessWidget {
-  const RideCard({required this.minutes, super.key});
+  const RideCard({required this.minutes, this.placeBar, super.key});
   final int minutes;
+  final Widget? placeBar;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +101,7 @@ class RideCard extends StatelessWidget {
               ),
             ),
           ),
+          if (placeBar case final bar?) ...[const SizedBox(height: 8), bar],
         ],
       ),
     );

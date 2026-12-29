@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../core/result.dart';
+import '../features/place_search/application/state/chosen_place_notifier.dart';
+import '../features/place_search/ui/place_bar.dart';
 import '../features/return/application/state/late_notice_notifier.dart';
 import '../features/return/application/state/return_notifier.dart';
 import '../features/return/application/return_parts.dart';
@@ -60,6 +62,7 @@ class _PhonePageState extends ConsumerState<PhonePage> {
   void _rideAgain() {
     _ride.newRide();
     ref.read(lateNoticeProvider.notifier).clear();
+    ref.read(chosenPlaceProvider.notifier).clear();
     ref.invalidate(returnProvider);
     setState(() => _answer = null);
   }
@@ -97,6 +100,9 @@ class _PhonePageState extends ConsumerState<PhonePage> {
                     fareRule: FakeServer.fareRule,
                     camera: (step) => PhoneCamera(step: step),
                     onReportFault: _reportFault,
+                    placeBar: PlaceBar(
+                      onSearch: () => openPlaceSearch(context),
+                    ),
                     onRideAgain: _rideAgain,
                     lateIssue: seenIssue,
                   ),
