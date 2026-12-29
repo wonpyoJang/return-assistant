@@ -26,7 +26,7 @@ abstract final class JudgeCardColors {
   static const footer = Color(0xFF93D3FD);
 }
 
-/// AI가 문제를 봤다고 말하는 곳. 낮에도 밤에도 눈에 띄도록 밝기와 상관없이 늘 노랗다.
+/// 이용자가 지금 봐야 할 문제를 말하는 곳. 낮에도 밤에도 눈에 띄도록 늘 노랗다.
 abstract final class NoticeColors {
   static const ground = HostColors.bolt;
   static const ink = _ink;
