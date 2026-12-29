@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:return_assistant/core/prefs_client.dart';
 import 'package:return_assistant/app/demo_page.dart';
 import 'package:return_assistant/app/fake_fault_camera.dart';
 import 'package:return_assistant/app/fault_report_page.dart';
@@ -8,6 +9,7 @@ import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/features/fault_report/domain/value_object/fault_part.dart';
 import 'package:return_assistant/features/fault_report/infrastructure/fake/fake_fault_server.dart';
 import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
+import 'package:return_assistant/features/return/infrastructure/device/draft_client.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
 import 'package:return_assistant/main.dart';
 
@@ -21,7 +23,9 @@ void main() {
 
   setUp(() {
     server = FakeServer();
-    final drafts = DeviceDraftRepository(prefs: MemoryPrefs());
+    final drafts = DeviceDraftRepository(
+      DraftClient(PrefsClient(prefs: MemoryPrefs())),
+    );
     faults = FakeFaultServer(
       isOffline: () => server.network == Network.offline,
     );

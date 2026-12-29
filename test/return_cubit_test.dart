@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/core/prefs_client.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/features/return/application/check_parking.dart';
 import 'package:return_assistant/features/return/application/return_cubit.dart';
@@ -14,6 +15,7 @@ import 'package:return_assistant/features/return/domain/service/return_policy.da
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
+import 'package:return_assistant/features/return/infrastructure/device/draft_client.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
 
 import 'memory_prefs.dart';
@@ -97,7 +99,9 @@ class World {
   final FakeAsync time;
   final RolloutStage stage;
   final prefs = MemoryPrefs();
-  late final drafts = DeviceDraftRepository(prefs: prefs);
+  late final drafts = DeviceDraftRepository(
+    DraftClient(PrefsClient(prefs: prefs)),
+  );
   final notice = RememberingNotice();
   final FakeJudge judge;
   late final FakeServer server;
@@ -192,6 +196,25 @@ void main() {
       expect(w.server.charges, 0);
     });
   }
+
+  scenario('휴대폰에 저장하지 못해도 반납은 한 번에 끝난다', (w) {
+    w.prefs.broken = true;
+    w.restartApp();
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    expect(w.cubit.state, isA<Returned>());
+    expect(w.server.charges, 1);
+  });
+
+  scenario('찍은 뒤에 저장소가 고장 나도 보내는 중에 멈추지 않는다', (w) {
+    w.toCamera();
+    w.prefs.broken = true;
+    w.shoot();
+    w.wait(2);
+    expect(w.cubit.state, isA<Returned>());
+    expect(w.server.charges, 1);
+  });
 
   scenario('깨진 기록이 남아 있어도 새로 반납할 수 있다', (w) {
     w.prefs.text = '{"returnId": "cut off';

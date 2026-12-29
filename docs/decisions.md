@@ -2,6 +2,20 @@
 
 고른 까닭과 다시 볼 조건을 남긴다. 새 결정은 위에 더한다.
 
+## 휴대폰 저장도 서버와 같은 세 단계로 나눈다 (2026-12-29)
+
+**문제:** `DeviceDraftRepository`가 저장소 라이브러리, JSON, 저장하는 이름, 도메인의 뜻을 모두 알았다. 저장소의 고장은 아무도 다루지 않아, 저장에 실패하면 반납을 시작하지 못하거나 「보내는 중」에서 멈췄다.
+
+| 하는 일 | 서버 | 휴대폰 |
+|---|---|---|
+| 주고받기와 고장 | `core/api_client.dart` | `core/prefs_client.dart` |
+| 이름과 모양(DTO) | `server/judge_client.dart` | `device/draft_client.dart` |
+| 반납에서의 뜻 | `server/server_judge.dart` 등 | `device/device_draft_repository.dart` |
+
+- 저장은 앱이 꺼질 때를 대비한 것이다. 실패해도 이용자에게 알리지 않고 반납을 이어 간다. 이때 앱까지 꺼지면 이어 갈 수 없다.
+- `shared_preferences`는 `prefs_client.dart`에서만 부르고, 기능에서는 이름이 `_client.dart`로 끝나는 파일만 이것을 쓴다. 어기면 `test/architecture_test.dart`가 막는다.
+- 앞 결정에서 `SharedPreferencesAsync`를 감싸지 않기로 한 것을 바꾼다. 고장을 다루는 일이 생겨 넘기기만 하는 층이 아니게 됐다.
+
 ## 서버 하나에 Client 하나를 둔다 (2026-12-29)
 
 **문제:** `ServerJudge`, `ServerFeedback`, `ServerNotice`가 저마다 판정 서버의 주소, 헤더, JSON을 알고 있었다. 서버의 약속이 바뀌면 여러 파일을 고쳐야 한다.
@@ -26,7 +40,7 @@
 | `domain/port/` | 바깥에 일을 맡기고 답을 받는다 | `ParkingJudge`, `ReturnServer`, `LateNotice`, `AnswerFeedback`, `FaultServer` |
 
 - 구현은 지금처럼 자료가 있는 곳(`server/`, `device/`)에 둔다. 두 곳을 함께 쓰는 Repository가 생기면 그 구현을 둘 `infrastructure/repository/`를 만든다.
-- `SharedPreferencesAsync`를 한 번 더 감싸지 않는다. 받은 것을 그대로 넘기기만 하게 된다.
+- `SharedPreferencesAsync`를 한 번 더 감싸지 않는다. 받은 것을 그대로 넘기기만 하게 된다. (위 결정에서 바꿨다)
 
 **다시 볼 때:** 같은 자료를 서버에서 받고 휴대폰에도 둘 때.
 

@@ -16,14 +16,14 @@ class DraftDto {
   DraftDto.of(ReturnDraft draft)
     : returnId = draft.returnId,
       pressedAtMs = draft.pressedAt.millisecondsSinceEpoch,
-      step = draft.step.name,
+      step = draft.step,
       retakes = draft.retakes,
       photoId = draft.photoId,
       review = draft.review?.name;
 
   final String returnId;
   final int pressedAtMs;
-  final String step;
+  final DraftStep step;
   final int retakes;
   final String? photoId;
   final String? review;
@@ -40,7 +40,9 @@ class DraftDto {
       DraftDto(
         returnId: returnId,
         pressedAtMs: pressedAtMs,
-        step: step,
+        step:
+            DraftStep.values.asNameMap()[step] ??
+            (throw const FormatException('모르는 반납 단계')),
         retakes: retakes,
         photoId: photoId,
         review: review,
@@ -51,7 +53,7 @@ class DraftDto {
   Map<String, dynamic> toJson() => {
     'return_id': returnId,
     'pressed_at_ms': pressedAtMs,
-    'step': step,
+    'step': step.name,
     'retakes': retakes,
     'photo_id': photoId,
     'review': review,
@@ -60,9 +62,7 @@ class DraftDto {
   ReturnDraft toDraft() => ReturnDraft(
     returnId: returnId,
     pressedAt: DateTime.fromMillisecondsSinceEpoch(pressedAtMs, isUtc: true),
-    step:
-        DraftStep.values.asNameMap()[step] ??
-        (throw const FormatException('모르는 반납 단계')),
+    step: step,
     retakes: retakes,
     photoId: photoId,
     // 모르는 까닭을 비워 두면 문제없이 끝난 반납으로 잘못 남는다.

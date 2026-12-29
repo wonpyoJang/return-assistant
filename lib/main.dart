@@ -5,16 +5,18 @@ import 'app/demo_page.dart';
 import 'app/fake_fault_camera.dart';
 import 'app/fault_report_page.dart';
 import 'app/router.dart';
+import 'core/prefs_client.dart';
 import 'core/theme.dart';
 import 'features/fault_report/infrastructure/fake/fake_fault_server.dart';
 import 'features/return/infrastructure/device/device_draft_repository.dart';
+import 'features/return/infrastructure/device/draft_client.dart';
 import 'features/return/infrastructure/fake/fake_world.dart';
 import 'l10n/generated/app_localizations.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final server = FakeServer();
-  final drafts = DeviceDraftRepository();
+  final drafts = DeviceDraftRepository(DraftClient(PrefsClient()));
   final faults = FakeFaultServer(
     isOffline: () => server.network == Network.offline,
   );
