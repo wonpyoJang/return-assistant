@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/features/fault_report/ui/shooting/fault_camera.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
@@ -22,7 +22,7 @@ void main() {
     await tester.pumpWidget(
       app(
         ColoredBox(
-          color: CameraColors.backdrop,
+          color: DesignColors.camera,
           child: FaultCamera(
             step: (onPhoto: photos.add, onClose: () => closed++),
           ),

@@ -2,12 +2,12 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/camera/device_camera.dart';
 import 'package:return_assistant/core/camera/viewfinder.dart';
+import 'package:return_assistant/design/layouts/shooting_layout.dart';
 
 import '../../domain/entity/parking_photo.dart';
 import '../labels.dart';
 import 'camera_frame.dart';
 import 'camera_step.dart';
-import '../../../../design/components/buttons.dart';
 
 /// 카메라가 안 되어도 반납은 끝낼 수 있어야 한다.
 class PhoneCamera extends StatelessWidget {
@@ -62,27 +62,13 @@ class _NoCamera extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texts = Theme.of(context).textTheme;
-    return ColoredBox(
-      color: Theme.of(context).colorScheme.surface,
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.cameraFailedTitle, style: texts.headlineMedium),
-              const SizedBox(height: 12),
-              Text(l10n.cameraFailedBody, style: texts.bodyLarge),
-              const SizedBox(height: 24),
-              MainButton(l10n.returnWithoutPhoto, onPressed: onReturn),
-              Center(
-                child: QuietButton(l10n.keepRidingButton, onPressed: onCancel),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return NoCameraLayout(
+      title: l10n.cameraFailedTitle,
+      body: l10n.cameraFailedBody,
+      button: l10n.returnWithoutPhoto,
+      onPressed: onReturn,
+      secondary: l10n.keepRidingButton,
+      onSecondary: onCancel,
     );
   }
 }

@@ -4,29 +4,6 @@ import '../design/tokens/colors.dart';
 import '../design/tokens/type.dart';
 import 'screen_slide.dart';
 
-// 아래 두 이름은 화면을 디자인 부품으로 옮기면서 없앤다. 값은 토큰에만 있다.
-abstract final class HostColors {
-  static const bolt = DesignColors.warning;
-  static const membership = DesignColors.member;
-  static const onMembership = DesignColors.onMember;
-  static const badge = DesignColors.memberGround;
-  static const onBadge = DesignColors.onMemberGround;
-  static const toast = DesignColors.toast;
-  static const pin = DesignColors.pin;
-}
-
-abstract final class CameraColors {
-  static const backdrop = DesignColors.camera;
-  static const onBackdrop = DesignColors.onCamera;
-  static const chip = DesignColors.cameraChip;
-  static const onChip = DesignColors.onWarning;
-  static const tip = DesignColors.cameraTip;
-  static const side = DesignColors.cameraSide;
-  static const scrim = DesignColors.scrimStrong;
-  static const close = DesignColors.control;
-  static const shutterOff = DesignColors.cameraOff;
-}
-
 ThemeData appTheme(Brightness brightness) {
   final ink = DesignColors.ink.on(brightness);
   final colors =
@@ -75,7 +52,3 @@ ThemeData appTheme(Brightness brightness) {
     ),
   );
 }
-
-/// 글자가 아주 크면 버튼이 안내를 가리므로 글과 함께 스크롤한다.
-bool pinsActions(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(10) <= 15;

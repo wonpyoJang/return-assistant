@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/layouts/shooting_layout.dart';
 
 import '../labels.dart';
-import '../../../../design/components/buttons.dart';
 
 /// 카메라가 안 되어도 신고는 보낼 수 있어야 한다.
 class NoCamera extends StatelessWidget {
@@ -12,33 +11,11 @@ class NoCamera extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texts = Theme.of(context).textTheme;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.faultNoCameraTitle,
-              style: texts.headlineMedium?.copyWith(
-                color: CameraColors.onBackdrop,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.faultNoCameraBody,
-              style: texts.bodyLarge?.copyWith(color: CameraColors.onBackdrop),
-            ),
-            const SizedBox(height: 24),
-            MainButton(
-              l10n.faultNoCameraBack,
-              on: ButtonGround.camera,
-              onPressed: onClose,
-            ),
-          ],
-        ),
-      ),
+    return NoCameraLayout(
+      title: l10n.faultNoCameraTitle,
+      body: l10n.faultNoCameraBody,
+      button: l10n.faultNoCameraBack,
+      onPressed: onClose,
     );
   }
 }

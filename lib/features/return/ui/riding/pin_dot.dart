@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 
 class PinDot extends StatelessWidget {
   const PinDot({required this.size, required this.halo, super.key});
@@ -13,14 +13,14 @@ class PinDot extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: HostColors.pin,
+        color: DesignColors.pin,
         border: Border.all(
           color: halo > 4 ? Colors.white : Colors.transparent,
           width: halo > 4 ? 2.5 : 0,
         ),
         boxShadow: [
           BoxShadow(
-            color: HostColors.pin.withValues(alpha: 0.25),
+            color: DesignColors.pin.withValues(alpha: 0.25),
             spreadRadius: halo,
           ),
         ],

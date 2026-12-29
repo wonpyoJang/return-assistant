@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/components/pick_tile.dart';
+import 'package:return_assistant/design/layouts/actions_layout.dart';
 
 import '../../domain/value_object/fault_part.dart';
 import '../labels.dart';
-import '../../../../design/components/pick_tile.dart';
 
 class PartGrid extends StatelessWidget {
   const PartGrid({required this.picked, required this.onToggle, super.key});
