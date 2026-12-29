@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'result.dart';
+import 'package:return_assistant/core/result.dart';
 
 enum ParkingIssue {
   tactilePaving,

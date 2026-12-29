@@ -2,15 +2,28 @@
 
 고른 까닭과 다시 볼 조건을 남긴다. 새 결정은 위에 더한다.
 
+## 코드를 기능별로 먼저 나눈다 (2026-12-29)
+
+**문제:** 층을 먼저 나누면 기능이 늘 때마다 한 기능의 코드가 여러 폴더로 흩어진다. 홈, 지도 같은 기능이 붙는 큰 앱을 가정한다.
+
+**고른 것**
+- `lib/features/기능/` 안을 `domain`, `application`, `data`, `ui`로 나눈다. 지금은 `return/` 하나다.
+- 기능들이 함께 쓰는 `Result`, `ApiClient`, 색과 글자 모양은 `lib/core/`에 둔다. 두 번째 기능이 실제로 쓸 것만 옮긴다.
+- 기능끼리는 서로 부르지 않고 `lib/app/`에서 잇는다. `core`는 기능을 부르지 않는다. 어기면 `test/architecture_test.dart`가 막는다.
+- 같은 기능 안은 상대 경로로, 기능 밖은 `package:`로 부른다. 기능 밖에 기대는 곳이 바로 보인다.
+- 도메인의 값을 문구로 바꾸는 `labels.dart`는 그 기능의 `ui/`에 둔다. 번역 파일은 기능이 달라도 `lib/l10n/` 한곳에 둔다.
+
+**받아들인 것:** 기능이 하나인 지금은 폴더가 한 겹 깊어진다. 타는 중 화면(`riding_view.dart`)은 반납 상태로 그려서 `return/`에 남긴다.
+
+**다시 볼 때:** 두 번째 기능이 생길 때. `Failure`에 그 기능과 무관한 까닭(`noPhoto`)이 있는지, 주행을 따로 뗄지 본다.
+
 ## `ReturnCubit`을 `application`에 둔다 (2026-12-29)
 
 **문제:** `ReturnCubit`은 3분 제한, 다시 보내기, 이어 가기를 맡는데 `lib/ui/`에 있었다. 위젯 코드가 섞여도 막을 방법이 없었다.
 
-**고른 것:** 상태와 함께 `lib/application/return/`으로 옮기고 `flutter_bloc` 대신 순수 Dart인 `bloc`을 부른다. Flutter를 부르면 `test/architecture_test.dart`가 막는다.
+**고른 것:** 상태와 함께 `lib/features/return/application/`으로 옮기고 `flutter_bloc` 대신 순수 Dart인 `bloc`을 부른다. Flutter를 부르면 `test/architecture_test.dart`가 막는다.
 
 **기준:** 화면을 통째로 바꿔도 남을 상태는 `application`에, 배너 접기나 카메라 준비처럼 화면과 함께 바뀔 상태는 `ui`에 둔다.
-
-**기능별 폴더:** 홈, 지도 같은 기능이 붙는 큰 앱을 가정해 `application` 안을 기능으로 나눈다. 지금은 `return/` 하나다.
 
 **버린 것:** `domain`에 두기. 타이머를 돌리고 상태를 알리는 일은 규칙이 아니고 `bloc`에도 기댄다.
 
@@ -42,7 +55,7 @@
 **문제:** 판정 서버의 JSON을 읽으면서 바로 판정과 화면용 답을 만들었다. 모양이 틀린 답을 `on Error`로 잡아, 우리 코드가 틀린 것까지 「읽지 못한 답」으로 보였다.
 
 **고른 것**
-- `lib/data/dto/judge_dto.dart`의 DTO가 서버의 이름과 모양을 맡는다. 약속과 다르면 `FormatException`을 던지고, 맞으면 `Verdict`로 바꾼다. DTO는 `lib/data/` 밖으로 내보내지 않는다.
+- `lib/features/return/data/dto/judge_dto.dart`의 DTO가 서버의 이름과 모양을 맡는다. 약속과 다르면 `FormatException`을 던지고, 맞으면 `Verdict`로 바꾼다. DTO는 `lib/data/` 밖으로 내보내지 않는다.
 - 도메인 클래스에 `Entity`라는 이름을 붙이지 않는다. 하는 일은 이미 나뉘어 있다.
 
 | 갈래 | 클래스 | 까닭 |
@@ -59,7 +72,7 @@
 
 **문제:** 판정의 타입이 `Future<Verdict>`라 실패할 수 있다는 것이 보이지 않았다. 부르는 쪽이 `try`를 빠뜨려도 컴파일러가 알려 주지 않았다.
 
-**고른 것:** `lib/domain/result.dart`에 `Ok`와 `Failed`를 둔 `sealed class`를 직접 만든다. 까닭은 `Failure`에 이름으로 적는다. 통신과 판정이 이것을 돌려준다.
+**고른 것:** `lib/core/result.dart`에 `Ok`와 `Failed`를 둔 `sealed class`를 직접 만든다. 까닭은 `Failure`에 이름으로 적는다. 통신과 판정이 이것을 돌려준다.
 
 | 고르지 않은 것 | 까닭 |
 |---|---|
@@ -269,7 +282,7 @@
 
 **고른 것**
 - Flutter에 들어 있는 `gen-l10n`과 ARB 파일을 쓴다. 틀린 이름이나 빠진 매개변수를 컴파일할 때 잡는다.
-- 문구는 `lib/l10n/app_<언어>.arb`, 도메인 값을 문구로 바꾸는 곳은 `lib/l10n/labels.dart` 하나다. 값이 늘었는데 문구가 없으면 컴파일이 막힌다.
+- 문구는 `lib/l10n/app_<언어>.arb`, 도메인 값을 문구로 바꾸는 곳은 `lib/features/return/ui/labels.dart` 하나다. 값이 늘었는데 문구가 없으면 컴파일이 막힌다.
 - 문장 속에 다른 문장을 끼워 넣지 않는다. 늦은 답 알림은 문제마다 온전한 문장을 둔다.
 - 만들어진 Dart 파일은 커밋하지 않는다. `flutter pub get`이나 빌드 때 다시 만든다.
 
@@ -295,7 +308,7 @@
 | 서버 푸시(APNs) | 미룸. 애플 푸시 키와 기기 주소를 서버에 두어야 한다. 앱이 꺼져도 닿는 것이 장점이다 |
 | `flutter_local_notifications` | 뺌. 알림은 띄우지만 화면이 꺼진 동안 앱을 깨워 두는 코드는 어차피 따로 써야 한다 |
 
-**직접 쓴 네이티브 코드:** `ios/Runner/LateNotice.swift` 하나. `lib/data/device/phone_notice.dart`만 부른다. 권한 거부나 오류는 삼키고 반납은 이어 간다.
+**직접 쓴 네이티브 코드:** `ios/Runner/LateNotice.swift` 하나. `lib/features/return/data/device/phone_notice.dart`만 부른다. 권한 거부나 오류는 삼키고 반납은 이어 간다.
 
 **알림이 오지 않는 때:** 알림을 허용하지 않고 앱도 보고 있지 않음, 앱을 완전히 끔, 통신이 끊김, iOS가 주는 시간이 먼저 끝남. 안드로이드는 아직 없다. 이때도 운영팀 확인 목록에는 남는다.
 
@@ -483,4 +496,4 @@
 
 **다시 볼 때:** 여러 사람이 쓰게 될 때, 답이 4초를 자주 넘을 때, 한 달 300장이 모자랄 때.
 
-**바꾸려면:** 저장은 `tool/judge/shots.py`, 요청 받기는 `tool/judge/api/`, 앱은 `lib/data/server/server_judge.dart`에만 있다.
+**바꾸려면:** 저장은 `tool/judge/shots.py`, 요청 받기는 `tool/judge/api/`, 앱은 `lib/features/return/data/server/server_judge.dart`에만 있다.

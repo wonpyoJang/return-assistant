@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:return_assistant/data/fake/fake_world.dart';
-import 'package:return_assistant/domain/parking_judge.dart';
-import 'package:return_assistant/domain/return_policy.dart';
-import 'package:return_assistant/domain/return_server.dart';
-import 'package:return_assistant/l10n/labels.dart';
-import 'package:return_assistant/ui/camera_frame.dart';
-import 'package:return_assistant/application/return/return_cubit.dart';
-import 'package:return_assistant/application/return/return_state.dart';
-import 'package:return_assistant/ui/return_view.dart';
-import 'package:return_assistant/ui/theme.dart';
+import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/features/return/application/return_cubit.dart';
+import 'package:return_assistant/features/return/application/return_state.dart';
+import 'package:return_assistant/features/return/data/fake/fake_world.dart';
+import 'package:return_assistant/features/return/domain/parking_judge.dart';
+import 'package:return_assistant/features/return/domain/return_policy.dart';
+import 'package:return_assistant/features/return/domain/return_server.dart';
+import 'package:return_assistant/features/return/ui/camera_frame.dart';
+import 'package:return_assistant/features/return/ui/labels.dart';
+import 'package:return_assistant/features/return/ui/return_view.dart';
 
 class StillCubit extends Cubit<ReturnState> implements ReturnCubit {
   StillCubit(super.state);

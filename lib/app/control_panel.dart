@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../data/fake/fake_world.dart';
-import '../domain/return_policy.dart';
-import '../l10n/labels.dart';
+import '../features/return/data/fake/fake_world.dart';
+import '../features/return/domain/return_policy.dart';
+import '../features/return/ui/labels.dart';
 
 /// 실제 앱에는 없는, 상황을 바꿔 보기 위한 조작판.
 class ControlPanel extends StatelessWidget {

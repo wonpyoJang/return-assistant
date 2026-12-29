@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:return_assistant/core/theme.dart';
 
+import '../application/return_state.dart';
 import '../domain/fare_rule.dart';
 import '../domain/return_server.dart';
-import '../l10n/labels.dart';
+import 'labels.dart';
 import 'map_sketch.dart';
 import 'parts.dart';
-import '../application/return/return_state.dart';
-import 'theme.dart';
 
 /// 화면을 채우려고 지어낸 값. 기기에서 읽지 않는다.
 const _sampleKilometers = 1.4;

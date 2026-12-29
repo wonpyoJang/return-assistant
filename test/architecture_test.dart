@@ -5,13 +5,19 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// 층마다 부를 수 있는 다른 층. `app`과 시작점은 모두를 조립하므로 뺀다.
+/// 기능 안의 층마다 부를 수 있는 곳. 슬래시로 시작하면 같은 기능의 다른 층이다.
+/// `app`과 시작점은 모두를 조립하므로 뺀다.
 const _mayUse = {
-  'domain': <String>{},
-  'application': {'domain'},
-  'data': {'domain'},
-  'l10n': {'domain'},
-  'ui': {'application', 'domain', 'l10n'},
+  'domain': ['core/result.dart'],
+  'application': ['/domain/', 'core/result.dart'],
+  'data': ['/domain/', 'core/result.dart', 'core/api_client.dart'],
+  'ui': [
+    '/application/',
+    '/domain/',
+    'core/result.dart',
+    'core/theme.dart',
+    'l10n/',
+  ],
 };
 
 /// 기기나 화면 없이도 돌아야 하는 층이 쓸 수 있는 바깥 코드.
@@ -28,42 +34,90 @@ const _pure = {
 
 final _import = RegExp(r"^(?:import|export) '([^']+)'", multiLine: true);
 
+Iterable<File> _dartFiles(Directory folder) => folder
+    .listSync(recursive: true)
+    .whereType<File>()
+    .where((file) => file.path.endsWith('.dart'));
+
 Iterable<String> _imports(File file) =>
     _import.allMatches(file.readAsStringSync()).map((match) => match[1]!);
 
+/// 이 앱의 파일이면 `lib/` 아래의 경로, 바깥 코드면 null.
+String? _inside(File file, String target) {
+  const own = 'package:return_assistant/';
+  if (target.startsWith(own)) return target.substring(own.length);
+  if (Uri.parse(target).hasScheme) return null;
+  return file.uri.resolve(target).path.substring('lib/'.length);
+}
+
+List<String> _wrong(
+  Directory folder,
+  bool Function(String target, String? inside) isAllowed,
+) => [
+  for (final file in _dartFiles(folder))
+    for (final target in _imports(file))
+      if (!isAllowed(target, _inside(file, target))) '${file.path} → $target',
+];
+
 void main() {
-  for (final MapEntry(key: layer, value: allowed) in _mayUse.entries) {
-    test('$layer 층은 허락된 층만 부른다', () {
-      final files = Directory('lib/$layer')
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((file) => file.path.endsWith('.dart'));
-      expect(files, isNotEmpty);
-      final wrong = [
-        for (final file in files)
-          for (final target in _imports(file))
-            if (!_isAllowed(file, target, layer, allowed))
-              '${file.path} → $target',
-      ];
-      expect(wrong, isEmpty);
+  final features = Directory('lib/features').listSync().cast<Directory>();
+
+  for (final feature in features) {
+    final home = feature.path.substring('lib/'.length);
+
+    test('$home에는 정해진 층만 있다', () {
+      final layers = feature.listSync().map((e) => e.path.split('/').last);
+      expect(_mayUse.keys, containsAll(layers));
+    });
+
+    for (final MapEntry(key: layer, value: allowed) in _mayUse.entries) {
+      test('$home의 $layer 층은 허락된 곳만 부른다', () {
+        final folder = Directory('${feature.path}/$layer');
+        if (!folder.existsSync()) return;
+        final places = [
+          '$home/$layer/',
+          for (final place in allowed)
+            place.startsWith('/') ? '$home$place' : place,
+        ];
+        final outside = _pure[layer];
+        final wrong = _wrong(
+          folder,
+          (target, inside) => inside == null
+              ? outside == null || outside.contains(target.split('/').first)
+              : places.any(inside.startsWith),
+        );
+        expect(wrong, isEmpty);
+      });
+    }
+
+    test('$home의 data 폴더는 dto만 함께 쓰고 서로 부르지 않는다', () {
+      final data = Directory('${feature.path}/data');
+      if (!data.existsSync()) return;
+      final folders = data.listSync();
+      expect(folders, everyElement(isA<Directory>()));
+      for (final folder in folders.cast<Directory>()) {
+        final wrong = _wrong(
+          folder,
+          (_, inside) =>
+              inside == null ||
+              !inside.startsWith('$home/data/') ||
+              inside.startsWith('$home/data/dto/') ||
+              'lib/$inside'.startsWith('${folder.path}/'),
+        );
+        expect(wrong, isEmpty);
+      }
     });
   }
 
-  test('data의 폴더는 dto만 함께 쓰고 서로 부르지 않는다', () {
-    final folders = Directory('lib/data').listSync();
-    expect(folders, everyElement(isA<Directory>()));
-    final wrong = [
-      for (final folder in folders.cast<Directory>())
-        for (final file in folder.listSync(recursive: true).whereType<File>())
-          for (final target in _imports(file))
-            if (file.uri.resolve(target).path case final used
-                when used.startsWith('lib/data/') &&
-                    !used.startsWith('lib/data/dto/') &&
-                    !used.startsWith('${folder.path}/'))
-              '${file.path} → $target',
-    ];
-    expect(wrong, isEmpty);
-  });
+  for (final shared in ['core', 'l10n']) {
+    test('$shared는 기능을 부르지 않는다', () {
+      final wrong = _wrong(
+        Directory('lib/$shared'),
+        (_, inside) => inside == null || inside.startsWith('$shared/'),
+      );
+      expect(wrong, isEmpty);
+    });
+  }
 
   test('HTTP는 api_client.dart 한 곳에서만 쓴다', () {
     final users = [
@@ -71,19 +125,6 @@ void main() {
         if (file is File && file.path.endsWith('.dart'))
           if (file.readAsStringSync().contains('HttpClient(')) file.path,
     ];
-    expect(users, ['lib/data/server/api_client.dart']);
+    expect(users, ['lib/core/api_client.dart']);
   });
-}
-
-bool _isAllowed(File file, String target, String layer, Set<String> allowed) {
-  final uri = Uri.parse(target);
-  if (uri.hasScheme && !target.startsWith('package:return_assistant/')) {
-    final outside = _pure[layer];
-    return outside == null || outside.contains(target.split('/').first);
-  }
-  final path = uri.hasScheme
-      ? 'lib/${target.split('/').skip(1).join('/')}'
-      : file.uri.resolveUri(uri).path;
-  final used = path.split('/')[1];
-  return used == layer || allowed.contains(used);
 }

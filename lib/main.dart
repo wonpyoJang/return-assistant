@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'app/demo_page.dart';
-import 'l10n/labels.dart';
-import 'ui/theme.dart';
+import 'core/theme.dart';
+import 'features/return/ui/labels.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

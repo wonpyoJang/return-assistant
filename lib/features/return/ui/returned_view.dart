@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/core/theme.dart';
 
+import '../application/return_state.dart';
 import '../domain/parking_judge.dart';
 import '../domain/return_policy.dart';
-import '../l10n/labels.dart';
+import 'labels.dart';
 import 'parts.dart';
-import '../application/return/return_state.dart';
-import 'theme.dart';
 
 class ReturnedView extends StatelessWidget {
   const ReturnedView({

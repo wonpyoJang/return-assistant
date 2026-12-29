@@ -4,9 +4,9 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/data/dto/judge_dto.dart';
-import 'package:return_assistant/domain/parking_judge.dart';
-import 'package:return_assistant/domain/return_policy.dart';
+import 'package:return_assistant/features/return/data/dto/judge_dto.dart';
+import 'package:return_assistant/features/return/domain/parking_judge.dart';
+import 'package:return_assistant/features/return/domain/return_policy.dart';
 
 String read(String path) => File(path).readAsStringSync();
 

@@ -6,8 +6,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/data/server/api_client.dart';
-import 'package:return_assistant/domain/result.dart';
+import 'package:return_assistant/core/api_client.dart';
+import 'package:return_assistant/core/result.dart';
 
 void main() {
   late HttpServer server;

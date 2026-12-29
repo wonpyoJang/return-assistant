@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:return_assistant/core/theme.dart';
 
-import '../application/return/check_parking.dart';
+import '../application/check_parking.dart';
+import '../application/return_cubit.dart';
+import '../application/return_state.dart';
 import '../domain/fare_rule.dart';
 import '../domain/parking_judge.dart';
-import '../l10n/labels.dart';
-import '../application/return/return_cubit.dart';
-import '../application/return/return_state.dart';
+import 'labels.dart';
 import 'returned_view.dart';
 import 'riding_view.dart';
-import 'theme.dart';
 
 /// `secondsLeft`가 없으면 촬영 안내를 읽는 중이거나 팝업에 가려져 있다.
 typedef CameraStep = ({
