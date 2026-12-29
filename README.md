@@ -134,8 +134,8 @@ flutter test --platform chrome
 | 위치 | 내용 |
 |---|---|
 | `lib/main.dart` | 웹 데모의 시작점. AI와 서버가 가짜다 |
-| `lib/main_phone.dart` | 아이폰 앱의 시작점. 진짜 부품을 만들어 화면에 넘긴다. 서버 주소와 비밀 글자를 넘겨야 켜진다. [설치 방법](tool/judge/README.md#반납-앱이-쓰는-서버) |
-| `lib/app/` | 기능을 이어 한 화면으로 묶는 곳. 부품을 받아 쓰는 아이폰 화면(`phone_page.dart`), 가짜를 직접 고르는 웹 데모(`demo_page.dart`)와 그 조작판, 고장 신고 화면(`fault_report_page.dart`)과 웹 데모의 가짜 카메라. 주소표는 `router.dart`에만 둔다 |
+| `lib/main_phone.dart` | 아이폰 앱의 시작점. 기능들이 함께 쓰는 서버 통신을 만들어 기능별 조립 함수에 넘긴다. 서버 주소와 비밀 글자를 넘겨야 켜진다. [설치 방법](tool/judge/README.md#반납-앱이-쓰는-서버) |
+| `lib/app/` | 기능을 이어 한 화면으로 묶는 곳. 아이폰 앱의 부품은 기능마다 `assembly/`의 파일 하나가 고른다. 그 부품을 받아 쓰는 화면(`phone_page.dart`), 가짜를 직접 고르는 웹 데모(`demo_page.dart`)와 그 조작판, 고장 신고 화면(`fault_report_page.dart`)과 웹 데모의 가짜 카메라. 주소표는 `router.dart`에만 둔다 |
 | `lib/core/` | 기능들이 함께 쓰는 것. 실패를 값으로 돌려주는 `result.dart`, 서버 통신 `api_client.dart`, 겹치지 않는 번호 `random_id.dart`, 카메라를 켜고 찍고 놓는 코드와 셔터 `camera/`, 색과 글자 모양 `theme.dart`. 기능을 부르지 않는다 |
 | `lib/features/` | 기능마다 폴더 하나. 반납(`return/`)과 고장 신고(`fault_report/`)가 있다. 다른 기능을 직접 부르지 않고 `lib/app/`에서 잇는다. 안은 아래 네 층으로 나눈다. 반납으로 설명하지만 고장 신고도 같다 |
 | `return/domain/` | 업무 규칙. 번호로 구별하는 것(`entity/`), 값이 같으면 같은 것(`value_object/`), 여러 값을 보고 정하는 규칙(`service/`), 바깥과의 약속(`port/`)으로 나눈다. 다른 층도 Flutter도 부르지 않는다 |

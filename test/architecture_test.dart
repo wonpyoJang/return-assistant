@@ -177,6 +177,26 @@ void main() {
     });
   }
 
+  test('아이폰 앱의 시작점은 기능의 부품을 직접 고르지 않는다', () {
+    final parts = _imports(File('lib/main_phone.dart'));
+    expect(parts.where((target) => target.contains('features/')), isEmpty);
+  });
+
+  test('조립 파일 하나는 기능 하나만 맡는다', () {
+    for (final file in _dartFiles(Directory('lib/app/assembly'))) {
+      final used = {
+        for (final target in _imports(file))
+          if (_inside(file, target)?.split('/') case [
+            'features',
+            final name,
+            ...,
+          ])
+            name,
+      };
+      expect(used, hasLength(1), reason: file.path);
+    }
+  });
+
   test('주소와 화면 이동은 app과 시작점만 안다', () {
     final users = [
       for (final file in _dartFiles(Directory('lib')))
