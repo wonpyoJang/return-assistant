@@ -2,6 +2,16 @@
 
 고른 까닭과 다시 볼 조건을 남긴다. 새 결정은 위에 더한다.
 
+## `data` 층의 이름을 `infrastructure`로 바꾼다 (2026-12-29)
+
+**문제:** 이 층에는 서버 통신과 저장뿐 아니라 기기 알림도 있어 `data`라는 이름이 좁았다.
+
+**고른 것**
+- 이름만 바꾼다. `domain`의 약속을 실제로 지키는 층이라는 역할과 안의 폴더(`server`, `device`, `dto`, `fake`)는 그대로다.
+- 여러 기능이 함께 쓰는 기기 코드는 여기가 아니라 `lib/core/`에 둔다.
+
+**받아들인 것:** Flutter에서 더 흔한 이름은 `data`이고, 경로가 길어진다. 이 글 아래의 지난 결정에 나오는 `data` 층은 지금의 `infrastructure`다.
+
 ## 카메라는 core에 두고, 찍는 화면은 기능마다 그린다 (2026-12-29)
 
 **문제:** 카메라를 켜고 놓는 코드가 반납 화면에 있었다. 고장 신고처럼 사진을 찍는 기능이 더 붙어도, 기능끼리는 서로 부르지 못해 쓸 수 없다.
@@ -10,7 +20,7 @@
 - `lib/core/camera/device_camera.dart`의 `DeviceCamera`가 켜기, 찍기, 놓기, 미리보기를 맡는다. `camera` 라이브러리는 이 파일에서만 부르고, 어기면 `test/architecture_test.dart`가 막는다.
 - 화면은 `CameraStatus`를 받아 그린다. 셔터, 안내, 남은 시간, 카메라가 안 될 때의 문구는 기능에 남긴다.
 
-**고르지 않은 것:** 기능의 `data/device/`. 미리보기가 위젯이라 `domain`에 약속을 둘 수 없고, 다른 기능이 부르지도 못한다.
+**고르지 않은 것:** 기능의 `infrastructure/device/`. 미리보기가 위젯이라 `domain`에 약속을 둘 수 없고, 다른 기능이 부르지도 못한다.
 
 **다시 볼 때:** 두 번째 기능이 카메라를 쓸 때. 지금은 뒤쪽 카메라와 사진 한 장만 다룬다.
 
@@ -90,7 +100,7 @@
 **문제:** 판정 서버의 JSON을 읽으면서 바로 판정과 화면용 답을 만들었다. 모양이 틀린 답을 `on Error`로 잡아, 우리 코드가 틀린 것까지 「읽지 못한 답」으로 보였다.
 
 **고른 것**
-- `lib/features/return/data/dto/judge_dto.dart`의 DTO가 서버의 이름과 모양을 맡는다. 약속과 다르면 `FormatException`을 던지고, 맞으면 `Verdict`로 바꾼다. DTO는 `lib/data/` 밖으로 내보내지 않는다.
+- `lib/features/return/infrastructure/dto/judge_dto.dart`의 DTO가 서버의 이름과 모양을 맡는다. 약속과 다르면 `FormatException`을 던지고, 맞으면 `Verdict`로 바꾼다. DTO는 `lib/data/` 밖으로 내보내지 않는다.
 - 도메인 클래스에 `Entity`라는 이름을 붙이지 않는다. 하는 일은 이미 나뉘어 있다.
 
 | 갈래 | 클래스 | 까닭 |
@@ -344,7 +354,7 @@
 | 서버 푸시(APNs) | 미룸. 애플 푸시 키와 기기 주소를 서버에 두어야 한다. 앱이 꺼져도 닿는 것이 장점이다 |
 | `flutter_local_notifications` | 뺌. 알림은 띄우지만 화면이 꺼진 동안 앱을 깨워 두는 코드는 어차피 따로 써야 한다 |
 
-**직접 쓴 네이티브 코드:** `ios/Runner/LateNotice.swift` 하나. `lib/features/return/data/device/phone_notice.dart`만 부른다. 권한 거부나 오류는 삼키고 반납은 이어 간다.
+**직접 쓴 네이티브 코드:** `ios/Runner/LateNotice.swift` 하나. `lib/features/return/infrastructure/device/phone_notice.dart`만 부른다. 권한 거부나 오류는 삼키고 반납은 이어 간다.
 
 **알림이 오지 않는 때:** 알림을 허용하지 않고 앱도 보고 있지 않음, 앱을 완전히 끔, 통신이 끊김, iOS가 주는 시간이 먼저 끝남. 안드로이드는 아직 없다. 이때도 운영팀 확인 목록에는 남는다.
 
@@ -532,4 +542,4 @@
 
 **다시 볼 때:** 여러 사람이 쓰게 될 때, 답이 4초를 자주 넘을 때, 한 달 300장이 모자랄 때.
 
-**바꾸려면:** 저장은 `tool/judge/shots.py`, 요청 받기는 `tool/judge/api/`, 앱은 `lib/features/return/data/server/server_judge.dart`에만 있다.
+**바꾸려면:** 저장은 `tool/judge/shots.py`, 요청 받기는 `tool/judge/api/`, 앱은 `lib/features/return/infrastructure/server/server_judge.dart`에만 있다.

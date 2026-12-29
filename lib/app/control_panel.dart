@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../features/return/data/fake/fake_world.dart';
+import '../features/return/infrastructure/fake/fake_world.dart';
 import '../features/return/domain/return_policy.dart';
 import '../features/return/ui/labels.dart';
 
