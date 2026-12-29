@@ -17,7 +17,7 @@ import '../../features/return/infrastructure/server/server_feedback.dart';
 import '../../features/return/infrastructure/server/server_judge.dart';
 import '../../features/return/infrastructure/server/server_notice.dart';
 import '../../features/return/ui/labels.dart';
-import '../phone_page.dart';
+import '../fake_ride.dart';
 
 final _client = Provider((ref) => JudgeClient(ref.watch(apiClientProvider)));
 final _feedback = Provider((ref) => ServerFeedback(ref.watch(_client)));
