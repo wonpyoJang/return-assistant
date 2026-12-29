@@ -90,7 +90,7 @@
     }
   },
   "ridingEstimatedFare": "예상 요금",
-  "ridingOffline": "인터넷이 끊겼어요. 반납은 그대로 할 수 있어요.",
+  "ridingOffline": "인터넷이 끊겼지만 반납할 수 있어요",
   "ridingTimedOut": "시간이 지나 주행으로 돌아왔어요.\n주행 종료하기를 누르면 바로 촬영합니다.",
   "ridingCancelled": "반납을 취소했어요.\n요금은 멈추지 않은 것으로 계산해요.",
   "keepRidingButton": "계속 타기",

@@ -8,7 +8,7 @@ import 'package:return_assistant/features/return/ui/labels.dart';
 
 import 'screens.dart';
 
-const _offline = '인터넷이 끊겼어요. 반납은 그대로 할 수 있어요.';
+const _offline = '인터넷이 끊겼지만 반납할 수 있어요';
 
 void main() {
   late FakeServer phone;
@@ -27,6 +27,18 @@ void main() {
     phone.network = Network.normal;
     await settleScreen(tester);
     expect(find.text(_offline), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('끊김을 알려도 예상 요금이 가려지지 않는다', (tester) async {
+    // 웹 데모의 휴대폰 틀과 같은 크기.
+    tester.view
+      ..physicalSize = const Size(344, 704)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app(riding(), locale: const Locale('ko')));
+    await settleScreen(tester);
+    expect(find.text('예상 요금').hitTestable(), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
