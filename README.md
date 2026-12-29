@@ -141,7 +141,7 @@ flutter test --platform chrome
 | `lib/data/` | 바깥과의 약속을 실제로 지키는 곳. 부르는 곳에 따라 폴더를 나누고, 폴더끼리는 `dto/`만 함께 쓴다. `domain`만 부른다 |
 | `lib/data/server/` | 우리 서버. 통신(`api_client.dart`), 판정(`server_judge.dart`), 의견과 반납 결과(`server_feedback.dart`) |
 | `lib/data/device/` | 휴대폰의 기능. 이어 갈 반납 기록 저장, 아이폰 알림 |
-| `lib/data/dto/` | 밖과 주고받는 JSON의 모양과, 그것을 도메인으로 바꾸는 일. 판정 서버의 답(`judge_dto.dart`), 기기에 남기는 반납 기록(`draft_json.dart`) |
+| `lib/data/dto/` | 밖과 주고받는 JSON의 모양과, 그것을 도메인으로 바꾸는 일. 판정 서버의 답(`judge_dto.dart`), 기기에 남기는 반납 기록(`draft_dto.dart`) |
 | `lib/data/fake/` | 아무 데도 부르지 않는 가짜 AI와 서버 |
 | `lib/data/external/` | 아직 없다. 앱이 다른 회사의 서버를 직접 부르게 되면 만든다. Gemini는 우리 서버가 부른다 |
 | `lib/ui/` | 휴대폰 화면과 그 상태. `data`를 부르지 않는다. `return_cubit.dart`가 규칙에 묻고 화면을 바꾼다. 색과 글자 모양은 `theme.dart`에만 둔다 |

@@ -1,0 +1,75 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/data/device/device_draft_store.dart';
+import 'package:return_assistant/data/dto/draft_dto.dart';
+import 'package:return_assistant/domain/return_draft.dart';
+import 'package:return_assistant/domain/return_policy.dart';
+
+import 'memory_prefs.dart';
+
+const _saved = {
+  'return_id': 'return-1',
+  'pressed_at_ms': 1798500000000,
+  'step': 'sending',
+  'retakes': 1,
+  'photo_id': 'photo-1',
+  'review': 'stillBlocked',
+};
+
+void main() {
+  final prefs = MemoryPrefs();
+  final lines = <String>[];
+  final store = DeviceDraftStore(prefs: prefs, log: lines.add);
+
+  setUp(() {
+    prefs.text = null;
+    lines.clear();
+  });
+
+  test('기기에 남은 기록을 그대로 읽고 쓴다', () {
+    final draft = DraftDto.fromJson(_saved).toDraft();
+    expect(draft.returnId, 'return-1');
+    expect(draft.step, DraftStep.sending);
+    expect(draft.review, ReviewReason.stillBlocked);
+    expect(DraftDto.of(draft).toJson(), _saved);
+  });
+
+  test('모르는 확인 까닭이 있어도 반납을 이어 가고 확인 목록에 남긴다', () {
+    final dto = DraftDto.fromJson({..._saved, 'review': 'fromNewerApp'});
+    expect(dto.toDraft().returnId, 'return-1');
+    expect(dto.toDraft().review, ReviewReason.noAnswer);
+  });
+
+  test('찍는 중인 기록은 사진과 까닭이 없는 채로 돌아온다', () async {
+    final draft = ReturnDraft(
+      returnId: 'return-1',
+      pressedAt: DateTime.utc(2026, 12, 29),
+    );
+    await store.save(draft);
+    expect(await store.load(), draft);
+    expect(lines, isEmpty);
+  });
+
+  test('기록이 없으면 까닭도 남기지 않는다', () async {
+    expect(await store.load(), isNull);
+    expect(lines, isEmpty);
+  });
+
+  for (final (name, text) in [
+    ('쓰다가 끊긴 글', '{"return_id": "return-1", "pres'),
+    ('객체가 아닌 JSON', '[1]'),
+    ('빈 글', ''),
+    ('모르는 단계', jsonEncode({..._saved, 'step': 'fromNewerApp'})),
+    for (final key in _saved.keys)
+      ('$key가 빠진 기록', jsonEncode({..._saved}..remove(key))),
+    ('번호가 숫자인 사진', jsonEncode({..._saved, 'photo_id': 7})),
+  ]) {
+    test('$name: 없는 기록으로 보고 까닭을 남긴다', () async {
+      prefs.text = text;
+      expect(await store.load(), isNull);
+      expect(lines.single, startsWith('이어 갈 반납 기록을 읽지 못함'));
+      expect(lines.single, isNot(contains('return-1')));
+    });
+  }
+}
