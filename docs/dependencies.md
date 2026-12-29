@@ -4,13 +4,14 @@
 
 - **목적:** 상태와 부품을 한 방식으로 만들고 바꿔 끼운다. 까닭은 [결정 기록](decisions.md)에 있다.
 - **비교한 대안**
-  - `bloc` 그대로 쓰기: 지금도 잘 돈다. 다만 부품을 넘기는 일은 따로 풀어야 한다.
+  - `bloc` 그대로 쓰기: 잘 돌고 있었다. 다만 부품을 넘기는 일은 따로 풀어야 한다.
   - `get_it`: 부품만 다루고 상태 관리는 따로 남는다.
 - **라이선스와 보안:** `flutter_riverpod`, `riverpod`, `state_notifier`, `uuid`는 MIT, 나머지는 BSD-3이다. 2026-12-29에 아홉 개를 모두 OSV에서 조회했고 설치된 버전에 알려진 취약점은 없었다.
 - **함께 들어온 것:** `crypto`, `cupertino_ui`, `fixnum`, `listen`, `material_ui`, `state_notifier`, `uuid`. 기존 패키지의 버전은 바뀌지 않았다. `material_ui`는 앱이 직접 쓰지 않는다.
+- **올릴 때:** 3.5.0의 `invalidate`는 변경 기록과 달리 `Notifier` 객체를 다시 쓴다. `ReturnNotifier`가 여기에 맞춰져 있다. 「새로 타면」으로 시작하는 테스트가 지킨다.
 - **실패할 때:** 부품을 넣지 않으면 `StateError`가 무엇이 빠졌는지 알린다.
-- **앱 크기:** 서명하지 않은 아이폰 빌드가 19.7MB에서 19.9MB로 늘었다. `bloc`을 빼면 조금 줄어들 수 있다.
-- **빼는 방법:** 고장 신고의 `application/fault_report_notifier.dart`, `ui/fault_report_view.dart`와 `lib/app/fault_report_page.dart`에서만 쓴다.
+- **앱 크기:** 서명하지 않은 아이폰 빌드가 19.7MB에서 19.9MB로 늘었다. `bloc`을 뺀 뒤에도 19.9MB다.
+- **빼는 방법:** 기능마다 `application/`의 notifier와 `return_parts.dart`, 맨 바깥 화면(`return_view.dart`, `fault_report_view.dart`), `lib/app/`의 화면 세 개에서 쓴다. 업무 규칙과 나머지 화면은 모른다.
 
 ## lottie 3.7.0 (2026-12-29)
 
@@ -97,16 +98,6 @@
 - **실패할 때:** 문구가 빠지면 컴파일이 막힌다.
 - **미확인:** 앱 크기가 얼마나 늘었는지.
 - **빼는 방법:** `lib/l10n/`을 바꾸면 된다. 화면은 `AppLocalizations`만 부른다.
-
-## bloc 9.2.2 (2026-12-29)
-
-- **목적:** `application` 층의 `ReturnCubit`이 Flutter 없이 상태를 알린다.
-- **비교한 대안**
-  - `flutter_bloc`을 그대로 부르기: Flutter가 딸려 와 `application`의 층 규칙을 깬다.
-  - `Stream`으로 직접 만들기: 화면이 쓰는 `BlocConsumer`에 맞추는 코드가 따로 든다.
-- **라이선스와 보안:** MIT. 2026-12-29에 OSV를 조회했고 알려진 취약점은 없었다.
-- **함께 들어온 것:** 없음. `flutter_bloc`이 이미 쓰던 것을 직접 적었고 버전은 바뀌지 않았다.
-- **빼는 방법:** `lib/features/return/application/return_cubit.dart`에서만 부른다. 화면은 `flutter_bloc`을 쓴다.
 
 ## go_router 17.5.0 (2026-12-29)
 

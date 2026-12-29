@@ -169,6 +169,7 @@ void main() {
     );
     for (final state in <ReturnState>[
       const NeedsMove(ParkingIssue.road, canSkip: true),
+      const NeedsMove(ParkingIssue.fallen, canSkip: true),
       const Sending(),
       const Sending(failures: 1),
       const Returned(receipt),
