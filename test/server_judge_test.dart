@@ -15,6 +15,7 @@ import 'package:return_assistant/features/return/domain/value_object/decision.da
 import 'package:return_assistant/features/return/domain/value_object/receipt.dart';
 import 'package:return_assistant/features/return/domain/value_object/server_answer.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
+import 'package:return_assistant/features/return/infrastructure/server/judge_client.dart';
 import 'package:return_assistant/features/return/infrastructure/server/server_feedback.dart';
 import 'package:return_assistant/features/return/infrastructure/server/server_judge.dart';
 
@@ -38,7 +39,7 @@ class _Answering implements ReturnServer {
 
 void main() {
   test('알릴 수 있는 때까지만 판정을 기다린다', () {
-    expect(ServerJudge.answerLimit, CheckParking.lateLimit);
+    expect(JudgeClient.answerLimit, CheckParking.lateLimit);
   });
 
   group('서버', () {
@@ -71,8 +72,9 @@ void main() {
       );
       answers.clear();
       status = 200;
-      judge = ServerJudge(api, onAnswer: answers.add);
-      feedback = ServerFeedback(api);
+      final client = JudgeClient(api);
+      judge = ServerJudge(client, onAnswer: answers.add);
+      feedback = ServerFeedback(client);
       final folder = await Directory.systemTemp.createTemp('judge');
       photo = File('${folder.path}/a.jpg')..writeAsBytesSync([1, 2, 3]);
       addTearDown(() async {
@@ -175,6 +177,13 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('서버가 까닭을 적지 않으면 상태 번호를 남긴다', () async {
+      reply = {'check': null};
+      status = 500;
+      await judge.judge(ParkingPhoto('a', path: photo.path));
+      expect((answers.last! as NotJudged).error, '500');
     });
 
     test('사진을 읽지 못하면 보내지 않고 까닭을 남긴다', () async {

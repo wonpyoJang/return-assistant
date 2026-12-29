@@ -140,7 +140,7 @@ flutter test --platform chrome
 | `lib/features/` | 기능마다 폴더 하나. 반납(`return/`)과 고장 신고(`fault_report/`)가 있다. 다른 기능을 직접 부르지 않고 `lib/app/`에서 잇는다. 안은 아래 네 층으로 나눈다. 반납으로 설명하지만 고장 신고도 같다 |
 | `return/domain/` | 업무 규칙. 번호로 구별하는 것(`entity/`), 값이 같으면 같은 것(`value_object/`), 여러 값을 보고 정하는 규칙(`service/`), 자료를 보관하고 꺼내는 약속(`repository/`), 바깥에 일을 맡기는 약속(`port/`)으로 나눈다. 다른 층도 Flutter도 부르지 않는다 |
 | `return/application/` | 규칙과 약속을 엮어 한 가지 일을 끝내는 곳. `check_parking.dart`가 AI를 4초까지 기다리고 늦은 답을 넘긴다. `return_cubit.dart`가 규칙에 묻고 반납의 상태(`return_state.dart`)를 바꾼다. `late_notice_cubit.dart`가 늦은 답을 앱과 기기에 알린다. Flutter를 부르지 않는다 |
-| `return/infrastructure/` | 바깥과의 약속을 실제로 지키는 곳. 우리 서버(`server/`), 휴대폰의 기능(`device/`), 주고받는 JSON의 모양(`dto/`), 아무 데도 부르지 않는 가짜(`fake/`). 폴더끼리는 `dto/`만 함께 쓴다. 앱이 다른 회사의 서버를 직접 부르게 되면 `external/`을 만든다. Gemini는 우리 서버가 부른다 |
+| `return/infrastructure/` | 바깥과의 약속을 실제로 지키는 곳. 우리 서버(`server/`), 휴대폰의 기능(`device/`), 주고받는 JSON의 모양(`dto/`), 아무 데도 부르지 않는 가짜(`fake/`). 폴더끼리는 `dto/`만 함께 쓴다. 우리 서버의 주소와 주고받는 모양은 `server/judge_client.dart` 하나만 안다. 앱이 다른 회사의 서버를 직접 부르게 되면 `external/`을 만든다. Gemini는 우리 서버가 부른다 |
 | `return/ui/` | 상태를 그리는 휴대폰 화면. `return_view.dart`가 상태에 맞는 화면을 고른다. 타는 중(`riding/`), 촬영(`camera/`), 완료(`returned/`), AI의 답 알림(`answer/`)으로 나누고, 함께 쓰는 조각은 `parts/`에 둔다. 화면 폴더끼리는 서로 부르지 않고 `infrastructure`도 부르지 않는다. `labels.dart`가 도메인의 값을 문구로 바꾼다 |
 | `lib/l10n/` | 모든 기능의 한국어와 영어 문구. `generated/`는 저절로 만들어지고 저장소에 올리지 않는다 |
 | `ios/Runner/LateNotice.swift` | 늦은 답 알림과 푸시 주소 받기. `AppDelegate.swift`가 켜고 `lib/features/return/infrastructure/device/phone_notice.dart`가 부른다 |
