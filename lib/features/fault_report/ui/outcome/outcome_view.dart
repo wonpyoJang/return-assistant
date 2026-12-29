@@ -36,15 +36,16 @@ class OutcomeView extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       child: Column(
         children: [
-          FilledButton(
-            onPressed: onPressed,
-            child: Text(button, textAlign: TextAlign.center),
-          ),
+          // 아래에 두면 「신고하기」를 두 번 누른 이용자가 모르고 나가게 된다.
           if (secondary case final secondary?)
             TextButton(
               onPressed: onSecondary,
               child: Text(secondary, textAlign: TextAlign.center),
             ),
+          FilledButton(
+            onPressed: onPressed,
+            child: Text(button, textAlign: TextAlign.center),
+          ),
         ],
       ),
     );

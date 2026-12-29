@@ -94,6 +94,25 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  for (final (network, part, reason) in [
+    (Network.offline, '페달·체인', '쓰던 신고가 사라진다'),
+    (Network.normal, '브레이크', '경고를 못 보고 계속 타게 된다'),
+  ]) {
+    testWidgets('$part: 「신고하기」 자리를 한 번 더 눌러도 주행으로 가지 않는다', (tester) async {
+      server.network = network;
+      await open(tester);
+      await tap(tester, part);
+      final send = tester.getCenter(find.text('신고하기'));
+      await tester.tapAt(send);
+      await settle(tester);
+      expect(find.text('신고하기'), findsNothing);
+      await tester.tapAt(send);
+      await settle(tester);
+      expect(find.text('고장 신고'), findsNothing, reason: reason);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('사진을 붙여 보내고, 촬영에서 뒤로 가면 쓰던 신고로 돌아온다', (tester) async {
     await open(tester);
     await tap(tester, '바퀴');
