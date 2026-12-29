@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
 
 import '../../application/return_state.dart';
-import '../../domain/fare_rule.dart';
+import '../../domain/value_object/fare_rule.dart';
 import '../labels.dart';
-import 'map_sketch.dart';
 import 'fare_sheet.dart';
 import 'map_buttons.dart';
+import 'map_sketch.dart';
 import 'ride_card.dart';
 
 class RidingView extends StatefulWidget {

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/theme.dart';
 import 'package:return_assistant/features/return/application/return_state.dart';
-import 'package:return_assistant/features/return/domain/parking_judge.dart';
+import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/ui/answer/notice_banner.dart';
 
 import 'korean_app.dart';

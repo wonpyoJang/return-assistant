@@ -1,4 +1,4 @@
-import 'parking_judge.dart';
+import '../value_object/verdict.dart';
 
 /// 반납을 먼저 끝낸 뒤에 온 AI의 답을 이용자에게 알린다.
 /// 알리지 못해도 반납은 그대로 끝나야 하므로 오류를 밖으로 던지지 않는다.

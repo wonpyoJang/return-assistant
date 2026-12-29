@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/infrastructure/dto/judge_dto.dart';
-import 'package:return_assistant/features/return/domain/parking_judge.dart';
 
 const _fine = {
   'vehicle': true,

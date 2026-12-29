@@ -2,8 +2,11 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/features/return/application/check_parking.dart';
-import 'package:return_assistant/features/return/domain/parking_judge.dart';
-import 'package:return_assistant/features/return/domain/return_policy.dart';
+import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
+import 'package:return_assistant/features/return/domain/port/parking_judge.dart';
+import 'package:return_assistant/features/return/domain/service/return_policy.dart';
+import 'package:return_assistant/features/return/domain/value_object/decision.dart';
+import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 
 class _Judge implements ParkingJudge {
   _Judge(this.seconds);

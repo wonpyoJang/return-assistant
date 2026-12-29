@@ -5,11 +5,14 @@ import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/features/return/application/check_parking.dart';
 import 'package:return_assistant/features/return/application/return_cubit.dart';
 import 'package:return_assistant/features/return/application/return_state.dart';
+import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
+import 'package:return_assistant/features/return/domain/port/late_notice.dart';
+import 'package:return_assistant/features/return/domain/port/parking_judge.dart';
+import 'package:return_assistant/features/return/domain/service/return_policy.dart';
+import 'package:return_assistant/features/return/domain/value_object/decision.dart';
+import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/infrastructure/device/device_draft_store.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
-import 'package:return_assistant/features/return/domain/late_notice.dart';
-import 'package:return_assistant/features/return/domain/parking_judge.dart';
-import 'package:return_assistant/features/return/domain/return_policy.dart';
 
 import 'memory_prefs.dart';
 

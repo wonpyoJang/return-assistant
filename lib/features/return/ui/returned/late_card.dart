@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
 
-import '../../domain/parking_judge.dart';
+import '../../domain/value_object/verdict.dart';
 import '../labels.dart';
 
 /// 배너를 닫은 뒤에도 무엇을 옮길지 볼 수 있게 AI 결과 자리에 남긴다.

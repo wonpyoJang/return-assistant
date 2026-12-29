@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:return_assistant/core/camera/device_camera.dart';
 import 'package:return_assistant/core/theme.dart';
 
-import '../../domain/parking_judge.dart';
+import '../../domain/entity/parking_photo.dart';
 import '../labels.dart';
 import 'camera_frame.dart';
 import 'camera_step.dart';

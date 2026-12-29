@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'app/phone_page.dart';
 import 'app/router.dart';
 import 'core/api_client.dart';
+import 'features/return/domain/value_object/verdict.dart';
 import 'features/return/infrastructure/device/device_draft_store.dart';
 import 'features/return/infrastructure/device/phone_notice.dart';
 import 'features/return/infrastructure/fake/fake_world.dart';
 import 'features/return/infrastructure/server/server_feedback.dart';
 import 'features/return/infrastructure/server/server_judge.dart';
-import 'features/return/domain/parking_judge.dart';
 import 'features/return/ui/labels.dart';
 import 'main.dart';
 

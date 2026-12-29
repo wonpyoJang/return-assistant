@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/features/return/application/return_cubit.dart';
-import 'package:return_assistant/features/return/domain/parking_judge.dart';
+import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
 
 void main() {
   test('반납 번호는 32자리이고 겹치지 않는다', () {

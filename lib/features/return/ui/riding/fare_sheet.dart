@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
 
-import '../../domain/fare_rule.dart';
-import '../../domain/return_server.dart';
+import '../../domain/value_object/fare_rule.dart';
+import '../../domain/value_object/receipt.dart';
 import '../labels.dart';
 import '../parts/ends_row.dart';
 import '../parts/membership.dart';

@@ -2,6 +2,21 @@
 
 고른 까닭과 다시 볼 조건을 남긴다. 새 결정은 위에 더한다.
 
+## 도메인을 entity, value object, service, port로 나눈다 (2026-12-29)
+
+**문제:** `domain/` 한 폴더에 반납 기록, 값, 규칙, 바깥과의 약속이 섞여 있었다. 한 파일에 약속과 값이 함께 있기도 했다.
+
+| 폴더 | 기준 | 지금 있는 것 |
+|---|---|---|
+| `entity/` | 번호가 같으면 내용이 바뀌어도 같은 것 | `ReturnDraft`, `ParkingPhoto` |
+| `value_object/` | 번호가 없고, 값이 모두 같으면 같은 것 | `Verdict`, `Decision`, `Receipt`, `FareRule`, `ServerAnswer` |
+| `service/` | 여러 값을 보고 정하는 업무 규칙 | `ReturnPolicy` |
+| `port/` | 바깥과의 약속. `infrastructure`가 지킨다 | `ParkingJudge`, `ReturnServer`, `DraftStore`, `LateNotice`, `AnswerFeedback` |
+
+- 값만 있는 폴더부터 한 방향으로만 부른다. 어기면 `test/architecture_test.dart`가 막는다.
+- value object는 모두 값으로 견준다(`Equatable`).
+- `ReturnDraft`는 entity지만 `==`는 모든 값을 견준다. 저장했다가 읽은 기록이 그대로인지 테스트에서 보기 위해서다. 같은 반납인지는 `==`가 아니라 `returnId`로 본다.
+
 ## `data` 층의 이름을 `infrastructure`로 바꾼다 (2026-12-29)
 
 **문제:** 이 층에는 서버 통신과 저장뿐 아니라 기기 알림도 있어 `data`라는 이름이 좁았다.

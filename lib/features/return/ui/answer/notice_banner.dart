@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:return_assistant/core/theme.dart';
 
-import '../../domain/parking_judge.dart';
+import '../../domain/value_object/verdict.dart';
 import '../labels.dart';
 
 /// 늦은 답이 오면 화면 위에 배너를 띄운다. 이용자가 닫을 때까지 남는다.

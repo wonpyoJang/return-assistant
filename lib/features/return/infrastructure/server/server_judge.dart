@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:return_assistant/core/api_client.dart';
 import 'package:return_assistant/core/result.dart';
 
-import '../../domain/parking_judge.dart';
-import '../../domain/server_answer.dart';
+import '../../domain/entity/parking_photo.dart';
+import '../../domain/port/parking_judge.dart';
+import '../../domain/value_object/server_answer.dart';
 import '../dto/judge_dto.dart';
 
 /// 우리 서버(tool/judge/api)를 거쳐 Gemini에 묻는다.
