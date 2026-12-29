@@ -277,6 +277,15 @@ void main() {
     expect(users, ['lib/core/pictures.dart']);
   });
 
+  test('로티 라이브러리는 app/splash.dart에서만 부른다', () {
+    final users = [
+      for (final file in _dartFiles(Directory('lib')))
+        if (_imports(file).any((target) => target.startsWith('package:lottie')))
+          file.path,
+    ];
+    expect(users, ['lib/app/splash.dart']);
+  });
+
   test('기기 저장소 라이브러리는 prefs_client.dart에서만 부른다', () {
     final users = [
       for (final file in _dartFiles(Directory('lib')))

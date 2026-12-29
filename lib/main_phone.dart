@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'app/assembly/phone_fault_report.dart';
 import 'app/assembly/phone_ride.dart';
 import 'app/router.dart';
+import 'app/splash.dart';
 import 'core/api_client.dart';
 import 'core/prefs_client.dart';
 import 'main.dart';
@@ -12,16 +13,17 @@ import 'main.dart';
 const _url = String.fromEnvironment('JUDGE_URL');
 const _token = String.fromEnvironment('JUDGE_TOKEN');
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (!_url.startsWith('https://') || _token.isEmpty) {
     throw StateError('JUDGE_URL(https)과 JUDGE_TOKEN을 넘겨야 한다');
   }
   final api = ApiClient(Uri.parse(_url), token: _token);
+  final splash = await SplashMotion.load();
   runApp(
     ReturnAssistantApp(
       router: appRouter(
-        ride: phoneRide(api, PrefsClient()),
+        ride: phoneRide(api, PrefsClient(), splash: splash),
         faultReport: phoneFaultReport(),
       ),
     ),

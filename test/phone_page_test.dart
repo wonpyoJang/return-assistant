@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lottie/lottie.dart';
 import 'package:return_assistant/app/fault_report_page.dart';
 import 'package:return_assistant/app/phone_page.dart';
 import 'package:return_assistant/app/router.dart';
+import 'package:return_assistant/app/splash.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/features/fault_report/infrastructure/fake/fake_fault_server.dart';
 import 'package:return_assistant/features/fault_report/ui/shooting/fault_camera.dart';
@@ -89,7 +92,7 @@ void main() {
     ride = FakeServer();
   });
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {SplashMotion? splash}) async {
     await tester.pumpWidget(
       koreanApp(
         PhonePage(
@@ -99,6 +102,7 @@ void main() {
           server: ride,
           drafts: drafts,
           notice: notice,
+          splash: splash,
         ),
       ),
     );
@@ -139,6 +143,25 @@ void main() {
     expect(notice.calls, contains('waitFor b'));
     await tester.pump(const Duration(seconds: 6));
   });
+
+  testWidgets('보내던 반납이 있으면 스플래시가 가리지 않고 바로 이어진다', (tester) async {
+    final splash = await tester.runAsync<SplashMotion?>(SplashMotion.load);
+    expect(splash, isNotNull);
+    drafts.saved = ReturnDraft(
+      returnId: 'r',
+      pressedAt: DateTime.now(),
+      step: DraftStep.sending,
+    );
+    await open(tester, splash: splash);
+    for (var i = 0; i < 3; i++) {
+      await tester.pump();
+    }
+    expect(find.byType(Lottie), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('반납 완료!').hitTestable(), findsOneWidget);
+    expect(ride.charges, 1);
+  }, skip: kIsWeb);
 
   testWidgets('서버가 꺼져 있으면 알리고, 눌러서 다시 잇는다', (tester) async {
     feedback.problem = Failure.denied;
