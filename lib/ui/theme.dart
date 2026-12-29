@@ -26,6 +26,12 @@ abstract final class JudgeCardColors {
   static const footer = Color(0xFF93D3FD);
 }
 
+/// 늦은 알림. 낮에도 밤에도 눈에 띄도록 밝기와 상관없이 늘 노랗다.
+abstract final class NoticeColors {
+  static const ground = HostColors.bolt;
+  static const ink = _ink;
+}
+
 /// 카메라 위에 겹치는 것은 화면 밝기와 상관없이 늘 어둡다.
 abstract final class CameraColors {
   static const backdrop = Colors.black;
