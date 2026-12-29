@@ -19,6 +19,8 @@ import 'parts/busy_pictures.dart';
 import 'returned/returned_view.dart';
 import 'riding/riding_view.dart';
 
+/// 안드로이드에서 뒤로 가면 촬영하던 반납만 그만둔다. 판정이나 전송 중에는
+/// 앱 밖으로 나가지 않는다.
 class ReturnView extends ConsumerWidget {
   const ReturnView({
     required this.startedAt,
@@ -47,44 +49,50 @@ class ReturnView extends ConsumerWidget {
     ref.listen(returnProvider, (before, now) {
       if (before.runtimeType != now.runtimeType) _vibrate(now);
     });
-    return ScreenSwitcher(
-      screen: _Step.of(state),
-      change: _Step.change,
-      child: _Ground(
-        step: _Step.of(state),
-        child: switch (state) {
-          Riding(:final stopped) => RidingView(
-            startedAt: startedAt,
-            fareRule: fareRule,
-            stopped: stopped,
-            onReturn: notifier.pressReturn,
-            onReportFault: onReportFault,
-          ),
-          ReadingGuide() ||
-          Shooting() ||
-          NeedsMove() => _CameraStage(state: state, camera: camera),
-          Judging() => WaitingLayout(
-            picture: const LookingPicture(),
-            title: l10n.judgingTitle,
-            body: l10n.judgingBody(CheckParking.judgeTimeout.inSeconds),
-          ),
-          Sending(:final failures) when failures > 0 => Popup(
-            picture: const Icon(Icons.cloud_off),
-            title: l10n.sendFailedTitle,
-            body: l10n.sendFailedBody,
-            button: l10n.sendNowButton,
-            onPressed: notifier.sendNow,
-          ),
-          Sending() => WaitingLayout(
-            picture: const LockingPicture(),
-            title: l10n.sendingTitle,
-          ),
-          Returned() => ReturnedView(
-            state: state,
-            lateIssue: lateIssue,
-            onDone: onRideAgain,
-          ),
-        },
+    return PopScope(
+      canPop: state is Riding || state is Returned,
+      onPopInvokedWithResult: (left, _) {
+        if (!left) unawaited(notifier.cancel());
+      },
+      child: ScreenSwitcher(
+        screen: _Step.of(state),
+        change: _Step.change,
+        child: _Ground(
+          step: _Step.of(state),
+          child: switch (state) {
+            Riding(:final stopped) => RidingView(
+              startedAt: startedAt,
+              fareRule: fareRule,
+              stopped: stopped,
+              onReturn: notifier.pressReturn,
+              onReportFault: onReportFault,
+            ),
+            ReadingGuide() ||
+            Shooting() ||
+            NeedsMove() => _CameraStage(state: state, camera: camera),
+            Judging() => WaitingLayout(
+              picture: const LookingPicture(),
+              title: l10n.judgingTitle,
+              body: l10n.judgingBody(CheckParking.judgeTimeout.inSeconds),
+            ),
+            Sending(:final failures) when failures > 0 => Popup(
+              picture: const Icon(Icons.cloud_off),
+              title: l10n.sendFailedTitle,
+              body: l10n.sendFailedBody,
+              button: l10n.sendNowButton,
+              onPressed: notifier.sendNow,
+            ),
+            Sending() => WaitingLayout(
+              picture: const LockingPicture(),
+              title: l10n.sendingTitle,
+            ),
+            Returned() => ReturnedView(
+              state: state,
+              lateIssue: lateIssue,
+              onDone: onRideAgain,
+            ),
+          },
+        ),
       ),
     );
   }
