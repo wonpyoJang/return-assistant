@@ -11,8 +11,8 @@ import 'fare_sheet.dart';
 import 'map_buttons.dart';
 import 'map_sketch.dart';
 import 'ride_card.dart';
-import '../../../../design/tokens/shape.dart';
 import '../../../../design/components/buttons.dart';
+import '../../../../design/components/toast.dart';
 
 class RidingView extends StatefulWidget {
   const RidingView({
@@ -111,26 +111,12 @@ class _StoppedToast extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: HostColors.toast,
-        borderRadius: BorderRadius.circular(Corner.sm),
-      ),
-      child: Semantics(
-        liveRegion: true,
-        child: Text(
-          switch (stopped) {
-            StoppedReturn.timedOut => l10n.ridingTimedOut,
-            StoppedReturn.cancelled => l10n.ridingCancelled,
-          },
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.white),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+      child: Toast(switch (stopped) {
+        StoppedReturn.timedOut => l10n.ridingTimedOut,
+        StoppedReturn.cancelled => l10n.ridingCancelled,
+      }),
     );
   }
 }

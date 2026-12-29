@@ -17,8 +17,10 @@ abstract final class Corner {
   static const xl = 24.0;
 }
 
-/// 누르는 것의 높이.
+/// 누르는 것의 높이와 아이콘의 크기.
 abstract final class Extent {
   static const button = 60.0;
   static const touch = 48.0;
+  static const iconSm = 18.0;
+  static const iconLg = 28.0;
 }

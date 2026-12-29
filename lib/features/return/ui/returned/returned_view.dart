@@ -5,12 +5,11 @@ import 'package:return_assistant/core/theme.dart';
 import '../../application/return_state.dart';
 import '../../domain/value_object/verdict.dart';
 import '../labels.dart';
-import '../parts/ends_row.dart';
-import '../parts/membership.dart';
 import 'judge_card.dart';
 import 'late_card.dart';
 import '../../../../design/tokens/shape.dart';
 import '../../../../design/components/buttons.dart';
+import '../../../../design/components/amount_row.dart';
 
 class ReturnedView extends StatelessWidget {
   const ReturnedView({
@@ -91,37 +90,23 @@ class ReturnedView extends StatelessWidget {
                   child: Column(
                     children: [
                       if (receipt.discount > 0) ...[
-                        EndsRow(
-                          start: Text(
-                            l10n.returnedFullFare,
-                            style: texts.bodyMedium?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                          end: Text(
-                            l10n.fare(receipt.fullFare),
-                            style: texts.titleMedium,
-                          ),
+                        AmountRow(
+                          l10n.returnedFullFare,
+                          l10n.fare(receipt.fullFare),
                         ),
                         const SizedBox(height: 10),
-                        EndsRow(
-                          start: DiscountLabel(l10n.returnedDiscount),
-                          end: Text(
-                            l10n.discountAmount(l10n.fare(receipt.discount)),
-                            style: discountStyle(context),
-                          ),
+                        AmountRow(
+                          l10n.returnedDiscount,
+                          l10n.discountAmount(l10n.fare(receipt.discount)),
+                          kind: AmountKind.discount,
+                          membership: l10n.membershipName,
                         ),
                         const Divider(height: 36),
                       ],
-                      EndsRow(
-                        start: Text(
-                          l10n.returnedTotal,
-                          style: texts.titleMedium,
-                        ),
-                        end: Text(
-                          l10n.fare(receipt.fare),
-                          style: texts.titleLarge,
-                        ),
+                      AmountRow(
+                        l10n.returnedTotal,
+                        l10n.fare(receipt.fare),
+                        kind: AmountKind.total,
                       ),
                     ],
                   ),

@@ -4,8 +4,9 @@ import 'package:return_assistant/core/theme.dart';
 
 import '../labels.dart';
 import 'camera_guide.dart';
-import 'camera_tip.dart';
+import 'camera_scaler.dart';
 import '../../../../design/tokens/shape.dart';
+import '../../../../design/components/small_badge.dart';
 
 class CameraFrame extends StatelessWidget {
   const CameraFrame({
@@ -138,10 +139,7 @@ class _Finder extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
               child: Row(
                 children: [
-                  const CameraTip(
-                    color: CameraColors.tip,
-                    textColor: CameraColors.onBackdrop,
-                  ),
+                  const SmallBadge('TIP!', look: BadgeLook.tip),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Text(
@@ -170,33 +168,13 @@ class _TimeLeft extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.all(20),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-      decoration: const ShapeDecoration(
-        color: CameraColors.chip,
-        shape: StadiumBorder(),
-      ),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            const WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: Padding(
-                padding: EdgeInsets.only(right: 6),
-                child: Icon(Icons.timer, size: 20, color: HostColors.bolt),
-              ),
-            ),
-            TextSpan(
-              text: AppLocalizations.of(context).cameraSecondsLeft(seconds),
-            ),
-          ],
-        ),
-        textAlign: TextAlign.center,
-        textScaler: textScaler,
-        style: const TextStyle(
-          color: CameraColors.onChip,
-          fontWeight: FontWeight.w600,
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+        child: SmallBadge(
+          AppLocalizations.of(context).cameraSecondsLeft(seconds),
+          look: BadgeLook.time,
         ),
       ),
     );
