@@ -13,9 +13,9 @@ class Viewfinder extends StatelessWidget {
     color: CameraColors.backdrop,
     child: switch (camera) {
       CameraReady(:final preview) || CameraShooting(:final preview) => preview,
-      CameraOpening() ||
-      CameraReleased() ||
-      CameraFailed() => const Center(child: CircularProgressIndicator()),
+      CameraOpening() || CameraReleased() || CameraFailed() => const Center(
+        child: CircularProgressIndicator(color: CameraColors.onBackdrop),
+      ),
     },
   );
 }
