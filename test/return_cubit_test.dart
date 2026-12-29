@@ -3,27 +3,15 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/application/check_parking.dart';
 import 'package:return_assistant/data/fake/fake_world.dart';
-import 'package:return_assistant/data/dto/draft_json.dart';
+import 'package:return_assistant/data/device/device_draft_store.dart';
 import 'package:return_assistant/domain/late_notice.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/result.dart';
-import 'package:return_assistant/domain/return_draft.dart';
 import 'package:return_assistant/domain/return_policy.dart';
 import 'package:return_assistant/ui/return_cubit.dart';
 import 'package:return_assistant/ui/return_state.dart';
 
-class MemoryStore implements DraftStore {
-  String? text;
-
-  @override
-  Future<ReturnDraft?> load() async => draftFromText(text, log: (_) {});
-
-  @override
-  Future<void> save(ReturnDraft draft) async => text = draftToText(draft);
-
-  @override
-  Future<void> clear() async => text = null;
-}
+import 'memory_prefs.dart';
 
 class BrokenJudge extends FakeJudge {
   @override
@@ -83,7 +71,8 @@ class World {
 
   final FakeAsync time;
   final RolloutStage stage;
-  final store = MemoryStore();
+  final prefs = MemoryPrefs();
+  late final store = DeviceDraftStore(prefs: prefs);
   final notice = RememberingNotice();
   final FakeJudge judge;
   late final FakeServer server;
@@ -141,7 +130,7 @@ void main() {
     expect(done.receipt.minutes, 13);
     expect(done.receipt.fare, 1750);
     expect(done.review, isNull);
-    expect(w.store.text, isNull);
+    expect(w.prefs.text, isNull);
   });
 
   scenario('안내를 읽는 동안에는 촬영 시간이 줄지 않는다', (w) {
@@ -172,7 +161,7 @@ void main() {
       w.wait(300);
       const cancelled = Riding(stopped: StoppedReturn.cancelled);
       expect(w.cubit.state, cancelled);
-      expect(w.store.text, isNull);
+      expect(w.prefs.text, isNull);
       w.restartApp();
       expect(w.cubit.state, const Riding());
       expect(w.server.charges, 0);
@@ -180,7 +169,7 @@ void main() {
   }
 
   scenario('깨진 기록이 남아 있어도 새로 반납할 수 있다', (w) {
-    w.store.text = '{"returnId": "cut off';
+    w.prefs.text = '{"returnId": "cut off';
     w.restartApp();
     w.time.flushMicrotasks();
     expect(w.cubit.state, const Riding());
@@ -459,14 +448,14 @@ void main() {
     w.wait(181);
     w.openApp();
     expect(w.cubit.state, const Riding(stopped: StoppedReturn.timedOut));
-    expect(w.store.text, isNull);
+    expect(w.prefs.text, isNull);
   });
 
   scenario('안내를 3분 넘게 띄워 두면 요금이 다시 흐른다', (w) {
     w.cubit.pressReturn();
     w.wait(181);
     expect(w.cubit.state, const Riding(stopped: StoppedReturn.timedOut));
-    expect(w.store.text, isNull);
+    expect(w.prefs.text, isNull);
     w.cubit.pressReturn();
     w.time.flushMicrotasks();
     expect(w.cubit.state, const Shooting(20));

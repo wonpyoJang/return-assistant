@@ -1,0 +1,73 @@
+import '../../domain/return_draft.dart';
+import '../../domain/return_policy.dart';
+
+/// 기기에 남기는 반납 기록. 앱을 배포한 뒤에 이름을 바꾸면 업데이트한 사람의
+/// 진행 중인 반납을 잃는다. 약속과 다르면 [FormatException]을 던진다.
+class DraftDto {
+  const DraftDto({
+    required this.returnId,
+    required this.pressedAtMs,
+    required this.step,
+    required this.retakes,
+    this.photoId,
+    this.review,
+  });
+
+  DraftDto.of(ReturnDraft draft)
+    : returnId = draft.returnId,
+      pressedAtMs = draft.pressedAt.millisecondsSinceEpoch,
+      step = draft.step.name,
+      retakes = draft.retakes,
+      photoId = draft.photoId,
+      review = draft.review?.name;
+
+  final String returnId;
+  final int pressedAtMs;
+  final String step;
+  final int retakes;
+  final String? photoId;
+  final String? review;
+
+  factory DraftDto.fromJson(Map<String, dynamic> json) => switch (json) {
+    {
+      'return_id': final String returnId,
+      'pressed_at_ms': final int pressedAtMs,
+      'step': final String step,
+      'retakes': final int retakes,
+      'photo_id': final String? photoId,
+      'review': final String? review,
+    } =>
+      DraftDto(
+        returnId: returnId,
+        pressedAtMs: pressedAtMs,
+        step: step,
+        retakes: retakes,
+        photoId: photoId,
+        review: review,
+      ),
+    _ => throw const FormatException('반납 기록의 항목이 빠졌거나 모양이 다르다'),
+  };
+
+  Map<String, dynamic> toJson() => {
+    'return_id': returnId,
+    'pressed_at_ms': pressedAtMs,
+    'step': step,
+    'retakes': retakes,
+    'photo_id': photoId,
+    'review': review,
+  };
+
+  ReturnDraft toDraft() => ReturnDraft(
+    returnId: returnId,
+    pressedAt: DateTime.fromMillisecondsSinceEpoch(pressedAtMs, isUtc: true),
+    step:
+        DraftStep.values.asNameMap()[step] ??
+        (throw const FormatException('모르는 반납 단계')),
+    retakes: retakes,
+    photoId: photoId,
+    // 모르는 까닭을 비워 두면 문제없이 끝난 반납으로 잘못 남는다.
+    review: review == null
+        ? null
+        : ReviewReason.values.asNameMap()[review] ?? ReviewReason.noAnswer,
+  );
+}
