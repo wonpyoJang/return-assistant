@@ -4,7 +4,8 @@ import 'return_policy.dart';
 
 enum DraftStep { shooting, sending }
 
-/// 앱이 꺼져도 이어 갈 수 있도록 기기에 남기는 반납 기록.
+/// 앱이 꺼져도 이어 갈 수 있도록 기기에 남기는 반납 기록. 상태가 바뀌어도
+/// [returnId]가 같으면 같은 반납이다.
 class ReturnDraft extends Equatable {
   const ReturnDraft({
     required this.returnId,

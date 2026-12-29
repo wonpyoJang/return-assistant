@@ -4,7 +4,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/data/server_judge.dart';
+import 'package:return_assistant/data/judge_dto.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/return_policy.dart';
 
@@ -60,11 +60,12 @@ void main() {
     );
     expect(order.toSet(), asked);
 
-    ParkingIssue? heard(Iterable<String> found) => verdictFrom({
+    ParkingIssue? heard(Iterable<String> found) => JudgeCheckDto.fromJson({
       'vehicle': true,
       'visible': true,
+      'where': '',
       for (final key in asked) key: found.contains(key),
-    }).issue;
+    }).toVerdict().issue;
     final alone = [
       for (final key in order) heard([key]),
     ];

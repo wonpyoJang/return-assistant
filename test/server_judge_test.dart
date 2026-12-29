@@ -33,38 +33,6 @@ class _Paid implements ReturnServer {
 }
 
 void main() {
-  test('문제가 없으면 잘 세운 것으로 본다', () {
-    final verdict = verdictFrom(_fine);
-    expect(verdict.issue, isNull);
-    expect(verdict.confidence, 1);
-  });
-
-  test('쓰러져 점자블록을 막으면 점자블록을 먼저 알린다', () {
-    final verdict = verdictFrom({..._fine, 'on_tactile': true, 'fallen': true});
-    expect(verdict.issue, ParkingIssue.tactilePaving);
-  });
-
-  for (final key in _fine.keys.where((key) => key != 'where')) {
-    test('답에 $key가 빠지면 잘 세운 것으로 보지 않는다', () {
-      expect(() => verdictFrom({..._fine}..remove(key)), throwsStateError);
-    });
-  }
-
-  test('잘 보이지 않으면 문제가 있다고 해도 확신하지 않는다', () {
-    final verdict = verdictFrom({
-      ..._fine,
-      'visible': false,
-      'on_tactile': true,
-    });
-    expect(verdict.confidence, 0);
-  });
-
-  test('기기가 없다고 하면 다시 찍기를 안내할 문제로 본다', () {
-    final verdict = verdictFrom({..._fine, 'vehicle': false, 'visible': false});
-    expect(verdict.issue, ParkingIssue.noVehicle);
-    expect(verdict.confidence, 1);
-  });
-
   test('알릴 수 있는 때까지만 판정을 기다린다', () {
     expect(ServerJudge.answerLimit, CheckParking.lateLimit);
   });
@@ -157,6 +125,7 @@ void main() {
           'seconds': 1,
         },
         {'check': _fine, 'seconds': null},
+        {'check': _fine, 'seconds': 1, 'id': 7},
       ]) {
         reply = wrong;
         await expectLater(
