@@ -1,5 +1,6 @@
 import '../domain/parking_judge.dart';
 import '../domain/return_policy.dart';
+import '../domain/server_answer.dart';
 import 'generated/app_localizations.dart';
 
 export 'generated/app_localizations.dart';
@@ -37,5 +38,16 @@ extension Labels on AppLocalizations {
     ReviewReason.shadow => reviewShadow,
     ReviewReason.skipped => reviewSkipped,
     ReviewReason.stillBlocked => reviewStillBlocked,
+  };
+
+  String serverProblem(ServerProblem problem) => switch (problem) {
+    ServerProblem.unreachable => problemUnreachable,
+    ServerProblem.disconnected => problemDisconnected,
+    ServerProblem.insecure => problemInsecure,
+    ServerProblem.unreadable => problemUnreadable,
+    ServerProblem.timedOut => problemTimedOut,
+    ServerProblem.closed => problemClosed,
+    ServerProblem.denied => problemDenied,
+    ServerProblem.failing => problemFailing,
   };
 }

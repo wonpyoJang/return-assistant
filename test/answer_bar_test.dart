@@ -51,4 +51,11 @@ void main() {
     expect(find.text('Gemini: 보도 위 (1.5초)'), findsOneWidget);
     expect(find.text('맞아요'), findsNothing);
   });
+
+  testWidgets('서버의 답을 받지 못하면 까닭만 보인다', (tester) async {
+    await show(tester, const NoReply(ServerProblem.timedOut));
+    expect(find.text('서버의 답을 받지 못함: 제때 답이 없음'), findsOneWidget);
+    expect(find.text('사진은 저장되지 않았어요'), findsNothing);
+    expect(find.text('맞아요'), findsNothing);
+  });
 }

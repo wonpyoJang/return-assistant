@@ -18,34 +18,60 @@ class ServerJudge implements ParkingJudge {
   /// 판정에 쓰지 않는 문장과 걸린 시간까지 넘긴다. 새로 물을 때는 null이다.
   final void Function(ServerAnswer? answer) onAnswer;
 
+  /// 판정이 실패해도 반납은 끝나므로 이용자에게 말하지 않는다. 대신 까닭을
+  /// [onAnswer]와 로그에 남긴다.
   @override
   Future<Verdict> judge(ParkingPhoto photo) async {
     onAnswer(null);
     final path = photo.path;
     if (path == null) throw StateError('사진이 없다');
-    final bytes = await File(path).readAsBytes();
-    final (:status, :body) = await _api.postBytesOnce(
-      'judge',
-      bytes,
-      headers: {'X-Shot-Id': photo.id, 'X-Return-Id': ?photo.returnId},
-      limit: answerLimit,
-    );
-    final check = body['check'] as Map<String, dynamic>?;
-    if (check == null) {
-      onAnswer(NotJudged('${body['error']}'));
-      throw HttpException('판정 없음 $status');
+    try {
+      final (:verdict, :answer) = _read(await _ask(photo, path));
+      onAnswer(answer);
+      return verdict ?? (throw const HttpException('판정 없음'));
+    } on ApiException catch (failed) {
+      onAnswer(NoReply(failed.problem));
+      rethrow;
+    } on FileSystemException catch (cause) {
+      _api.log('사진을 읽지 못함: ${cause.osError?.message}');
+      rethrow;
     }
-    final verdict = verdictFrom(check);
-    onAnswer(
-      Judged(
+  }
+
+  Future<ApiReply> _ask(ParkingPhoto photo, String path) async =>
+      _api.postBytesOnce(
+        'judge',
+        await File(path).readAsBytes(),
+        headers: {'X-Shot-Id': photo.id, 'X-Return-Id': ?photo.returnId},
+        limit: answerLimit,
+      );
+
+  /// 약속과 다른 답은 [ServerProblem.unreadable]로 바꾼다.
+  ({Verdict? verdict, ServerAnswer answer}) _read(ApiReply reply) {
+    final (:status, :body) = reply;
+    final check = body['check'];
+    if (check == null) {
+      return (verdict: null, answer: NotJudged('${body['error'] ?? status}'));
+    }
+    try {
+      final verdict = verdictFrom(check as Map<String, dynamic>);
+      final answer = Judged(
         verdict.issue == ParkingIssue.noVehicle
             ? null
             : check['where'] as String,
         seconds: (body['seconds'] as num).toDouble(),
         shotId: body['id'] as String?,
-      ),
-    );
-    return verdict;
+      );
+      return (verdict: verdict, answer: answer);
+    } on Error catch (cause) {
+      _api.log('판정의 답이 약속과 다름: $cause');
+      throw ApiException(
+        ServerProblem.unreadable,
+        'judge',
+        cause,
+        status: status,
+      );
+    }
   }
 }
 

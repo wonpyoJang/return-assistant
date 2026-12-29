@@ -42,8 +42,12 @@ class _AnswerBarState extends State<AnswerBar> {
           seconds,
         ),
         NotJudged(:final error) => l10n.answerMissing(error),
+        NoReply(:final problem) => l10n.answerNoReply(
+          l10n.serverProblem(problem),
+        ),
       }),
       subtitle: switch ((shotId, _saved)) {
+        _ when answer is NoReply => null,
         (null, _) => Text(l10n.answerNotSaved),
         (_, true) => Text(l10n.opinionSaved),
         (final id?, final saved) => Wrap(

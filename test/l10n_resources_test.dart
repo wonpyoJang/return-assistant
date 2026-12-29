@@ -10,8 +10,15 @@ final _korean = RegExp('[가-힣]');
 final _parameter = RegExp(r'\{(\w+)[,}]');
 final _comment = RegExp(r'^\s*//');
 
-/// 개발자가 보는 오류와, 그 언어로 적어야 하는 언어 이름.
-const _allowed = ['StateError(', 'HttpException(', "'한국어'"];
+/// 개발자가 보는 오류와 로그, 그 언어로 적어야 하는 언어 이름.
+const _allowed = [
+  'StateError(',
+  'HttpException(',
+  'FormatException(',
+  'throw failed(',
+  "log('",
+  "'한국어'",
+];
 
 Map<String, String> messages(File file) {
   final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;

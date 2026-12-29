@@ -30,13 +30,13 @@ class _Store implements DraftStore {
 class _Feedback implements AnswerFeedback {
   final shown = StreamController<ServerAnswer?>.broadcast();
   final labels = <(String, bool)>[];
-  bool online = true;
+  ServerProblem? problem;
 
   @override
   Stream<ServerAnswer?> get answers => shown.stream;
 
   @override
-  Future<bool> reachable() async => online;
+  Future<ServerProblem?> connect() async => problem;
 
   @override
   Future<bool> label(String shotId, {required bool right}) async {
@@ -121,11 +121,11 @@ void main() {
   });
 
   testWidgets('서버가 꺼져 있으면 알리고, 눌러서 다시 잇는다', (tester) async {
-    feedback.online = false;
+    feedback.problem = ServerProblem.denied;
     await open(tester);
-    final off = find.textContaining('서버에 연결 안 됨');
+    final off = find.textContaining('서버에 연결 안 됨: 앱 토큰이 거절됨');
     expect(off, findsOneWidget);
-    feedback.online = true;
+    feedback.problem = null;
     await tester.tap(off);
     await tester.pumpAndSettle();
     expect(off, findsNothing);
