@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -66,10 +67,15 @@ class _WithLateNoticeState extends ConsumerState<_WithLateNotice> {
   @override
   Widget build(BuildContext context) {
     final issue = ref.watch(lateNoticeProvider);
-    return Scaffold(
-      body: NoticeOverlay(
-        issue: issue == _seen ? null : issue,
-        builder: (_) => widget.child,
+    return AnnotatedRegion(
+      value: Theme.of(context).brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        body: NoticeOverlay(
+          issue: issue == _seen ? null : issue,
+          builder: (_) => widget.child,
+        ),
       ),
     );
   }
