@@ -295,7 +295,7 @@
   "faultPhotoOne": "1장",
   "faultPhotoNone": "없음",
   "faultCameraTitle": "고장 난 곳 촬영",
-  "faultCameraTip": "고장 난 곳이 잘 보이게 가까이에서 찍어 주세요.",
+  "faultCameraTip": "고장 난 곳이 잘 보이게\n가까이에서 찍어 주세요.",
   "faultNoCameraTitle": "사진을 찍지 못했어요",
   "faultNoCameraBody": "설정에서 카메라를 허용할 수 있어요.\n사진 없이도 신고할 수 있어요.",
   "faultNoCameraBack": "신고로 돌아가기"
