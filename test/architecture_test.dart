@@ -234,6 +234,23 @@ void main() {
     });
   }
 
+  test('디자인 부품은 토큰만 부른다', () {
+    final wrong = _wrong(
+      Directory('lib/design/components'),
+      (_, inside) => inside == null || inside.startsWith('design/tokens/'),
+    );
+    expect(wrong, isEmpty);
+  });
+
+  test('기능은 버튼을 직접 만들지 않고 디자인 부품을 쓴다', () {
+    final button = RegExp(r'\b(?:Filled|Text|Outlined|Elevated)Button\b');
+    final users = [
+      for (final file in _dartFiles(Directory('lib/features')))
+        if (button.hasMatch(file.readAsStringSync())) file.path,
+    ];
+    expect(users, isEmpty);
+  });
+
   test('아이폰 앱의 시작점은 기능의 부품을 직접 고르지 않는다', () {
     final parts = _imports(File('lib/main_phone.dart'));
     expect(parts.where((target) => target.contains('features/')), isEmpty);

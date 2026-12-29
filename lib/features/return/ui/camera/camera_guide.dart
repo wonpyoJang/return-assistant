@@ -3,6 +3,7 @@ import 'package:return_assistant/core/theme.dart';
 
 import '../labels.dart';
 import 'camera_tip.dart';
+import '../../../../design/components/buttons.dart';
 
 class CameraGuide extends StatelessWidget {
   const CameraGuide({required this.onClose, required this.onCancel, super.key});
@@ -74,12 +75,13 @@ class CameraGuide extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: CameraColors.onBackdrop,
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 2,
+              child: QuietButton(
+                l10n.keepRidingButton,
+                on: ButtonGround.camera,
+                onPressed: onCancel,
               ),
-              onPressed: onCancel,
-              child: Text(l10n.keepRidingButton, textScaler: textScaler),
             ),
             const SizedBox(height: 16),
             IconButton(

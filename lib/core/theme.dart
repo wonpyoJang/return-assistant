@@ -34,12 +34,6 @@ abstract final class CameraColors {
   static const shutterOff = DesignColors.cameraOff;
 }
 
-/// 노란 바탕 위의 버튼은 어두운 화면에서도 검다.
-final noticeButton = FilledButton.styleFrom(
-  backgroundColor: DesignColors.onWarning,
-  foregroundColor: DesignColors.onToast,
-);
-
 ThemeData appTheme(Brightness brightness) {
   final ink = DesignColors.ink.on(brightness);
   final colors =
@@ -85,13 +79,6 @@ ThemeData appTheme(Brightness brightness) {
       bodyMedium: DesignText.bodySm,
       labelLarge: DesignText.label,
       bodySmall: DesignText.caption,
-    ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(60),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-        textStyle: DesignText.titleSm,
-      ),
     ),
   );
 }

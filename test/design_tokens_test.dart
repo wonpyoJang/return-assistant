@@ -27,9 +27,9 @@ const _notMovedYet = {
   'lib/features/return/ui/riding/fare_sheet.dart',
 };
 
-/// 명세의 표에서 이름과 값만 읽는다.
+/// 명세의 표에서 토큰의 이름과 값만 읽는다. 부품의 이름은 대문자로 시작한다.
 Map<String, List<String>> _written() {
-  final row = RegExp(r'^\| `(\w+)` \| (.+) \| [^|]+ \|$', multiLine: true);
+  final row = RegExp(r'^\| `([a-z]\w*)` \| (.+) \| [^|]+ \|$', multiLine: true);
   final spec = File('docs/design/system.md').readAsStringSync();
   return {
     for (final match in row.allMatches(spec))

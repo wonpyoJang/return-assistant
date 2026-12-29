@@ -7,6 +7,7 @@ import '../../domain/entity/parking_photo.dart';
 import '../labels.dart';
 import 'camera_frame.dart';
 import 'camera_step.dart';
+import '../../../../design/components/buttons.dart';
 
 /// 카메라가 안 되어도 반납은 끝낼 수 있어야 한다.
 class PhoneCamera extends StatelessWidget {
@@ -74,15 +75,9 @@ class _NoCamera extends StatelessWidget {
               const SizedBox(height: 12),
               Text(l10n.cameraFailedBody, style: texts.bodyLarge),
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: onReturn,
-                child: Text(l10n.returnWithoutPhoto),
-              ),
+              MainButton(l10n.returnWithoutPhoto, onPressed: onReturn),
               Center(
-                child: TextButton(
-                  onPressed: onCancel,
-                  child: Text(l10n.keepRidingButton),
-                ),
+                child: QuietButton(l10n.keepRidingButton, onPressed: onCancel),
               ),
             ],
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
 import '../../../../design/tokens/shape.dart';
 import '../../../../design/tokens/motion.dart';
+import '../../../../design/components/buttons.dart';
 
 /// 원본의 「주행 중 화면으로 돌아갑니다」 팝업과 같은 모양.
 class Popup extends StatelessWidget {
@@ -44,6 +45,7 @@ class Popup extends StatelessWidget {
             colors.onSurfaceVariant,
             HostColors.bolt,
           );
+    final on = aboutParking ? ButtonGround.warning : ButtonGround.surface;
     return ColoredBox(
       color: CameraColors.popupScrim,
       child: Center(
@@ -89,19 +91,9 @@ class Popup extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 26),
-                  FilledButton(
-                    style: aboutParking ? noticeButton : null,
-                    onPressed: onPressed,
-                    child: Text(button, textAlign: TextAlign.center),
-                  ),
+                  MainButton(button, on: on, onPressed: onPressed),
                   if (secondary case final secondary?)
-                    TextButton(
-                      style: aboutParking
-                          ? TextButton.styleFrom(foregroundColor: ink)
-                          : null,
-                      onPressed: onSecondary,
-                      child: Text(secondary, textAlign: TextAlign.center),
-                    ),
+                    QuietButton(secondary, on: on, onPressed: onSecondary),
                 ],
               ),
             ),

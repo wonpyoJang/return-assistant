@@ -7,6 +7,7 @@ import '../labels.dart';
 import 'part_grid.dart';
 import 'photo_tile.dart';
 import '../../../../design/tokens/shape.dart';
+import '../../../../design/components/buttons.dart';
 
 class WritingView extends StatelessWidget {
   const WritingView({
@@ -33,14 +34,10 @@ class WritingView extends StatelessWidget {
     final pinned = pinsActions(context);
     final send = Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-      child: FilledButton(
+      child: MainButton(
+        sending ? l10n.faultSending : l10n.faultSend,
+        live: sending,
         onPressed: report.canSend && !sending ? onSend : null,
-        child: sending
-            ? Semantics(
-                liveRegion: true,
-                child: Text(l10n.faultSending, textAlign: TextAlign.center),
-              )
-            : Text(l10n.faultSend, textAlign: TextAlign.center),
       ),
     );
     return Column(
