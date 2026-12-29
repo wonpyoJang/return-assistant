@@ -19,12 +19,9 @@ const _pictures = {
 const _notMovedYet = {
   'lib/features/fault_report/ui/writing/writing_view.dart',
   'lib/features/return/ui/answer/notice_banner.dart',
-  'lib/features/return/ui/camera/camera_tip.dart',
-  'lib/features/return/ui/parts/membership.dart',
   'lib/features/return/ui/returned/judge_card.dart',
   'lib/features/return/ui/returned/late_card.dart',
   'lib/features/return/ui/returned/returned_view.dart',
-  'lib/features/return/ui/riding/fare_sheet.dart',
 };
 
 /// 명세의 표에서 토큰의 이름과 값만 읽는다. 부품의 이름은 대문자로 시작한다.

@@ -234,10 +234,13 @@ void main() {
     });
   }
 
-  test('디자인 부품은 토큰만 부른다', () {
+  test('디자인 부품은 토큰과 다른 부품만 부른다', () {
     final wrong = _wrong(
       Directory('lib/design/components'),
-      (_, inside) => inside == null || inside.startsWith('design/tokens/'),
+      (_, inside) =>
+          inside == null ||
+          inside.startsWith('design/tokens/') ||
+          inside.startsWith('design/components/'),
     );
     expect(wrong, isEmpty);
   });

@@ -137,7 +137,7 @@ flutter test --platform chrome
 | `lib/main_phone.dart` | 아이폰 앱의 시작점. 기능들이 함께 쓰는 서버 통신을 만들어 기능별 조립 함수에 넘긴다. 서버 주소와 비밀 글자를 넘겨야 켜진다. [설치 방법](tool/judge/README.md#반납-앱이-쓰는-서버) |
 | `lib/app/` | 기능을 이어 한 화면으로 묶는 곳. 아이폰 앱의 부품은 기능마다 `assembly/`의 파일 하나가 고른다. 그 부품을 받아 쓰는 화면(`phone_page.dart`), 가짜를 직접 고르는 웹 데모(`demo_page.dart`)와 그 조작판, 고장 신고 화면(`fault_report_page.dart`)과 웹 데모의 가짜 카메라. 주소표는 `router.dart`에만, 켤 때의 움직임은 `splash.dart`에 둔다 |
 | `lib/core/` | 기능들이 함께 쓰는 것. 실패를 값으로 돌려주는 `result.dart`, 서버 통신 `api_client.dart`, 기기 저장소 `prefs_client.dart`, 겹치지 않는 번호 `random_id.dart`, 카메라를 켜고 찍고 놓는 코드와 셔터 `camera/`, 기본값을 Flutter 테마로 엮는 `theme.dart`. 기능을 부르지 않는다 |
-| `lib/design/` | 화면의 모양. 지금은 색, 글자, 간격, 모서리, 움직임의 기본값(`tokens/`)과 버튼(`components/`)이 있다. 기능도 문구도 부르지 않는다 |
+| `lib/design/` | 화면의 모양. 지금은 색, 글자, 간격, 모서리, 움직임의 기본값(`tokens/`)과 버튼, 배지, 카드 같은 부품(`components/`)이 있다. 기능도 문구도 부르지 않는다 |
 | `lib/features/` | 기능마다 폴더 하나. 반납(`return/`)과 고장 신고(`fault_report/`)가 있다. 다른 기능을 직접 부르지 않고 `lib/app/`에서 잇는다. 안은 아래 네 층으로 나눈다. 반납으로 설명하지만 고장 신고도 같다 |
 | `return/domain/` | 업무 규칙. 번호로 구별하는 것(`entity/`), 값이 같으면 같은 것(`value_object/`), 여러 값을 보고 정하는 규칙(`service/`), 구현 없이 약속만 적은 인터페이스(`interface/`)로 나눈다. 인터페이스는 자료를 보관하고 꺼내는 것(`repository/`)과 바깥에 일을 맡기는 것(`port/`)으로 다시 나눈다. 다른 층도 Flutter도 부르지 않는다 |
 | `return/application/` | 규칙과 약속을 엮어 한 가지 일을 끝내는 곳. `check_parking.dart`가 AI를 4초까지 기다리고 늦은 답을 넘긴다. `return_cubit.dart`가 규칙에 묻고 반납의 상태(`return_state.dart`)를 바꾼다. `late_notice_cubit.dart`가 늦은 답을 앱과 기기에 알린다. Flutter를 부르지 않는다 |

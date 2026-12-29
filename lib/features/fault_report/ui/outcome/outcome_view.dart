@@ -3,8 +3,8 @@ import 'package:return_assistant/core/theme.dart';
 
 import '../../domain/entity/fault_report.dart';
 import '../labels.dart';
-import '../../../../design/tokens/shape.dart';
 import '../../../../design/components/buttons.dart';
+import '../../../../design/components/summary_card.dart';
 
 class OutcomeView extends StatelessWidget {
   const OutcomeView({
@@ -120,13 +120,7 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(Corner.lg),
-      ),
+    return SummaryCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 4,

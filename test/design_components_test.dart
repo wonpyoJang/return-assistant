@@ -1,0 +1,67 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/components/amount_row.dart';
+import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/map_pill.dart';
+import 'package:return_assistant/design/components/small_badge.dart';
+import 'package:return_assistant/design/components/toast.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
+
+Widget _alone(Widget part, Brightness brightness, {Color? ground}) =>
+    MaterialApp(
+      theme: appTheme(brightness),
+      home: Scaffold(
+        backgroundColor: ground,
+        body: Center(child: part),
+      ),
+    );
+
+void main() {
+  void nothing() {}
+  final parts = <(String, Widget, Color?)>[
+    for (final look in BadgeLook.values)
+      (look.name, SmallBadge('Basic', look: look), null),
+    for (final kind in AmountKind.values)
+      (kind.name, AmountRow('Name', '1,000', kind: kind), null),
+    ('toast', const Toast('Back to riding'), null),
+    for (final (on, ground) in [
+      (ButtonGround.surface, null),
+      (ButtonGround.warning, DesignColors.warning),
+      (ButtonGround.camera, DesignColors.camera),
+    ]) ...[
+      ('main ${on.name}', MainButton('Go', on: on, onPressed: nothing), ground),
+      (
+        'quiet ${on.name}',
+        QuietButton('Go', on: on, onPressed: nothing),
+        ground,
+      ),
+    ],
+  ];
+
+  for (final brightness in Brightness.values) {
+    for (final (name, part, ground) in parts) {
+      testWidgets('${brightness.name} $name: 글자가 바탕에서 잘 보인다', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(_alone(part, brightness, ground: ground));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        semantics.dispose();
+        // Flutter 3.44의 대비 검사는 웹에서 이미 버린 그림을 읽어 실패한다.
+      }, skip: kIsWeb);
+    }
+  }
+
+  testWidgets('누를 수 없는 지도 버튼은 화면 읽기가 읽지 않는다', (tester) async {
+    final semantics = tester.ensureSemantics();
+    for (final onTap in [null, nothing]) {
+      final pill = MapPill(icon: Icons.build, label: 'Report', onTap: onTap);
+      await tester.pumpWidget(_alone(pill, Brightness.light));
+      expect(
+        find.bySemanticsLabel('Report'),
+        onTap == null ? findsNothing : findsOneWidget,
+      );
+    }
+    semantics.dispose();
+  });
+}

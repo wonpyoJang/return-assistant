@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../labels.dart';
-import '../parts/ends_row.dart';
 import 'pin_dot.dart';
 import '../../../../design/tokens/shape.dart';
+import '../../../../design/components/ends_row.dart';
 
 /// 화면을 채우려고 지어낸 값. 기기에서 읽지 않는다.
 const _sampleKilometers = 1.4;

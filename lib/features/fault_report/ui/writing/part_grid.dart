@@ -3,7 +3,7 @@ import 'package:return_assistant/core/theme.dart';
 
 import '../../domain/value_object/fault_part.dart';
 import '../labels.dart';
-import '../../../../design/tokens/shape.dart';
+import '../../../../design/components/pick_tile.dart';
 
 class PartGrid extends StatelessWidget {
   const PartGrid({required this.picked, required this.onToggle, super.key});
@@ -26,8 +26,9 @@ class PartGrid extends StatelessWidget {
               children: [
                 for (final part in parts.skip(first).take(columns))
                   Expanded(
-                    child: _PartTile(
-                      part: part,
+                    child: PickTile(
+                      icon: part.icon,
+                      label: AppLocalizations.of(context).faultPart(part),
                       picked: picked.contains(part),
                       onTap: onToggle == null ? null : () => onToggle!(part),
                     ),
@@ -36,59 +37,6 @@ class PartGrid extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _PartTile extends StatelessWidget {
-  const _PartTile({
-    required this.part,
-    required this.picked,
-    required this.onTap,
-  });
-
-  final FaultPart part;
-  final bool picked;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
-    final ground = picked ? colors.surface : colors.surfaceContainerLow;
-    return Semantics(
-      button: true,
-      selected: picked,
-      child: Material(
-        color: ground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Corner.lg),
-          side: BorderSide(color: picked ? colors.onSurface : ground, width: 2),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 100),
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 8,
-                children: [
-                  Icon(part.icon, size: 28),
-                  Text(
-                    AppLocalizations.of(context).faultPart(part),
-                    textAlign: TextAlign.center,
-                    style: texts.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

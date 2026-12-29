@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
 
 import '../labels.dart';
-import 'camera_tip.dart';
+import 'camera_scaler.dart';
 import '../../../../design/components/buttons.dart';
+import '../../../../design/components/small_badge.dart';
 
 class CameraGuide extends StatelessWidget {
   const CameraGuide({required this.onClose, required this.onCancel, super.key});
@@ -29,10 +30,7 @@ class CameraGuide extends StatelessWidget {
                     child: IntrinsicHeight(
                       child: Column(
                         children: [
-                          const CameraTip(
-                            color: CameraColors.chip,
-                            textColor: CameraColors.onChip,
-                          ),
+                          const SmallBadge('TIP!', look: BadgeLook.brightTip),
                           const SizedBox(height: 14),
                           Semantics(
                             liveRegion: true,

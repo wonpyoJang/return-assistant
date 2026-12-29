@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../labels.dart';
 import 'pin_dot.dart';
 import '../../../../design/tokens/colors.dart';
+import '../../../../design/components/map_pill.dart';
 
 /// 「고장 신고」만 눌린다. 나머지는 원본의 모양만 있어 스크린 리더가 읽지 않는다.
 class MapButtons extends StatelessWidget {
@@ -34,13 +35,11 @@ class MapButtons extends StatelessWidget {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        ExcludeSemantics(
-                          child: _Pill(
-                            icon: Icons.person_add_alt_1,
-                            label: l10n.ridingAddRider,
-                          ),
+                        MapPill(
+                          icon: Icons.person_add_alt_1,
+                          label: l10n.ridingAddRider,
                         ),
-                        _Pill(
+                        MapPill(
                           icon: Icons.build_outlined,
                           label: l10n.ridingReportFault,
                           onTap: onReportFault,
@@ -58,53 +57,6 @@ class MapButtons extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.icon, required this.label, this.onTap});
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
-    return Semantics(
-      button: onTap != null,
-      child: Material(
-        color: colors.surface,
-        shape: const StadiumBorder(),
-        elevation: 3,
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const StadiumBorder(),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 48),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4,
-              children: [
-                Icon(icon, size: 18),
-                Flexible(
-                  child: Text(
-                    label,
-                    // 지도 위의 자리가 좁아 덜 키운다.
-                    textScaler: MediaQuery.textScalerOf(
-                      context,
-                    ).clamp(maxScaleFactor: onTap == null ? 1 : 1.5),
-                    style: texts.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
