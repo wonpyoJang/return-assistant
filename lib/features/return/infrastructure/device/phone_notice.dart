@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/interface/port/late_notice.dart';
@@ -33,9 +34,14 @@ class PhoneNotice implements LateNotice {
   @override
   void entrust(String photoId, Set<ParkingIssue> issues) {}
 
-  /// 애플이 이 기기에 준 푸시 주소. 바뀔 수 있어 앱에 저장하지 않는다.
+  /// 애플이나 구글이 이 기기에 준 푸시 주소. 바뀔 수 있어 앱에 저장하지 않는다.
   /// 푸시 권한 없이 만든 앱이거나 아직 받지 못했으면 null이다.
-  Future<String?> pushAddress() => _call('pushAddress');
+  Future<PushAddress?> pushAddress() async {
+    final device = await _call<String>('pushAddress');
+    if (device == null) return null;
+    final android = defaultTargetPlatform == TargetPlatform.android;
+    return (device: device, os: android ? PushOs.android : PushOs.ios);
+  }
 
   /// 앱을 보고 있으면 iOS가 시스템 알림을 숨기므로 두 번 보이지 않는다.
   @override

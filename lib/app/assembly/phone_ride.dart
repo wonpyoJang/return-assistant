@@ -18,6 +18,7 @@ import '../../features/return/infrastructure/server/server_judge.dart';
 import '../../features/return/infrastructure/server/server_notice.dart';
 import '../../features/return/ui/labels.dart';
 import '../fake_ride.dart';
+import '../landing.dart';
 
 final _client = Provider((ref) => JudgeClient(ref.watch(apiClientProvider)));
 final _feedback = Provider((ref) => ServerFeedback(ref.watch(_client)));
@@ -42,6 +43,7 @@ final phoneRide = <Override>[
       device: phone,
       address: phone.pushAddress,
       words: _noticeWords,
+      link: const RideLanding().location,
     );
   }),
 ];

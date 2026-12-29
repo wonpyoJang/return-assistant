@@ -12,12 +12,16 @@ class ServerNotice implements LateNotice {
     required this.device,
     required this.address,
     required this.words,
+    required this.link,
   });
 
   final JudgeClient _client;
   final LateNotice device;
-  final Future<String?> Function() address;
+  final Future<PushAddress?> Function() address;
   final NoticeWords Function(ParkingIssue issue) words;
+
+  /// 푸시를 누르면 열 화면의 주소. 화면의 목록은 기능 밖에 있다.
+  final String link;
 
   @override
   void waitFor(String photoId) => device.waitFor(photoId);
@@ -47,7 +51,7 @@ class ServerNotice implements LateNotice {
     final to = await address();
     if (to == null) return;
     await _client.askNotice(
-      NoticeRequestDto(photoId: photoId, device: to, notices: notices),
+      NoticeRequestDto(photoId: photoId, to: to, link: link, notices: notices),
     );
   }
 }

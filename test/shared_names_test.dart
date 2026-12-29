@@ -4,6 +4,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/app/landing.dart';
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/infrastructure/dto/judge_dto.dart';
@@ -85,6 +86,19 @@ void main() {
     ], served);
     for (var i = 0; i < order.length; i++) {
       expect(heard(order.skip(i)), alone[i], reason: order[i]);
+    }
+  });
+
+  test('앱이 말하는 휴대폰의 이름과 보내는 주소를 서버가 알아듣는다', () {
+    final server = read('tool/judge/api/notice.py');
+    for (final os in PushOs.values) {
+      expect(server, contains('"${os.name}": '));
+    }
+    final link = RegExp(
+      r'LINK = re\.compile\(r"(.+)", re',
+    ).firstMatch(server)![1]!;
+    for (final landing in const [RideLanding(), BikeLanding('A1234')]) {
+      expect(landing.location, matches('^$link\$'));
     }
   });
 
