@@ -36,7 +36,8 @@ class OutcomeLayout extends StatelessWidget {
     return ActionsLayout(
       centered: true,
       actions: actions,
-      child: Padding(
+      child: Container(
+        width: double.infinity,
         padding: const EdgeInsets.all(Space.s20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
