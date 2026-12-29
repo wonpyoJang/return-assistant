@@ -28,6 +28,7 @@ cleanup_api = importlib.import_module("api.cleanup")
 ops_api = importlib.import_module("api.ops")
 accounts_api = importlib.import_module("api.accounts")
 tests_api = importlib.import_module("api.tests")
+notice_api = importlib.import_module("api.notice")
 
 NOW = datetime(2026, 12, 27, 4, 0, tzinfo=timezone.utc)
 GOOD = Check(
@@ -90,7 +91,7 @@ class FakeBlob:
         return [b for p, (b, _) in self.files.items() if p.endswith(name)]
 
 
-class ServerTest(unittest.TestCase):
+class ServerCase(unittest.TestCase):
     def setUp(self):
         self.blob = FakeBlob()
         secrets = {"APP_TOKEN": "app", "CRON_SECRET": "cron", "OPS_PASSWORD": "ops"}
@@ -137,8 +138,10 @@ class ServerTest(unittest.TestCase):
         with patch.object(judge_api, "ask", **answer) as self.ask:
             return self.call(judge_api, photo or jpeg(), **headers)
 
+
+class ServerTest(ServerCase):
     def test_비밀_글자가_없으면_아무것도_하지_않는다(self):
-        for api in (judge_api, label_api, cleanup_api):
+        for api in (judge_api, label_api, notice_api, cleanup_api):
             body = None if api is cleanup_api else b"{}"
             self.assertEqual(self.call(api, body, token="x")[0], 401)
         self.assertEqual(self.call(cleanup_api, token="app")[0], 401)

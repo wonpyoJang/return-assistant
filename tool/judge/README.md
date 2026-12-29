@@ -99,12 +99,13 @@ export GEMINI_API_KEY=$(security find-generic-password -s gemini-api-key -w)
 |---|---|
 | `POST /api/judge` | 사진을 받아 Gemini에 묻고, 사진과 답을 비공개로 저장한다 |
 | `POST /api/label` | 이용자의 의견과 반납이 어떻게 끝났는지를 저장한다 |
+| `POST /api/notice` | 앱이 맡긴 사진의 답을 대신 기다렸다가, 문제가 있으면 애플 푸시로 알린다 |
 | `GET /ops` | 관리 화면. 사진 판정, 계정, AI 시험 |
 | `/api/accounts` | 시스템 관리자가 계정을 만들고 역할을 정한다 |
 | `/api/tests` | 시스템 관리자가 정답을 아는 사진으로 AI를 시험한다 |
 | `GET /api/cleanup` | 30일이 지난 것을 지운다. Vercel이 날마다 부른다 |
 
-Vercel에 넣을 값은 `GEMINI_API_KEY`, `APP_TOKEN`, `CRON_SECRET`, `OPS_PASSWORD`다. Gemini 키는 `set-key.sh`가 넣는다. 운영 화면 비밀번호 `OPS_PASSWORD`는 `set-ops-password.sh`가 만들어 넣는다. 저장소(Blob)는 처음부터 비공개로 만든다. 나중에 바꿀 수 없다.
+Vercel에 넣을 값은 `GEMINI_API_KEY`, `APP_TOKEN`, `CRON_SECRET`, `OPS_PASSWORD`다. Gemini 키는 `set-key.sh`가 넣는다. 운영 화면 비밀번호 `OPS_PASSWORD`는 `set-ops-password.sh`가 만들어 넣는다. 애플 푸시 키(`APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`)는 `set-push-key.sh`가 넣는다. 없으면 푸시만 보내지 않고 나머지는 그대로 돈다. 저장소(Blob)는 처음부터 비공개로 만든다. 나중에 바꿀 수 없다.
 
 관리 화면에는 아이디 `admin`과 `OPS_PASSWORD`로 들어가 다른 계정을 만든다. AI 시험에 쓸 사진은 `upload_testset.py`로 올린다. 폴더에는 `items.json`(`name`, `sent`, `want`)과, `sent`에 적은 사진이 든 `sent/`가 있어야 한다. `--send`를 붙이지 않으면 장수와 크기만 알려 준다.
 
