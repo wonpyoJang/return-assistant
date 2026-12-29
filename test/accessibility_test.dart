@@ -34,6 +34,7 @@ void main() {
         for (final state in states) '$state': view(state),
         'answer': Align(alignment: Alignment.bottomCenter, child: answerBar()),
         'notice': NoticeBanner(ParkingIssue.tactilePaving, onClose: () {}),
+        'late card': view(waiting, lateIssue: ParkingIssue.tactilePaving),
         // 테스트에는 카메라가 없어 카메라를 못 여는 화면이 나온다.
         'no camera': PhoneCamera(
           step: (
@@ -81,6 +82,7 @@ void main() {
     for (final screen in [
       for (final state in states) view(state),
       answerBar(),
+      view(waiting, lateIssue: ParkingIssue.tactilePaving),
       NoticeBanner(ParkingIssue.tactilePaving, onClose: () {}),
     ]) {
       await tester.pumpWidget(app(screen));

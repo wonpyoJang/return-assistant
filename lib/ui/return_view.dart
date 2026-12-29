@@ -29,6 +29,7 @@ class ReturnView extends StatelessWidget {
     required this.fareRule,
     required this.camera,
     this.onRideAgain,
+    this.lateIssue,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class ReturnView extends StatelessWidget {
   final FareRule fareRule;
   final Widget Function(CameraStep step) camera;
   final VoidCallback? onRideAgain;
+
+  /// 반납이 끝난 뒤 온 답이 알린 문제.
+  final ParkingIssue? lateIssue;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +73,11 @@ class ReturnView extends StatelessWidget {
           ),
         ),
         Sending() => _Busy(title: l10n.sendingTitle),
-        Returned() => ReturnedView(state: state, onDone: onRideAgain),
+        Returned() => ReturnedView(
+          state: state,
+          lateIssue: lateIssue,
+          onDone: onRideAgain,
+        ),
       },
     );
   }

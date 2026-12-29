@@ -20,14 +20,14 @@ void main() {
           reason: '$state',
         );
       }
-      await tester.pumpWidget(
-        app(
-          NoticeBanner(ParkingIssue.tactilePaving, onClose: () {}),
-          brightness: brightness,
-        ),
-      );
-      await tester.pump(const Duration(seconds: 1));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      for (final late in [
+        NoticeBanner(ParkingIssue.tactilePaving, onClose: () {}),
+        view(waiting, lateIssue: ParkingIssue.tactilePaving),
+      ]) {
+        await tester.pumpWidget(app(late, brightness: brightness));
+        await tester.pump(const Duration(seconds: 1));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      }
       await tester.pumpWidget(const SizedBox());
       semantics.dispose();
       // Flutter 3.44의 대비 검사는 웹에서 이미 버린 그림을 읽어 실패한다.

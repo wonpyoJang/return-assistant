@@ -15,8 +15,11 @@ void main() {
       ),
     );
     expect(find.text('점자블록을 막고 있어요'), findsOneWidget);
-    expect(find.text('아직 근처라면 점자블록 밖으로 옮겨 주세요. 요금은 더 늘지 않아요.'), findsOneWidget);
-    await tester.tap(find.byTooltip('알림 닫기'));
+    expect(
+      find.text('아직 근처라면 점자블록 밖으로 옮겨 주세요.\n요금은 더 늘지 않아요.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('확인했어요'));
     expect(closed, isTrue);
   });
 
@@ -25,33 +28,50 @@ void main() {
       ..physicalSize = const Size(320, 568)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final notice = ValueNotifier<ParkingIssue?>(null);
-    addTearDown(notice.dispose);
     var pressed = 0;
-    await tester.pumpWidget(
+    Future<void> show(ParkingIssue? issue) => tester.pumpWidget(
       app(
         NoticeOverlay(
-          notice: notice,
-          child: TextButton(
+          issue: issue,
+          builder: (seenIssue) => TextButton(
             onPressed: () => pressed++,
-            child: const Text('새로 타기'),
+            child: Text(seenIssue?.name ?? '새로 타기'),
           ),
         ),
         locale: const Locale('ko'),
         textScale: 3.1,
       ),
     );
+    await show(null);
     await tester.tap(find.text('새로 타기'));
     expect(pressed, 1);
 
-    notice.value = ParkingIssue.crosswalk;
-    await tester.pump();
+    await show(ParkingIssue.crosswalk);
+    await tester.pumpAndSettle();
     expect(find.text('횡단보도 앞을 막고 있어요'), findsOneWidget);
-    final close = find.byTooltip('알림 닫기');
+    expect(find.text('새로 타기'), findsOneWidget);
+    final close = find.text('확인했어요');
     await tester.ensureVisible(close);
     await tester.tap(close);
     await tester.pump();
     expect(find.byType(NoticeBanner), findsNothing);
+    expect(find.text('crosswalk'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await show(null);
+    await show(ParkingIssue.crosswalk);
+    expect(find.byType(NoticeBanner), findsOneWidget);
+  });
+
+  testWidgets('배너를 닫아도 할 일은 완료 화면에 남는다', (tester) async {
+    await tester.pumpWidget(
+      app(
+        view(waiting, lateIssue: ParkingIssue.road),
+        locale: const Locale('ko'),
+      ),
+    );
+    expect(find.text('차도에 세워져 있어요'), findsOneWidget);
+    expect(find.textContaining('보도 가장자리로 옮겨 주세요'), findsOneWidget);
+    expect(find.text('늦게 문제가 보이면 알림을 드릴게요.'), findsNothing);
   });
 }

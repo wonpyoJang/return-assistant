@@ -37,26 +37,35 @@ Widget app(
   home: Scaffold(body: home),
 );
 
-Widget view(ReturnState state, {DateTime? startedAt}) =>
-    BlocProvider<ReturnCubit>.value(
-      value: StillCubit(state),
-      child: ReturnView(
-        startedAt: startedAt ?? DateTime.now(),
-        fareRule: DemoServer.fareRule,
-        onRideAgain: () {},
-        camera: (step) => CameraFrame(
-          viewfinder: const SizedBox(),
-          secondsLeft: step.secondsLeft,
-          covered: step.covered,
-          onShoot: null,
-          onCloseGuide: step.onCloseGuide,
-          onCancel: step.onCancel,
-        ),
-      ),
-    );
+Widget view(
+  ReturnState state, {
+  DateTime? startedAt,
+  ParkingIssue? lateIssue,
+}) => BlocProvider<ReturnCubit>.value(
+  value: StillCubit(state),
+  child: ReturnView(
+    startedAt: startedAt ?? DateTime.now(),
+    fareRule: DemoServer.fareRule,
+    onRideAgain: () {},
+    lateIssue: lateIssue,
+    camera: (step) => CameraFrame(
+      viewfinder: const SizedBox(),
+      secondsLeft: step.secondsLeft,
+      covered: step.covered,
+      onShoot: null,
+      onCloseGuide: step.onCloseGuide,
+      onCancel: step.onCancel,
+    ),
+  ),
+);
 
 const receipt = Receipt(minutes: 1234, fare: 1234500);
 const discounted = Receipt(minutes: 13, fare: 1750, discount: 2700);
+const waiting = Returned(
+  receipt,
+  review: ReviewReason.noAnswer,
+  mayNotify: true,
+);
 final states = <ReturnState>[
   const Riding(stopped: StoppedReturn.timedOut),
   const Riding(stopped: StoppedReturn.cancelled),
@@ -68,5 +77,5 @@ final states = <ReturnState>[
   const Sending(failures: 1),
   const Returned(discounted),
   for (final reason in ReviewReason.values) Returned(receipt, review: reason),
-  const Returned(receipt, review: ReviewReason.noAnswer, mayNotify: true),
+  waiting,
 ];

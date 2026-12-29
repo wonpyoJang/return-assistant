@@ -28,8 +28,12 @@ class PhoneNotice implements LateNotice {
   void prepare() =>
       unawaited(Future.delayed(_readingTime, () => _call('askPermission')));
 
+  /// 새 사진을 보면 앞 반납의 알림은 이 반납의 것으로 읽히므로 치운다.
   @override
-  void waitFor(String photoId) => unawaited(_call('waitFor', {'id': photoId}));
+  void waitFor(String photoId) {
+    inApp.value = null;
+    unawaited(_call('waitFor', {'id': photoId}));
+  }
 
   /// 앱을 보고 있으면 iOS가 시스템 알림을 숨기므로 두 번 보이지 않는다.
   @override

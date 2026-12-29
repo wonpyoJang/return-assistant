@@ -117,24 +117,28 @@ class _PhonePageState extends State<PhonePage> {
   Widget _page(Color? background) {
     return Scaffold(
       backgroundColor: background,
-      body: SafeArea(
-        child: NoticeOverlay(
-          notice: _notice.inApp,
-          child: Column(
-            children: [
-              Expanded(
-                child: BlocProvider.value(
-                  value: _cubit,
-                  child: ReturnView(
-                    startedAt: _server.rideStartedAt,
-                    fareRule: DemoServer.fareRule,
-                    camera: (step) => PhoneCamera(step: step),
-                    onRideAgain: _rideAgain,
+      body: ValueListenableBuilder(
+        valueListenable: _notice.inApp,
+        builder: (context, issue, _) => NoticeOverlay(
+          issue: issue,
+          builder: (seenIssue) => SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: BlocProvider.value(
+                    value: _cubit,
+                    child: ReturnView(
+                      startedAt: _server.rideStartedAt,
+                      fareRule: DemoServer.fareRule,
+                      camera: (step) => PhoneCamera(step: step),
+                      onRideAgain: _rideAgain,
+                      lateIssue: seenIssue,
+                    ),
                   ),
                 ),
-              ),
-              _status(),
-            ],
+                _status(),
+              ],
+            ),
           ),
         ),
       ),
