@@ -3,6 +3,7 @@ import 'package:return_assistant/core/theme.dart';
 
 import '../../domain/value_object/verdict.dart';
 import '../labels.dart';
+import '../../../../design/tokens/shape.dart';
 
 /// 배너를 닫은 뒤에도 무엇을 옮길지 볼 수 있게 AI 결과 자리에 남긴다.
 class LateCard extends StatelessWidget {
@@ -17,7 +18,7 @@ class LateCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
       decoration: BoxDecoration(
         color: NoticeColors.ground,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(Corner.lg),
       ),
       child: DefaultTextStyle.merge(
         style: const TextStyle(color: NoticeColors.ink),

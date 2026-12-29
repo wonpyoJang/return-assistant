@@ -3,6 +3,7 @@ import 'package:return_assistant/core/theme.dart';
 
 import '../../domain/value_object/fault_part.dart';
 import '../labels.dart';
+import '../../../../design/tokens/shape.dart';
 
 class PartGrid extends StatelessWidget {
   const PartGrid({required this.picked, required this.onToggle, super.key});
@@ -60,7 +61,7 @@ class _PartTile extends StatelessWidget {
       child: Material(
         color: ground,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(Corner.lg),
           side: BorderSide(color: picked ? colors.onSurface : ground, width: 2),
         ),
         clipBehavior: Clip.antiAlias,

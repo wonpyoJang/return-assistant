@@ -24,6 +24,7 @@ const _mayUse = {
     'core/result.dart',
     'core/screen_slide.dart',
     'core/theme.dart',
+    'design/',
     'l10n/',
   ],
 };
@@ -219,11 +220,15 @@ void main() {
     expect(users, isEmpty);
   });
 
-  for (final shared in ['core', 'l10n']) {
+  for (final (shared, allowed) in [
+    ('core', ['core/', 'design/tokens/']),
+    ('design', ['design/']),
+    ('l10n', ['l10n/']),
+  ]) {
     test('$shared는 기능을 부르지 않는다', () {
       final wrong = _wrong(
         Directory('lib/$shared'),
-        (_, inside) => inside == null || inside.startsWith('$shared/'),
+        (_, inside) => inside == null || allowed.any(inside.startsWith),
       );
       expect(wrong, isEmpty);
     });

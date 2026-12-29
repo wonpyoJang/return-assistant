@@ -3,6 +3,7 @@ import 'package:return_assistant/core/theme.dart';
 
 import '../../domain/entity/fault_report.dart';
 import '../labels.dart';
+import '../../../../design/tokens/shape.dart';
 
 class OutcomeView extends StatelessWidget {
   const OutcomeView({
@@ -129,7 +130,7 @@ class _Summary extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(Corner.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

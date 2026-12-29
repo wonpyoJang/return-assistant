@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../labels.dart';
+import '../../../../design/tokens/shape.dart';
 
 class PhotoTile extends StatelessWidget {
   const PhotoTile({required this.attached, required this.onTap, super.key});
@@ -15,7 +16,7 @@ class PhotoTile extends StatelessWidget {
       button: true,
       child: Material(
         color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(Corner.lg),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
