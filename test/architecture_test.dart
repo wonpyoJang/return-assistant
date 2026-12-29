@@ -37,6 +37,7 @@ const _pure = {
     'package:bloc',
     'package:clock',
     'package:equatable',
+    'package:riverpod',
   },
 };
 
