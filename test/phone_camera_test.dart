@@ -14,8 +14,10 @@ void main() {
   testWidgets('카메라를 켜지 못해도 사진 없이 반납할 수 있다', (tester) async {
     final messenger = tester.binding.defaultBinaryMessenger;
     var asked = 0;
+    final again = Completer<void>();
     messenger.setMockMethodCallHandler(_channel, (call) async {
       asked++;
+      if (asked == 2) await again.future;
       throw PlatformException(code: 'CameraAccessDenied');
     });
     addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
@@ -50,6 +52,9 @@ void main() {
     tester.binding
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
       ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(find.text('사진 없이 반납하기'), findsOneWidget, reason: '다시 켜는 동안에도');
+    again.complete();
     await tester.pumpAndSettle();
     expect(asked, 2, reason: '설정에서 허용하고 돌아오면 다시 켜 본다');
 
@@ -63,68 +68,123 @@ void main() {
     expect(guideClosed, isTrue, reason: '안내를 닫아야 사진을 받는다');
   });
 
-  testWidgets('찍지 못하면 까닭을 남기고 사진 없이 넘어간다', (tester) async {
-    final messenger = tester.binding.defaultBinaryMessenger;
-    const codec = StandardMethodCodec();
-    messenger.setMockMethodCallHandler(_channel, (call) async {
-      switch (call.method) {
-        case 'availableCameras':
-          return [
-            {'name': 'back', 'lensFacing': 'back', 'sensorOrientation': 90},
-          ];
-        case 'create':
-          return {'cameraId': 1};
-        case 'initialize':
-          unawaited(
-            messenger.handlePlatformMessage(
-              'flutter.io/cameraPlugin/camera1',
-              codec.encodeMethodCall(
-                const MethodCall('initialized', {
-                  'previewWidth': 1920.0,
-                  'previewHeight': 1080.0,
-                  'exposureMode': 'auto',
-                  'exposurePointSupported': false,
-                  'focusMode': 'auto',
-                  'focusPointSupported': false,
-                }),
-              ),
-              (_) {},
-            ),
-          );
-        case 'takePicture':
-          throw PlatformException(code: 'captureFailure');
-      }
-      return null;
-    });
-    addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
+  group('카메라가 켜지면', () {
+    late List<String> calls;
+    late Future<Object?> Function() shoot;
+    late List<String> lines;
+    late List<ParkingPhoto> sent;
 
-    final lines = <String>[];
-    final sent = <ParkingPhoto>[];
-    await tester.pumpWidget(
-      koreanApp(
-        Scaffold(
-          body: PhoneCamera(
-            log: lines.add,
-            step: (
-              secondsLeft: 30,
-              covered: false,
-              onPhoto: sent.add,
-              onCloseGuide: () {},
-              onCancel: () {},
+    Future<void> open(WidgetTester tester) async {
+      calls = [];
+      lines = [];
+      sent = [];
+      _mockCamera(tester, calls, () => shoot());
+      await tester.pumpWidget(
+        koreanApp(
+          Scaffold(
+            body: PhoneCamera(
+              log: lines.add,
+              step: (
+                secondsLeft: 30,
+                covered: false,
+                onPhoto: sent.add,
+                onCloseGuide: () {},
+                onCancel: () {},
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(lines, isEmpty);
+      );
+      await tester.pumpAndSettle();
+      expect(lines, isEmpty);
+    }
 
-    await tester.tap(find.byTooltip('사진 찍기'));
-    await tester.pumpAndSettle();
-    expect(sent.single.path, isNull);
-    expect(
-      lines.single,
-      allOf(startsWith('찍지 못함'), contains('captureFailure')),
-    );
+    testWidgets('찍지 못하면 까닭을 남기고 사진 없이 넘어간다', (tester) async {
+      shoot = () => throw PlatformException(code: 'captureFailure');
+      await open(tester);
+      await tester.tap(find.byTooltip('사진 찍기'));
+      await tester.pumpAndSettle();
+      expect(sent.single.path, isNull);
+      expect(
+        lines.single,
+        allOf(startsWith('찍지 못함'), contains('captureFailure')),
+      );
+    });
+
+    testWidgets('찍는 동안에는 다시 누를 수 없고 카메라를 놓지 않는다', (tester) async {
+      final file = Completer<String>();
+      shoot = () => file.future;
+      await open(tester);
+      await tester.tap(find.byTooltip('사진 찍기'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('사진 찍기'));
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(calls.where((call) => call == 'takePicture'), hasLength(1));
+      expect(calls, isNot(contains('dispose')));
+
+      file.complete('photo.jpg');
+      await tester.pumpAndSettle();
+      expect(sent.single.path, 'photo.jpg');
+    });
+
+    testWidgets('앱을 내리면 카메라를 놓고 돌아오면 다시 켠다', (tester) async {
+      shoot = () async => 'photo.jpg';
+      await open(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(calls, contains('dispose'));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(calls.where((call) => call == 'create'), hasLength(2));
+      await tester.tap(find.byTooltip('사진 찍기'));
+      await tester.pumpAndSettle();
+      expect(sent.single.path, 'photo.jpg');
+    });
   });
+}
+
+void _mockCamera(
+  WidgetTester tester,
+  List<String> calls,
+  Future<Object?> Function() shoot,
+) {
+  final messenger = tester.binding.defaultBinaryMessenger;
+  const codec = StandardMethodCodec();
+  messenger.setMockMethodCallHandler(_channel, (call) async {
+    calls.add(call.method);
+    switch (call.method) {
+      case 'availableCameras':
+        return [
+          {'name': 'back', 'lensFacing': 'back', 'sensorOrientation': 90},
+        ];
+      case 'create':
+        return {'cameraId': 1};
+      case 'initialize':
+        unawaited(
+          messenger.handlePlatformMessage(
+            'flutter.io/cameraPlugin/camera1',
+            codec.encodeMethodCall(
+              const MethodCall('initialized', {
+                'previewWidth': 1920.0,
+                'previewHeight': 1080.0,
+                'exposureMode': 'auto',
+                'exposurePointSupported': false,
+                'focusMode': 'auto',
+                'focusPointSupported': false,
+              }),
+            ),
+            (_) {},
+          ),
+        );
+      case 'takePicture':
+        return shoot();
+    }
+    return null;
+  });
+  addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
 }

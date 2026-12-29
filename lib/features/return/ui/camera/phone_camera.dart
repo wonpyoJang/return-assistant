@@ -25,11 +25,38 @@ class PhoneCamera extends StatefulWidget {
   State<PhoneCamera> createState() => _PhoneCameraState();
 }
 
+sealed class _Camera {
+  const _Camera();
+}
+
+class _Opening extends _Camera {
+  const _Opening({this.afterFailure = false});
+
+  /// 다시 켜 보는 동안에도 사진 없이 반납할 수 있게 한다.
+  final bool afterFailure;
+}
+
+class _Ready extends _Camera {
+  const _Ready(this.controller);
+  final CameraController controller;
+}
+
+class _Shooting extends _Camera {
+  const _Shooting(this.controller);
+  final CameraController controller;
+}
+
+/// 앱을 내려서 놓아 둔 카메라.
+class _Released extends _Camera {
+  const _Released();
+}
+
+class _Failed extends _Camera {
+  const _Failed();
+}
+
 class _PhoneCameraState extends State<PhoneCamera> with WidgetsBindingObserver {
-  CameraController? _controller;
-  bool _opening = false;
-  bool _failed = false;
-  bool _shooting = false;
+  _Camera _camera = const _Opening();
 
   @override
   void initState() {
@@ -42,28 +69,28 @@ class _PhoneCameraState extends State<PhoneCamera> with WidgetsBindingObserver {
   /// 권한 창이 떠도 앱이 잠깐 비활성이 되는데, 그때는 아직 켜는 중이다.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.inactive && !_shooting) {
-      final controller = _controller;
-      if (controller == null) return;
-      setState(() => _controller = null);
-      unawaited(controller.dispose());
-    } else if (state == AppLifecycleState.resumed && _controller == null) {
-      unawaited(_open());
+    switch ((state, _camera)) {
+      case (AppLifecycleState.inactive, _Ready(:final controller)):
+        setState(() => _camera = const _Released());
+        unawaited(controller.dispose());
+      case (AppLifecycleState.resumed, _Released()):
+        setState(() => _camera = const _Opening());
+        unawaited(_open());
+      case (AppLifecycleState.resumed, _Failed()):
+        setState(() => _camera = const _Opening(afterFailure: true));
+        unawaited(_open());
+      default:
     }
   }
 
   Future<void> _open() async {
-    if (_opening) return;
-    _opening = true;
     final controller = await _start();
-    _opening = false;
     if (!mounted) {
       await controller?.dispose();
       return;
     }
     setState(() {
-      _controller = controller;
-      _failed = controller == null;
+      _camera = controller == null ? const _Failed() : _Ready(controller);
     });
   }
 
@@ -88,11 +115,11 @@ class _PhoneCameraState extends State<PhoneCamera> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _shoot() async {
-    setState(() => _shooting = true);
+  Future<void> _shoot(CameraController controller) async {
+    setState(() => _camera = _Shooting(controller));
     String? path;
     try {
-      path = (await _controller!.takePicture()).path;
+      path = (await controller.takePicture()).path;
     } on CameraException catch (error) {
       widget.log('찍지 못함: $error');
       path = null;
@@ -110,29 +137,39 @@ class _PhoneCameraState extends State<PhoneCamera> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    unawaited(_controller?.dispose());
+    if (_camera
+        case _Ready(:final controller) || _Shooting(:final controller)) {
+      unawaited(controller.dispose());
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_failed) {
+    final camera = _camera;
+    if (camera case _Failed() || _Opening(afterFailure: true)) {
       return _NoCamera(
         onReturn: () => _finish(null),
         onCancel: widget.step.onCancel,
       );
     }
-    final controller = _controller;
     return CameraFrame(
       viewfinder: ColoredBox(
         color: CameraColors.backdrop,
-        child: controller == null
-            ? const Center(child: CircularProgressIndicator())
-            : _FilledPreview(controller),
+        child: switch (camera) {
+          _Ready(:final controller) ||
+          _Shooting(:final controller) => _FilledPreview(controller),
+          _Opening() ||
+          _Released() ||
+          _Failed() => const Center(child: CircularProgressIndicator()),
+        },
       ),
       secondsLeft: widget.step.secondsLeft,
       covered: widget.step.covered,
-      onShoot: controller == null || _shooting ? null : _shoot,
+      onShoot: switch (camera) {
+        _Ready(:final controller) => () => _shoot(controller),
+        _ => null,
+      },
       onCloseGuide: widget.step.onCloseGuide,
       onCancel: widget.step.onCancel,
     );
