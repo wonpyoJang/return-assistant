@@ -1,0 +1,54 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../design/components/popup.dart';
+import '../features/return/application/state/return_notifier.dart';
+import '../features/return/application/state/return_state.dart';
+import '../l10n/generated/app_localizations.dart';
+
+const _name = 'returnFirst';
+
+/// 하던 주행이나 반납을 두고 다른 자전거로 넘어가도 되는지.
+bool mayLeaveRide(BuildContext screen) => _state(screen) is Returned;
+
+/// 반납하는 중에는 제한 시간이 흐르므로 화면을 가리지 않는다.
+void tellToReturnFirst(BuildContext screen) {
+  if (_state(screen) is! Riding || _isTelling(screen)) return;
+  unawaited(
+    showDialog<void>(
+      context: screen,
+      useRootNavigator: false,
+      useSafeArea: false,
+      barrierColor: Colors.transparent,
+      routeSettings: const RouteSettings(name: _name),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context);
+        return Material(
+          type: MaterialType.transparency,
+          child: Popup(
+            picture: const Icon(Icons.pedal_bike),
+            title: l10n.returnFirstTitle,
+            body: l10n.returnFirstBody,
+            button: l10n.keepRidingButton,
+            onPressed: () => Navigator.pop(context),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+/// 맨 위의 화면을 묻는 방법이 따로 없어, 아무것도 닫지 않는 `popUntil`로 본다.
+bool _isTelling(BuildContext screen) {
+  late final Route<dynamic> top;
+  Navigator.of(screen).popUntil((route) {
+    top = route;
+    return true;
+  });
+  return top.settings.name == _name;
+}
+
+ReturnState _state(BuildContext screen) =>
+    ProviderScope.containerOf(screen, listen: false).read(returnProvider);

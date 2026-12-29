@@ -27,6 +27,8 @@ void main() {
     () => router = appRouter(
       ride: (_) => const _Ride(),
       faultReport: (_) => const Text('신고'),
+      scan: (_) => const Text('찍기'),
+      bike: (number) => Text('자전거 $number'),
     ),
   );
   tearDown(() => router.dispose());

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
 import 'package:return_assistant/app/fault_report_page.dart';
+import 'package:return_assistant/app/bike_page.dart';
 import 'package:return_assistant/app/fake_ride.dart';
 import 'package:return_assistant/app/phone_page.dart';
 import 'package:return_assistant/app/router.dart';
@@ -110,7 +111,9 @@ void main() {
   );
 
   Future<void> open(WidgetTester tester, {SplashMotion? splash}) async {
-    await tester.pumpWidget(koreanApp(withParts(PhonePage(splash: splash))));
+    await tester.pumpWidget(
+      koreanApp(withParts(AppSplash(motion: splash, child: const PhonePage()))),
+    );
     await tester.pump();
   }
 
@@ -248,6 +251,8 @@ void main() {
     final router = appRouter(
       ride: (_) => const PhonePage(),
       faultReport: (_) => const FaultReportPage(),
+      scan: (_) => const ScanPage(),
+      bike: BikePage.new,
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(withParts(ReturnAssistantApp(router: router)));

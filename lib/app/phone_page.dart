@@ -19,13 +19,11 @@ import '../features/return/ui/labels.dart';
 import '../features/return/ui/return_view.dart';
 import 'fake_ride.dart';
 import 'router.dart';
-import 'splash.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.
 /// 부품은 `assembly/`가 고른다.
 class PhonePage extends ConsumerStatefulWidget {
-  const PhonePage({this.splash, super.key});
-  final SplashMotion? splash;
+  const PhonePage({super.key});
 
   @override
   ConsumerState<PhonePage> createState() => _PhonePageState();
@@ -83,43 +81,39 @@ class _PhonePageState extends ConsumerState<PhonePage> {
   Widget build(BuildContext context) {
     final onBlack = ref.watch(returnProvider.select(_onBlack));
     final onDark = onBlack || Theme.of(context).brightness == Brightness.dark;
-    return Splash(
-      motion: widget.splash,
-      wanted: ref.watch(returnProvider.select((state) => state is Riding)),
-      child: AnnotatedRegion(
-        value: onDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        child: Scaffold(
-          backgroundColor: onBlack ? DesignColors.camera : null,
-          body: NoticeOverlay(
-            issue: ref.watch(lateNoticeProvider),
-            builder: (seenIssue) => SafeArea(
-              top: false,
-              child: Column(
-                children: [
-                  Expanded(
-                    child: ReturnView(
-                      startedAt: _ride.rideStartedAt,
-                      fareRule: FakeServer.fareRule,
-                      camera: (step) => PhoneCamera(step: step),
-                      onReportFault: _reportFault,
-                      onRideAgain: _rideAgain,
-                      lateIssue: seenIssue,
-                    ),
+    return AnnotatedRegion(
+      value: onDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: onBlack ? DesignColors.camera : null,
+        body: NoticeOverlay(
+          issue: ref.watch(lateNoticeProvider),
+          builder: (seenIssue) => SafeArea(
+            top: false,
+            child: Column(
+              children: [
+                Expanded(
+                  child: ReturnView(
+                    startedAt: _ride.rideStartedAt,
+                    fareRule: FakeServer.fareRule,
+                    camera: (step) => PhoneCamera(step: step),
+                    onReportFault: _reportFault,
+                    onRideAgain: _rideAgain,
+                    lateIssue: seenIssue,
                   ),
-                  if (_answer case final answer?)
-                    AnswerBar(
-                      key: ObjectKey(answer),
-                      answer: answer,
-                      onLabel: _feedback.label,
-                    )
-                  else
-                    _ServerStatus(
-                      connecting: _connecting,
-                      problem: _problem,
-                      onRetry: _connect,
-                    ),
-                ],
-              ),
+                ),
+                if (_answer case final answer?)
+                  AnswerBar(
+                    key: ObjectKey(answer),
+                    answer: answer,
+                    onLabel: _feedback.label,
+                  )
+                else
+                  _ServerStatus(
+                    connecting: _connecting,
+                    problem: _problem,
+                    onRetry: _connect,
+                  ),
+              ],
             ),
           ),
         ),
