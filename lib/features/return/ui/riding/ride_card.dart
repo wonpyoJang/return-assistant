@@ -6,7 +6,7 @@ import '../../../../design/tokens/shape.dart';
 import '../../../../design/components/ends_row.dart';
 
 /// 화면을 채우려고 지어낸 값. 기기에서 읽지 않는다.
-const _sampleKilometers = 1.4;
+const _sampleKilometersPerMinute = 0.11;
 const _sampleBattery = 90;
 
 class RideCard extends StatelessWidget {
@@ -42,7 +42,9 @@ class RideCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    l10n.ridingDistance(_sampleKilometers),
+                    l10n.ridingDistance(
+                      (minutes * _sampleKilometersPerMinute * 10).round() / 10,
+                    ),
                     style: texts.bodyMedium?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),

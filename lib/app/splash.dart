@@ -1,8 +1,11 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
 
+import '../features/return/application/state/return_notifier.dart';
+import '../features/return/application/state/return_state.dart';
 import '../l10n/generated/app_localizations.dart';
 
 /// 켤 때 한 번 보이는 움직임. 첫 장면은 아이폰의 LaunchImage와 같아야 한다.
@@ -30,6 +33,20 @@ class SplashMotion {
       return null;
     }
   }
+}
+
+/// 앱을 켤 때 한 번만 보이게 모든 화면의 바깥에 둔다.
+class AppSplash extends ConsumerWidget {
+  const AppSplash({required this.motion, required this.child, super.key});
+  final SplashMotion? motion;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Splash(
+    motion: motion,
+    wanted: ref.watch(returnProvider.select((state) => state is Riding)),
+    child: child,
+  );
 }
 
 /// [child]를 먼저 켜 두고 그 위를 잠깐 덮는다. 앱은 뒤에서 이미 돌고 있다.

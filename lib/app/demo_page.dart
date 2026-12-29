@@ -7,12 +7,13 @@ import 'package:go_router/go_router.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../core/theme.dart';
+import '../features/bike_check/application/bike_check_parts.dart';
+import '../features/bike_check/infrastructure/fake/fake_bike_server.dart';
 import '../features/fault_report/application/fault_report_parts.dart';
 import '../features/fault_report/domain/interface/port/fault_server.dart';
 import '../features/return/application/state/late_notice_notifier.dart';
 import '../features/return/application/state/return_notifier.dart';
 import '../features/return/application/return_parts.dart';
-import '../features/return/application/state/return_state.dart';
 import '../features/return/domain/entity/parking_photo.dart';
 import '../features/return/domain/interface/repository/draft_repository.dart';
 import '../features/return/domain/service/return_policy.dart';
@@ -23,9 +24,13 @@ import '../features/return/ui/camera/camera_frame.dart';
 import '../features/return/ui/labels.dart';
 import '../features/return/ui/return_view.dart';
 import 'control_panel.dart';
+import 'fake_ride.dart';
 import 'router.dart';
 import 'splash.dart';
 import 'street_scene.dart';
+
+/// 지어낸 번호.
+const _sampleBike = 'A1234';
 
 /// 휴대폰 그림 안에 [screen]을 그리고 옆에 조작판을 둔다.
 class DemoPage extends StatefulWidget {
@@ -69,12 +74,25 @@ class _DemoPageState extends State<DemoPage> {
       draftRepositoryProvider.overrideWithValue(_drafts),
       faultServerProvider.overrideWithValue(widget.faults),
       deviceNoticeProvider.overrideWithValue(const NoNotice()),
+      fakeRideProvider.overrideWithValue(_server),
+      bikeServerProvider.overrideWithValue(
+        FakeBikeServer(
+          farePerMinute: fakeFarePerMinute,
+          isOffline: () => _server.network == Network.offline,
+        ),
+      ),
     ],
   );
 
+  /// 휴대폰의 카메라로 자전거의 QR을 찍은 것과 같다. 꺼진 앱도 켜진다.
+  void _scan() {
+    context.go('${AppPaths.bikes}/$_sampleBike');
+    if (!_appOpen) _toggleApp();
+  }
+
   /// 앱이 꺼지면 늦은 답을 받을 수 없다. 실제 앱도 같다.
   void _toggleApp() {
-    context.go(AppPaths.ride);
+    if (_appOpen) context.go(AppPaths.ride);
     setState(() {
       if (_appOpen) {
         _app.dispose();
@@ -148,14 +166,8 @@ class _DemoPageState extends State<DemoPage> {
       child: _appOpen
           ? UncontrolledProviderScope(
               container: _app,
-              child: Consumer(
-                builder: (_, ref, screen) => Splash(
-                  motion: widget.splash,
-                  wanted: ref.watch(
-                    returnProvider.select((state) => state is Riding),
-                  ),
-                  child: screen!,
-                ),
+              child: AppSplash(
+                motion: widget.splash,
                 child: _RideScope(ride: ride, child: widget.screen),
               ),
             )
@@ -172,6 +184,7 @@ class _DemoPageState extends State<DemoPage> {
       onChanged: () => setState(() {}),
       onToggleApp: _toggleApp,
       onNewRide: _newRide,
+      onScan: _scan,
     );
     final page = Scaffold(
       backgroundColor: theme.colorScheme.surfaceContainerHigh,

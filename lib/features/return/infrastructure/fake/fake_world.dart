@@ -76,8 +76,9 @@ class FakeServer implements ReturnServer {
   static DateTime _rideStart() =>
       clock.now().subtract(const Duration(minutes: 12, seconds: 30));
 
-  void newRide() {
-    rideStartedAt = _rideStart();
+  /// [startedAt]이 없으면 타고 있던 것처럼 시작한다.
+  void newRide({DateTime? startedAt}) {
+    rideStartedAt = startedAt ?? _rideStart();
     charges = 0;
     requests = 0;
   }

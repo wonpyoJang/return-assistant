@@ -41,6 +41,8 @@ void main() {
       final router = appRouter(
         ride: (_) => const Scaffold(),
         faultReport: (_) => const SizedBox(),
+        scan: (_) => const SizedBox(),
+        bike: (_) => const SizedBox(),
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(ReturnAssistantApp(router: router));

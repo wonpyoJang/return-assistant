@@ -17,6 +17,7 @@ class ControlPanel extends StatelessWidget {
     required this.onChanged,
     required this.onToggleApp,
     required this.onNewRide,
+    required this.onScan,
     super.key,
   });
 
@@ -30,6 +31,7 @@ class ControlPanel extends StatelessWidget {
   final VoidCallback onChanged;
   final VoidCallback onToggleApp;
   final VoidCallback onNewRide;
+  final VoidCallback onScan;
 
   @override
   Widget build(BuildContext context) {
@@ -122,6 +124,11 @@ class ControlPanel extends StatelessWidget {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton(onPressed: onScan, child: Text(l10n.demoScan)),
         ),
       ],
     );

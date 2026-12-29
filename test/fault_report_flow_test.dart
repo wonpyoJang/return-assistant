@@ -1,68 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
-import 'package:return_assistant/core/prefs_client.dart';
-import 'package:return_assistant/app/demo_page.dart';
-import 'package:return_assistant/app/fake_fault_camera.dart';
-import 'package:return_assistant/app/fault_report_page.dart';
-import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/features/fault_report/domain/value_object/fault_part.dart';
 import 'package:return_assistant/features/fault_report/infrastructure/fake/fake_fault_server.dart';
-import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
-import 'package:return_assistant/features/return/infrastructure/device/draft_client.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
-import 'package:return_assistant/main.dart';
 
-import 'memory_prefs.dart';
+import 'demo.dart';
 
 /// 주행 화면에서 신고를 열고 닫는 길을 웹 데모로 끝까지 눌러 본다.
 void main() {
+  late Demo demo;
   late FakeServer server;
   late FakeFaultServer faults;
-  late GoRouter router;
 
   setUp(() {
-    server = FakeServer();
-    final drafts = DeviceDraftRepository(
-      DraftClient(PrefsClient(prefs: MemoryPrefs())),
-    );
-    faults = FakeFaultServer(
-      isOffline: () => server.network == Network.offline,
-    );
-    router = appRouter(
-      frame: (screen) => DemoPage(
-        server: server,
-        drafts: drafts,
-        faults: faults,
-        screen: screen,
-      ),
-      ride: (_) => const DemoRide(),
-      faultReport: (_) => const FaultReportPage(camera: FakeFaultCamera.new),
-    );
+    demo = Demo();
+    server = demo.server;
+    faults = demo.faults;
   });
-  tearDown(() => router.dispose());
 
-  /// 주행 화면의 시계가 계속 돌아 pumpAndSettle은 끝나지 않는다.
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
-
-  Future<void> tap(WidgetTester tester, String text) async {
-    await tester.tap(find.text(text));
-    await settle(tester);
-  }
+  Future<void> settle(WidgetTester tester) => demo.settle(tester);
+  Future<void> tap(WidgetTester tester, String text) => demo.tap(tester, text);
 
   Future<void> open(WidgetTester tester) async {
-    tester.view
-      ..physicalSize = const Size(1200, 1000)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    tester.platformDispatcher.localesTestValue = [const Locale('ko')];
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await tester.pumpWidget(ReturnAssistantApp(router: router));
-    await settle(tester);
+    await demo.open(tester);
     await tap(tester, '고장 신고');
     expect(find.text('어디가 이상한가요?'), findsOneWidget);
     expect(find.text('새로 타기'), findsOneWidget, reason: '조작판은 남는다');
