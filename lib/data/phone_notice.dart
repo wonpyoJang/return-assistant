@@ -5,14 +5,15 @@ import 'package:flutter/services.dart';
 
 import '../domain/late_notice.dart';
 import '../domain/parking_judge.dart';
-import '../l10n/labels.dart';
+
+typedef NoticeWords = ({String title, String body});
 
 /// 앱 안의 알림과 아이폰 시스템 알림. 짝이 되는 코드는 ios/Runner/LateNotice.swift에 있다.
 class PhoneNotice implements LateNotice {
-  PhoneNotice(this.l10n);
+  PhoneNotice(this.words);
 
   /// 기다리는 사이 언어가 바뀔 수 있어 알릴 때 묻는다.
-  final AppLocalizations Function() l10n;
+  final NoticeWords Function(ParkingIssue issue) words;
 
   /// 앱 안에 띄울 문제. 시스템 알림을 거절한 사람도 앱에서는 본다.
   final inApp = ValueNotifier<ParkingIssue?>(null);
@@ -37,10 +38,10 @@ class PhoneNotice implements LateNotice {
       inApp.value = issue;
       unawaited(HapticFeedback.warningNotification());
     }
-    final text = issue == null
-        ? const <String, String>{}
-        : {'title': l10n().issueTitle(issue), 'body': l10n().issueLate(issue)};
-    unawaited(_call('finish', {'id': photoId, ...text}));
+    final (:title, :body) = issue == null
+        ? (title: null, body: null)
+        : words(issue);
+    unawaited(_call('finish', {'id': photoId, 'title': ?title, 'body': ?body}));
   }
 
   /// 알림이 고장 나거나 안드로이드처럼 아직 없어도 반납은 이어 간다.

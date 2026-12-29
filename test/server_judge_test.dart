@@ -10,6 +10,7 @@ import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/return_draft.dart';
 import 'package:return_assistant/domain/return_policy.dart';
 import 'package:return_assistant/domain/return_server.dart';
+import 'package:return_assistant/domain/server_answer.dart';
 
 const _fine = {
   'vehicle': true,

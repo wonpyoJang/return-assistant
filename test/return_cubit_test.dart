@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/data/demo_world.dart';
+import 'package:return_assistant/data/draft_json.dart';
 import 'package:return_assistant/domain/late_notice.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/return_draft.dart';
@@ -17,10 +18,11 @@ class MemoryStore implements DraftStore {
   @override
   Future<ReturnDraft?> load() async => text == null
       ? null
-      : ReturnDraft.fromJson(jsonDecode(text!) as Map<String, dynamic>);
+      : draftFromJson(jsonDecode(text!) as Map<String, dynamic>);
 
   @override
-  Future<void> save(ReturnDraft draft) async => text = jsonEncode(draft);
+  Future<void> save(ReturnDraft draft) async =>
+      text = jsonEncode(draftToJson(draft));
 
   @override
   Future<void> clear() async => text = null;

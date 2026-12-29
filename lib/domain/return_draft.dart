@@ -15,21 +15,6 @@ class ReturnDraft extends Equatable {
     this.review,
   });
 
-  factory ReturnDraft.fromJson(Map<String, dynamic> json) => ReturnDraft(
-    returnId: json['returnId'] as String,
-    pressedAt: DateTime.fromMillisecondsSinceEpoch(
-      json['pressedAtMs'] as int,
-      isUtc: true,
-    ),
-    step: DraftStep.values.byName(json['step'] as String),
-    retakes: json['retakes'] as int,
-    photoId: json['photoId'] as String?,
-    review: switch (json['review']) {
-      final String name => ReviewReason.values.byName(name),
-      _ => null,
-    },
-  );
-
   /// 반납을 누른 뒤 요금을 멈춰 두는 최대 시간.
   static const holdLimit = Duration(minutes: 3);
 
@@ -42,15 +27,6 @@ class ReturnDraft extends Equatable {
   final ReviewReason? review;
 
   Duration holdLeft(DateTime now) => holdLimit - now.difference(pressedAt);
-
-  Map<String, dynamic> toJson() => {
-    'returnId': returnId,
-    'pressedAtMs': pressedAt.millisecondsSinceEpoch,
-    'step': step.name,
-    'retakes': retakes,
-    'photoId': photoId,
-    'review': review?.name,
-  };
 
   ReturnDraft retaking() => ReturnDraft(
     returnId: returnId,

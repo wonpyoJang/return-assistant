@@ -7,24 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/parking_judge.dart';
 import '../domain/return_draft.dart';
 import '../domain/return_server.dart';
-
-/// [shotId]가 없으면 서버가 사진을 저장하지 못한 것이다.
-sealed class ServerAnswer {
-  const ServerAnswer({this.shotId});
-  final String? shotId;
-}
-
-/// [where]는 기기가 어디에 있는지 AI가 쓴 문장이다.
-class Judged extends ServerAnswer {
-  const Judged(this.where, {required this.seconds, super.shotId});
-  final String where;
-  final double seconds;
-}
-
-class NotJudged extends ServerAnswer {
-  const NotJudged(this.error);
-  final String error;
-}
+import '../domain/server_answer.dart';
 
 /// 우리 서버(tool/judge/api)를 거쳐 Gemini에 묻는다.
 /// 앱에 API 키를 넣지 않으려고 서버를 거친다.
