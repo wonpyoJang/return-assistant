@@ -10,7 +10,7 @@ import '../features/return/application/check_parking.dart';
 import '../features/return/application/late_notice_cubit.dart';
 import '../features/return/application/return_cubit.dart';
 import '../features/return/application/return_state.dart';
-import '../features/return/data/fake/fake_world.dart';
+import '../features/return/infrastructure/fake/fake_world.dart';
 import '../features/return/domain/late_notice.dart';
 import '../features/return/domain/parking_judge.dart';
 import '../features/return/domain/return_draft.dart';

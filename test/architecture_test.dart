@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _mayUse = {
   'domain': ['core/result.dart'],
   'application': ['/domain/', 'core/result.dart'],
-  'data': ['/domain/', 'core/result.dart', 'core/api_client.dart'],
+  'infrastructure': ['/domain/', 'core/result.dart', 'core/api_client.dart'],
   'ui': [
     '/application/',
     '/domain/',
@@ -91,18 +91,18 @@ void main() {
       });
     }
 
-    test('$home의 data 폴더는 dto만 함께 쓰고 서로 부르지 않는다', () {
-      final data = Directory('${feature.path}/data');
-      if (!data.existsSync()) return;
-      final folders = data.listSync();
+    test('$home의 infrastructure 폴더는 dto만 함께 쓰고 서로 부르지 않는다', () {
+      final layer = Directory('${feature.path}/infrastructure');
+      if (!layer.existsSync()) return;
+      final folders = layer.listSync();
       expect(folders, everyElement(isA<Directory>()));
       for (final folder in folders.cast<Directory>()) {
         final wrong = _wrong(
           folder,
           (_, inside) =>
               inside == null ||
-              !inside.startsWith('$home/data/') ||
-              inside.startsWith('$home/data/dto/') ||
+              !inside.startsWith('$home/infrastructure/') ||
+              inside.startsWith('$home/infrastructure/dto/') ||
               'lib/$inside'.startsWith('${folder.path}/'),
         );
         expect(wrong, isEmpty);
