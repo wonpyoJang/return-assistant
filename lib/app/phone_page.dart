@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../application/check_parking.dart';
+import '../application/return/check_parking.dart';
 import '../data/fake/fake_world.dart';
 import '../domain/late_notice.dart';
 import '../domain/parking_judge.dart';
@@ -17,8 +17,8 @@ import '../l10n/labels.dart';
 import '../ui/answer_bar.dart';
 import '../ui/notice_banner.dart';
 import '../ui/phone_camera.dart';
-import '../ui/return_cubit.dart';
-import '../ui/return_state.dart';
+import '../application/return/return_cubit.dart';
+import '../application/return/return_state.dart';
 import '../ui/return_view.dart';
 import '../ui/theme.dart';
 

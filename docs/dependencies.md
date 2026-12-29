@@ -33,4 +33,14 @@
 - **미확인:** 앱 크기가 얼마나 늘었는지.
 - **빼는 방법:** `lib/l10n/`을 바꾸면 된다. 화면은 `AppLocalizations`만 부른다.
 
+## bloc 9.2.2 (2026-12-29)
+
+- **목적:** `lib/application/`의 `ReturnCubit`이 Flutter 없이 상태를 알린다.
+- **비교한 대안**
+  - `flutter_bloc`을 그대로 부르기: Flutter가 딸려 와 `application`의 층 규칙을 깬다.
+  - `Stream`으로 직접 만들기: 화면이 쓰는 `BlocConsumer`에 맞추는 코드가 따로 든다.
+- **라이선스와 보안:** MIT. 2026-12-29에 OSV를 조회했고 알려진 취약점은 없었다.
+- **함께 들어온 것:** 없음. `flutter_bloc`이 이미 쓰던 것을 직접 적었고 버전은 바뀌지 않았다.
+- **빼는 방법:** `lib/application/return/return_cubit.dart`에서만 부른다. 화면은 `flutter_bloc`을 쓴다.
+
 서버와의 통신은 `http` 패키지를 더하지 않고 표준 `dart:io`를 쓴다. 직접 쓴 네이티브 코드는 아이폰 알림(`ios/Runner/LateNotice.swift`) 하나이고, 까닭은 [결정 기록](decisions.md)에 있다.

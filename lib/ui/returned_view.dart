@@ -4,7 +4,7 @@ import '../domain/parking_judge.dart';
 import '../domain/return_policy.dart';
 import '../l10n/labels.dart';
 import 'parts.dart';
-import 'return_state.dart';
+import '../application/return/return_state.dart';
 import 'theme.dart';
 
 class ReturnedView extends StatelessWidget {

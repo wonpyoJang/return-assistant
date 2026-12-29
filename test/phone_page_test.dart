@@ -10,7 +10,7 @@ import 'package:return_assistant/domain/result.dart';
 import 'package:return_assistant/domain/return_draft.dart';
 import 'package:return_assistant/domain/server_answer.dart';
 import 'package:return_assistant/ui/notice_banner.dart';
-import 'package:return_assistant/ui/return_cubit.dart';
+import 'package:return_assistant/application/return/return_cubit.dart';
 import 'package:return_assistant/ui/return_view.dart';
 
 import 'korean_app.dart';

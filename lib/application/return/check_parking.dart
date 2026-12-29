@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 
-import '../domain/late_notice.dart';
-import '../domain/parking_judge.dart';
-import '../domain/result.dart';
-import '../domain/return_policy.dart';
+import '../../domain/late_notice.dart';
+import '../../domain/parking_judge.dart';
+import '../../domain/result.dart';
+import '../../domain/return_policy.dart';
 
 /// 사진을 AI에게 보이고 이용자를 어떻게 대할지 정한다.
 /// 제때 답이 없으면 통과시키고, 늦게 온 답은 알림으로 넘긴다.
