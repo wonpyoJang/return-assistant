@@ -1,14 +1,18 @@
 import Flutter
 import UIKit
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var lateNotice: LateNotice?
+  private let noticeTap = NoticeTap()
 
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // 켜지기가 끝나기 전에 맡겨야 앱을 켠 알림도 받는다.
+    UNUserNotificationCenter.current().delegate = noticeTap
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -24,5 +28,39 @@ import UIKit
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     lateNotice = LateNotice(messenger: engineBridge.applicationRegistrar.messenger())
+  }
+}
+
+/// 누른 알림의 `link`를 QR 링크와 같은 길로 라우터에 넘긴다.
+/// 어느 화면을 열지는 lib/app/landing.dart가 거른다.
+/// 앱을 보고 있을 때 온 알림은 다루지 않아 iOS가 띄우지 않는다.
+final class NoticeTap: NSObject, UNUserNotificationCenterDelegate {
+  func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    didReceive response: UNNotificationResponse,
+    withCompletionHandler done: @escaping () -> Void
+  ) {
+    if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+      let link = response.notification.request.content.userInfo["link"] as? String
+    {
+      open(link)
+    }
+    done()
+  }
+
+  private func open(_ link: String) {
+    let screens = UIApplication.shared.connectedScenes.compactMap {
+      ($0 as? UIWindowScene)?.windows.first?.rootViewController
+        as? FlutterViewController
+    }
+    guard let screen = screens.first else { return }
+    if screen.isDisplayingFlutterUI {
+      screen.pushRoute(link)
+    } else {
+      // 첫 장면이 그려져야 라우터가 듣는다.
+      screen.setFlutterViewDidRenderCallback { [weak screen] in
+        screen?.pushRoute(link)
+      }
+    }
   }
 }
