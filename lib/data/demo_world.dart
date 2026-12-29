@@ -3,6 +3,7 @@ import 'package:clock/clock.dart';
 import '../domain/fare_rule.dart';
 import '../domain/parking_judge.dart';
 import '../domain/return_draft.dart';
+import '../domain/result.dart';
 import '../domain/return_server.dart';
 
 enum Scene {
@@ -23,10 +24,10 @@ class DemoJudge implements ParkingJudge {
   bool slow = false;
 
   @override
-  Future<Verdict> judge(ParkingPhoto photo) async {
+  Future<JudgeResult> judge(ParkingPhoto photo) async {
     final verdict = scene.verdict;
     await Future<void>.delayed(Duration(seconds: slow ? 10 : 1));
-    return verdict;
+    return Ok(verdict);
   }
 }
 

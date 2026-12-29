@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'result.dart';
+
 enum ParkingIssue {
   tactilePaving,
   crosswalk,
@@ -40,6 +42,8 @@ class ParkingPhoto {
   }
 }
 
+typedef JudgeResult = Result<Verdict, Failure>;
+
 abstract interface class ParkingJudge {
-  Future<Verdict> judge(ParkingPhoto photo);
+  Future<JudgeResult> judge(ParkingPhoto photo);
 }

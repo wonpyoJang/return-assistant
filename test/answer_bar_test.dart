@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/domain/result.dart';
 import 'package:return_assistant/domain/server_answer.dart';
 import 'package:return_assistant/ui/answer_bar.dart';
 
@@ -53,7 +54,7 @@ void main() {
   });
 
   testWidgets('서버의 답을 받지 못하면 까닭만 보인다', (tester) async {
-    await show(tester, const NoReply(ServerProblem.timedOut));
+    await show(tester, const NoReply(Failure.timedOut));
     expect(find.text('서버의 답을 받지 못함: 제때 답이 없음'), findsOneWidget);
     expect(find.text('사진은 저장되지 않았어요'), findsNothing);
     expect(find.text('맞아요'), findsNothing);

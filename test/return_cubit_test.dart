@@ -8,6 +8,7 @@ import 'package:return_assistant/data/demo_world.dart';
 import 'package:return_assistant/data/draft_json.dart';
 import 'package:return_assistant/domain/late_notice.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
+import 'package:return_assistant/domain/result.dart';
 import 'package:return_assistant/domain/return_draft.dart';
 import 'package:return_assistant/domain/return_policy.dart';
 import 'package:return_assistant/ui/return_cubit.dart';
@@ -31,16 +32,16 @@ class MemoryStore implements DraftStore {
 
 class BrokenJudge extends DemoJudge {
   @override
-  Future<Verdict> judge(ParkingPhoto photo) => throw StateError('모델 고장');
+  Future<JudgeResult> judge(ParkingPhoto photo) => throw StateError('모델 고장');
 }
 
 class RememberingJudge extends DemoJudge {
   final returnIds = <String?>[];
 
   @override
-  Future<Verdict> judge(ParkingPhoto photo) async {
+  Future<JudgeResult> judge(ParkingPhoto photo) async {
     returnIds.add(photo.returnId);
-    return const Verdict(issue: ParkingIssue.fallen, confidence: 1);
+    return const Ok(Verdict(issue: ParkingIssue.fallen, confidence: 1));
   }
 }
 
@@ -50,11 +51,11 @@ class SlowJudge extends DemoJudge {
   final bool breaks;
 
   @override
-  Future<Verdict> judge(ParkingPhoto photo) async {
+  Future<JudgeResult> judge(ParkingPhoto photo) async {
     final verdict = scene.verdict;
     await Future<void>.delayed(Duration(seconds: seconds));
     if (breaks) throw StateError('모델 고장');
-    return verdict;
+    return Ok(verdict);
   }
 }
 

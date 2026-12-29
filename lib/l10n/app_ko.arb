@@ -230,6 +230,7 @@
       }
     }
   },
+  "problemNoPhoto": "사진을 읽지 못함",
   "problemUnreachable": "서버에 닿지 못함",
   "problemDisconnected": "주고받다가 끊김",
   "problemInsecure": "인증서를 믿을 수 없음",

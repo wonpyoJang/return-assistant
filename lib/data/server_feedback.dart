@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import '../domain/result.dart';
 import '../domain/return_draft.dart';
 import '../domain/return_server.dart';
 import '../domain/server_answer.dart';
@@ -19,7 +20,7 @@ class ServerFeedback implements AnswerFeedback {
   void show(ServerAnswer? answer) => _answers.add(answer);
 
   @override
-  Future<ServerProblem?> connect() => _problem(() => _api.get('judge'));
+  Future<Failure?> connect() => _problem(() => _api.get('judge'));
 
   @override
   Future<bool> label(String shotId, {required bool right}) =>
@@ -32,18 +33,19 @@ class ServerFeedback implements AnswerFeedback {
   Future<bool> _note(Map<String, Object?> note) async =>
       await _problem(() => _api.postJson('label', note)) == null;
 
-  Future<ServerProblem?> _problem(Future<ApiReply> Function() ask) async {
-    try {
-      final (:status, body: _) = await ask();
-      return switch (status) {
-        HttpStatus.ok => null,
-        HttpStatus.unauthorized || HttpStatus.forbidden => ServerProblem.denied,
-        _ => ServerProblem.failing,
+  Future<Failure?> _problem(Future<ApiResult> Function() ask) async =>
+      switch (await ask()) {
+        Ok(value: (status: HttpStatus.ok, body: _)) => null,
+        Ok(
+          value: (
+            status: HttpStatus.unauthorized || HttpStatus.forbidden,
+            body: _,
+          ),
+        ) =>
+          Failure.denied,
+        Ok() => Failure.failing,
+        Failed(:final failure) => failure.problem,
       };
-    } on ApiException catch (failed) {
-      return failed.problem;
-    }
-  }
 }
 
 /// 반납을 끝낸 뒤 결과를 알린다. 알리지 못해도 반납은 그대로 끝난다.
