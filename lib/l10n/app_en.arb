@@ -21,6 +21,7 @@
   "membershipApplied": "First {minutes} min for {fare}",
   "membershipDetail": "{minutes} min for {fare}",
   "ridingEstimatedFare": "Estimated fare",
+  "ridingOffline": "You're offline. You can still end your ride.",
   "ridingTimedOut": "Time ran out, so your ride is still on.\nTap End ride again to go straight to the camera.",
   "ridingCancelled": "You're still riding.\nYour fare counts as if it was never paused.",
   "keepRidingButton": "Keep riding",

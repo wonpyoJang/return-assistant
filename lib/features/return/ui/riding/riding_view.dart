@@ -1,6 +1,9 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:return_assistant/core/connection/connection.dart';
 import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/notice.dart';
 import 'package:return_assistant/design/components/toast.dart';
 import 'package:return_assistant/design/layouts/actions_layout.dart';
 
@@ -80,6 +83,7 @@ class _RidingViewState extends State<RidingView> {
                             minutes: estimate.minutes,
                             placeBar: widget.placeBar,
                           ),
+                          const _OfflineNotice(),
                           if (widget.stopped case final stopped?)
                             _StoppedToast(stopped),
                           Expanded(
@@ -103,6 +107,20 @@ class _RidingViewState extends State<RidingView> {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// 끊긴 것을 미리 알려, 반납을 누르고 나서야 놀라지 않게 한다.
+class _OfflineNotice extends ConsumerWidget {
+  const _OfflineNotice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(isOnlineProvider)) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+      child: Notice.line(AppLocalizations.of(context).ridingOffline),
     );
   }
 }

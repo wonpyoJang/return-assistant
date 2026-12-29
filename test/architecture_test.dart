@@ -26,6 +26,7 @@ const _mayUse = {
     '/application/',
     '/domain/',
     'core/camera/',
+    'core/connection/connection.dart',
     'core/pictures.dart',
     'core/result.dart',
     'core/screen_slide.dart',
