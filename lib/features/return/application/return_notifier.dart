@@ -131,11 +131,13 @@ class ReturnNotifier extends Notifier<ReturnState> {
     }
   }
 
+  /// 답을 기다리는 중이면 보내지 않는다. 겹치면 늦게 실패한 쪽이 끝난 반납을
+  /// 다시 보내려 한다.
   Future<void> sendNow() async {
-    if (state case Sending(:final failures) when failures > 0) {
-      _timer?.cancel();
-      await _send();
-    }
+    final waiting = _timer?.isActive ?? false;
+    if (state is! Sending || !waiting) return;
+    _timer?.cancel();
+    await _send();
   }
 
   /// 이용자가 화면을 띄워 둔 채 요금을 계속 멈춰 두지 못하게 한다.
