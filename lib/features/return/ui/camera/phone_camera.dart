@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:camera/camera.dart';
 import 'package:clock/clock.dart';
@@ -12,9 +13,13 @@ import 'camera_step.dart';
 
 /// 카메라가 안 되어도 반납은 끝낼 수 있어야 한다.
 class PhoneCamera extends StatefulWidget {
-  const PhoneCamera({required this.step, super.key});
+  const PhoneCamera({required this.step, this.log = _developerLog, super.key});
 
   final CameraStep step;
+  final void Function(String line) log;
+
+  /// 개발 도구에만 보이고 배포한 앱에서는 아무 일도 하지 않는다.
+  static void _developerLog(String line) => developer.log(line, name: 'camera');
 
   @override
   State<PhoneCamera> createState() => _PhoneCameraState();
@@ -76,7 +81,8 @@ class _PhoneCameraState extends State<PhoneCamera> with WidgetsBindingObserver {
       );
       await controller.initialize();
       return controller;
-    } on Object {
+    } on Object catch (error) {
+      widget.log('켜지 못함: $error');
       await controller?.dispose();
       return null;
     }
@@ -87,7 +93,8 @@ class _PhoneCameraState extends State<PhoneCamera> with WidgetsBindingObserver {
     String? path;
     try {
       path = (await _controller!.takePicture()).path;
-    } on CameraException {
+    } on CameraException catch (error) {
+      widget.log('찍지 못함: $error');
       path = null;
     }
     if (mounted) _finish(path);
