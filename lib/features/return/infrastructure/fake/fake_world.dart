@@ -51,19 +51,19 @@ class FakeServer implements ReturnServer {
   final _receipts = <String, Receipt>{};
 
   @override
-  Future<Receipt> finish(ReturnDraft draft) async {
+  Future<ReturnResult> finish(ReturnDraft draft) async {
     requests++;
     await Future<void>.delayed(const Duration(milliseconds: 600));
-    if (network == Network.offline) throw ConnectionLost();
+    if (network == Network.offline) return const Failed(Failure.unreachable);
     final receipt = _receipts.putIfAbsent(draft.returnId, () {
       charges++;
       return _price(draft.pressedAt);
     });
     if (network == Network.replyLost) {
       network = Network.normal;
-      throw ConnectionLost();
+      return const Failed(Failure.disconnected);
     }
-    return receipt;
+    return Ok(receipt);
   }
 
   /// 기기 시계는 틀릴 수 있어 대여 시작과 지금 사이로 맞춘다.

@@ -6,8 +6,10 @@ import 'package:return_assistant/features/return/application/check_parking.dart'
 import 'package:return_assistant/features/return/application/return_cubit.dart';
 import 'package:return_assistant/features/return/application/return_state.dart';
 import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
+import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/domain/port/late_notice.dart';
 import 'package:return_assistant/features/return/domain/port/parking_judge.dart';
+import 'package:return_assistant/features/return/domain/port/return_server.dart';
 import 'package:return_assistant/features/return/domain/service/return_policy.dart';
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
@@ -45,6 +47,17 @@ class SlowJudge extends FakeJudge {
   }
 }
 
+/// 두 번 실패한 뒤에 받는다.
+class RefusingServer extends FakeServer {
+  RefusingServer(this.why);
+  final Failure why;
+  int times = 2;
+
+  @override
+  Future<ReturnResult> finish(ReturnDraft draft) async =>
+      times-- > 0 ? Failed(why) : await super.finish(draft);
+}
+
 class RememberingNotice implements LateNotice {
   final waiting = <String>[];
   final shown = <ParkingIssue>[];
@@ -64,10 +77,15 @@ class RememberingNotice implements LateNotice {
 }
 
 class World {
-  World(this.time, {this.stage = RolloutStage.advise, FakeJudge? judge})
-    : judge = judge ?? FakeJudge() {
-    server = FakeServer(
-      rideStartedAt: clock.now().subtract(const Duration(minutes: 13)),
+  World(
+    this.time, {
+    this.stage = RolloutStage.advise,
+    FakeJudge? judge,
+    FakeServer? server,
+  }) : judge = judge ?? FakeJudge() {
+    this.server = server ?? FakeServer();
+    this.server.rideStartedAt = clock.now().subtract(
+      const Duration(minutes: 13),
     );
     openApp();
   }
@@ -416,6 +434,21 @@ void main() {
     w.wait(40);
     expect((w.cubit.state as Returned).receipt.fare, 1750);
   });
+
+  for (final why in Failure.values) {
+    test('${why.name}: 까닭이 무엇이든 다시 보내 반납을 끝낸다', () {
+      fakeAsync((time) {
+        final w = World(time, server: RefusingServer(why))
+          ..toCamera()
+          ..shoot()
+          ..wait(1);
+        expect((w.cubit.state as Sending).failures, greaterThan(0));
+        w.wait(10);
+        expect(w.cubit.state, isA<Returned>());
+        expect(w.server.charges, 1);
+      });
+    });
+  }
 
   scenario('서버의 답만 사라져도 결제는 한 번이다', (w) {
     w.server.network = Network.replyLost;
