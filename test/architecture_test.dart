@@ -23,7 +23,6 @@ const _mayUse = {
     'core/pictures.dart',
     'core/result.dart',
     'core/screen_slide.dart',
-    'core/theme.dart',
     'design/',
     'l10n/',
   ],
@@ -241,6 +240,14 @@ void main() {
           inside == null ||
           inside.startsWith('design/tokens/') ||
           inside.startsWith('design/components/'),
+    );
+    expect(wrong, isEmpty);
+  });
+
+  test('화면 틀은 토큰과 부품만 부른다', () {
+    final wrong = _wrong(
+      Directory('lib/design/layouts'),
+      (_, inside) => inside == null || inside.startsWith('design/'),
     );
     expect(wrong, isEmpty);
   });

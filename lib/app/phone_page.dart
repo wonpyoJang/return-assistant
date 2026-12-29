@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../core/result.dart';
-import '../core/theme.dart';
 import '../features/return/application/check_parking.dart';
 import '../features/return/application/late_notice_cubit.dart';
 import '../features/return/application/return_cubit.dart';
@@ -129,7 +129,7 @@ class _PhonePageState extends State<PhonePage> {
       builder: (context, state) {
         final onBlack = _onBlack(state);
         final page = Scaffold(
-          backgroundColor: onBlack ? CameraColors.backdrop : null,
+          backgroundColor: onBlack ? DesignColors.camera : null,
           body: BlocBuilder<LateNoticeCubit, ParkingIssue?>(
             bloc: _late,
             builder: (context, issue) => NoticeOverlay(

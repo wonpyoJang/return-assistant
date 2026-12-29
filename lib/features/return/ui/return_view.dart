@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/core/screen_slide.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/components/popup.dart';
 import 'package:return_assistant/design/layouts/waiting_layout.dart';
 
@@ -124,7 +124,7 @@ class _Ground extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: switch (step) {
-      _Step.camera || _Step.sendFailed => CameraColors.backdrop,
+      _Step.camera || _Step.sendFailed => DesignColors.camera,
       _Step.riding ||
       _Step.loading ||
       _Step.returned => Theme.of(context).colorScheme.surface,

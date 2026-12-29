@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/pictures.dart';
-import 'package:return_assistant/core/theme.dart';
 import 'package:return_assistant/design/components/amount_row.dart';
 import 'package:return_assistant/design/components/buttons.dart';
 import 'package:return_assistant/design/components/notice.dart';
@@ -130,7 +129,7 @@ class _MayNotify extends StatelessWidget {
       child: Row(
         spacing: 10,
         children: [
-          const Icon(Icons.notifications_active, color: HostColors.bolt),
+          const Icon(Icons.notifications_active, color: DesignColors.warning),
           Expanded(
             child: Text(
               AppLocalizations.of(context).returnedMayNotify,
@@ -153,7 +152,7 @@ class _Saved extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
-      color: HostColors.badge,
+      color: DesignColors.memberGround,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Row(
         spacing: 14,

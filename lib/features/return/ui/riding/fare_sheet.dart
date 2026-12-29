@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../../domain/value_object/fare_rule.dart';
 import '../../domain/value_object/receipt.dart';
@@ -29,7 +29,7 @@ class FareSheet extends StatelessWidget {
     const round = BorderRadius.vertical(top: Radius.circular(Corner.lg));
     return DecoratedBox(
       decoration: const BoxDecoration(
-        color: HostColors.membership,
+        color: DesignColors.member,
         borderRadius: round,
       ),
       child: Column(
@@ -46,7 +46,7 @@ class FareSheet extends StatelessWidget {
                   Text(
                     l10n.membershipApplied(flat.minutes, l10n.fare(flat.fare)),
                     style: texts.labelLarge?.copyWith(
-                      color: HostColors.onMembership,
+                      color: DesignColors.onMember,
                     ),
                   ),
                 ],
@@ -72,7 +72,7 @@ class FareSheet extends StatelessWidget {
                                 child: Icon(
                                   Icons.bolt,
                                   size: 30,
-                                  color: HostColors.bolt,
+                                  color: DesignColors.warning,
                                 ),
                               ),
                               TextSpan(text: ' ${l10n.ridingPowerAssist}  '),

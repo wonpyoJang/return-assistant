@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/layouts/shooting_layout.dart';
 
 import '../labels.dart';
@@ -32,7 +32,7 @@ class CameraFrame extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final guiding = secondsLeft == null && !covered;
     return ColoredBox(
-      color: CameraColors.backdrop,
+      color: DesignColors.camera,
       child: Stack(
         fit: StackFit.expand,
         children: [

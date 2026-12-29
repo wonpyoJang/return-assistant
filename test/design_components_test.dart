@@ -9,6 +9,7 @@ import 'package:return_assistant/design/components/notice.dart';
 import 'package:return_assistant/design/components/popup.dart';
 import 'package:return_assistant/design/components/small_badge.dart';
 import 'package:return_assistant/design/components/toast.dart';
+import 'package:return_assistant/design/layouts/actions_layout.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
 Widget _alone(Widget part, Brightness brightness, {Color? ground}) =>
@@ -94,4 +95,30 @@ void main() {
     }
     semantics.dispose();
   });
+
+  for (final (scale, stays) in [(1.0, true), (1.5, true), (1.6, false)]) {
+    testWidgets('글자가 $scale배면 버튼이 ${stays ? '아래에 남는다' : '글과 함께 스크롤한다'}', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _alone(
+          MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: ActionsLayout(
+              actions: [MainButton('Go', onPressed: nothing)],
+              child: const SizedBox(height: 2000),
+            ),
+          ),
+          Brightness.light,
+        ),
+      );
+      expect(
+        find.byType(MainButton).hitTestable(),
+        stays ? findsOneWidget : findsNothing,
+      );
+      await tester.ensureVisible(find.byType(MainButton));
+      await tester.pump();
+      expect(find.byType(MainButton).hitTestable(), findsOneWidget);
+    });
+  }
 }

@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../core/theme.dart';
 import '../features/return/application/check_parking.dart';
@@ -248,7 +249,7 @@ class _ClosedApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: CameraColors.backdrop,
+      color: DesignColors.camera,
       child: Center(
         child: Text(
           AppLocalizations.of(context).demoAppClosed,

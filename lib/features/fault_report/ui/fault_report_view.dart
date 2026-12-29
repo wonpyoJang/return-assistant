@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:return_assistant/core/pictures.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../application/fault_report_cubit.dart';
 import '../application/fault_report_state.dart';
@@ -50,7 +50,7 @@ class _FaultReportViewState extends State<FaultReportView> {
       child: AnnotatedRegion(
         value: SystemUiOverlayStyle.light,
         child: ColoredBox(
-          color: CameraColors.backdrop,
+          color: DesignColors.camera,
           child: SafeArea(
             child: widget.camera((
               onPhoto: (path) {

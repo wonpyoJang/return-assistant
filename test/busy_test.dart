@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/camera/device_camera.dart';
 import 'package:return_assistant/core/camera/viewfinder.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/features/return/application/return_state.dart';
 import 'package:return_assistant/features/return/ui/parts/busy_pictures.dart';
 
@@ -47,7 +47,7 @@ void main() {
     final spinner = tester.widget<CircularProgressIndicator>(
       find.byType(CircularProgressIndicator),
     );
-    expect(spinner.color, CameraColors.onBackdrop);
+    expect(spinner.color, DesignColors.onCamera);
     await tester.pumpWidget(const SizedBox());
   });
 }

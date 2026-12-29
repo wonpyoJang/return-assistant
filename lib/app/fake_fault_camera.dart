@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../features/fault_report/ui/shooting/shooting_frame.dart';
 import '../features/fault_report/ui/shooting/shooting_step.dart';
@@ -13,7 +13,7 @@ class FakeFaultCamera extends StatelessWidget {
   Widget build(BuildContext context) => ShootingFrame(
     viewfinder: const ColoredBox(
       color: Color(0xFF55585E),
-      child: Icon(Icons.pedal_bike, size: 200, color: CameraColors.onBackdrop),
+      child: Icon(Icons.pedal_bike, size: 200, color: DesignColors.onCamera),
     ),
     onShoot: () => step.onPhoto('fake.jpg'),
     onClose: step.onClose,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 
 import 'device_camera.dart';
 
@@ -10,11 +10,11 @@ class Viewfinder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: CameraColors.backdrop,
+    color: DesignColors.camera,
     child: switch (camera) {
       CameraReady(:final preview) || CameraShooting(:final preview) => preview,
       CameraOpening() || CameraReleased() || CameraFailed() => const Center(
-        child: CircularProgressIndicator(color: CameraColors.onBackdrop),
+        child: CircularProgressIndicator(color: DesignColors.onCamera),
       ),
     },
   );

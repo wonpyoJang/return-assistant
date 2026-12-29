@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/components/buttons.dart';
 import 'package:return_assistant/design/components/small_badge.dart';
 
@@ -17,7 +17,7 @@ class CameraGuide extends StatelessWidget {
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 2,
       child: ColoredBox(
-        color: CameraColors.scrim,
+        color: DesignColors.scrimStrong,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 44, 24, 32),
           child: Column(
@@ -41,7 +41,7 @@ class CameraGuide extends StatelessWidget {
                                     TextSpan(
                                       text: l10n.guideBody,
                                       style: texts.bodyMedium?.copyWith(
-                                        color: CameraColors.onBackdrop,
+                                        color: DesignColors.onCamera,
                                         height: 1.6,
                                       ),
                                     ),
@@ -49,7 +49,7 @@ class CameraGuide extends StatelessWidget {
                                 ),
                                 textAlign: TextAlign.center,
                                 style: texts.titleLarge?.copyWith(
-                                  color: CameraColors.onBackdrop,
+                                  color: DesignColors.onCamera,
                                   height: 1.35,
                                 ),
                               ),
@@ -82,8 +82,8 @@ class CameraGuide extends StatelessWidget {
                 tooltip: l10n.guideButton,
                 style: IconButton.styleFrom(
                   fixedSize: const Size.square(56),
-                  backgroundColor: CameraColors.close,
-                  foregroundColor: CameraColors.onBackdrop,
+                  backgroundColor: DesignColors.control,
+                  foregroundColor: DesignColors.onCamera,
                 ),
                 onPressed: onClose,
                 icon: const Icon(Icons.close, size: 26),
@@ -105,7 +105,7 @@ class _CornersPainter extends CustomPainter {
     const arm = 36.0;
     if (size.height < arm * 2) return;
     final paint = Paint()
-      ..color = CameraColors.onBackdrop
+      ..color = DesignColors.onCamera
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 7;
