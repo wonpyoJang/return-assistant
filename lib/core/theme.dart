@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'screen_slide.dart';
+
 const _ink = Color(0xFF151618);
 
 /// 더스윙 앱의 글자와 모양이 가장 비슷한 글꼴. 굵기는 400과 600만 넣었다.
@@ -87,6 +89,12 @@ ThemeData appTheme(Brightness brightness) {
   return ThemeData(
     colorScheme: colors,
     fontFamily: _font,
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final platform in TargetPlatform.values)
+          platform: const SlidePageTransitions(),
+      },
+    ),
     textTheme: const TextTheme(
       headlineMedium: TextStyle(
         fontSize: 28,

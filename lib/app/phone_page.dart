@@ -135,6 +135,7 @@ class _PhonePageState extends State<PhonePage> {
             builder: (context, issue) => NoticeOverlay(
               issue: issue,
               builder: (seenIssue) => SafeArea(
+                top: false,
                 child: Column(
                   children: [
                     Expanded(
@@ -168,8 +169,14 @@ class _PhonePageState extends State<PhonePage> {
             ),
           ),
         );
-        if (!onBlack) return page;
-        return AnnotatedRegion(value: SystemUiOverlayStyle.light, child: page);
+        final onDark =
+            onBlack || Theme.of(context).brightness == Brightness.dark;
+        return AnnotatedRegion(
+          value: onDark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
+          child: page,
+        );
       },
     );
     return BlocSelector<ReturnCubit, ReturnState, bool>(

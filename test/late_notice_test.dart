@@ -78,6 +78,7 @@ void main() {
       final asked = NeedsMove(issue, canSkip: true);
       for (final screen in [view(asked), view(waiting, lateIssue: issue)]) {
         await tester.pumpWidget(app(screen, locale: korean));
+        await settleScreen(tester);
         expect(yellow(), findsOneWidget);
       }
     });
