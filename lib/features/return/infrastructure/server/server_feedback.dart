@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:return_assistant/core/api_client.dart';
 import 'package:return_assistant/core/result.dart';
 
-import '../../domain/return_draft.dart';
-import '../../domain/return_server.dart';
-import '../../domain/server_answer.dart';
+import '../../domain/entity/return_draft.dart';
+import '../../domain/port/answer_feedback.dart';
+import '../../domain/port/return_server.dart';
+import '../../domain/value_object/receipt.dart';
+import '../../domain/value_object/server_answer.dart';
 
 /// 판정이 맞았는지, 반납이 어떻게 끝났는지 우리 서버에 남긴다.
 class ServerFeedback implements AnswerFeedback {

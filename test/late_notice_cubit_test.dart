@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/features/return/application/late_notice_cubit.dart';
-import 'package:return_assistant/features/return/domain/late_notice.dart';
-import 'package:return_assistant/features/return/domain/parking_judge.dart';
+import 'package:return_assistant/features/return/domain/port/late_notice.dart';
+import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 
 class _Device implements LateNotice {
   final calls = <String>[];

@@ -3,7 +3,8 @@ import 'dart:developer' as developer;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../domain/return_draft.dart';
+import '../../domain/entity/return_draft.dart';
+import '../../domain/port/draft_store.dart';
 import '../dto/draft_dto.dart';
 
 class DeviceDraftStore implements DraftStore {

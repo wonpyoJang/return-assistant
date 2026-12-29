@@ -1,5 +1,5 @@
-import '../../domain/return_draft.dart';
-import '../../domain/return_policy.dart';
+import '../../domain/entity/return_draft.dart';
+import '../../domain/value_object/decision.dart';
 
 /// 기기에 남기는 반납 기록. 앱을 배포한 뒤에 이름을 바꾸면 업데이트한 사람의
 /// 진행 중인 반납을 잃는다. 약속과 다르면 [FormatException]을 던진다.

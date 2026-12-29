@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import 'return_policy.dart';
+import '../value_object/decision.dart';
 
 enum DraftStep { shooting, sending }
 
@@ -54,10 +54,4 @@ class ReturnDraft extends Equatable {
     photoId,
     review,
   ];
-}
-
-abstract interface class DraftStore {
-  Future<ReturnDraft?> load();
-  Future<void> save(ReturnDraft draft);
-  Future<void> clear();
 }

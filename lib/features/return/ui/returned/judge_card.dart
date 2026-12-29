@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
 
-import '../../domain/return_policy.dart';
+import '../../domain/value_object/decision.dart';
 import '../labels.dart';
 
 /// 원본의 광고 자리에 AI가 사진을 보고 내린 결과를 둔다.

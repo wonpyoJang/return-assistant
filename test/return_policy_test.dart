@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/features/return/domain/parking_judge.dart';
-import 'package:return_assistant/features/return/domain/return_policy.dart';
+import 'package:return_assistant/features/return/domain/service/return_policy.dart';
+import 'package:return_assistant/features/return/domain/value_object/decision.dart';
+import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 
 void main() {
   const issue = ParkingIssue.tactilePaving;

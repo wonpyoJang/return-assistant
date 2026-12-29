@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
 
 import '../../application/return_state.dart';
-import '../../domain/parking_judge.dart';
+import '../../domain/value_object/verdict.dart';
 import '../labels.dart';
 import '../parts/ends_row.dart';
 import '../parts/membership.dart';

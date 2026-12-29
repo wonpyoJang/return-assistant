@@ -1,4 +1,5 @@
-import 'parking_judge.dart';
+import '../value_object/decision.dart';
+import '../value_object/verdict.dart';
 
 /// 출시 단계. 뒤로 갈수록 AI가 이용자에게 끼치는 영향이 커진다.
 enum RolloutStage {
@@ -10,24 +11,6 @@ enum RolloutStage {
 
   /// 한 번은 옮기고 다시 찍어야 한다.
   enforce,
-}
-
-/// 사람이 다시 봐야 하는 까닭.
-enum ReviewReason { noAnswer, unsure, shadow, skipped, stillBlocked }
-
-sealed class Decision {
-  const Decision();
-}
-
-class Accept extends Decision {
-  const Accept({this.review});
-  final ReviewReason? review;
-}
-
-class AskToMove extends Decision {
-  const AskToMove(this.issue, {required this.canSkip});
-  final ParkingIssue issue;
-  final bool canSkip;
 }
 
 /// AI가 틀리거나 멈춰도 반납은 끝나야 한다.

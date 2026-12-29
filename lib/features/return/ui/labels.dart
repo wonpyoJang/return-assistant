@@ -1,8 +1,8 @@
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
-import '../domain/parking_judge.dart';
-import '../domain/return_policy.dart';
+import '../domain/value_object/decision.dart';
+import '../domain/value_object/verdict.dart';
 
 export 'package:return_assistant/l10n/generated/app_localizations.dart';
 

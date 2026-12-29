@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/features/return/domain/fare_rule.dart';
-import 'package:return_assistant/features/return/domain/return_draft.dart';
+import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
+import 'package:return_assistant/features/return/domain/value_object/fare_rule.dart';
 
 void main() {
   const rule = FareRule(unlock: 1000, perMinute: 100);

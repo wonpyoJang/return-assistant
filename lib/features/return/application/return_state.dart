@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-import '../domain/parking_judge.dart';
-import '../domain/return_policy.dart';
-import '../domain/return_server.dart';
+import '../domain/value_object/decision.dart';
+import '../domain/value_object/receipt.dart';
+import '../domain/value_object/verdict.dart';
 
 sealed class ReturnState extends Equatable {
   const ReturnState();

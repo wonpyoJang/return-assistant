@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'return_server.dart';
+import 'receipt.dart';
 
 /// 처음 몇 분을 정해진 금액에 타는 멤버십 혜택.
 class FlatStart {

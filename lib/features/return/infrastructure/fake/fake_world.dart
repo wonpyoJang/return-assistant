@@ -1,10 +1,13 @@
 import 'package:clock/clock.dart';
 import 'package:return_assistant/core/result.dart';
 
-import '../../domain/fare_rule.dart';
-import '../../domain/parking_judge.dart';
-import '../../domain/return_draft.dart';
-import '../../domain/return_server.dart';
+import '../../domain/entity/parking_photo.dart';
+import '../../domain/entity/return_draft.dart';
+import '../../domain/port/parking_judge.dart';
+import '../../domain/port/return_server.dart';
+import '../../domain/value_object/fare_rule.dart';
+import '../../domain/value_object/receipt.dart';
+import '../../domain/value_object/verdict.dart';
 
 enum Scene {
   good(Verdict(confidence: 0.97)),

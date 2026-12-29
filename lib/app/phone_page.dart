@@ -10,17 +10,19 @@ import '../features/return/application/check_parking.dart';
 import '../features/return/application/late_notice_cubit.dart';
 import '../features/return/application/return_cubit.dart';
 import '../features/return/application/return_state.dart';
+import '../features/return/domain/port/answer_feedback.dart';
+import '../features/return/domain/port/draft_store.dart';
+import '../features/return/domain/port/late_notice.dart';
+import '../features/return/domain/port/parking_judge.dart';
+import '../features/return/domain/port/return_server.dart';
+import '../features/return/domain/service/return_policy.dart';
+import '../features/return/domain/value_object/server_answer.dart';
+import '../features/return/domain/value_object/verdict.dart';
 import '../features/return/infrastructure/fake/fake_world.dart';
-import '../features/return/domain/late_notice.dart';
-import '../features/return/domain/parking_judge.dart';
-import '../features/return/domain/return_draft.dart';
-import '../features/return/domain/return_policy.dart';
-import '../features/return/domain/return_server.dart';
-import '../features/return/domain/server_answer.dart';
 import '../features/return/ui/answer/answer_bar.dart';
-import '../features/return/ui/labels.dart';
 import '../features/return/ui/answer/notice_banner.dart';
 import '../features/return/ui/camera/phone_camera.dart';
+import '../features/return/ui/labels.dart';
 import '../features/return/ui/return_view.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.

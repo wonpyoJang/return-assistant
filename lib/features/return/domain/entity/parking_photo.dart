@@ -1,24 +1,5 @@
 import 'dart:math';
 
-import 'package:return_assistant/core/result.dart';
-
-enum ParkingIssue {
-  tactilePaving,
-  crosswalk,
-  road,
-  fallen,
-  noVehicle;
-
-  bool get needsMove => this != noVehicle;
-}
-
-/// [issue]가 없으면 잘 세웠다는 판정이다.
-class Verdict {
-  const Verdict({this.issue, required this.confidence});
-  final ParkingIssue? issue;
-  final double confidence;
-}
-
 /// [path]가 없으면 사진을 찍지 못한 것이다.
 class ParkingPhoto {
   const ParkingPhoto(this.id, {this.path, this.returnId});
@@ -40,10 +21,4 @@ class ParkingPhoto {
     }).join();
     return '${time.replaceAll(RegExp('[-:]'), '')}-$tail';
   }
-}
-
-typedef JudgeResult = Result<Verdict, Failure>;
-
-abstract interface class ParkingJudge {
-  Future<JudgeResult> judge(ParkingPhoto photo);
 }
