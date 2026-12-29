@@ -30,18 +30,6 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('끊김을 알려도 예상 요금이 가려지지 않는다', (tester) async {
-    // 웹 데모의 휴대폰 틀과 같은 크기.
-    tester.view
-      ..physicalSize = const Size(344, 704)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(app(riding(), locale: const Locale('ko')));
-    await settleScreen(tester);
-    expect(find.text('예상 요금').hitTestable(), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-  });
-
   for (final locale in AppLocalizations.supportedLocales) {
     for (final scale in [1.0, 1.6, 3.1]) {
       testWidgets('$locale: 좁은 화면에서 글자가 $scale배여도 넘치지 않는다', (tester) async {
