@@ -29,6 +29,8 @@ class ReturnDraft extends Equatable {
 
   Duration holdLeft(DateTime now) => holdLimit - now.difference(pressedAt);
 
+  bool holdExpired(DateTime now) => holdLeft(now) <= Duration.zero;
+
   ReturnDraft retaking() => ReturnDraft(
     returnId: returnId,
     pressedAt: pressedAt,

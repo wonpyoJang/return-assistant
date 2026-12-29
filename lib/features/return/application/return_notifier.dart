@@ -9,12 +9,13 @@ import 'package:riverpod/riverpod.dart';
 import '../domain/entity/parking_photo.dart';
 import '../domain/entity/return_draft.dart';
 import '../domain/interface/repository/draft_repository.dart';
-import '../domain/interface/port/return_server.dart';
 import '../domain/value_object/decision.dart';
 import 'check_parking.dart';
 import 'late_notice_notifier.dart';
+import 'resume_return.dart';
 import 'return_parts.dart';
 import 'return_state.dart';
+import 'submit_return.dart';
 
 /// 다른 화면에 가려져도 제한 시간과 다시 보내기는 계속 돈다.
 /// 새로 타면 `invalidate`로 처음부터 다시 만든다.
@@ -32,7 +33,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
   final String Function() newId;
 
   late CheckParking _checkParking;
-  late ReturnServer _server;
+  late SubmitReturn _submit;
   late DraftRepository _drafts;
 
   Timer? _timer;
@@ -47,12 +48,19 @@ class ReturnNotifier extends Notifier<ReturnState> {
       policy: ref.watch(returnPolicyProvider),
       notice: ref.watch(lateNoticeProvider.notifier),
     );
-    _server = ref.watch(returnServerProvider);
     _drafts = ref.watch(draftRepositoryProvider);
+    final submit = SubmitReturn(
+      server: ref.watch(returnServerProvider),
+      drafts: _drafts,
+    );
+    _submit = submit;
     _draft = null;
     _photo = null;
     _guideSeen = false;
-    ref.onDispose(() => _timer?.cancel());
+    ref.onDispose(() {
+      _timer?.cancel();
+      submit.stop();
+    });
     unawaited(_resume());
     return const Riding();
   }
@@ -60,16 +68,19 @@ class ReturnNotifier extends Notifier<ReturnState> {
   /// 앱을 켤 때 끝내지 못한 반납이 있으면 이어 간다.
   Future<void> _resume() async {
     final ref = this.ref;
-    final draft = await _drafts.load();
-    if (!ref.mounted || draft == null || _draft != null) return;
-    if (draft.step == DraftStep.sending) {
-      _draft = draft;
-      return _send();
-    }
-    _guideSeen = true;
-    if (_holdExpired(draft)) return _backToRiding();
+    final unfinished = await ResumeReturn(_drafts)();
+    if (!ref.mounted || unfinished == null || _draft != null) return;
+    final (draft, next) = unfinished;
     _draft = draft;
-    _startShooting();
+    _guideSeen = next != NextStep.send;
+    switch (next) {
+      case NextStep.send:
+        await _send();
+      case NextStep.shoot:
+        _startShooting();
+      case NextStep.giveUp:
+        await _backToRiding();
+    }
   }
 
   Future<void> pressReturn() async {
@@ -86,7 +97,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
 
   Future<void> closeGuide() async {
     if (state is! ReadingGuide) return;
-    if (_holdExpired(_draft!)) return _backToRiding();
+    if (_draft!.holdExpired(clock.now())) return _backToRiding();
     _startShooting();
   }
 
@@ -118,7 +129,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
 
   Future<void> retake() async {
     if (state is! NeedsMove) return;
-    if (_holdExpired(_draft!)) return _backToRiding();
+    if (_draft!.holdExpired(clock.now())) return _backToRiding();
     _startShooting();
     _draft = _draft!.retaking();
     await _drafts.save(_draft!);
@@ -126,7 +137,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
 
   Future<void> skipMove() async {
     if (state case NeedsMove(canSkip: true)) {
-      if (_holdExpired(_draft!)) return _backToRiding();
+      if (_draft!.holdExpired(clock.now())) return _backToRiding();
       await _accept(ReviewReason.skipped);
     }
   }
@@ -171,12 +182,9 @@ class ReturnNotifier extends Notifier<ReturnState> {
   }
 
   Future<void> _accept(ReviewReason? review) async {
-    final ref = this.ref;
     _timer?.cancel();
     _draft = _draft!.sending(photoId: _photo!.id, review: review);
-    state = const Sending();
-    await _drafts.save(_draft!);
-    if (ref.mounted) await _send();
+    await _send();
   }
 
   Future<void> _send() async {
@@ -184,22 +192,18 @@ class ReturnNotifier extends Notifier<ReturnState> {
     final failures = state is Sending ? (state as Sending).failures : 0;
     state = Sending(failures: failures);
     final draft = _draft!;
-    final result = await _server.finish(draft);
-    if (!ref.mounted) return;
+    final result = await _submit(draft);
+    if (!ref.mounted || result == null) return;
     switch (result) {
       case Ok(value: final receipt):
         _draft = null;
         final mayNotify = _checkParking.mayNotify;
         state = Returned(receipt, review: draft.review, mayNotify: mayNotify);
         if (mayNotify) _checkParking.prepareNotice();
-        await _drafts.clear();
       case Failed():
         state = Sending(failures: failures + 1);
         final wait = Duration(seconds: min(30, 2 << min(failures, 4)));
         _timer = Timer(wait, () => unawaited(_send()));
     }
   }
-
-  bool _holdExpired(ReturnDraft draft) =>
-      draft.holdLeft(clock.now()) <= Duration.zero;
 }
