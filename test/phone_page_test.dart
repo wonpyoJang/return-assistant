@@ -65,6 +65,10 @@ class _Notice implements LateNotice {
   void prepare() => calls.add('prepare');
 
   @override
+  void entrust(String photoId, Set<ParkingIssue> issues) =>
+      calls.add('entrust $photoId ${issues.length}');
+
+  @override
   void finish(String photoId, {ParkingIssue? issue}) =>
       calls.add('finish $photoId ${issue?.name}');
 }
@@ -116,7 +120,7 @@ void main() {
     await returnLate(tester, 'a');
     expect(find.text('반납 완료!'), findsOneWidget);
     expect(find.byType(NoticeBanner), findsNothing);
-    expect(notice.calls, ['waitFor a', 'prepare']);
+    expect(notice.calls, ['waitFor a', 'entrust a 5', 'prepare']);
 
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();

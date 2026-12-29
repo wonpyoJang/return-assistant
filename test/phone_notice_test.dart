@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/infrastructure/device/phone_notice.dart';
+import 'package:return_assistant/features/return/infrastructure/dto/notice_dto.dart';
 import 'package:return_assistant/features/return/ui/labels.dart';
 
 final _l10n = lookupAppLocalizations(const Locale('ko'));
@@ -74,6 +75,18 @@ void main() {
     expect(calls, isEmpty);
     await tester.pump(const Duration(seconds: 1));
     expect(calls, ['askPermission']);
+  });
+
+  test('푸시 주소를 기기에 묻고, 받지 못했으면 없다고 한다', () async {
+    String? address;
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) async => call.method == 'pushAddress' ? address : fail('$call'),
+    );
+    final phone = PhoneNotice(_korean);
+    expect(await phone.pushAddress(), isNull);
+    address = 'ab12';
+    expect(await phone.pushAddress(), 'ab12');
   });
 
   for (final problem in [

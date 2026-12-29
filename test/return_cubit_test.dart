@@ -61,6 +61,7 @@ class RefusingServer extends FakeServer {
 class RememberingNotice implements LateNotice {
   final waiting = <String>[];
   final shown = <ParkingIssue>[];
+  Set<ParkingIssue>? entrusted;
   int prepared = 0;
 
   @override
@@ -68,6 +69,9 @@ class RememberingNotice implements LateNotice {
 
   @override
   void waitFor(String photoId) => waiting.add(photoId);
+
+  @override
+  void entrust(String photoId, Set<ParkingIssue> issues) => entrusted = issues;
 
   @override
   void finish(String photoId, {ParkingIssue? issue}) {

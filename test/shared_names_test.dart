@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/infrastructure/dto/judge_dto.dart';
+import 'package:return_assistant/features/return/infrastructure/dto/notice_dto.dart';
 
 String read(String path) => File(path).readAsStringSync();
 
@@ -73,6 +74,15 @@ void main() {
       alone.toSet(),
       {...ParkingIssue.values}..remove(ParkingIssue.noVehicle),
     );
+    final served = names(
+      read('tool/judge/testset.py'),
+      '\nISSUES = {',
+      '\n}',
+      RegExp(r': "(\w+)"'),
+    );
+    expect([
+      for (final issue in alone) NoticeRequestDto.serverName(issue!),
+    ], served);
     for (var i = 0; i < order.length; i++) {
       expect(heard(order.skip(i)), alone[i], reason: order[i]);
     }

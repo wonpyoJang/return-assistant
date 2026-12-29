@@ -11,9 +11,11 @@ import 'features/fault_report/ui/shooting/fault_camera.dart';
 import 'features/return/domain/value_object/verdict.dart';
 import 'features/return/infrastructure/device/device_draft_store.dart';
 import 'features/return/infrastructure/device/phone_notice.dart';
+import 'features/return/infrastructure/dto/notice_dto.dart';
 import 'features/return/infrastructure/fake/fake_world.dart';
 import 'features/return/infrastructure/server/server_feedback.dart';
 import 'features/return/infrastructure/server/server_judge.dart';
+import 'features/return/infrastructure/server/server_notice.dart';
 import 'features/return/ui/labels.dart';
 import 'main.dart';
 
@@ -30,13 +32,19 @@ void main() {
   final api = ApiClient(Uri.parse(_url), token: _token);
   final feedback = ServerFeedback(api);
   final ride = FakeServer();
+  final phone = PhoneNotice(_noticeWords);
   final page = PhonePage(
     judge: ServerJudge(api, onAnswer: feedback.show),
     feedback: feedback,
     ride: ride,
     server: ReportingServer(ride, feedback),
     store: DeviceDraftStore(),
-    notice: PhoneNotice(_noticeWords),
+    notice: ServerNotice(
+      api,
+      device: phone,
+      address: phone.pushAddress,
+      words: _noticeWords,
+    ),
   );
   final faults = FakeFaultServer();
   runApp(

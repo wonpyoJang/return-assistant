@@ -12,6 +12,15 @@ import UIKit
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
+  override func application(
+    _ application: UIApplication,
+    didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+  ) {
+    super.application(
+      application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken)
+    lateNotice?.received(pushToken: deviceToken)
+  }
+
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     lateNotice = LateNotice(messenger: engineBridge.applicationRegistrar.messenger())
