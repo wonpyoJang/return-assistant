@@ -6,7 +6,7 @@
 
 **문제:** 파일 여덟 개가 한 폴더에 있어 무엇이 서버를 부르고 무엇이 가짜인지 하나씩 열어 봐야 했다.
 
-**고른 것:** 우리 서버는 `server/`, 휴대폰의 기능은 `device/`, 가짜는 `fake/`에 둔다. 다른 회사의 서버를 앱이 직접 부르게 되면 `external/`을 만든다. 폴더끼리 서로 부르면 `test/architecture_test.dart`가 막는다.
+**고른 것:** 우리 서버는 `server/`, 휴대폰의 기능은 `device/`, 가짜는 `fake/`에 둔다. 밖과 주고받는 JSON의 모양은 `dto/`에 모은다. 다른 회사의 서버를 앱이 직접 부르게 되면 `external/`을 만든다. `dto/` 말고 다른 폴더를 서로 부르면 `test/architecture_test.dart`가 막는다.
 
 **버린 것**
 - `internal`, `local`이라는 이름. `internal`은 Dart에서 「밖에서 쓰지 말 것」으로, `local`은 localhost나 캐시로도 읽힌다.
@@ -18,7 +18,7 @@
 **문제:** 판정 서버의 JSON을 읽으면서 바로 판정과 화면용 답을 만들었다. 모양이 틀린 답을 `on Error`로 잡아, 우리 코드가 틀린 것까지 「읽지 못한 답」으로 보였다.
 
 **고른 것**
-- `lib/data/server/judge_dto.dart`의 DTO가 서버의 이름과 모양을 맡는다. 약속과 다르면 `FormatException`을 던지고, 맞으면 `Verdict`로 바꾼다. DTO는 `lib/data/` 밖으로 내보내지 않는다.
+- `lib/data/dto/judge_dto.dart`의 DTO가 서버의 이름과 모양을 맡는다. 약속과 다르면 `FormatException`을 던지고, 맞으면 `Verdict`로 바꾼다. DTO는 `lib/data/` 밖으로 내보내지 않는다.
 - 도메인 클래스에 `Entity`라는 이름을 붙이지 않는다. 하는 일은 이미 나뉘어 있다.
 
 | 갈래 | 클래스 | 까닭 |

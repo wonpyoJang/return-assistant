@@ -3,7 +3,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/application/check_parking.dart';
 import 'package:return_assistant/data/fake/fake_world.dart';
-import 'package:return_assistant/data/device/draft_json.dart';
+import 'package:return_assistant/data/dto/draft_json.dart';
 import 'package:return_assistant/domain/late_notice.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/result.dart';

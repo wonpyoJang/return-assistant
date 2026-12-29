@@ -43,7 +43,7 @@ void main() {
     });
   }
 
-  test('data의 폴더는 서로 부르지 않는다', () {
+  test('data의 폴더는 dto만 함께 쓰고 서로 부르지 않는다', () {
     final folders = Directory('lib/data').listSync();
     expect(folders, everyElement(isA<Directory>()));
     final wrong = [
@@ -52,6 +52,7 @@ void main() {
           for (final target in _imports(file))
             if (file.uri.resolve(target).path case final used
                 when used.startsWith('lib/data/') &&
+                    !used.startsWith('lib/data/dto/') &&
                     !used.startsWith('${folder.path}/'))
               '${file.path} → $target',
     ];
