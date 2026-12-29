@@ -9,10 +9,12 @@ class LateNoticeCubit extends Cubit<ParkingIssue?> implements LateNotice {
   LateNoticeCubit({this.device = const NoNotice()}) : super(null);
 
   final LateNotice device;
+  String? _lastPhotoId;
 
   /// 새 사진을 보면 앞 반납의 알림은 이 반납의 것으로 읽히므로 치운다.
   @override
   void waitFor(String photoId) {
+    _lastPhotoId = photoId;
     clear();
     device.waitFor(photoId);
   }
@@ -20,8 +22,10 @@ class LateNoticeCubit extends Cubit<ParkingIssue?> implements LateNotice {
   @override
   void prepare() => device.prepare();
 
+  /// 새 사진을 찍은 뒤에 온 앞 반납의 문제도 같은 까닭으로 알리지 않는다.
   @override
   void finish(String photoId, {ParkingIssue? issue}) {
+    if (photoId != _lastPhotoId) issue = null;
     if (issue != null) _show(issue);
     device.finish(photoId, issue: issue);
   }
