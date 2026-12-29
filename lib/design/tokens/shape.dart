@@ -16,3 +16,9 @@ abstract final class Corner {
   static const lg = 16.0;
   static const xl = 24.0;
 }
+
+/// 누르는 것의 높이.
+abstract final class Extent {
+  static const button = 60.0;
+  static const touch = 48.0;
+}

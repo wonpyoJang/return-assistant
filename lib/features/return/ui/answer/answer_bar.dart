@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/value_object/server_answer.dart';
 import '../labels.dart';
+import '../../../../design/components/buttons.dart';
 
 /// Gemini의 답을 보이고 맞았는지 묻는다. 정확도를 잴 자료가 된다.
 class AnswerBar extends StatefulWidget {
@@ -52,13 +53,13 @@ class _AnswerBarState extends State<AnswerBar> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(saved == false ? l10n.opinionFailed : l10n.answerAsk),
-            TextButton(
+            QuietButton(
+              l10n.answerRight,
               onPressed: _sending ? null : () => _label(id, true),
-              child: Text(l10n.answerRight),
             ),
-            TextButton(
+            QuietButton(
+              l10n.answerWrong,
               onPressed: _sending ? null : () => _label(id, false),
-              child: Text(l10n.answerWrong),
             ),
           ],
         ),

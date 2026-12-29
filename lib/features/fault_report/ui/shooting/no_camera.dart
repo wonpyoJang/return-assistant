@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
 
 import '../labels.dart';
+import '../../../../design/components/buttons.dart';
 
 /// 카메라가 안 되어도 신고는 보낼 수 있어야 한다.
 class NoCamera extends StatelessWidget {
@@ -30,13 +31,10 @@ class NoCamera extends StatelessWidget {
               style: texts.bodyLarge?.copyWith(color: CameraColors.onBackdrop),
             ),
             const SizedBox(height: 24),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: CameraColors.onBackdrop,
-                foregroundColor: CameraColors.backdrop,
-              ),
+            MainButton(
+              l10n.faultNoCameraBack,
+              on: ButtonGround.camera,
               onPressed: onClose,
-              child: Text(l10n.faultNoCameraBack, textAlign: TextAlign.center),
             ),
           ],
         ),

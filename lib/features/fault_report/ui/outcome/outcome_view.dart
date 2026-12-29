@@ -4,6 +4,7 @@ import 'package:return_assistant/core/theme.dart';
 import '../../domain/entity/fault_report.dart';
 import '../labels.dart';
 import '../../../../design/tokens/shape.dart';
+import '../../../../design/components/buttons.dart';
 
 class OutcomeView extends StatelessWidget {
   const OutcomeView({
@@ -39,14 +40,8 @@ class OutcomeView extends StatelessWidget {
         children: [
           // 아래에 두면 「신고하기」를 두 번 누른 이용자가 모르고 나가게 된다.
           if (secondary case final secondary?)
-            TextButton(
-              onPressed: onSecondary,
-              child: Text(secondary, textAlign: TextAlign.center),
-            ),
-          FilledButton(
-            onPressed: onPressed,
-            child: Text(button, textAlign: TextAlign.center),
-          ),
+            QuietButton(secondary, onPressed: onSecondary),
+          MainButton(button, onPressed: onPressed),
         ],
       ),
     );

@@ -10,6 +10,7 @@ import '../parts/membership.dart';
 import 'judge_card.dart';
 import 'late_card.dart';
 import '../../../../design/tokens/shape.dart';
+import '../../../../design/components/buttons.dart';
 
 class ReturnedView extends StatelessWidget {
   const ReturnedView({
@@ -30,10 +31,7 @@ class ReturnedView extends StatelessWidget {
     final pinned = pinsActions(context);
     final done = Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      child: FilledButton(
-        onPressed: onDone,
-        child: Text(l10n.doneButton, textAlign: TextAlign.center),
-      ),
+      child: MainButton(l10n.doneButton, onPressed: onDone),
     );
     return Column(
       children: [

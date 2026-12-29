@@ -12,6 +12,7 @@ import 'map_buttons.dart';
 import 'map_sketch.dart';
 import 'ride_card.dart';
 import '../../../../design/tokens/shape.dart';
+import '../../../../design/components/buttons.dart';
 
 class RidingView extends StatefulWidget {
   const RidingView({
@@ -58,10 +59,7 @@ class _RidingViewState extends State<RidingView> {
     final pinned = pinsActions(context);
     final button = Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      child: FilledButton(
-        onPressed: widget.onReturn,
-        child: Text(l10n.returnButton, textAlign: TextAlign.center),
-      ),
+      child: MainButton(l10n.returnButton, onPressed: widget.onReturn),
     );
     return Stack(
       fit: StackFit.expand,

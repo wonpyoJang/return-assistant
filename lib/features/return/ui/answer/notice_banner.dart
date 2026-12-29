@@ -6,6 +6,7 @@ import '../../domain/value_object/verdict.dart';
 import '../labels.dart';
 import '../../../../design/tokens/shape.dart';
 import '../../../../design/tokens/motion.dart';
+import '../../../../design/components/buttons.dart';
 
 /// 늦은 답이 오면 화면 위에 배너를 띄운다. 이용자가 닫을 때까지 남는다.
 /// [builder]에는 닫은 뒤에만 문제를 넘긴다. 같은 말이 겹쳐 보이지 않게 한다.
@@ -130,14 +131,11 @@ class NoticeBanner extends StatelessWidget {
                     ),
                   ),
                 ),
-                FilledButton(
-                  style: noticeButton.copyWith(
-                    minimumSize: const WidgetStatePropertyAll(
-                      Size.fromHeight(48),
-                    ),
-                  ),
+                MainButton(
+                  l10n.noticeSeen,
+                  on: ButtonGround.warning,
+                  compact: true,
                   onPressed: onClose,
-                  child: Text(l10n.noticeSeen, textAlign: TextAlign.center),
                 ),
               ],
             ),
