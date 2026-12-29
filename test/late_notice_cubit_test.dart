@@ -1,0 +1,65 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/features/return/application/late_notice_cubit.dart';
+import 'package:return_assistant/features/return/domain/late_notice.dart';
+import 'package:return_assistant/features/return/domain/parking_judge.dart';
+
+class _Device implements LateNotice {
+  final calls = <String>[];
+
+  @override
+  void waitFor(String photoId) => calls.add('waitFor $photoId');
+
+  @override
+  void prepare() => calls.add('prepare');
+
+  @override
+  void finish(String photoId, {ParkingIssue? issue}) =>
+      calls.add('finish $photoId ${issue?.name}');
+}
+
+void main() {
+  late _Device device;
+  late LateNoticeCubit cubit;
+
+  setUp(() {
+    device = _Device();
+    cubit = LateNoticeCubit(device: device);
+  });
+  tearDown(() => cubit.close());
+
+  test('늦게 온 문제를 앱과 기기에 함께 알린다', () {
+    cubit
+      ..waitFor('a')
+      ..prepare()
+      ..finish('a', issue: ParkingIssue.road);
+    expect(cubit.state, ParkingIssue.road);
+    expect(device.calls, ['waitFor a', 'prepare', 'finish a road']);
+  });
+
+  test('문제없는 답은 떠 있는 알림을 지우지 않는다', () {
+    cubit
+      ..finish('a', issue: ParkingIssue.road)
+      ..finish('b');
+    expect(cubit.state, ParkingIssue.road);
+  });
+
+  test('새 사진을 보거나 새로 타면 앞 반납의 알림을 치운다', () {
+    cubit
+      ..finish('a', issue: ParkingIssue.road)
+      ..waitFor('b');
+    expect(cubit.state, isNull);
+    cubit
+      ..finish('b', issue: ParkingIssue.fallen)
+      ..clear();
+    expect(cubit.state, isNull);
+  });
+
+  test('화면이 닫힌 뒤에 온 답은 기기에만 알리고 오류를 내지 않는다', () async {
+    await cubit.close();
+    cubit
+      ..finish('a', issue: ParkingIssue.road)
+      ..clear();
+    expect(cubit.state, isNull);
+    expect(device.calls, ['finish a road']);
+  });
+}
