@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
 
-import '../application/return_state.dart';
-import '../domain/parking_judge.dart';
-import '../domain/return_policy.dart';
-import 'labels.dart';
-import 'parts.dart';
+import '../../application/return_state.dart';
+import '../../domain/parking_judge.dart';
+import '../labels.dart';
+import '../parts/ends_row.dart';
+import '../parts/membership.dart';
+import 'judge_card.dart';
+import 'late_card.dart';
 
 class ReturnedView extends StatelessWidget {
   const ReturnedView({
@@ -71,9 +73,9 @@ class ReturnedView extends StatelessWidget {
                           ),
                           const SizedBox(height: 20),
                           if (lateIssue case final issue?)
-                            _LateCard(issue)
+                            LateCard(issue)
                           else ...[
-                            _JudgeCard(state.review),
+                            JudgeCard(state.review),
                             if (state.mayNotify) ...[
                               const SizedBox(height: 16),
                               const _MayNotify(),
@@ -132,177 +134,6 @@ class ReturnedView extends StatelessWidget {
         ),
         if (pinned) done,
       ],
-    );
-  }
-}
-
-/// 원본의 광고 자리에 AI가 사진을 보고 내린 결과를 둔다.
-class _JudgeCard extends StatelessWidget {
-  const _JudgeCard(this.review);
-  final ReviewReason? review;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final review = this.review;
-    final (title, highlight, footer) = review == null
-        ? (l10n.judgedTitle, l10n.judgedHighlight, l10n.judgedFooter)
-        : (l10n.reviewTitle, l10n.reviewHighlight, l10n.reviewReason(review));
-    final textScaler = MediaQuery.textScalerOf(context);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: ColoredBox(
-        color: JudgeCardColors.night,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(0.65, 0.1),
-                  radius: 0.9,
-                  colors: [JudgeCardColors.glow, JudgeCardColors.night],
-                ),
-              ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    right: 14,
-                    bottom: 2,
-                    child: Icon(
-                      review == null
-                          ? Icons.pedal_bike
-                          : Icons.manage_search_rounded,
-                      size: 88,
-                      color: JudgeCardColors.picture,
-                    ),
-                  ),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: 157,
-                      minWidth: double.infinity,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(28, 22, 28, 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.judgeCardLabel,
-                            style: const TextStyle(
-                              color: JudgeCardColors.quiet,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text.rich(
-                            TextSpan(
-                              text: '$title\n',
-                              children: [
-                                TextSpan(
-                                  text: highlight,
-                                  style: const TextStyle(
-                                    color: JudgeCardColors.highlight,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            textScaler: textScaler.clamp(maxScaleFactor: 2),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 23,
-                              height: 1.35,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              color: JudgeCardColors.footer,
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
-              child: Text(
-                footer,
-                style: const TextStyle(
-                  color: JudgeCardColors.night,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 배너를 닫은 뒤에도 무엇을 옮길지 볼 수 있게 AI 결과 자리에 남긴다.
-class _LateCard extends StatelessWidget {
-  const _LateCard(this.issue);
-  final ParkingIssue issue;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
-      decoration: BoxDecoration(
-        color: NoticeColors.ground,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(color: NoticeColors.ink),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            Row(
-              spacing: 6,
-              children: [
-                const Icon(
-                  Icons.warning_amber_rounded,
-                  size: 18,
-                  color: NoticeColors.ink,
-                ),
-                Expanded(
-                  child: Text(
-                    l10n.noticeLate,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              l10n.issueTitle(issue),
-              textScaler: MediaQuery.textScalerOf(
-                context,
-              ).clamp(maxScaleFactor: 2),
-              style: const TextStyle(
-                fontSize: 23,
-                height: 1.35,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            Text(
-              l10n.issueLate(issue),
-              style: const TextStyle(
-                fontSize: 15,
-                height: 1.5,
-                letterSpacing: 0,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

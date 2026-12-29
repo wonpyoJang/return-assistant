@@ -73,5 +73,6 @@ flutter test --platform chrome
 ## 코드 모양
 
 - 한 줄은 80자 안쪽, 정리는 `dart format`.
+- 화면 조각은 `Widget`을 돌려주는 함수가 아니라 위젯 클래스로 나눈다. `builder`처럼 Flutter가 함수를 받는 곳은 괜찮다.
 - 주석은 코드만 봐서는 알 수 없는 까닭만 적는다.
 - 시각은 `clock.now()`로 읽는다. 테스트에서 시간을 움직일 수 있어야 한다.

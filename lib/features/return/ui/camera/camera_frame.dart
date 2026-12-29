@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/theme.dart';
 
-import 'labels.dart';
+import '../labels.dart';
+import 'camera_guide.dart';
+import 'camera_tip.dart';
 
 class CameraFrame extends StatelessWidget {
   const CameraFrame({
@@ -37,19 +39,39 @@ class CameraFrame extends StatelessWidget {
             excluding: guiding,
             child: ExcludeSemantics(
               excluding: guiding,
-              child: _camera(context),
+              child: _Finder(
+                viewfinder: viewfinder,
+                secondsLeft: secondsLeft,
+                onShoot: onShoot,
+                onCancel: onCancel,
+              ),
             ),
           ),
-          if (guiding) _Guide(onClose: onCloseGuide, onCancel: onCancel),
+          if (guiding) CameraGuide(onClose: onCloseGuide, onCancel: onCancel),
         ],
       ),
     );
   }
+}
 
-  Widget _camera(BuildContext context) {
+class _Finder extends StatelessWidget {
+  const _Finder({
+    required this.viewfinder,
+    required this.secondsLeft,
+    required this.onShoot,
+    required this.onCancel,
+  });
+
+  final Widget viewfinder;
+  final int? secondsLeft;
+  final VoidCallback? onShoot;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
-    final textScaler = _cameraScaler(context);
+    final textScaler = cameraScaler(context);
     return LayoutBuilder(
       builder: (context, box) => Column(
         children: [
@@ -111,7 +133,7 @@ class CameraFrame extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
               child: Row(
                 children: [
-                  const _Tip(
+                  const CameraTip(
                     color: CameraColors.tip,
                     textColor: CameraColors.onBackdrop,
                   ),
@@ -131,156 +153,6 @@ class CameraFrame extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// 카메라 화면을 글자가 다 덮지 않게 한다.
-TextScaler _cameraScaler(BuildContext context) =>
-    MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2);
-
-class _Guide extends StatelessWidget {
-  const _Guide({required this.onClose, required this.onCancel});
-  final VoidCallback onClose;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final texts = Theme.of(context).textTheme;
-    final textScaler = _cameraScaler(context);
-    return ColoredBox(
-      color: CameraColors.scrim,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 44, 24, 32),
-        child: Column(
-          children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, box) => SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: box.maxHeight),
-                    child: IntrinsicHeight(
-                      child: Column(
-                        children: [
-                          const _Tip(
-                            color: CameraColors.chip,
-                            textColor: CameraColors.onChip,
-                          ),
-                          const SizedBox(height: 14),
-                          Semantics(
-                            liveRegion: true,
-                            child: Text.rich(
-                              TextSpan(
-                                text: '${l10n.guideTitle}\n',
-                                children: [
-                                  TextSpan(
-                                    text: l10n.guideBody,
-                                    style: texts.bodyMedium?.copyWith(
-                                      color: CameraColors.onBackdrop,
-                                      height: 1.6,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              textAlign: TextAlign.center,
-                              textScaler: textScaler,
-                              style: texts.titleLarge?.copyWith(
-                                color: CameraColors.onBackdrop,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          const Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 42),
-                              child: CustomPaint(
-                                painter: _CornersPainter(),
-                                size: Size.infinite,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: CameraColors.onBackdrop,
-              ),
-              onPressed: onCancel,
-              child: Text(l10n.keepRidingButton, textScaler: textScaler),
-            ),
-            const SizedBox(height: 16),
-            IconButton(
-              tooltip: l10n.guideButton,
-              style: IconButton.styleFrom(
-                fixedSize: const Size.square(56),
-                backgroundColor: CameraColors.close,
-                foregroundColor: CameraColors.onBackdrop,
-              ),
-              onPressed: onClose,
-              icon: const Icon(Icons.close, size: 26),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 자전거를 어디에 맞출지 보여 주는 네 모서리.
-class _CornersPainter extends CustomPainter {
-  const _CornersPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const arm = 36.0;
-    if (size.height < arm * 2) return;
-    final paint = Paint()
-      ..color = CameraColors.onBackdrop
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 7;
-    final corner = Path()
-      ..moveTo(0, arm)
-      ..lineTo(0, 22)
-      ..arcToPoint(const Offset(22, 0), radius: const Radius.circular(22))
-      ..lineTo(arm, 0);
-    for (final (x, y) in [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)]) {
-      canvas
-        ..save()
-        ..translate(x > 0 ? 0 : size.width, y > 0 ? 0 : size.height)
-        ..scale(x, y)
-        ..drawPath(corner, paint)
-        ..restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_CornersPainter oldDelegate) => false;
-}
-
-class _Tip extends StatelessWidget {
-  const _Tip({required this.color, required this.textColor});
-  final Color color;
-  final Color textColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: ShapeDecoration(color: color, shape: const StadiumBorder()),
-      child: Text(
-        'TIP!',
-        textScaler: TextScaler.noScaling,
-        style: TextStyle(color: textColor, fontSize: 12),
       ),
     );
   }

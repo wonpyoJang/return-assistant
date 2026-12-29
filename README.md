@@ -141,7 +141,7 @@ flutter test --platform chrome
 | `return/domain/` | 업무 규칙, 이어 갈 반납 기록, 바깥과의 약속. 다른 층도 Flutter도 부르지 않는다 |
 | `return/application/` | 규칙과 약속을 엮어 한 가지 일을 끝내는 곳. `check_parking.dart`가 AI를 4초까지 기다리고 늦은 답을 넘긴다. `return_cubit.dart`가 규칙에 묻고 반납의 상태(`return_state.dart`)를 바꾼다. `late_notice_cubit.dart`가 늦은 답을 앱과 기기에 알린다. Flutter를 부르지 않는다 |
 | `return/data/` | 바깥과의 약속을 실제로 지키는 곳. 우리 서버(`server/`), 휴대폰의 기능(`device/`), 주고받는 JSON의 모양(`dto/`), 아무 데도 부르지 않는 가짜(`fake/`). 폴더끼리는 `dto/`만 함께 쓴다. 앱이 다른 회사의 서버를 직접 부르게 되면 `external/`을 만든다. Gemini는 우리 서버가 부른다 |
-| `return/ui/` | 상태를 그리는 휴대폰 화면. `data`를 부르지 않는다. `labels.dart`가 도메인의 값을 문구로 바꾼다 |
+| `return/ui/` | 상태를 그리는 휴대폰 화면. `return_view.dart`가 상태에 맞는 화면을 고른다. 타는 중(`riding/`), 촬영(`camera/`), 완료(`returned/`), AI의 답 알림(`answer/`)으로 나누고, 함께 쓰는 조각은 `parts/`에 둔다. 화면 폴더끼리는 서로 부르지 않고 `data`도 부르지 않는다. `labels.dart`가 도메인의 값을 문구로 바꾼다 |
 | `lib/l10n/` | 모든 기능의 한국어와 영어 문구. `generated/`는 저절로 만들어지고 저장소에 올리지 않는다 |
 | `ios/Runner/LateNotice.swift` | 늦은 답 알림. `AppDelegate.swift`가 켜고 `lib/features/return/data/device/phone_notice.dart`가 부른다 |
 | `test/` | 앱 테스트. 층을 넘어 부르면 `architecture_test.dart`가 막는다. `screens.dart`와 `korean_app.dart`는 테스트가 함께 쓰는 도우미다 |
