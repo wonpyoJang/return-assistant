@@ -12,30 +12,31 @@ import '../features/return/application/state/return_notifier.dart';
 import '../features/return/application/state/return_state.dart';
 import '../features/return/ui/answer/notice_banner.dart';
 import 'fake_ride.dart';
+import 'landing.dart';
 import 'router.dart';
 
-/// 링크로 연 자전거를 확인하고, 이용자가 누르면 새 주행을 시작한다.
+/// 링크나 푸시로 연 자전거를 확인하고, 이용자가 누르면 새 주행을 시작한다.
 class BikePage extends ConsumerWidget {
-  const BikePage(this.linkedNumber, {super.key});
-
-  /// 링크에 적힌 그대로라 아직 믿을 수 없다.
-  final String linkedNumber;
+  const BikePage(this.landing, {super.key});
+  final BikeLanding landing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // 앱이 꺼진 사이 끝내지 못한 반납은 화면이 뜬 뒤에야 읽힌다.
     ref.listen(returnProvider, (_, state) {
-      if (state is! Riding && state is! Returned) context.go(AppPaths.ride);
+      if (state is! Riding && state is! Returned) {
+        goToRide(GoRouter.of(context));
+      }
     });
     return _WithLateNotice(
       child: BikeCheckView(
-        number: BikeNumber.tryParse(linkedNumber),
+        number: BikeNumber.tryParse(landing.number),
         onClose: () => context.go(AppPaths.scan),
         onRide: () {
           ref.read(fakeRideProvider).newRide(startedAt: clock.now());
           ref.read(lateNoticeProvider.notifier).clear();
           ref.invalidate(returnProvider);
-          context.go(AppPaths.ride);
+          goToRide(GoRouter.of(context));
         },
       ),
     );

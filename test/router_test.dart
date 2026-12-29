@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:return_assistant/app/landing.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/main.dart';
 
@@ -28,7 +29,7 @@ void main() {
       ride: (_) => const _Ride(),
       faultReport: (_) => const Text('신고'),
       scan: (_) => const Text('찍기'),
-      bike: (number) => Text('자전거 $number'),
+      bike: (landing) => Text('자전거 ${landing.number}'),
     ),
   );
   tearDown(() => router.dispose());
@@ -42,7 +43,13 @@ void main() {
     expect(place(), AppPaths.ride);
   });
 
-  for (final unknown in ['/', '/none', '/ride/none']) {
+  for (final unknown in [
+    '/',
+    '/none',
+    '/ride/none',
+    '/b',
+    AppPaths.faultReport,
+  ]) {
     testWidgets('$unknown: 모르는 주소면 주행 화면으로 보낸다', (tester) async {
       await tester.pumpWidget(ReturnAssistantApp(router: router));
       await tester.pumpAndSettle();
