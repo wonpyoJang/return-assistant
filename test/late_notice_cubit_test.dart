@@ -38,13 +38,15 @@ void main() {
 
   test('문제없는 답은 떠 있는 알림을 지우지 않는다', () {
     cubit
+      ..waitFor('a')
       ..finish('a', issue: ParkingIssue.road)
-      ..finish('b');
+      ..finish('a');
     expect(cubit.state, ParkingIssue.road);
   });
 
   test('새 사진을 보거나 새로 타면 앞 반납의 알림을 치운다', () {
     cubit
+      ..waitFor('a')
       ..finish('a', issue: ParkingIssue.road)
       ..waitFor('b');
     expect(cubit.state, isNull);
@@ -54,12 +56,33 @@ void main() {
     expect(cubit.state, isNull);
   });
 
+  test('새로 타도 새 사진을 찍기 전이면 앞 반납의 문제를 알린다', () {
+    cubit
+      ..waitFor('a')
+      ..clear()
+      ..finish('a', issue: ParkingIssue.road);
+    expect(cubit.state, ParkingIssue.road);
+    expect(device.calls.last, 'finish a road');
+  });
+
+  test('새 사진을 찍은 뒤에 온 앞 반납의 문제는 알리지 않는다', () {
+    cubit
+      ..waitFor('a')
+      ..waitFor('b')
+      ..finish('a', issue: ParkingIssue.road);
+    expect(cubit.state, isNull);
+    expect(device.calls.last, 'finish a null', reason: '기다리기는 끝낸다');
+    cubit.finish('b', issue: ParkingIssue.fallen);
+    expect(cubit.state, ParkingIssue.fallen);
+  });
+
   test('화면이 닫힌 뒤에 온 답은 기기에만 알리고 오류를 내지 않는다', () async {
+    cubit.waitFor('a');
     await cubit.close();
     cubit
       ..finish('a', issue: ParkingIssue.road)
       ..clear();
     expect(cubit.state, isNull);
-    expect(device.calls, ['finish a road']);
+    expect(device.calls.last, 'finish a road');
   });
 }
