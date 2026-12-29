@@ -91,7 +91,7 @@ List<DesignGroup> designGroups(AppLocalizations l10n) => [
           Builder(
             // 앱처럼 글자가 크면 한 줄에 한 칸만 둔다.
             builder: (context) => SizedBox(
-              width: pinsActions(context) ? 104 : null,
+              width: pinsActions(context) ? 104 : double.infinity,
               child: PickTile(
                 icon: Icons.back_hand_outlined,
                 label: l10n.faultBrake,
