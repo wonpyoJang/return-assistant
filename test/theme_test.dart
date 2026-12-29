@@ -23,6 +23,7 @@ void main() {
       for (final late in [
         NoticeBanner(ParkingIssue.tactilePaving, onClose: () {}),
         view(waiting, lateIssue: ParkingIssue.tactilePaving),
+        view(waiting, lateIssue: ParkingIssue.noVehicle),
       ]) {
         await tester.pumpWidget(app(late, brightness: brightness));
         await tester.pump(const Duration(seconds: 1));

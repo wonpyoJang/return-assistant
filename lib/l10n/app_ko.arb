@@ -132,6 +132,7 @@
   "issueFallenLate": "아직 근처라면 똑바로 세워 주세요.\n요금은 더 늘지 않아요.",
   "issueNoVehicleTitle": "자전거나 킥보드가\n보이지 않아요",
   "issueNoVehicleGuide": "기기와 바닥이 모두 보이게 찍어 주세요.",
+  "issueNoVehicleLate": "반납은 끝났어요. 요금도 더 늘지 않아요.\n다음에는 기기와 바닥이 보이게 찍어 주세요.",
   "moveFarePaused": "옮기는 동안 요금은 멈춰 있어요.",
   "retakeFarePaused": "다시 찍는 동안 요금은 멈춰 있어요.",
   "movedRetakeButton": "옮겼어요, 다시 찍기",

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/ui/notice_banner.dart';
+import 'package:return_assistant/ui/return_state.dart';
+import 'package:return_assistant/ui/theme.dart';
 
 import 'korean_app.dart';
 import 'screens.dart';
@@ -61,6 +63,31 @@ void main() {
     await show(null);
     await show(ParkingIssue.crosswalk);
     expect(find.byType(NoticeBanner), findsOneWidget);
+  });
+
+  for (final issue in ParkingIssue.values) {
+    testWidgets('${issue.name}: 제때 온 답도 늦은 답과 같은 노란색이다', (tester) async {
+      Finder yellow() => find.byWidgetPredicate(
+        (widget) => switch (widget) {
+          Container(decoration: BoxDecoration(:final color)) =>
+            color == NoticeColors.ground,
+          _ => false,
+        },
+      );
+      const korean = Locale('ko');
+      final asked = NeedsMove(issue, canSkip: true);
+      for (final screen in [view(asked), view(waiting, lateIssue: issue)]) {
+        await tester.pumpWidget(app(screen, locale: korean));
+        expect(yellow(), findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets('기기가 없으면 반납이 끝났다고 먼저 말한다', (tester) async {
+    await tester.pumpWidget(
+      koreanApp(NoticeBanner(ParkingIssue.noVehicle, onClose: () {})),
+    );
+    expect(find.textContaining('반납은 끝났어요'), findsOneWidget);
   });
 
   testWidgets('배너를 닫아도 할 일은 완료 화면에 남는다', (tester) async {
