@@ -74,6 +74,14 @@ class SlowRefusingServer extends FakeServer {
   }
 }
 
+class SlowServer extends FakeServer {
+  @override
+  Future<ReturnResult> finish(ReturnDraft draft) async {
+    await Future<void>.delayed(const Duration(seconds: 5));
+    return super.finish(draft);
+  }
+}
+
 class RememberingNotice implements LateNotice {
   final waiting = <String>[];
   final shown = <ParkingIssue>[];
@@ -366,6 +374,22 @@ void main() {
     w.wait(60);
     expect(w.state, const Riding());
     expect(w.server.requests, requests);
+  });
+
+  test('보내다가 새로 타도 앞 반납이 새 반납의 기록을 지우지 않는다', () {
+    fakeAsync((time) {
+      final w = World(time, server: SlowServer())
+        ..toCamera()
+        ..shoot()
+        ..wait(2);
+      expect(w.state, const Sending());
+      w
+        ..rideAgain()
+        ..toCamera()
+        ..wait(10);
+      expect(w.state, const Shooting(10));
+      expect(w.prefs.text, isNotNull);
+    });
   });
 
   scenario('새로 타면 앞 반납을 잊고 안내부터 다시 보인다', (w) {
