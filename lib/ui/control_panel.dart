@@ -43,6 +43,7 @@ class ControlPanel extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(l10n.demoPanelBody),
+        Text(l10n.notOfficialApp),
         _Choices(
           title: l10n.demoLanguage,
           values: AppLocalizations.supportedLocales,

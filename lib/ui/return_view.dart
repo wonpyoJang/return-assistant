@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +9,8 @@ import '../domain/parking_judge.dart';
 import '../l10n/labels.dart';
 import '../return_cubit.dart';
 import '../return_state.dart';
+import 'riding_view.dart';
+import 'theme.dart';
 
 class ReturnView extends StatelessWidget {
   const ReturnView({
@@ -38,7 +39,7 @@ class ReturnView extends StatelessWidget {
       listenWhen: (before, now) => before.runtimeType != now.runtimeType,
       listener: (_, state) => _vibrate(state),
       builder: (context, state) => switch (state) {
-        Riding(:final stopped) => _Riding(
+        Riding(:final stopped) => RidingView(
           startedAt: startedAt,
           fareRule: fareRule,
           stopped: stopped,
@@ -109,69 +110,10 @@ void _vibrate(ReturnState state) {
   }
 }
 
-class _Riding extends StatefulWidget {
-  const _Riding({
-    required this.startedAt,
-    required this.fareRule,
-    required this.stopped,
-    required this.onReturn,
-  });
-
-  final DateTime startedAt;
-  final FareRule fareRule;
-  final StoppedReturn? stopped;
-  final VoidCallback onReturn;
-
-  @override
-  State<_Riding> createState() => _RidingState();
-}
-
-class _RidingState extends State<_Riding> {
-  late final Timer _tick = Timer.periodic(
-    const Duration(seconds: 1),
-    (_) => setState(() {}),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _tick;
-  }
-
-  @override
-  void dispose() {
-    _tick.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final estimate = widget.fareRule.price(
-      clock.now().difference(widget.startedAt),
-    );
-    return _Message(
-      icon: Icons.pedal_bike,
-      title: l10n.ridingTitle(estimate.minutes),
-      body: l10n.ridingFare(l10n.fare(estimate.fare)),
-      announce: false,
-      alert: switch (widget.stopped) {
-        StoppedReturn.timedOut => l10n.ridingTimedOut,
-        StoppedReturn.cancelled => l10n.ridingCancelled,
-        null => null,
-      },
-      button: l10n.returnButton,
-      onPressed: widget.onReturn,
-    );
-  }
-}
-
 class _Message extends StatelessWidget {
   const _Message({
     required this.title,
     this.body,
-    this.announce = true,
-    this.alert,
     this.icon,
     this.busy = false,
     this.button,
@@ -182,10 +124,6 @@ class _Message extends StatelessWidget {
 
   final String title;
   final String? body;
-
-  /// 스크린 리더가 바뀐 글을 바로 읽는다. 계속 바뀌는 글에는 끈다.
-  final bool announce;
-  final String? alert;
   final IconData? icon;
   final bool busy;
   final String? button;
@@ -197,8 +135,7 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textScaler = MediaQuery.textScalerOf(context);
-    // 글자가 아주 크면 버튼이 안내를 가리므로 글과 함께 스크롤한다.
-    final pinned = textScaler.scale(10) <= 15;
+    final pinned = pinsActions(context);
     final actions = [
       if (button case final button?)
         FilledButton(
@@ -228,7 +165,7 @@ class _Message extends StatelessWidget {
               const SizedBox(height: 24),
               MergeSemantics(
                 child: Semantics(
-                  liveRegion: announce,
+                  liveRegion: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -245,13 +182,6 @@ class _Message extends StatelessWidget {
                   ),
                 ),
               ),
-              if (alert case final alert?) ...[
-                const SizedBox(height: 24),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(alert, style: theme.textTheme.bodyLarge),
-                ),
-              ],
               const Spacer(flex: 2),
               if (!pinned) ...[const SizedBox(height: 24), ...actions],
             ]),

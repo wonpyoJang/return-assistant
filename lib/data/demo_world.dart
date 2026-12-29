@@ -33,7 +33,11 @@ class DemoJudge implements ParkingJudge {
 class DemoServer implements ReturnServer {
   DemoServer({required this.rideStartedAt});
 
-  static const fareRule = FareRule(unlock: 1200, perMinute: 250);
+  static const fareRule = FareRule(
+    unlock: 1200,
+    perMinute: 250,
+    flatStart: FlatStart(minutes: 10, fare: 1000),
+  );
 
   DateTime rideStartedAt;
   Network network = Network.normal;
