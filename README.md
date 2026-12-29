@@ -4,7 +4,7 @@
 
 > **지킬 원칙 하나: AI 때문에 반납을 못 하는 사람은 없어야 한다.**
 
-웹 데모의 AI와 서버는 정해 둔 답을 돌려주는 가짜다. 아이폰용 화면(`lib/main_phone.dart`)은 실제 카메라로 찍어 Gemini에 묻고, 대여와 결제는 똑같이 가짜다. 사진 25장으로 [판정을 재 봤지만](tool/judge/README.md) 장수가 적어 정확도를 말할 수는 없다.
+웹 데모의 AI와 서버는 정해 둔 답을 돌려주는 가짜다. 휴대폰용 화면(`lib/main_phone.dart`)은 실제 카메라로 찍어 Gemini에 묻고, 대여와 결제는 똑같이 가짜다. 사진 25장으로 [판정을 재 봤지만](tool/judge/README.md) 장수가 적어 정확도를 말할 수는 없다.
 
 주행 중 화면과 반납 사진 촬영 화면은 앱을 직접 쓰며 본 배치를 따라 그렸다. 로고와 원본 그림은 넣지 않았고, 화면 속 지도, 거리, 배터리, 위치, 결제수단, 멤버십 가입은 지어낸 것이다.
 
@@ -117,7 +117,7 @@ flowchart TD
 
 - AI 판정만으로 벌금 매기기. 틀렸을 때의 피해가 크다.
 - 모델 직접 만들기. 먼저 몰래 판정으로 기존 모델이 쓸 만한지 본다.
-- 실제 결제와 기기 잠금. 아이폰 앱도 사진 판정과 저장만 실제 서버를 쓴다.
+- 실제 결제와 기기 잠금. 휴대폰 앱도 사진 판정과 저장만 실제 서버를 쓴다.
 
 ## 실행
 
@@ -135,7 +135,7 @@ flutter test --platform chrome
 | 위치 | 내용 |
 |---|---|
 | `lib/main.dart` | 웹 데모의 시작점. AI와 서버가 가짜다 |
-| `lib/main_phone.dart` | 아이폰 앱의 시작점. 맨 위 `ProviderScope`에 서버 통신과 기능별 부품을 넣는다. 서버 주소와 비밀 글자를 넘겨야 켜진다. [설치 방법](tool/judge/README.md#반납-앱이-쓰는-서버) |
+| `lib/main_phone.dart` | 아이폰과 안드로이드 앱의 시작점. 맨 위 `ProviderScope`에 서버 통신과 기능별 부품을 넣는다. 서버 주소와 비밀 글자를 넘겨야 켜진다. [설치 방법](tool/judge/README.md#반납-앱이-쓰는-서버) |
 | `lib/main_design.dart` | 디자인 부품을 모아 보는 웹 화면의 시작점. 앱과 웹 데모에는 들어가지 않는다 |
 | `lib/app/` | 기능을 이어 한 화면으로 묶는 곳. 아이폰 앱의 부품은 기능마다 `assembly/`의 파일 하나가 고른다. 그 부품을 provider로 읽는 화면(`phone_page.dart`), 가짜를 직접 고르는 웹 데모(`demo_page.dart`)와 그 조작판, 고장 신고 화면(`fault_report_page.dart`)과 웹 데모의 가짜 카메라, 디자인 부품을 모아 보는 화면(`design_page.dart`)과 그 견본. 주소표는 `router.dart`에만, 켤 때의 움직임은 `splash.dart`에 둔다 |
 | `lib/core/` | 기능들이 함께 쓰는 것. 실패를 값으로 돌려주는 `result.dart`, 서버 통신 `api_client.dart`, 기기 저장소 `prefs_client.dart`, 겹치지 않는 번호 `random_id.dart`, 카메라를 켜고 찍고 놓는 코드 `camera/`, 기본값을 Flutter 테마로 엮는 `theme.dart`. 기능을 부르지 않는다 |
@@ -146,6 +146,7 @@ flutter test --platform chrome
 | `return/infrastructure/` | 바깥과의 약속을 실제로 지키는 곳. 우리 서버(`server/`), 휴대폰의 기능(`device/`), 주고받는 JSON의 모양(`dto/`), 아무 데도 부르지 않는 가짜(`fake/`). 폴더끼리는 `dto/`만 함께 쓴다. 우리 서버의 주소와 주고받는 모양은 `server/judge_client.dart` 하나만, 휴대폰에 저장하는 이름과 모양은 `device/draft_client.dart` 하나만 안다. 앱이 다른 회사의 서버를 직접 부르게 되면 `external/`을 만든다. Gemini는 우리 서버가 부른다 |
 | `return/ui/` | 상태를 그리는 휴대폰 화면. `return_view.dart`가 상태에 맞는 화면을 고른다. 타는 중(`riding/`), 촬영(`camera/`), 완료(`returned/`), AI의 답 알림(`answer/`)으로 나누고, 함께 쓰는 조각은 `parts/`에 둔다. 화면 폴더끼리는 서로 부르지 않고 `infrastructure`도 부르지 않는다. `labels.dart`가 도메인의 값을 문구로 바꾼다 |
 | `lib/l10n/` | 모든 기능의 한국어와 영어 문구. `generated/`는 저절로 만들어지고 저장소에 올리지 않는다 |
+| `android/app/src/main/` | 안드로이드 앱의 권한, 켜질 때의 바탕색, 백업 규칙. 직접 쓴 네이티브 코드는 없다 |
 | `ios/Runner/LateNotice.swift` | 늦은 답 알림과 푸시 주소 받기. `AppDelegate.swift`가 켜고 `lib/features/return/infrastructure/device/phone_notice.dart`가 부른다 |
 | `test/` | 앱 테스트. 층을 넘어 부르면 `architecture_test.dart`가 막는다. `screens.dart`와 `korean_app.dart`는 테스트가 함께 쓰는 도우미다 |
 | `tool/judge/` | AI를 재 보는 도구, 앱이 쓰는 판정 서버, 관리 화면. [자세히](tool/judge/README.md) |
