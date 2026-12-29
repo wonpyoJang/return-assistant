@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/app/landing.dart';
+import 'package:return_assistant/app/launch.dart';
 import 'package:return_assistant/design/components/popup.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
@@ -177,5 +178,42 @@ void main() {
     await demo.tap(tester, '다른 자전거의 QR 찍기');
     expect(find.text(_ride), findsOneWidget);
     await close(tester);
+  });
+
+  group('아이폰처럼 첫 화면이 뜬 뒤에 링크가 오면', () {
+    const link = 'https://return-judge.vercel.app$_link';
+    setUp(() => demo = Demo(launch: Launch()));
+
+    testWidgets('앱을 켠 링크로 보고 자전거를 확인한다', (tester) async {
+      await demo.open(tester);
+      await demo.link(tester, link);
+      expect(find.byType(Popup), findsNothing);
+      expect(find.text(_ride), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('뒤에 있다가 돌아온 앱이면 하던 주행이 먼저다', (tester) async {
+      await demo.open(tester);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await demo.link(tester, link);
+      expect(find.byType(Popup), findsOneWidget);
+      expect(demo.place, AppPaths.ride);
+      await close(tester);
+    });
+
+    testWidgets('이어 가는 반납이 있으면 그 반납이 먼저다', (tester) async {
+      await demo.open(tester);
+      await demo.tap(tester, '주행 종료하기');
+      await demo.link(tester, link);
+      expect(find.text('반납 사진 촬영'), findsOneWidget);
+      await close(tester);
+    });
   });
 }

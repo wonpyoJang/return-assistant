@@ -10,8 +10,14 @@ import '../l10n/generated/app_localizations.dart';
 
 const _name = 'returnFirst';
 
-/// 하던 주행이나 반납을 두고 다른 자전거로 넘어가도 되는지.
-bool mayLeaveRide(BuildContext screen) => _state(screen) is Returned;
+/// 하던 주행이나 반납을 두고 다른 자전거로 넘어가도 되는지. 앱을 켜는 중이면
+/// 주행 화면이 떠 있어도 아직 타지 않았다. 이어 가는 반납은 그때도 먼저다.
+bool mayLeaveRide(BuildContext screen, {required bool opening}) =>
+    switch (_state(screen)) {
+      Returned() => true,
+      Riding() => opening,
+      _ => false,
+    };
 
 /// 반납하는 중에는 제한 시간이 흐르므로 화면을 가리지 않는다.
 void tellToReturnFirst(BuildContext screen) {
