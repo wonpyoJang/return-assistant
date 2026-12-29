@@ -15,7 +15,7 @@
 | | `web.py` | 요청 확인과 응답 |
 | 함께 쓰기 | `check.py` | Gemini에 사실을 하나씩 묻는다. 서버와 `phone.py`가 쓴다 |
 | | `judge.py` | Gemini 연결, 사진 줄이기, 오류 종류. 여기 있는 옛 질문은 `evaluate.py`만 쓴다 |
-| 서버 준비 | `upload_testset.py`, `set-key.sh`, `set-ops-password.sh` | 시험 사진, Gemini 키, 관리자 비밀번호를 넣는다 |
+| 서버 준비 | `upload_testset.py`, `set-key.sh`, `set-ops-password.sh`, `set-app-links.sh` | 시험 사진, Gemini 키, 관리자 비밀번호, 앱과 링크를 잇는 값을 넣는다 |
 
 서버에 올릴 파일을 더하면 `.vercelignore`에도 적는다. 적은 것만 올라간다.
 
@@ -100,12 +100,14 @@ export GEMINI_API_KEY=$(security find-generic-password -s gemini-api-key -w)
 | `POST /api/judge` | 사진을 받아 Gemini에 묻고, 사진과 답을 비공개로 저장한다 |
 | `POST /api/label` | 이용자의 의견과 반납이 어떻게 끝났는지를 저장한다 |
 | `POST /api/notice` | 앱이 맡긴 사진의 답을 대신 기다렸다가, 문제가 있으면 애플(아이폰)이나 구글(안드로이드) 푸시로 알린다. 보내는 모양은 [랜딩 문서](../../docs/landing.md#푸시)에 있다 |
+| `GET /b/A1234` | QR을 찍은 휴대폰에 앱이 없을 때 보이는 안내 페이지(`public/bike.html`). 번호는 페이지가 주소에서 읽는다 |
+| `GET /.well-known/…` | 이 도메인의 `/b/` 링크를 앱으로 열어도 된다고 애플(`api/apple_links.py`)과 구글(`api/android_links.py`)에 답한다 |
 | `GET /ops` | 관리 화면. 사진 판정, 계정, AI 시험 |
 | `/api/accounts` | 시스템 관리자가 계정을 만들고 역할을 정한다 |
 | `/api/tests` | 시스템 관리자가 정답을 아는 사진으로 AI를 시험한다 |
 | `GET /api/cleanup` | 30일이 지난 것을 지운다. Vercel이 날마다 부른다 |
 
-Vercel에 넣을 값은 `GEMINI_API_KEY`, `APP_TOKEN`, `CRON_SECRET`, `OPS_PASSWORD`다. Gemini 키는 `set-key.sh`가 넣는다. 운영 화면 비밀번호 `OPS_PASSWORD`는 `set-ops-password.sh`가 만들어 넣는다. 애플 푸시 키(`APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`)는 `set-push-key.sh`가, 구글 서비스 계정 키 `FCM_ACCOUNT`는 `set-fcm-key.sh`가 넣는다. 없으면 그쪽 푸시만 보내지 않고 나머지는 그대로 돈다. 저장소(Blob)는 처음부터 비공개로 만든다. 나중에 바꿀 수 없다.
+Vercel에 넣을 값은 `GEMINI_API_KEY`, `APP_TOKEN`, `CRON_SECRET`, `OPS_PASSWORD`다. Gemini 키는 `set-key.sh`가 넣는다. 운영 화면 비밀번호 `OPS_PASSWORD`는 `set-ops-password.sh`가 만들어 넣는다. 애플 푸시 키(`APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`)는 `set-push-key.sh`가, 구글 서비스 계정 키 `FCM_ACCOUNT`는 `set-fcm-key.sh`가 넣는다. 없으면 그쪽 푸시만 보내지 않고 나머지는 그대로 돈다. QR 링크에 쓰는 `APNS_TEAM_ID`와 `ANDROID_CERT_SHA256`은 `set-app-links.sh`가 넣는다. 없으면 링크가 앱 대신 안내 페이지를 연다. 저장소(Blob)는 처음부터 비공개로 만든다. 나중에 바꿀 수 없다.
 
 관리 화면에는 아이디 `admin`과 `OPS_PASSWORD`로 들어가 다른 계정을 만든다. AI 시험에 쓸 사진은 `upload_testset.py`로 올린다. 폴더에는 `items.json`(`name`, `sent`, `want`)과, `sent`에 적은 사진이 든 `sent/`가 있어야 한다. `--send`를 붙이지 않으면 장수와 크기만 알려 준다.
 

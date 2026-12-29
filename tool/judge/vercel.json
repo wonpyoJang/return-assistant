@@ -3,6 +3,17 @@
   "regions": ["icn1"],
   "outputDirectory": "public",
   "functions": { "api/*.py": { "maxDuration": 40 } },
-  "rewrites": [{ "source": "/ops", "destination": "/api/ops" }],
+  "rewrites": [
+    { "source": "/ops", "destination": "/api/ops" },
+    { "source": "/b/:number", "destination": "/bike.html" },
+    {
+      "source": "/.well-known/apple-app-site-association",
+      "destination": "/api/apple_links"
+    },
+    {
+      "source": "/.well-known/assetlinks.json",
+      "destination": "/api/android_links"
+    }
+  ],
   "crons": [{ "path": "/api/cleanup", "schedule": "0 18 * * *" }]
 }

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>AI Return</title>
+<style>
+  /* 색은 앱의 lib/design/tokens/colors.dart와 같다. */
+  :root { --ground: #fff; --ink: #1b1b1b; --quiet: #6b6f76; --low: #f4f5f7; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground: #131313; --ink: #e2e2e2; --quiet: #c6c6c6; --low: #1b1b1b; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto; max-width: 480px; min-height: 100dvh; padding: 24px 20px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; justify-content: center; gap: 20px;
+    background: var(--ground); color: var(--ink); word-break: keep-all;
+    font: 1rem/1.5 Pretendard, -apple-system, BlinkMacSystemFont,
+      "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  }
+  .picture {
+    height: 210px; border-radius: 16px; background: var(--low);
+    display: grid; place-items: center;
+  }
+  h1 {
+    margin: 0 0 8px; font-size: 1.75rem; line-height: 1.3; font-weight: 600;
+    white-space: pre-line;
+  }
+  p { margin: 0; color: var(--quiet); white-space: pre-line; }
+  .note { padding: 16px 20px; border-radius: 16px; background: var(--low); font-size: .875rem; }
+</style>
+</head>
+<body>
+<div class="picture" aria-hidden="true">
+  <svg width="132" height="132" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3.7"/><circle cx="18.5" cy="16.5" r="3.7"/><path d="M5.5 16.5L9 9.5h7l2.5 7M9 9.5l3 7h-6.5M12 16.5l4-7L15 6.5h2.5M7.8 7h2.6"/></svg>
+</div>
+<main>
+  <h1 id="title">자전거를 앱에서 탈 수 있어요</h1>
+  <p id="body"></p>
+</main>
+<p class="note" id="note"></p>
+<script>
+  const words = {
+    ko: {
+      title: (n) => `${n} 자전거를\n앱에서 탈 수 있어요`,
+      body: '앱이 깔린 휴대폰의 카메라로 QR을 찍으면\n이 자전거가 바로 열려요.',
+      wrongTitle: '자전거 번호를\n확인해 주세요',
+      wrongBody: '주소가 잘렸거나 잘못 적혔어요.\n자전거의 QR을 다시 찍어 주세요.',
+      note: '앱스토어와 플레이스토어에는 없는 시연용 앱이에요. 공식 앱이 아니고, 실제로 빌리거나 결제하지 않아요.',
+    },
+    en: {
+      title: (n) => `Ride bike ${n}\nin the app`,
+      body: 'Scan the QR code with a phone that has the app,\nand this bike opens right away.',
+      wrongTitle: 'Please check\nthe bike number',
+      wrongBody: 'The address is cut off or mistyped.\nScan the QR code on the bike again.',
+      note: 'This is a demo app that isn’t on the App Store or Google Play. It isn’t an official app, and no real rental or payment happens.',
+    },
+  };
+  const lang = navigator.language.startsWith('ko') ? 'ko' : 'en';
+  const text = words[lang];
+  // 모양은 앱의 BikeNumber와 같다. 틀린 글자는 화면에 되비추지 않는다.
+  const number = location.pathname.match(/^\/b\/([A-Z][0-9]{4})\/?$/)?.[1];
+  const show = (id, value) => {
+    document.getElementById(id).textContent = value;
+  };
+  document.documentElement.lang = lang;
+  show('title', number ? text.title(number) : text.wrongTitle);
+  show('body', number ? text.body : text.wrongBody);
+  show('note', text.note);
+</script>
+</body>
+</html>
