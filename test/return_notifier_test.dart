@@ -61,6 +61,19 @@ class RefusingServer extends FakeServer {
       times-- > 0 ? Failed(why) : await super.finish(draft);
 }
 
+/// 첫 요청은 바로, 다음 요청은 3초 뒤에 실패하고 그 뒤로는 받는다.
+class SlowRefusingServer extends FakeServer {
+  int asked = 0;
+
+  @override
+  Future<ReturnResult> finish(ReturnDraft draft) async {
+    asked++;
+    if (asked > 2) return super.finish(draft);
+    if (asked == 2) await Future<void>.delayed(const Duration(seconds: 3));
+    return const Failed(Failure.disconnected);
+  }
+}
+
 class RememberingNotice implements LateNotice {
   final waiting = <String>[];
   final shown = <ParkingIssue>[];
@@ -527,6 +540,23 @@ void main() {
       });
     });
   }
+
+  test('답을 기다리는 중에 또 눌러도 겹쳐 보내지 않는다', () {
+    fakeAsync((time) {
+      final server = SlowRefusingServer();
+      final w = World(time, server: server)
+        ..toCamera()
+        ..shoot()
+        ..wait(3);
+      expect(server.asked, 2);
+      w.notifier.sendNow();
+      time.flushMicrotasks();
+      expect(server.asked, 2);
+      w.wait(30);
+      expect(w.state, isA<Returned>());
+      expect(server.asked, 3);
+    });
+  });
 
   scenario('서버의 답만 사라져도 결제는 한 번이다', (w) {
     w.server.network = Network.replyLost;
