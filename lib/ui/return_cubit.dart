@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../domain/late_notice.dart';
+import '../application/check_parking.dart';
 import '../domain/parking_judge.dart';
 import '../domain/return_draft.dart';
 import '../domain/return_policy.dart';
@@ -13,32 +13,23 @@ import 'return_state.dart';
 
 class ReturnCubit extends Cubit<ReturnState> {
   ReturnCubit({
-    required this.judge,
+    required this.checkParking,
     required this.server,
     required this.store,
-    required this.policy,
-    this.notice = const NoNotice(),
     this.newId = randomId,
   }) : super(const Riding());
 
   static const shootingSeconds = 20;
-  static const judgeTimeout = Duration(seconds: 4);
 
-  /// 이보다 늦은 답은 이용자가 이미 떠났을 때라 알리지 않는다.
-  static const lateLimit = Duration(seconds: 30);
-
-  final ParkingJudge judge;
+  final CheckParking checkParking;
   final ReturnServer server;
   final DraftStore store;
-  final ReturnPolicy Function() policy;
-  final LateNotice notice;
   final String Function() newId;
 
   Timer? _timer;
   ReturnDraft? _draft;
   ParkingPhoto? _photo;
   bool _guideSeen = false;
-  bool _mayNotify = false;
 
   /// 앱을 켤 때 끝내지 못한 반납이 있으면 이어 간다.
   Future<void> resume() async {
@@ -83,9 +74,11 @@ class ReturnCubit extends Cubit<ReturnState> {
     _timer?.cancel();
     _photo = photo;
     emit(const Judging());
-    final verdict = await _judgeInTime(photo.of(_draft!.returnId));
+    final decision = await checkParking(
+      photo.of(_draft!.returnId),
+      retakes: _draft!.retakes,
+    );
     if (isClosed) return;
-    final decision = policy().decide(verdict, retakes: _draft!.retakes);
     switch (decision) {
       case Accept(:final review):
         await _accept(review);
@@ -142,50 +135,6 @@ class ReturnCubit extends Cubit<ReturnState> {
     await store.clear();
   }
 
-  /// 늦거나 실패한 판정은 「답 없음」이다. 이용자를 기다리게 하지 않는다.
-  Future<Verdict?> _judgeInTime(ParkingPhoto photo) async {
-    notice.waitFor(photo.id);
-    final askedAt = clock.now();
-    final retakes = _draft!.retakes;
-    final answer = Future.sync(() => judge.judge(photo));
-    try {
-      final verdict = await answer.timeout(judgeTimeout);
-      notice.finish(photo.id);
-      return verdict;
-    } on TimeoutException {
-      _mayNotify = policy().mayAsk(retakes: retakes);
-      unawaited(_noticeLate(photo.id, answer, askedAt, retakes));
-      return null;
-    } on Object {
-      notice.finish(photo.id);
-      return null;
-    }
-  }
-
-  /// 제때 왔다면 옮겨 달라고 했을 답만 알린다. 새로 타기 시작해 이 화면이
-  /// 닫혔어도 앞 반납의 일이므로 알린다.
-  Future<void> _noticeLate(
-    String photoId,
-    Future<Verdict> answer,
-    DateTime askedAt,
-    int retakes,
-  ) async {
-    ParkingIssue? late;
-    try {
-      final decision = policy().decide(await answer, retakes: retakes);
-      final inTime = clock.now().difference(askedAt) <= lateLimit;
-      if (decision case AskToMove(
-        :final issue,
-      ) when inTime && issue.needsMove) {
-        late = issue;
-      }
-    } on Object {
-      // 끝내 답이 없으면 운영팀 확인 목록에만 남는다.
-    }
-    _mayNotify = false;
-    notice.finish(photoId, issue: late);
-  }
-
   Future<void> _accept(ReviewReason? review) async {
     _timer?.cancel();
     _draft = _draft!.sending(photoId: _photo!.id, review: review);
@@ -203,8 +152,9 @@ class ReturnCubit extends Cubit<ReturnState> {
       final receipt = await server.finish(draft);
       if (isClosed) return;
       _draft = null;
-      emit(Returned(receipt, review: draft.review, mayNotify: _mayNotify));
-      if (_mayNotify) notice.prepare();
+      final mayNotify = checkParking.mayNotify;
+      emit(Returned(receipt, review: draft.review, mayNotify: mayNotify));
+      if (mayNotify) checkParking.prepareNotice();
       await store.clear();
     } on ConnectionLost {
       if (isClosed) return;

@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../application/check_parking.dart';
 import '../data/demo_world.dart';
 import '../data/device_draft_store.dart';
 import '../domain/late_notice.dart';
@@ -41,11 +42,13 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
 
   ReturnCubit _openCubit() {
     final cubit = ReturnCubit(
-      judge: _judge,
+      checkParking: CheckParking(
+        judge: _judge,
+        policy: () => ReturnPolicy(stage: _stage),
+        notice: this,
+      ),
       server: _server,
       store: _store,
-      policy: () => ReturnPolicy(stage: _stage),
-      notice: this,
     );
     unawaited(cubit.resume());
     return cubit;

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/application/check_parking.dart';
 import 'package:return_assistant/data/demo_world.dart';
 import 'package:return_assistant/data/draft_json.dart';
 import 'package:return_assistant/domain/late_notice.dart';
@@ -95,11 +96,13 @@ class World {
 
   void openApp() {
     cubit = ReturnCubit(
-      judge: judge,
+      checkParking: CheckParking(
+        judge: judge,
+        policy: () => ReturnPolicy(stage: stage),
+        notice: notice,
+      ),
       server: server,
       store: store,
-      policy: () => ReturnPolicy(stage: stage),
-      notice: notice,
       newId: () => 'return-${_ids++}',
     );
     cubit.resume();

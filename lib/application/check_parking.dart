@@ -1,0 +1,81 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
+
+import '../domain/late_notice.dart';
+import '../domain/parking_judge.dart';
+import '../domain/return_policy.dart';
+
+/// 사진을 AI에게 보이고 이용자를 어떻게 대할지 정한다.
+/// 제때 답이 없으면 통과시키고, 늦게 온 답은 알림으로 넘긴다.
+class CheckParking {
+  CheckParking({
+    required this.judge,
+    required this.policy,
+    this.notice = const NoNotice(),
+  });
+
+  static const judgeTimeout = Duration(seconds: 4);
+
+  /// 이보다 늦은 답은 이용자가 이미 떠났을 때라 알리지 않는다.
+  static const lateLimit = Duration(seconds: 30);
+
+  final ParkingJudge judge;
+  final ReturnPolicy Function() policy;
+  final LateNotice notice;
+
+  bool _mayNotify = false;
+
+  /// 늦은 답이 아직 오는 중이고, 문제가 보이면 알린다.
+  bool get mayNotify => _mayNotify;
+
+  void prepareNotice() => notice.prepare();
+
+  Future<Decision> call(ParkingPhoto photo, {required int retakes}) async {
+    final verdict = await _judgeInTime(photo, retakes);
+    return policy().decide(verdict, retakes: retakes);
+  }
+
+  /// 늦거나 실패한 판정은 「답 없음」이다. 이용자를 기다리게 하지 않는다.
+  Future<Verdict?> _judgeInTime(ParkingPhoto photo, int retakes) async {
+    notice.waitFor(photo.id);
+    final askedAt = clock.now();
+    final answer = Future.sync(() => judge.judge(photo));
+    try {
+      final verdict = await answer.timeout(judgeTimeout);
+      notice.finish(photo.id);
+      return verdict;
+    } on TimeoutException {
+      _mayNotify = policy().mayAsk(retakes: retakes);
+      unawaited(_noticeLate(photo.id, answer, askedAt, retakes));
+      return null;
+    } on Object {
+      notice.finish(photo.id);
+      return null;
+    }
+  }
+
+  /// 제때 왔다면 옮겨 달라고 했을 답만 알린다. 새로 타기 시작해 이 화면이
+  /// 닫혔어도 앞 반납의 일이므로 알린다.
+  Future<void> _noticeLate(
+    String photoId,
+    Future<Verdict> answer,
+    DateTime askedAt,
+    int retakes,
+  ) async {
+    ParkingIssue? late;
+    try {
+      final decision = policy().decide(await answer, retakes: retakes);
+      final inTime = clock.now().difference(askedAt) <= lateLimit;
+      if (decision case AskToMove(
+        :final issue,
+      ) when inTime && issue.needsMove) {
+        late = issue;
+      }
+    } on Object {
+      // 끝내 답이 없으면 운영팀 확인 목록에만 남는다.
+    }
+    _mayNotify = false;
+    notice.finish(photoId, issue: late);
+  }
+}
