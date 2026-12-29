@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/theme.dart';
 import 'package:return_assistant/features/return/application/return_cubit.dart';
 import 'package:return_assistant/features/return/application/return_state.dart';
@@ -36,6 +37,13 @@ Widget app(
   ),
   home: Scaffold(body: home),
 );
+
+/// 화면이 다 바뀔 때까지 기다린다. 주행 화면의 시계가 계속 돌아
+/// pumpAndSettle은 끝나지 않는다.
+Future<void> settleScreen(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
 
 Widget view(
   ReturnState state, {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:return_assistant/core/pictures.dart';
+import 'package:return_assistant/core/screen_slide.dart';
 import 'package:return_assistant/core/theme.dart';
 
 import '../application/check_parking.dart';
@@ -45,40 +46,87 @@ class ReturnView extends StatelessWidget {
     return BlocConsumer<ReturnCubit, ReturnState>(
       listenWhen: (before, now) => before.runtimeType != now.runtimeType,
       listener: (_, state) => _vibrate(state),
-      builder: (context, state) => switch (state) {
-        Riding(:final stopped) => RidingView(
-          startedAt: startedAt,
-          fareRule: fareRule,
-          stopped: stopped,
-          onReturn: cubit.pressReturn,
-          onReportFault: onReportFault,
+      builder: (context, state) => ScreenSwitcher(
+        screen: _Step.of(state),
+        change: _Step.change,
+        child: _Ground(
+          step: _Step.of(state),
+          child: switch (state) {
+            Riding(:final stopped) => RidingView(
+              startedAt: startedAt,
+              fareRule: fareRule,
+              stopped: stopped,
+              onReturn: cubit.pressReturn,
+              onReportFault: onReportFault,
+            ),
+            ReadingGuide() ||
+            Shooting() ||
+            NeedsMove() => _CameraStage(state: state, camera: camera),
+            Judging() => Busy(
+              title: l10n.judgingTitle,
+              body: l10n.judgingBody(CheckParking.judgeTimeout.inSeconds),
+            ),
+            Sending(:final failures) when failures > 0 => Popup(
+              picture: const Icon(Icons.cloud_off),
+              title: l10n.sendFailedTitle,
+              body: l10n.sendFailedBody,
+              button: l10n.sendNowButton,
+              onPressed: cubit.sendNow,
+            ),
+            Sending() => Busy(title: l10n.sendingTitle),
+            Returned() => ReturnedView(
+              state: state,
+              lateIssue: lateIssue,
+              onDone: onRideAgain,
+            ),
+          },
         ),
-        ReadingGuide() ||
-        Shooting() ||
-        NeedsMove() => _CameraStage(state: state, camera: camera),
-        Judging() => Busy(
-          title: l10n.judgingTitle,
-          body: l10n.judgingBody(CheckParking.judgeTimeout.inSeconds),
-        ),
-        Sending(:final failures) when failures > 0 => ColoredBox(
-          color: CameraColors.backdrop,
-          child: Popup(
-            picture: const Icon(Icons.cloud_off),
-            title: l10n.sendFailedTitle,
-            body: l10n.sendFailedBody,
-            button: l10n.sendNowButton,
-            onPressed: cubit.sendNow,
-          ),
-        ),
-        Sending() => Busy(title: l10n.sendingTitle),
-        Returned() => ReturnedView(
-          state: state,
-          lateIssue: lateIssue,
-          onDone: onRideAgain,
-        ),
-      },
+      ),
     );
   }
+}
+
+/// 이용자가 화면 하나로 느끼는 단위. 같은 화면 안의 상태는 하나로 묶는다.
+enum _Step {
+  riding,
+  camera,
+  loading,
+  sendFailed,
+  returned;
+
+  static _Step of(ReturnState state) => switch (state) {
+    Riding() => riding,
+    ReadingGuide() || Shooting() || NeedsMove() => camera,
+    Sending(:final failures) when failures > 0 => sendFailed,
+    Judging() || Sending() => loading,
+    Returned() => returned,
+  };
+
+  /// 로딩과 그 답은 기다리게 하지 않고 바로 보인다.
+  static ScreenChange change(_Step before, _Step now) =>
+      switch ((before, now)) {
+        (_, riding) => ScreenChange.pop,
+        (riding, camera) || (_, returned) => ScreenChange.push,
+        _ => ScreenChange.cut,
+      };
+}
+
+/// 밀릴 때 뒤 화면이 비치지 않게 상태 표시줄까지 바탕을 채운다.
+class _Ground extends StatelessWidget {
+  const _Ground({required this.step, required this.child});
+  final _Step step;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: switch (step) {
+      _Step.camera || _Step.sendFailed => CameraColors.backdrop,
+      _Step.riding ||
+      _Step.loading ||
+      _Step.returned => Theme.of(context).colorScheme.surface,
+    },
+    child: SafeArea(bottom: false, child: child),
+  );
 }
 
 /// 안내를 닫거나 다시 찍을 때 카메라를 새로 켜느라 촬영 시간을 쓰지 않게

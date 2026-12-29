@@ -27,6 +27,8 @@ import 'package:return_assistant/main.dart';
 
 import 'korean_app.dart';
 
+import 'screens.dart';
+
 class _Drafts implements DraftRepository {
   ReturnDraft? saved;
 
@@ -158,7 +160,7 @@ void main() {
     }
     expect(find.byType(Lottie), findsNothing);
     await tester.pump(const Duration(seconds: 1));
-    await tester.pump();
+    await settleScreen(tester);
     expect(find.text('반납 완료!').hitTestable(), findsOneWidget);
     expect(ride.charges, 1);
   }, skip: kIsWeb);

@@ -22,6 +22,7 @@ const _mayUse = {
     'core/camera/',
     'core/pictures.dart',
     'core/result.dart',
+    'core/screen_slide.dart',
     'core/theme.dart',
     'l10n/',
   ],

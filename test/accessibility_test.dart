@@ -122,7 +122,7 @@ void main() {
       (const Riding(stopped: StoppedReturn.timedOut), '시간'),
     ]) {
       await tester.pumpWidget(app(view(state), locale: const Locale('ko')));
-      await tester.pump();
+      await settleScreen(tester);
       final live = find.semantics.byPredicate(
         (node) => node.flagsCollection.isLiveRegion,
       );
