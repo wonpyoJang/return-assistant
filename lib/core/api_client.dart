@@ -36,6 +36,9 @@ class ApiClient {
   /// 다시 보내기와 그 사이 쉬는 시간까지 모두 더한 한도.
   static const defaultLimit = Duration(seconds: 10);
 
+  /// 한꺼번에 오가는 요청의 한도. 넘치면 자리가 날 때까지 기다린다.
+  static const maxAtOnce = 6;
+
   /// 개발 도구에만 보이고 배포한 앱에서는 아무 일도 하지 않는다.
   static void _developerLog(String line) => developer.log(line, name: 'api');
 
@@ -54,16 +57,41 @@ class ApiClient {
 
   /// 다시 보내기 전에 쉬는 시간. 개수가 곧 다시 보내는 횟수다.
   final List<Duration> retryWaits;
-  final _client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+  final _client = HttpClient()
+    ..connectionTimeout = const Duration(seconds: 3)
+    ..maxConnectionsPerHost = maxAtOnce;
   bool _closed = false;
 
-  Future<ApiResult> get(String path) => _send(_Call('GET', path));
+  /// 지금 묻고 있는 것.
+  final _asking = <String, Future<ApiResult>>{};
+
+  /// 주소마다 맨 나중에 줄 선 요청.
+  final _lastPosts = <String, Future<ApiResult>>{};
+
+  /// 같은 것을 이미 묻고 있으면 그 답을 함께 받는다.
+  Future<ApiResult> get(String path) =>
+      _asking[path] ??= _send(_Call('GET', path)).whenComplete(() {
+        _asking.remove(path);
+      });
 
   /// 답을 못 받으면 또 보내므로, 두 번 받아도 괜찮은 요청에만 쓴다.
-  Future<ApiResult> postJson(String path, Map<String, Object?> body) =>
-      _send(_Call('POST', path, bytes: utf8.encode(jsonEncode(body))));
+  /// 같은 주소에는 하나씩 차례로 보낸다. 다시 보낸 앞의 것이 뒤의 것을 덮지
+  /// 않게 한다.
+  Future<ApiResult> postJson(String path, Map<String, Object?> body) {
+    final call = _Call('POST', path, bytes: utf8.encode(jsonEncode(body)));
+    final before = _lastPosts[path];
+    final reply = before == null
+        ? _send(call)
+        : before.then((_) => _send(call));
+    _lastPosts[path] = reply;
+    return reply.whenComplete(() {
+      if (identical(_lastPosts[path], reply)) _lastPosts.remove(path);
+    });
+  }
 
   /// 서버가 받았을지 모르면 다시 보내지 않는다. 닿지 못했을 때만 또 보낸다.
+  /// 오래 기다리는 요청이라 줄 세우지 않는다. 앞 사진의 늦은 답이 다음 사진의
+  /// 판정을 막으면 안 된다.
   Future<ApiResult> postBytesOnce(
     String path,
     List<int> bytes, {

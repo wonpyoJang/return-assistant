@@ -18,9 +18,7 @@ class FaultCamera extends StatefulWidget {
 class _FaultCameraState extends State<FaultCamera> {
   bool _failed = false;
 
-  Future<void> _shoot(Future<String?> Function() shoot) async {
-    final path = await shoot();
-    if (!mounted) return;
+  void _onShot(String? path) {
     if (path == null) {
       setState(() => _failed = true);
     } else {
@@ -39,7 +37,7 @@ class _FaultCameraState extends State<FaultCamera> {
         _ => ShootingFrame(
           viewfinder: Viewfinder(camera),
           onShoot: switch (camera) {
-            CameraReady(:final shoot) => () => _shoot(shoot),
+            CameraReady(:final shoot) => () => shoot(_onShot),
             _ => null,
           },
           onClose: widget.step.onClose,

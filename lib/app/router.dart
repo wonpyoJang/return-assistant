@@ -8,8 +8,16 @@ import 'return_first.dart';
 enum _From { app }
 
 /// 신고 화면을 띄우고, 이용자가 주행을 끝내기로 하고 닫았는지 돌려준다.
-Future<bool> openFaultReport(BuildContext context) async =>
-    await context.push<bool>(AppPaths.faultReport, extra: _From.app) ?? false;
+/// 화면이 바뀌기 전에 한 번 더 눌려 이미 떠 있으면 또 띄우지 않는다.
+Future<bool> openFaultReport(BuildContext context) async {
+  final router = GoRouter.of(context);
+  if (router.state.matchedLocation == AppPaths.faultReport) return false;
+  final stopRiding = await router.push<bool>(
+    AppPaths.faultReport,
+    extra: _From.app,
+  );
+  return stopRiding ?? false;
+}
 
 /// 위에 뜬 화면을 모두 닫고 주행 화면으로 간다.
 void goToRide(GoRouter router) => router.go(AppPaths.ride, extra: _From.app);

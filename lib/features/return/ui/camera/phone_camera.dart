@@ -35,10 +35,7 @@ class PhoneCamera extends StatelessWidget {
         secondsLeft: step.secondsLeft,
         covered: step.covered,
         onShoot: switch (camera) {
-          CameraReady(:final shoot) => () async {
-            final path = await shoot();
-            if (context.mounted) _finish(path);
-          },
+          CameraReady(:final shoot) => () => shoot(_finish),
           _ => null,
         },
         onCloseGuide: step.onCloseGuide,
