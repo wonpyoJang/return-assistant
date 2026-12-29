@@ -1,6 +1,7 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -24,12 +25,14 @@ void main() {
   late ServerNotice notice;
   String? address = 'ab12';
   final asked = <(String, Object?)>[];
+  late Completer<void> firstAsk;
 
   setUp(() async {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
       final body = jsonDecode(await utf8.decodeStream(request));
       asked.add((request.uri.path, body));
+      if (!firstAsk.isCompleted) firstAsk.complete();
       request.response
         ..statusCode = 500
         ..write('{}');
@@ -40,6 +43,7 @@ void main() {
       token: 'app',
     );
     asked.clear();
+    firstAsk = Completer();
     address = 'ab12';
     phone = _Phone();
     notice = ServerNotice(
@@ -59,6 +63,7 @@ void main() {
 
   test('알릴 문제와 글을 서버의 이름으로 맡긴다', () async {
     notice.entrust('a', {ParkingIssue.tactilePaving, ParkingIssue.noVehicle});
+    await firstAsk.future;
     await settle();
     expect(asked, hasLength(1), reason: '서버가 실패해도 다시 보내지 않는다');
     expect(asked.single.$1, '/api/notice');
