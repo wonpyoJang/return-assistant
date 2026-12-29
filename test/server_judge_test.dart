@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/data/api_client.dart';
 import 'package:return_assistant/data/server_judge.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/return_draft.dart';
@@ -80,8 +81,10 @@ void main() {
         await request.response.close();
       });
       judge = ServerJudge(
-        Uri.parse('http://127.0.0.1:${server.port}/api/'),
-        token: 'app',
+        ApiClient(
+          Uri.parse('http://127.0.0.1:${server.port}/api/'),
+          token: 'app',
+        ),
       );
       final folder = await Directory.systemTemp.createTemp('judge');
       photo = File('${folder.path}/a.jpg')..writeAsBytesSync([1, 2, 3]);

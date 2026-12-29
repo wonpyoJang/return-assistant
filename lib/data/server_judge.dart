@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -8,22 +7,21 @@ import '../domain/parking_judge.dart';
 import '../domain/return_draft.dart';
 import '../domain/return_server.dart';
 import '../domain/server_answer.dart';
+import 'api_client.dart';
 
 /// 우리 서버(tool/judge/api)를 거쳐 Gemini에 묻는다.
 /// 앱에 API 키를 넣지 않으려고 서버를 거친다.
 class ServerJudge implements ParkingJudge {
-  ServerJudge(this.base, {required this.token});
+  ServerJudge(this._api);
 
-  final Uri base;
-  final String token;
+  final ApiClient _api;
   final lastAnswer = ValueNotifier<ServerAnswer?>(null);
-  final _client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
   bool _closed = false;
 
   /// 잠든 서버를 깨우는 일도 겸한다.
   Future<bool> reachable() async {
     try {
-      final (status, _) = await _send('GET', 'judge');
+      final (:status, body: _) = await _api.get('judge');
       return status == HttpStatus.ok;
     } on Exception {
       return false;
@@ -36,10 +34,9 @@ class ServerJudge implements ParkingJudge {
     final path = photo.path;
     if (path == null) throw StateError('사진이 없다');
     final bytes = await File(path).readAsBytes();
-    final (status, body) = await _send(
-      'POST',
+    final (:status, :body) = await _api.postBytes(
       'judge',
-      bytes: bytes,
+      bytes,
       headers: {'X-Shot-Id': photo.id, 'X-Return-Id': ?photo.returnId},
     );
     final check = body['check'] as Map<String, dynamic>?;
@@ -70,32 +67,11 @@ class ServerJudge implements ParkingJudge {
   Future<bool> _note(Map<String, Object?> note) async {
     if (_closed) return false;
     try {
-      final (status, _) = await _send(
-        'POST',
-        'label',
-        bytes: utf8.encode(jsonEncode(note)),
-      );
+      final (:status, body: _) = await _api.postJson('label', note);
       return status == HttpStatus.ok;
     } on Exception {
       return false;
     }
-  }
-
-  Future<(int, Map<String, dynamic>)> _send(
-    String method,
-    String path, {
-    List<int> bytes = const [],
-    Map<String, String> headers = const {},
-  }) async {
-    final request = await _client.openUrl(method, base.resolve(path));
-    request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-    headers.forEach(request.headers.set);
-    request
-      ..contentLength = bytes.length
-      ..add(bytes);
-    final response = await request.close();
-    final text = await utf8.decodeStream(response);
-    return (response.statusCode, jsonDecode(text) as Map<String, dynamic>);
   }
 
   /// 4초를 넘겨 화면이 닫힌 뒤에 답이 올 수 있다.
@@ -105,7 +81,7 @@ class ServerJudge implements ParkingJudge {
 
   void close() {
     _closed = true;
-    _client.close(force: true);
+    _api.close();
     lastAnswer.dispose();
   }
 }

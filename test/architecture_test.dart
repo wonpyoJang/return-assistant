@@ -42,6 +42,15 @@ void main() {
       expect(wrong, isEmpty);
     });
   }
+
+  test('HTTP는 api_client.dart 한 곳에서만 쓴다', () {
+    final users = [
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File && file.path.endsWith('.dart'))
+          if (file.readAsStringSync().contains('HttpClient(')) file.path,
+    ];
+    expect(users, ['lib/data/api_client.dart']);
+  });
 }
 
 bool _isAllowed(File file, String target, String layer, Set<String> allowed) {
