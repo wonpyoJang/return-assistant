@@ -1,6 +1,7 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -15,13 +16,21 @@ void main() {
   var status = HttpStatus.ok;
   var reply = '{"ok": true}';
 
+  /// 앞에서부터 하나씩 꺼내 답을 바꾼다. 비면 평소처럼 답한다.
+  final trouble = <void Function(HttpRequest)>[];
+  var asks = 0;
+
   setUp(() async {
     status = HttpStatus.ok;
     reply = '{"ok": true}';
+    trouble.clear();
+    asks = 0;
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
       asked = request;
       received = await request.expand((chunk) => chunk).toList();
+      asks++;
+      if (trouble.isNotEmpty) return trouble.removeAt(0)(request);
       request.response
         ..statusCode = status
         ..write(reply);
@@ -30,6 +39,7 @@ void main() {
     api = ApiClient(
       Uri.parse('http://127.0.0.1:${server.port}/api/'),
       token: 'app',
+      retryWaits: const [Duration.zero, Duration.zero],
     );
     addTearDown(() async {
       api.close();
@@ -41,7 +51,8 @@ void main() {
     for (final send in [
       () => api.get('judge'),
       () => api.postJson('judge', {'a': 1}),
-      () => api.postBytes('judge', [1], headers: {'authorization': 'other'}),
+      () =>
+          api.postBytesOnce('judge', [1], headers: {'authorization': 'other'}),
     ]) {
       final answer = await send();
       expect(answer.body, {'ok': true});
@@ -69,5 +80,122 @@ void main() {
     await expectLater(api.get('judge'), throwsFormatException);
     await server.close(force: true);
     await expectLater(api.get('judge'), throwsA(isA<IOException>()));
+  });
+
+  void busy(HttpRequest request) {
+    request.response
+      ..statusCode = HttpStatus.serviceUnavailable
+      ..write('{"error": "busy"}');
+    unawaited(request.response.close());
+  }
+
+  Future<void> cut(HttpRequest request) async {
+    final socket = await request.response.detachSocket(writeHeaders: false);
+    socket.destroy();
+  }
+
+  void silent(HttpRequest request) {}
+
+  test('잠깐 끊기거나 서버가 바쁘면 다시 보내 답을 받는다', () async {
+    trouble.addAll([busy, cut]);
+    final answer = await api.postJson('label', {'id': 'a'});
+    expect(answer.status, HttpStatus.ok);
+    expect(asks, 3);
+    expect(jsonDecode(utf8.decode(received)), {'id': 'a'});
+  });
+
+  test('계속 실패하면 두 번만 더 보내고 그 답을 돌려준다', () async {
+    trouble.addAll([busy, busy, busy, busy]);
+    final answer = await api.get('judge');
+    expect(answer.status, HttpStatus.serviceUnavailable);
+    expect(asks, 3);
+  });
+
+  test('거절한 답에는 다시 보내지 않는다', () async {
+    for (status in [400, 401, 429, 500]) {
+      asks = 0;
+      expect((await api.get('judge')).status, status);
+      expect(asks, 1, reason: '$status');
+    }
+  });
+
+  test('한 번만 보낼 요청은 서버가 받았으면 다시 보내지 않는다', () async {
+    trouble.add(busy);
+    final answer = await api.postBytesOnce('judge', [1]);
+    expect((answer.status, asks), (HttpStatus.serviceUnavailable, 1));
+
+    trouble.add(cut);
+    await expectLater(
+      api.postBytesOnce('judge', [1]),
+      throwsA(isA<IOException>()),
+    );
+    expect(asks, 2);
+  });
+
+  test('한 번만 보낼 요청도 서버에 닿지 못했으면 다시 보낸다', () async {
+    final port = server.port;
+    await server.close(force: true);
+    final patient = ApiClient(
+      Uri.parse('http://127.0.0.1:$port/api/'),
+      token: 'app',
+      retryWaits: const [Duration(milliseconds: 500)],
+    );
+    addTearDown(patient.close);
+    final answer = patient.postBytesOnce('judge', [1]);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    final back = await HttpServer.bind(InternetAddress.loopbackIPv4, port);
+    addTearDown(() => back.close(force: true));
+    back.listen((request) {
+      request.response.write('{"back": true}');
+      unawaited(request.response.close());
+    });
+    expect((await answer).body, {'back': true});
+  });
+
+  test('답이 오지 않으면 한도에서 그만두고 다시 보내지 않는다', () async {
+    trouble.add(silent);
+    await expectLater(
+      api.postBytesOnce('judge', [1], limit: const Duration(milliseconds: 200)),
+      throwsA(isA<TimeoutException>()),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(asks, 1);
+    expect((await api.get('judge')).status, HttpStatus.ok);
+  });
+
+  test('쉬는 사이 한도가 지나면 뒤늦게 보내지 않는다', () async {
+    final port = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final closed = port.port;
+    await port.close();
+    final away = ApiClient(
+      Uri.parse('http://127.0.0.1:$closed/'),
+      token: 'app',
+      retryWaits: const [Duration(milliseconds: 300)],
+    );
+    addTearDown(away.close);
+    await expectLater(
+      away.postBytesOnce('x', [1], limit: const Duration(milliseconds: 100)),
+      throwsA(isA<TimeoutException>()),
+    );
+    final late = await HttpServer.bind(InternetAddress.loopbackIPv4, closed);
+    addTearDown(() => late.close(force: true));
+    var came = 0;
+    late.listen((_) => came++);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(came, 0);
+  });
+
+  test('쉬는 사이 통신을 닫으면 예외로 끝난다', () async {
+    final closing = ApiClient(
+      api.base,
+      token: 'app',
+      retryWaits: const [Duration(milliseconds: 100)],
+    );
+    trouble.add(busy);
+    final answer = closing.get('judge');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    closing.close();
+    await expectLater(answer, throwsA(isA<IOException>()));
+    expect(asks, 1);
   });
 }

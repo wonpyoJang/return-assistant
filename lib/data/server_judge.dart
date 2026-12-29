@@ -9,6 +9,10 @@ import 'api_client.dart';
 class ServerJudge implements ParkingJudge {
   ServerJudge(this._api, {required this.onAnswer});
 
+  /// 이보다 늦은 답은 알리지 않으므로 기다리지 않는다.
+  /// `CheckParking.lateLimit`과 같은 값이다.
+  static const answerLimit = Duration(seconds: 30);
+
   final ApiClient _api;
 
   /// 판정에 쓰지 않는 문장과 걸린 시간까지 넘긴다. 새로 물을 때는 null이다.
@@ -20,10 +24,11 @@ class ServerJudge implements ParkingJudge {
     final path = photo.path;
     if (path == null) throw StateError('사진이 없다');
     final bytes = await File(path).readAsBytes();
-    final (:status, :body) = await _api.postBytes(
+    final (:status, :body) = await _api.postBytesOnce(
       'judge',
       bytes,
       headers: {'X-Shot-Id': photo.id, 'X-Return-Id': ?photo.returnId},
+      limit: answerLimit,
     );
     final check = body['check'] as Map<String, dynamic>?;
     if (check == null) {

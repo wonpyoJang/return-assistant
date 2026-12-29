@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/application/check_parking.dart';
 import 'package:return_assistant/data/api_client.dart';
 import 'package:return_assistant/data/server_feedback.dart';
 import 'package:return_assistant/data/server_judge.dart';
@@ -61,6 +62,10 @@ void main() {
     final verdict = verdictFrom({..._fine, 'vehicle': false, 'visible': false});
     expect(verdict.issue, ParkingIssue.noVehicle);
     expect(verdict.confidence, 1);
+  });
+
+  test('알릴 수 있는 때까지만 판정을 기다린다', () {
+    expect(ServerJudge.answerLimit, CheckParking.lateLimit);
   });
 
   group('서버', () {
