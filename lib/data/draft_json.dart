@@ -11,6 +11,9 @@ Map<String, dynamic> draftToJson(ReturnDraft draft) => {
   'review': draft.review?.name,
 };
 
+/// 다른 버전의 앱이 남긴 모르는 까닭. 반납은 이어 가고 확인 목록에 남긴다.
+const _unknownReview = ReviewReason.noAnswer;
+
 ReturnDraft draftFromJson(Map<String, dynamic> json) => ReturnDraft(
   returnId: json['returnId'] as String,
   pressedAt: DateTime.fromMillisecondsSinceEpoch(
@@ -21,7 +24,7 @@ ReturnDraft draftFromJson(Map<String, dynamic> json) => ReturnDraft(
   retakes: json['retakes'] as int,
   photoId: json['photoId'] as String?,
   review: switch (json['review']) {
-    final String name => ReviewReason.values.byName(name),
-    _ => null,
+    null => null,
+    final name => ReviewReason.values.asNameMap()[name] ?? _unknownReview,
   },
 );
