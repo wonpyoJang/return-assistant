@@ -22,11 +22,12 @@
 | 이용자를 막을지는 한곳에서 정한다 | `ReturnPolicy`와 `test/return_policy_test.dart` |
 | AI가 늦거나 고장 나도 반납은 끝난다 | `CheckParking.judgeTimeout`과 `test/return_notifier_test.dart` |
 | 기다리는 화면에서 요금 멈춤은 3분까지 | `ReturnDraft.holdLimit`과 `test/return_notifier_test.dart` |
+| 보내다 만 반납을 잃지 않는다 | `SubmitReturn`과 `test/submit_return_test.dart` |
 | 확인 명령 셋을 통과해야 PR을 올린다 | **없음.** 에이전트가 직접 돌리고 결과를 PR에 적는다 |
 | 머지는 사람이 한다 | **없음.** 에이전트가 머지하지 않는다 |
 
 - 새 규칙을 더할 때는 타입, 코드, 테스트로 막을 수 있는지 먼저 본다. 안 되면 글로 적고 「없음」이라고 표시한다.
-- 표의 위쪽 세 줄에 닿는 코드를 고치면 해당 테스트를 먼저 읽는다. 테스트를 느슨하게 고쳐 통과시키지 않는다.
+- 표의 위쪽 네 줄에 닿는 코드를 고치면 해당 테스트를 먼저 읽는다. 테스트를 느슨하게 고쳐 통과시키지 않는다.
 
 ## 기록과 실패
 
