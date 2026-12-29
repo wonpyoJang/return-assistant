@@ -55,7 +55,9 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
   }
 
   @override
-  void waitFor(String photoId) {}
+  void waitFor(String photoId) {
+    if (_notice != null) setState(() => _notice = null);
+  }
 
   @override
   void prepare() {}
@@ -104,20 +106,15 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
       _brightness ?? MediaQuery.platformBrightnessOf(context),
     );
     final phone = _PhoneFrame(
-      notice: switch (_notice) {
-        final issue? => NoticeBanner(
-          issue,
-          onClose: () => setState(() => _notice = null),
-        ),
-        null => null,
-      },
-      child: _appOpen
+      notice: _notice,
+      builder: (seenIssue) => _appOpen
           ? BlocProvider.value(
               value: _cubit,
               child: ReturnView(
                 startedAt: _server.rideStartedAt,
                 fareRule: DemoServer.fareRule,
                 onRideAgain: _newRide,
+                lateIssue: seenIssue,
                 camera: (step) => CameraFrame(
                   viewfinder: StreetScene(_judge.scene),
                   secondsLeft: step.secondsLeft,
@@ -180,9 +177,9 @@ class _DemoPageState extends State<DemoPage> implements LateNotice {
 }
 
 class _PhoneFrame extends StatelessWidget {
-  const _PhoneFrame({required this.child, this.notice});
-  final Widget child;
-  final Widget? notice;
+  const _PhoneFrame({required this.builder, this.notice});
+  final Widget Function(ParkingIssue? seenIssue) builder;
+  final ParkingIssue? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -196,14 +193,7 @@ class _PhoneFrame extends StatelessWidget {
         borderRadius: BorderRadius.circular(36),
         border: Border.all(color: colors.inverseSurface, width: 8),
       ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          child,
-          if (notice case final notice?)
-            Positioned(top: 12, left: 12, right: 12, child: notice),
-        ],
-      ),
+      child: NoticeOverlay(issue: notice, builder: builder),
     );
   }
 }

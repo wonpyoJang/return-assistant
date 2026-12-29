@@ -41,7 +41,7 @@ void main() {
         {
           'id': 'b',
           'title': '쓰러져 있어요',
-          'body': '아직 근처라면 똑바로 세워 주세요. 요금은 더 늘지 않아요.',
+          'body': '아직 근처라면 똑바로 세워 주세요.\n요금은 더 늘지 않아요.',
         },
       ],
     ]);
@@ -52,6 +52,13 @@ void main() {
     expect(notice.inApp.value, isNull);
     notice.finish('b', issue: ParkingIssue.road);
     expect(notice.inApp.value, ParkingIssue.road);
+  });
+
+  test('새 사진을 찍으면 앞 반납의 알림을 치운다', () {
+    final notice = PhoneNotice(_korean)
+      ..finish('a', issue: ParkingIssue.road)
+      ..waitFor('b');
+    expect(notice.inApp.value, isNull);
   });
 
   testWidgets('까닭을 읽을 틈을 준 뒤 허용을 묻는다', (tester) async {
