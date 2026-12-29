@@ -49,6 +49,7 @@
   "issueFallenLate": "If you're still nearby, please stand it upright.\nYour fare won't go up.",
   "issueNoVehicleTitle": "We can't see a bike\nor scooter",
   "issueNoVehicleGuide": "Please get the whole vehicle and the ground in the photo.",
+  "issueNoVehicleLate": "Your return is complete and your fare won't go up.\nNext time, please get the vehicle and the ground in the photo.",
   "moveFarePaused": "Your fare is paused while you move it.",
   "retakeFarePaused": "Your fare is paused while you retake the photo.",
   "movedRetakeButton": "I moved it, retake photo",

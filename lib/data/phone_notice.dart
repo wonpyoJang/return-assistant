@@ -31,6 +31,8 @@ class PhoneNotice implements LateNotice {
   /// 앱을 보고 있으면 iOS가 시스템 알림을 숨기므로 두 번 보이지 않는다.
   @override
   void finish(String photoId, {ParkingIssue? issue}) {
+    // 옮길 것이 없는 답으로 다른 일을 하는 사람을 부르지 않는다.
+    if (issue case final seen? when !seen.needsMove) issue = null;
     if (issue != null) unawaited(HapticFeedback.warningNotification());
     final (:title, :body) = issue == null
         ? (title: null, body: null)

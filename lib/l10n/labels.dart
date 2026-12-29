@@ -22,13 +22,13 @@ extension Labels on AppLocalizations {
     ParkingIssue.noVehicle => issueNoVehicleGuide,
   };
 
-  /// 반납이 끝난 뒤에 보내는 말. 다시 찍을 일만 남은 문제는 보내지 않는다.
+  /// 반납이 끝난 뒤에 보내는 말.
   String issueLate(ParkingIssue issue) => switch (issue) {
     ParkingIssue.tactilePaving => issueTactileLate,
     ParkingIssue.crosswalk => issueCrosswalkLate,
     ParkingIssue.road => issueRoadLate,
     ParkingIssue.fallen => issueFallenLate,
-    ParkingIssue.noVehicle => issueNoVehicleGuide,
+    ParkingIssue.noVehicle => issueNoVehicleLate,
   };
 
   String reviewReason(ReviewReason reason) => switch (reason) {

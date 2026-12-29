@@ -47,6 +47,22 @@ void main() {
     ]);
   });
 
+  test('기기가 없다는 답은 기기 알림으로 부르지 않는다', () async {
+    final calls = <Object?>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add([call.method, call.arguments]);
+      return null;
+    });
+    PhoneNotice(_korean).finish('a', issue: ParkingIssue.noVehicle);
+    await pumpEventQueue();
+    expect(calls, [
+      [
+        'finish',
+        {'id': 'a'},
+      ],
+    ]);
+  });
+
   testWidgets('까닭을 읽을 틈을 준 뒤 허용을 묻는다', (tester) async {
     final calls = <String>[];
     messenger.setMockMethodCallHandler(channel, (call) async {

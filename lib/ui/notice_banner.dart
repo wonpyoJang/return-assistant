@@ -127,10 +127,10 @@ class NoticeBanner extends StatelessWidget {
                   ),
                 ),
                 FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                    backgroundColor: NoticeColors.ink,
-                    foregroundColor: Colors.white,
+                  style: noticeButton.copyWith(
+                    minimumSize: const WidgetStatePropertyAll(
+                      Size.fromHeight(48),
+                    ),
                   ),
                   onPressed: onClose,
                   child: Text(l10n.noticeSeen, textAlign: TextAlign.center),
