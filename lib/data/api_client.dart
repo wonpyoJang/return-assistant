@@ -3,27 +3,18 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
 
-import '../domain/server_answer.dart';
+import '../domain/result.dart';
 
 typedef ApiReply = ({int status, Map<String, dynamic> body});
 
-class ApiException implements Exception {
-  const ApiException(this.problem, this.path, this.cause, {this.status});
+/// [status]는 답을 읽지 못했어도 서버가 보낸 상태 번호다.
+typedef ApiFailure = ({Failure problem, int? status});
 
-  final ServerProblem problem;
-  final String path;
-  final Object cause;
-
-  /// 답을 읽지 못했어도 서버가 보낸 상태 번호는 남긴다.
-  final int? status;
-
-  @override
-  String toString() => 'ApiException(${problem.name}, $path, $status, $cause)';
-}
+typedef ApiResult = Result<ApiReply, ApiFailure>;
 
 /// 우리 서버와 HTTP로 JSON을 주고받는다. 주소, 인증, 연결, 시간 한도, 다시
 /// 보내기는 여기서만 다룬다. 답의 뜻은 부르는 쪽이 읽는다.
-/// 끝내 답을 받지 못하면 까닭과 상관없이 [ApiException]을 던진다.
+/// 끝내 답을 받지 못하면 던지지 않고 [Failed]를 돌려준다.
 class ApiClient {
   ApiClient(
     this.base, {
@@ -59,14 +50,14 @@ class ApiClient {
   final _client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
   bool _closed = false;
 
-  Future<ApiReply> get(String path) => _send(_Call('GET', path));
+  Future<ApiResult> get(String path) => _send(_Call('GET', path));
 
   /// 답을 못 받으면 또 보내므로, 두 번 받아도 괜찮은 요청에만 쓴다.
-  Future<ApiReply> postJson(String path, Map<String, Object?> body) =>
+  Future<ApiResult> postJson(String path, Map<String, Object?> body) =>
       _send(_Call('POST', path, bytes: utf8.encode(jsonEncode(body))));
 
   /// 서버가 받았을지 모르면 다시 보내지 않는다. 닿지 못했을 때만 또 보낸다.
-  Future<ApiReply> postBytesOnce(
+  Future<ApiResult> postBytesOnce(
     String path,
     List<int> bytes, {
     Map<String, String> headers = const {},
@@ -76,60 +67,63 @@ class ApiClient {
     limit: limit,
   );
 
-  Future<ApiReply> _send(_Call call, {Duration limit = defaultLimit}) =>
+  Future<ApiResult> _send(_Call call, {Duration limit = defaultLimit}) =>
       _sendWithRetries(call).timeout(
         limit,
         onTimeout: () {
           call.giveUp();
           log('${call.name}: ${limit.inSeconds}초가 지나 그만둠');
-          throw ApiException(ServerProblem.timedOut, call.path, '$limit');
+          return const Failed((problem: Failure.timedOut, status: null));
         },
       );
 
-  Future<ApiReply> _sendWithRetries(_Call call) async {
+  Future<ApiResult> _sendWithRetries(_Call call) async {
     for (final wait in retryWaits) {
-      try {
-        final reply = await _sendOnce(call);
-        if (!_mayRetry(call, status: reply.status)) return reply;
-      } on ApiException catch (failed) {
-        final ApiException(:problem, :status) = failed;
-        if (!_mayRetry(call, problem: problem, status: status)) rethrow;
-      }
+      final result = await _sendOnce(call);
+      final retry = switch (result) {
+        Ok(:final value) => _mayRetry(call, status: value.status),
+        Failed(failure: (:final problem, :final status)) => _mayRetry(
+          call,
+          problem: problem,
+          status: status,
+        ),
+      };
+      if (!retry) return result;
       log('${call.name}: ${wait.inMilliseconds}ms 뒤 다시 보냄');
       await Future<void>.delayed(wait);
     }
     return _sendOnce(call);
   }
 
-  bool _mayRetry(_Call call, {ServerProblem? problem, int? status}) =>
+  bool _mayRetry(_Call call, {Failure? problem, int? status}) =>
       switch (problem) {
-        ServerProblem.unreachable => true,
-        ServerProblem.disconnected => call.repeatable,
-        null || ServerProblem.unreadable =>
-          call.repeatable && _passing.contains(status),
+        Failure.unreachable => true,
+        Failure.disconnected => call.repeatable,
+        null ||
+        Failure.unreadable => call.repeatable && _passing.contains(status),
         _ => false,
       };
 
-  /// 통신에서 생길 수 있는 실패를 모두 [ApiException]으로 바꾼다.
-  Future<ApiReply> _sendOnce(_Call call) async {
+  /// 통신에서 생길 수 있는 실패를 모두 [Failed]로 바꾼다.
+  Future<ApiResult> _sendOnce(_Call call) async {
     final clock = Stopwatch()..start();
     var connected = false;
     int? status;
-    ApiException failed(ServerProblem problem, Object cause) {
+    ApiResult failed(Failure problem, Object cause) {
       // 앱이 스스로 끊은 것을 통신 고장으로 읽지 않게 한다.
       final seen = switch (problem) {
-        _ when _closed => ServerProblem.closed,
-        _ when call.givenUp => ServerProblem.timedOut,
+        _ when _closed => Failure.closed,
+        _ when call.givenUp => Failure.timedOut,
         _ => problem,
       };
       log(
         '${call.name}: ${seen.name} ${status ?? '-'} '
         '${clock.elapsedMilliseconds}ms ($cause)',
       );
-      return ApiException(seen, call.path, cause, status: status);
+      return Failed((problem: seen, status: status));
     }
 
-    if (_closed) throw failed(ServerProblem.closed, '닫힌 뒤의 요청');
+    if (_closed) return failed(Failure.closed, '닫힌 뒤의 요청');
     try {
       final uri = base.resolve(call.path);
       final request = await _client.openUrl(call.method, uri);
@@ -147,15 +141,15 @@ class ApiClient {
         throw const FormatException('JSON 객체가 아니다');
       }
       log('${call.name}: $status ${clock.elapsedMilliseconds}ms');
-      return (status: status, body: body);
+      return Ok((status: status, body: body));
     } on TlsException catch (cause) {
-      throw failed(ServerProblem.insecure, cause);
+      return failed(Failure.insecure, cause);
     } on FormatException catch (cause) {
       // 답의 내용에 이용자의 자료가 있을 수 있어 까닭만 남긴다.
-      throw failed(ServerProblem.unreadable, cause.message);
+      return failed(Failure.unreadable, cause.message);
     } on IOException catch (cause) {
-      throw failed(
-        connected ? ServerProblem.disconnected : ServerProblem.unreachable,
+      return failed(
+        connected ? Failure.disconnected : Failure.unreachable,
         cause,
       );
     }

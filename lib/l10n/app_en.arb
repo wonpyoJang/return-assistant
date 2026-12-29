@@ -110,6 +110,7 @@
       }
     }
   },
+  "problemNoPhoto": "couldn't read the photo",
   "problemUnreachable": "can't reach the server",
   "problemDisconnected": "connection dropped",
   "problemInsecure": "certificate not trusted",

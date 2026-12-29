@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../domain/parking_judge.dart';
+import '../domain/result.dart';
 import '../domain/server_answer.dart';
 import 'api_client.dart';
 
@@ -21,37 +22,44 @@ class ServerJudge implements ParkingJudge {
   /// 판정이 실패해도 반납은 끝나므로 이용자에게 말하지 않는다. 대신 까닭을
   /// [onAnswer]와 로그에 남긴다.
   @override
-  Future<Verdict> judge(ParkingPhoto photo) async {
+  Future<JudgeResult> judge(ParkingPhoto photo) async {
     onAnswer(null);
-    final path = photo.path;
-    if (path == null) throw StateError('사진이 없다');
-    try {
-      final (:verdict, :answer) = _read(await _ask(photo, path));
-      onAnswer(answer);
-      return verdict ?? (throw const HttpException('판정 없음'));
-    } on ApiException catch (failed) {
-      onAnswer(NoReply(failed.problem));
-      rethrow;
-    } on FileSystemException catch (cause) {
-      _api.log('사진을 읽지 못함: ${cause.osError?.message}');
-      rethrow;
-    }
+    final (result, answer) = await _judge(photo);
+    onAnswer(answer);
+    return result;
   }
 
-  Future<ApiReply> _ask(ParkingPhoto photo, String path) async =>
-      _api.postBytesOnce(
-        'judge',
-        await File(path).readAsBytes(),
-        headers: {'X-Shot-Id': photo.id, 'X-Return-Id': ?photo.returnId},
-        limit: answerLimit,
-      );
+  Future<(JudgeResult, ServerAnswer)> _judge(ParkingPhoto photo) async {
+    final List<int> bytes;
+    try {
+      bytes = await File(photo.path ?? '').readAsBytes();
+    } on FileSystemException {
+      return _failed(Failure.noPhoto);
+    }
+    final reply = await _api.postBytesOnce(
+      'judge',
+      bytes,
+      headers: {'X-Shot-Id': photo.id, 'X-Return-Id': ?photo.returnId},
+      limit: answerLimit,
+    );
+    return switch (reply) {
+      Ok(:final value) => _read(value),
+      Failed(:final failure) => _failed(failure.problem),
+    };
+  }
 
-  /// 약속과 다른 답은 [ServerProblem.unreadable]로 바꾼다.
-  ({Verdict? verdict, ServerAnswer answer}) _read(ApiReply reply) {
+  (JudgeResult, ServerAnswer) _failed(Failure problem) =>
+      (Failed(problem), NoReply(problem));
+
+  /// 약속과 다른 답은 [Failure.unreadable]로 바꾼다.
+  (JudgeResult, ServerAnswer) _read(ApiReply reply) {
     final (:status, :body) = reply;
     final check = body['check'];
     if (check == null) {
-      return (verdict: null, answer: NotJudged('${body['error'] ?? status}'));
+      return (
+        const Failed(Failure.failing),
+        NotJudged('${body['error'] ?? status}'),
+      );
     }
     try {
       final verdict = verdictFrom(check as Map<String, dynamic>);
@@ -62,15 +70,10 @@ class ServerJudge implements ParkingJudge {
         seconds: (body['seconds'] as num).toDouble(),
         shotId: body['id'] as String?,
       );
-      return (verdict: verdict, answer: answer);
+      return (Ok(verdict), answer);
     } on Error catch (cause) {
       _api.log('판정의 답이 약속과 다름: $cause');
-      throw ApiException(
-        ServerProblem.unreadable,
-        'judge',
-        cause,
-        status: status,
-      );
+      return _failed(Failure.unreadable);
     }
   }
 }

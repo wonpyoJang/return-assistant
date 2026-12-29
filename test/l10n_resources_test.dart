@@ -15,7 +15,7 @@ const _allowed = [
   'StateError(',
   'HttpException(',
   'FormatException(',
-  'throw failed(',
+  'return failed(',
   "log('",
   "'한국어'",
 ];

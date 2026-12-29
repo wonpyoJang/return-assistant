@@ -8,6 +8,7 @@ import '../application/check_parking.dart';
 import '../data/demo_world.dart';
 import '../domain/late_notice.dart';
 import '../domain/parking_judge.dart';
+import '../domain/result.dart';
 import '../domain/return_draft.dart';
 import '../domain/return_policy.dart';
 import '../domain/return_server.dart';
@@ -51,7 +52,7 @@ class _PhonePageState extends State<PhonePage> implements LateNotice {
   late final StreamSubscription<ServerAnswer?> _answers;
   late ReturnCubit _cubit = _openCubit();
   bool _connecting = true;
-  ServerProblem? _problem;
+  Failure? _problem;
   ServerAnswer? _answer;
   ParkingIssue? _lateIssue;
 
@@ -187,7 +188,7 @@ class _PhonePageState extends State<PhonePage> implements LateNotice {
     final server = switch (_problem) {
       _ when _connecting => l10n.serverConnecting,
       null => l10n.serverConnected,
-      final problem => l10n.serverDisconnected(l10n.serverProblem(problem)),
+      final problem => l10n.serverDisconnected(l10n.failure(problem)),
     };
     return Material(
       color: theme.colorScheme.surface,

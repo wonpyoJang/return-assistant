@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 
 import '../domain/late_notice.dart';
 import '../domain/parking_judge.dart';
+import '../domain/result.dart';
 import '../domain/return_policy.dart';
 
 /// 사진을 AI에게 보이고 이용자를 어떻게 대할지 정한다.
@@ -36,15 +37,20 @@ class CheckParking {
     return policy().decide(verdict, retakes: retakes);
   }
 
+  static Verdict? _verdict(JudgeResult result) => switch (result) {
+    Ok(:final value) => value,
+    Failed() => null,
+  };
+
   /// 늦거나 실패한 판정은 「답 없음」이다. 이용자를 기다리게 하지 않는다.
   Future<Verdict?> _judgeInTime(ParkingPhoto photo, int retakes) async {
     notice.waitFor(photo.id);
     final askedAt = clock.now();
     final answer = Future.sync(() => judge.judge(photo));
     try {
-      final verdict = await answer.timeout(judgeTimeout);
+      final result = await answer.timeout(judgeTimeout);
       notice.finish(photo.id);
-      return verdict;
+      return _verdict(result);
     } on TimeoutException {
       _mayNotify = policy().mayAsk(retakes: retakes);
       unawaited(_noticeLate(photo.id, answer, askedAt, retakes));
@@ -59,13 +65,16 @@ class CheckParking {
   /// 닫혔어도 앞 반납의 일이므로 알린다.
   Future<void> _noticeLate(
     String photoId,
-    Future<Verdict> answer,
+    Future<JudgeResult> answer,
     DateTime askedAt,
     int retakes,
   ) async {
     ParkingIssue? late;
     try {
-      final decision = policy().decide(await answer, retakes: retakes);
+      final decision = policy().decide(
+        _verdict(await answer),
+        retakes: retakes,
+      );
       final inTime = clock.now().difference(askedAt) <= lateLimit;
       if (decision case AskToMove(:final issue) when inTime) {
         late = issue;

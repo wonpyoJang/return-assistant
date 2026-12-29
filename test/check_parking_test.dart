@@ -2,6 +2,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/application/check_parking.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
+import 'package:return_assistant/domain/result.dart';
 import 'package:return_assistant/domain/return_policy.dart';
 
 class _Judge implements ParkingJudge {
@@ -9,9 +10,9 @@ class _Judge implements ParkingJudge {
   final int seconds;
 
   @override
-  Future<Verdict> judge(ParkingPhoto photo) => Future.delayed(
+  Future<JudgeResult> judge(ParkingPhoto photo) => Future.delayed(
     Duration(seconds: seconds),
-    () => const Verdict(issue: ParkingIssue.road, confidence: 1),
+    () => const Ok(Verdict(issue: ParkingIssue.road, confidence: 1)),
   );
 }
 

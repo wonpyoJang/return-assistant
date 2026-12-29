@@ -13,6 +13,7 @@ import 'package:return_assistant/domain/parking_judge.dart';
 import 'package:return_assistant/domain/return_draft.dart';
 import 'package:return_assistant/domain/return_policy.dart';
 import 'package:return_assistant/domain/return_server.dart';
+import 'package:return_assistant/domain/result.dart';
 import 'package:return_assistant/domain/server_answer.dart';
 
 const _fine = {
@@ -118,7 +119,7 @@ void main() {
       );
       expect(received, [1, 2, 3]);
       expect(answers.first, isNull, reason: '앞의 답을 먼저 치운다');
-      expect(verdict.issue, ParkingIssue.crosswalk);
+      expect((verdict as Ok).value.issue, ParkingIssue.crosswalk);
       expect(asked.uri.path, '/api/judge');
       expect(asked.headers.value('authorization'), 'Bearer app');
       expect(asked.headers.value('x-shot-id'), 'a');
@@ -139,8 +140,8 @@ void main() {
 
     test('거절과 서버 오류를 나눠 알린다', () async {
       for (final (code, problem) in [
-        (401, ServerProblem.denied),
-        (500, ServerProblem.failing),
+        (401, Failure.denied),
+        (500, Failure.failing),
       ]) {
         status = code;
         expect(await feedback.connect(), problem);
@@ -160,9 +161,15 @@ void main() {
         reply = wrong;
         await expectLater(
           judge.judge(ParkingPhoto('a', path: photo.path)),
-          throwsA(isA<ApiException>()),
+          completion(
+            isA<Failed<Verdict, Failure>>().having(
+              (r) => r.failure,
+              'failure',
+              Failure.unreadable,
+            ),
+          ),
         );
-        expect((answers.last! as NoReply).problem, ServerProblem.unreadable);
+        expect((answers.last! as NoReply).problem, Failure.unreadable);
       }
     });
 
@@ -170,17 +177,36 @@ void main() {
       await server.close(force: true);
       await expectLater(
         judge.judge(ParkingPhoto('a', path: photo.path)),
-        throwsA(isA<ApiException>()),
+        completion(
+          isA<Failed<Verdict, Failure>>().having(
+            (r) => r.failure,
+            'failure',
+            Failure.unreachable,
+          ),
+        ),
       );
-      expect((answers.last! as NoReply).problem, ServerProblem.unreachable);
+      expect((answers.last! as NoReply).problem, Failure.unreachable);
     });
 
     test('답이 없으면 실패로 알린다', () async {
       reply = {'check': null, 'error': 'APITimeoutError'};
       expect(
         judge.judge(ParkingPhoto('a', path: photo.path)),
-        throwsA(isA<HttpException>()),
+        completion(
+          isA<Failed<Verdict, Failure>>().having(
+            (r) => r.failure,
+            'failure',
+            Failure.failing,
+          ),
+        ),
       );
+    });
+
+    test('사진을 읽지 못하면 보내지 않고 까닭을 남긴다', () async {
+      for (final path in [null, '/없는/사진.jpg']) {
+        await judge.judge(ParkingPhoto('a', path: path));
+        expect((answers.last! as NoReply).problem, Failure.noPhoto);
+      }
     });
 
     test('의견을 사진 번호와 함께 보낸다', () async {
@@ -220,7 +246,7 @@ void main() {
     test('서버가 꺼져 있으면 연결 안 됨으로 본다', () async {
       expect(await feedback.connect(), isNull);
       await server.close(force: true);
-      expect(await feedback.connect(), ServerProblem.unreachable);
+      expect(await feedback.connect(), Failure.unreachable);
       expect(await feedback.label('shot-1', right: true), isFalse);
     });
   });

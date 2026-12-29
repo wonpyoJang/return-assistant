@@ -6,6 +6,7 @@ import 'package:return_assistant/app/phone_page.dart';
 import 'package:return_assistant/data/demo_world.dart';
 import 'package:return_assistant/domain/late_notice.dart';
 import 'package:return_assistant/domain/parking_judge.dart';
+import 'package:return_assistant/domain/result.dart';
 import 'package:return_assistant/domain/return_draft.dart';
 import 'package:return_assistant/domain/server_answer.dart';
 import 'package:return_assistant/ui/notice_banner.dart';
@@ -30,13 +31,13 @@ class _Store implements DraftStore {
 class _Feedback implements AnswerFeedback {
   final shown = StreamController<ServerAnswer?>.broadcast();
   final labels = <(String, bool)>[];
-  ServerProblem? problem;
+  Failure? problem;
 
   @override
   Stream<ServerAnswer?> get answers => shown.stream;
 
   @override
-  Future<ServerProblem?> connect() async => problem;
+  Future<Failure?> connect() async => problem;
 
   @override
   Future<bool> label(String shotId, {required bool right}) async {
@@ -121,7 +122,7 @@ void main() {
   });
 
   testWidgets('서버가 꺼져 있으면 알리고, 눌러서 다시 잇는다', (tester) async {
-    feedback.problem = ServerProblem.denied;
+    feedback.problem = Failure.denied;
     await open(tester);
     final off = find.textContaining('서버에 연결 안 됨: 앱 토큰이 거절됨');
     expect(off, findsOneWidget);

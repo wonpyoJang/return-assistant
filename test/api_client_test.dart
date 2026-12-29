@@ -7,7 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/data/api_client.dart';
-import 'package:return_assistant/domain/server_answer.dart';
+import 'package:return_assistant/domain/result.dart';
 
 void main() {
   late HttpServer server;
@@ -51,8 +51,16 @@ void main() {
     });
   });
 
-  Matcher failsWith(ServerProblem problem) =>
-      throwsA(isA<ApiException>().having((e) => e.problem, 'problem', problem));
+  Matcher failsWith(Failure problem) => completion(
+    isA<Failed<ApiReply, ApiFailure>>().having(
+      (result) => result.failure.problem,
+      'problem',
+      problem,
+    ),
+  );
+
+  ApiReply replyOf(ApiResult result) =>
+      (result as Ok<ApiReply, ApiFailure>).value;
 
   test('모든 요청에 인증을 붙이고, 부르는 쪽이 바꾸지 못한다', () async {
     for (final send in [
@@ -61,7 +69,7 @@ void main() {
       () =>
           api.postBytesOnce('judge', [1], headers: {'authorization': 'other'}),
     ]) {
-      final answer = await send();
+      final answer = replyOf(await send());
       expect(answer.body, {'ok': true});
       expect(asked.uri.path, '/api/judge');
       expect(asked.headers['authorization'], ['Bearer app']);
@@ -77,7 +85,7 @@ void main() {
   test('실패한 답도 상태 번호와 내용을 돌려준다', () async {
     status = HttpStatus.unauthorized;
     reply = '{"error": "no"}';
-    final answer = await api.get('judge');
+    final answer = replyOf(await api.get('judge'));
     expect(answer.status, HttpStatus.unauthorized);
     expect(answer.body, {'error': 'no'});
   });
@@ -98,7 +106,7 @@ void main() {
 
   test('잠깐 끊기거나 서버가 바쁘면 다시 보내 답을 받는다', () async {
     trouble.addAll([busy, cut]);
-    final answer = await api.postJson('label', {'id': 'a'});
+    final answer = replyOf(await api.postJson('label', {'id': 'a'}));
     expect(answer.status, HttpStatus.ok);
     expect(asks, 3);
     expect(jsonDecode(utf8.decode(received)), {'id': 'a'});
@@ -106,7 +114,7 @@ void main() {
 
   test('계속 실패하면 두 번만 더 보내고 그 답을 돌려준다', () async {
     trouble.addAll([busy, busy, busy, busy]);
-    final answer = await api.get('judge');
+    final answer = replyOf(await api.get('judge'));
     expect(answer.status, HttpStatus.serviceUnavailable);
     expect(asks, 3);
   });
@@ -114,20 +122,20 @@ void main() {
   test('거절한 답에는 다시 보내지 않는다', () async {
     for (status in [400, 401, 429, 500]) {
       asks = 0;
-      expect((await api.get('judge')).status, status);
+      expect(replyOf(await api.get('judge')).status, status);
       expect(asks, 1, reason: '$status');
     }
   });
 
   test('한 번만 보낼 요청은 서버가 받았으면 다시 보내지 않는다', () async {
     trouble.add(busy);
-    final answer = await api.postBytesOnce('judge', [1]);
+    final answer = replyOf(await api.postBytesOnce('judge', [1]));
     expect((answer.status, asks), (HttpStatus.serviceUnavailable, 1));
 
     trouble.add(cut);
     await expectLater(
       api.postBytesOnce('judge', [1]),
-      failsWith(ServerProblem.disconnected),
+      failsWith(Failure.disconnected),
     );
     expect(asks, 2);
   });
@@ -149,18 +157,18 @@ void main() {
       request.response.write('{"back": true}');
       unawaited(request.response.close());
     });
-    expect((await answer).body, {'back': true});
+    expect(replyOf(await answer).body, {'back': true});
   });
 
   test('답이 오지 않으면 한도에서 그만두고 다시 보내지 않는다', () async {
     trouble.add(silent);
     await expectLater(
       api.postBytesOnce('judge', [1], limit: const Duration(milliseconds: 200)),
-      failsWith(ServerProblem.timedOut),
+      failsWith(Failure.timedOut),
     );
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(asks, 1);
-    expect((await api.get('judge')).status, HttpStatus.ok);
+    expect(replyOf(await api.get('judge')).status, HttpStatus.ok);
   });
 
   test('쉬는 사이 한도가 지나면 뒤늦게 보내지 않는다', () async {
@@ -175,7 +183,7 @@ void main() {
     addTearDown(away.close);
     await expectLater(
       away.postBytesOnce('x', [1], limit: const Duration(milliseconds: 100)),
-      failsWith(ServerProblem.timedOut),
+      failsWith(Failure.timedOut),
     );
     final late = await HttpServer.bind(InternetAddress.loopbackIPv4, closed);
     addTearDown(() => late.close(force: true));
@@ -195,7 +203,7 @@ void main() {
     final answer = closing.get('judge');
     await Future<void>.delayed(const Duration(milliseconds: 50));
     closing.close();
-    await expectLater(answer, failsWith(ServerProblem.closed));
+    await expectLater(answer, failsWith(Failure.closed));
     expect(asks, 1);
   });
 
@@ -214,42 +222,42 @@ void main() {
   }
 
   for (final (name, answer, problem, times) in [
-    ('답 없이 끊김', cut, ServerProblem.disconnected, 3),
+    ('답 없이 끊김', cut, Failure.disconnected, 3),
     (
       '답하다가 끊김',
       (HttpRequest request) =>
           raw(request, 'HTTP/1.1 200 OK\r\ncontent-length: 99\r\n\r\n{"a"'),
-      ServerProblem.disconnected,
+      Failure.disconnected,
       3,
     ),
     (
       'HTTP가 아닌 답',
       (HttpRequest request) => raw(request, 'hello\r\n\r\n'),
-      ServerProblem.disconnected,
+      Failure.disconnected,
       3,
     ),
     (
       'JSON이 아닌 답',
       (HttpRequest request) => replyBytes(request, utf8.encode('<html>')),
-      ServerProblem.unreadable,
+      Failure.unreadable,
       1,
     ),
     (
       '객체가 아닌 JSON',
       (HttpRequest request) => replyBytes(request, utf8.encode('[1]')),
-      ServerProblem.unreadable,
+      Failure.unreadable,
       1,
     ),
     (
       '깨진 글자',
       (HttpRequest request) => replyBytes(request, [0xff, 0xfe]),
-      ServerProblem.unreadable,
+      Failure.unreadable,
       1,
     ),
     (
       'HTML로 온 502',
       (HttpRequest request) => replyBytes(request, utf8.encode('<html>'), 502),
-      ServerProblem.unreadable,
+      Failure.unreadable,
       3,
     ),
   ]) {
@@ -262,16 +270,16 @@ void main() {
   }
 
   test('닿지 못함, 믿을 수 없는 인증서, 닫힌 통신도 같은 예외다', () async {
-    Future<void> check(Uri base, ServerProblem problem) async {
+    Future<void> check(Uri base, Failure problem) async {
       final other = ApiClient(base, token: 'app', retryWaits: const []);
       addTearDown(other.close);
       await expectLater(other.get('judge'), failsWith(problem));
     }
 
-    await check(Uri.parse('http://nope.invalid/'), ServerProblem.unreachable);
-    await check(api.base.replace(scheme: 'https'), ServerProblem.insecure);
+    await check(Uri.parse('http://nope.invalid/'), Failure.unreachable);
+    await check(api.base.replace(scheme: 'https'), Failure.insecure);
     api.close();
-    await expectLater(api.get('judge'), failsWith(ServerProblem.closed));
+    await expectLater(api.get('judge'), failsWith(Failure.closed));
   });
 
   test('로그로 무슨 일이 있었는지 따라갈 수 있다', () async {
@@ -286,7 +294,7 @@ void main() {
     ]);
   });
 
-  test('로그와 예외에 토큰과 주고받은 내용을 남기지 않는다', () async {
+  test('로그와 실패에 토큰과 주고받은 내용을 남기지 않는다', () async {
     final other = ApiClient(
       api.base,
       token: 'very-secret',
@@ -295,11 +303,8 @@ void main() {
     );
     addTearDown(other.close);
     reply = 'private-reply';
-    final problem = await other
-        .postJson('label', {'id': 'private-photo'})
-        .then<Object?>((_) => null, onError: (Object e) => e);
-    expect(problem, isA<ApiException>());
-    final all = '$lines $problem';
+    final result = await other.postJson('label', {'id': 'private-photo'});
+    final all = '$lines ${(result as Failed<ApiReply, ApiFailure>).failure}';
     expect(all, isNot(contains('very-secret')));
     expect(all, isNot(contains('private')));
   });
