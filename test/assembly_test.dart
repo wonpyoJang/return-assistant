@@ -12,6 +12,7 @@ import 'package:return_assistant/features/bike_check/application/bike_check_part
 import 'package:return_assistant/features/fault_report/application/fault_report_parts.dart';
 import 'package:return_assistant/features/place_search/application/place_search_parts.dart';
 import 'package:return_assistant/features/return/application/return_parts.dart';
+import 'package:return_assistant/features/return/infrastructure/device/phone_connection.dart';
 import 'package:return_assistant/features/return/infrastructure/server/server_feedback.dart';
 import 'package:return_assistant/features/return/infrastructure/server/server_judge.dart';
 import 'package:return_assistant/features/return/infrastructure/server/server_notice.dart';
@@ -40,6 +41,7 @@ void main() {
     expect(app.read(parkingJudgeProvider), isA<ServerJudge>());
     expect(app.read(deviceNoticeProvider), isA<ServerNotice>());
     expect(app.read(returnServerProvider), isA<ReportingServer>());
+    expect(app.read(connectionSignalProvider), isA<PhoneConnection>());
     expect(app.read(answerFeedbackProvider), isA<ServerFeedback>());
     for (final part in [
       parkingJudgeProvider,

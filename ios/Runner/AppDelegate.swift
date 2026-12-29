@@ -5,6 +5,7 @@ import UserNotifications
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var lateNotice: LateNotice?
+  private var connection: Connection?
   private let noticeTap = NoticeTap()
 
   override func application(
@@ -27,7 +28,9 @@ import UserNotifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    lateNotice = LateNotice(messenger: engineBridge.applicationRegistrar.messenger())
+    let messenger = engineBridge.applicationRegistrar.messenger()
+    lateNotice = LateNotice(messenger: messenger)
+    connection = Connection(messenger: messenger)
   }
 }
 
