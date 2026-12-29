@@ -14,6 +14,7 @@ const _mayUse = {
   'ui': [
     '/application/',
     '/domain/',
+    'core/camera/',
     'core/result.dart',
     'core/theme.dart',
     'l10n/',
@@ -155,6 +156,15 @@ void main() {
           if (!file.path.startsWith('lib/app/')) file.path,
     ];
     expect(users, ['lib/main.dart']);
+  });
+
+  test('카메라 라이브러리는 core/camera에서만 부른다', () {
+    final users = [
+      for (final file in _dartFiles(Directory('lib')))
+        if (_imports(file).any((target) => target.startsWith('package:camera')))
+          file.path,
+    ];
+    expect(users, ['lib/core/camera/device_camera.dart']);
   });
 
   test('HTTP는 api_client.dart 한 곳에서만 쓴다', () {
