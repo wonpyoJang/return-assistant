@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/assembly/phone_bike_check.dart';
 import 'app/assembly/phone_fault_report.dart';
+import 'app/assembly/phone_place_search.dart';
 import 'app/assembly/phone_ride.dart';
 import 'app/bike_page.dart';
 import 'app/fault_report_page.dart';
@@ -32,6 +33,7 @@ Future<void> main() async {
         ...phoneRide,
         ...phoneFaultReport,
         ...phoneBikeCheck,
+        ...phonePlaceSearch,
       ],
       child: ReturnAssistantApp(
         router: appRouter(

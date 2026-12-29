@@ -42,7 +42,9 @@ void main() {
     for (final file in Directory('lib').listSync(recursive: true))
       if (file is File &&
           file.path.endsWith('.dart') &&
-          !file.path.contains('generated'))
+          !file.path.contains('generated') &&
+          // 서버가 주는 장소 이름을 흉내 낸 자료다.
+          !file.path.endsWith('/fake_places.dart'))
         file,
   ];
 
