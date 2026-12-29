@@ -109,7 +109,7 @@ Vercel에 넣을 값은 `GEMINI_API_KEY`, `APP_TOKEN`, `CRON_SECRET`, `OPS_PASSW
 
 관리 화면에는 아이디 `admin`과 `OPS_PASSWORD`로 들어가 다른 계정을 만든다. AI 시험에 쓸 사진은 `upload_testset.py`로 올린다. 폴더에는 `items.json`(`name`, `sent`, `want`)과, `sent`에 적은 사진이 든 `sent/`가 있어야 한다. `--send`를 붙이지 않으면 장수와 크기만 알려 준다.
 
-아이폰에는 저장소 맨 위에서 설치한다.
+휴대폰에는 저장소 맨 위에서 설치한다. 첫 줄은 아이폰에만 필요하다. 안드로이드는 이 컴퓨터의 디버그 키로 서명한다.
 
 ```bash
 export FLUTTER_XCODE_DEVELOPMENT_TEAM=<애플 개발 팀 번호>
