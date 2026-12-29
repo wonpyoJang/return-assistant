@@ -2,6 +2,19 @@
 
 고른 까닭과 다시 볼 조건을 남긴다. 새 결정은 위에 더한다.
 
+## 인터페이스는 `domain/interface/`에 모은다 (2026-12-29)
+
+**문제:** `domain/repository/draft_repository.dart`만 보고는 인터페이스인지 구현인지 알 수 없었다. `port/`에는 구현인 `NoNotice`도 섞여 있었다.
+
+| 폴더 | 들어가는 것 |
+|---|---|
+| `domain/interface/repository/` | 자료를 보관하고 꺼내는 인터페이스 |
+| `domain/interface/port/` | 바깥에 일을 맡기는 인터페이스 |
+
+- 이름 앞에 `I`나 `interface_`를 붙이지 않는다. Dart에서 쓰지 않는 관례이고, 쓰는 쪽 코드에는 인터페이스인지가 중요하지 않다.
+- `NoNotice`는 이것을 기본값으로 쓰는 `application/`으로 옮겼다.
+- 인터페이스가 다른 곳에 있거나 이 폴더에 구현이 있으면 `test/architecture_test.dart`가 막는다.
+
 ## 휴대폰 저장도 서버와 같은 세 단계로 나눈다 (2026-12-29)
 
 **문제:** `DeviceDraftRepository`가 저장소 라이브러리, JSON, 저장하는 이름, 도메인의 뜻을 모두 알았다. 저장소의 고장은 아무도 다루지 않아, 저장에 실패하면 반납을 시작하지 못하거나 「보내는 중」에서 멈췄다.

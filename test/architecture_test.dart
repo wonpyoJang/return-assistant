@@ -138,8 +138,7 @@ void main() {
     'value_object': ['value_object'],
     'entity': ['value_object', 'entity'],
     'service': ['value_object', 'entity', 'service'],
-    'port': ['value_object', 'entity', 'port'],
-    'repository': ['value_object', 'entity', 'repository'],
+    'interface': ['value_object', 'entity'],
   };
   for (final feature in features) {
     test('${feature.path}의 도메인은 값부터 한 방향으로만 부른다', () {
@@ -160,6 +159,24 @@ void main() {
       }
     });
   }
+
+  test('인터페이스는 domain/interface에 모으고 그 안에는 구현을 두지 않는다', () {
+    final type = RegExp(
+      r'^(?:(?:abstract|base|final|interface|mixin|sealed) )*'
+      r'(?:class|enum|mixin) \w+',
+      multiLine: true,
+    );
+    var found = 0;
+    for (final file in _dartFiles(Directory('lib/features'))) {
+      final home = file.path.contains('/domain/interface/');
+      for (final match in type.allMatches(file.readAsStringSync())) {
+        final isInterface = match[0]!.startsWith('abstract interface class');
+        expect(isInterface, home, reason: '${file.path}: ${match[0]}');
+        if (isInterface) found++;
+      }
+    }
+    expect(found, isPositive);
+  });
 
   test('기능에서는 이름이 Client인 파일만 서버나 기기 저장소와 통신한다', () {
     final users = [

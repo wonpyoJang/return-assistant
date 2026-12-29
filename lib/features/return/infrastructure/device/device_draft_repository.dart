@@ -1,7 +1,7 @@
 import 'package:return_assistant/core/result.dart';
 
 import '../../domain/entity/return_draft.dart';
-import '../../domain/repository/draft_repository.dart';
+import '../../domain/interface/repository/draft_repository.dart';
 import '../dto/draft_dto.dart';
 import 'draft_client.dart';
 

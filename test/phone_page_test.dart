@@ -12,9 +12,9 @@ import 'package:return_assistant/features/fault_report/ui/shooting/fault_camera.
 import 'package:return_assistant/features/return/application/return_cubit.dart';
 import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
-import 'package:return_assistant/features/return/domain/port/answer_feedback.dart';
-import 'package:return_assistant/features/return/domain/repository/draft_repository.dart';
-import 'package:return_assistant/features/return/domain/port/late_notice.dart';
+import 'package:return_assistant/features/return/domain/interface/port/answer_feedback.dart';
+import 'package:return_assistant/features/return/domain/interface/repository/draft_repository.dart';
+import 'package:return_assistant/features/return/domain/interface/port/late_notice.dart';
 import 'package:return_assistant/features/return/domain/value_object/server_answer.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';

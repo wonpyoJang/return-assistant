@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:return_assistant/core/result.dart';
 
 import '../../domain/entity/return_draft.dart';
-import '../../domain/port/answer_feedback.dart';
-import '../../domain/port/return_server.dart';
+import '../../domain/interface/port/answer_feedback.dart';
+import '../../domain/interface/port/return_server.dart';
 import '../../domain/value_object/server_answer.dart';
 import 'judge_client.dart';
 

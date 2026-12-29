@@ -1,7 +1,8 @@
 import 'package:bloc/bloc.dart';
 
-import '../domain/port/late_notice.dart';
+import '../domain/interface/port/late_notice.dart';
 import '../domain/value_object/verdict.dart';
+import 'no_notice.dart';
 
 /// 반납을 끝낸 뒤에 온 답 가운데 앱에서 알릴 문제. 없으면 null이다.
 /// 시스템 알림을 거절한 사람도 앱에서는 보게 [device]와 따로 알린다.
