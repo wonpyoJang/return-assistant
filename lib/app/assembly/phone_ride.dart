@@ -10,6 +10,7 @@ import '../../features/return/application/return_parts.dart';
 import '../../features/return/domain/value_object/verdict.dart';
 import '../../features/return/infrastructure/device/device_draft_repository.dart';
 import '../../features/return/infrastructure/device/draft_client.dart';
+import '../../features/return/infrastructure/device/phone_connection.dart';
 import '../../features/return/infrastructure/device/phone_notice.dart';
 import '../../features/return/infrastructure/dto/notice_dto.dart';
 import '../../features/return/infrastructure/server/judge_client.dart';
@@ -33,6 +34,7 @@ final phoneRide = <Override>[
   returnServerProvider.overrideWith(
     (ref) => ReportingServer(ref.watch(fakeRideProvider), ref.watch(_feedback)),
   ),
+  connectionSignalProvider.overrideWithValue(const PhoneConnection()),
   draftRepositoryProvider.overrideWith(
     (ref) => DeviceDraftRepository(DraftClient(ref.watch(prefsClientProvider))),
   ),

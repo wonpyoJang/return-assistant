@@ -127,4 +127,4 @@
 - **빼는 방법:** `lib/app/router.dart`와 `lib/main.dart`에서만 부른다.
 - **올릴 때:** 앱을 `material_ui`로 옮기면 18로 올린다.
 
-서버와의 통신은 `http` 패키지를 더하지 않고 표준 `dart:io`를 쓴다. 직접 쓴 네이티브 코드는 아이폰 알림(`ios/Runner/LateNotice.swift`) 하나이고, 까닭은 [결정 기록](decisions.md)에 있다.
+서버와의 통신은 `http` 패키지를 더하지 않고 표준 `dart:io`를 쓴다. 직접 쓴 네이티브 코드는 늦은 알림(`LateNotice`)과 통신 복구 신호(`Connection`) 둘이고, 까닭은 [결정 기록](decisions.md)에 있다.

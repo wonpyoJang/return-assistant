@@ -106,6 +106,7 @@ void main() {
       answerFeedbackProvider.overrideWithValue(feedback),
       fakeRideProvider.overrideWithValue(ride),
       returnServerProvider.overrideWithValue(ride),
+      connectionSignalProvider.overrideWithValue(ride),
       draftRepositoryProvider.overrideWithValue(drafts),
       deviceNoticeProvider.overrideWithValue(notice),
       faultServerProvider.overrideWithValue(FakeFaultServer()),

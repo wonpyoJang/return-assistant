@@ -79,6 +79,7 @@ class _DemoPageState extends State<DemoPage> {
       parkingJudgeProvider.overrideWithValue(_judge),
       returnPolicyProvider.overrideWithValue(() => ReturnPolicy(stage: _stage)),
       returnServerProvider.overrideWithValue(_server),
+      connectionSignalProvider.overrideWithValue(_server),
       draftRepositoryProvider.overrideWithValue(_drafts),
       faultServerProvider.overrideWithValue(widget.faults),
       deviceNoticeProvider.overrideWithValue(const NoNotice()),

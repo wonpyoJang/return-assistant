@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +10,7 @@ import 'package:return_assistant/features/return/application/return_parts.dart';
 import 'package:return_assistant/features/return/application/state/return_state.dart';
 import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
+import 'package:return_assistant/features/return/domain/interface/port/connection_signal.dart';
 import 'package:return_assistant/features/return/domain/interface/port/late_notice.dart';
 import 'package:return_assistant/features/return/domain/interface/port/parking_judge.dart';
 import 'package:return_assistant/features/return/domain/interface/port/return_server.dart';
@@ -104,6 +107,16 @@ class RememberingNotice implements LateNotice {
   }
 }
 
+class ManualSignal implements ConnectionSignal {
+  final _controller = StreamController<void>.broadcast();
+
+  bool get isHeard => _controller.hasListener;
+  void restore() => _controller.add(null);
+
+  @override
+  Stream<void> get restored => _controller.stream;
+}
+
 class World {
   World(
     this.time, {
@@ -125,6 +138,7 @@ class World {
     DraftClient(PrefsClient(prefs: prefs)),
   );
   final notice = RememberingNotice();
+  final signal = ManualSignal();
   final FakeJudge judge;
   late final FakeServer server;
   late ProviderContainer app;
@@ -139,6 +153,7 @@ class World {
         ),
         deviceNoticeProvider.overrideWithValue(notice),
         returnServerProvider.overrideWithValue(server),
+        connectionSignalProvider.overrideWithValue(signal),
         draftRepositoryProvider.overrideWithValue(drafts),
         returnProvider.overrideWith(
           () => ReturnNotifier(newId: () => 'return-${_ids++}'),
@@ -539,7 +554,48 @@ void main() {
     expect((w.state as Returned).review, ReviewReason.stillBlocked);
   }, stage: RolloutStage.enforce);
 
-  scenario('통신이 돌아오면 저절로 끝나고 요금은 늘지 않는다', (w) {
+  scenario('통신이 돌아왔다는 신호가 오면 기다리지 않고 바로 보낸다', (w) {
+    w.server.network = Network.offline;
+    w.toCamera();
+    expect(w.signal.isHeard, isFalse, reason: '실패하기 전에는 듣지 않는다');
+    w.shoot();
+    w.wait(300);
+    w.server.network = Network.normal;
+    final requests = w.server.requests;
+    w.signal.restore();
+    w.wait(1);
+    expect(w.state, isA<Returned>());
+    expect(w.server.requests, requests + 1);
+    expect(w.server.charges, 1);
+    expect(w.signal.isHeard, isFalse, reason: '끝나면 그만 듣는다');
+  });
+
+  scenario('신호가 여러 번 와도 겹쳐 보내지 않는다', (w) {
+    w.server.network = Network.offline;
+    w.toCamera();
+    w.shoot();
+    w.wait(300);
+    final requests = w.server.requests;
+    w.signal
+      ..restore()
+      ..restore();
+    w.time.flushMicrotasks();
+    w.signal.restore();
+    w.time.flushMicrotasks();
+    expect(w.server.requests, requests + 1);
+  });
+
+  scenario('보내다가 새로 타면 신호도 그만 듣는다', (w) {
+    w.server.network = Network.offline;
+    w.toCamera();
+    w.shoot();
+    w.wait(5);
+    expect(w.signal.isHeard, isTrue);
+    w.rideAgain();
+    expect(w.signal.isHeard, isFalse);
+  });
+
+  scenario('신호가 없어도 저절로 끝나고 요금은 늘지 않는다', (w) {
     w.server.network = Network.offline;
     w.toCamera();
     w.shoot();

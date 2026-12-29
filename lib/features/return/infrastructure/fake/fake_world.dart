@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:return_assistant/core/result.dart';
 
 import '../../domain/entity/parking_photo.dart';
 import '../../domain/entity/return_draft.dart';
+import '../../domain/interface/port/connection_signal.dart';
 import '../../domain/interface/port/parking_judge.dart';
 import '../../domain/interface/port/return_server.dart';
 import '../../domain/value_object/fare_rule.dart';
@@ -34,7 +37,7 @@ class FakeJudge implements ParkingJudge {
   }
 }
 
-class FakeServer implements ReturnServer {
+class FakeServer implements ReturnServer, ConnectionSignal {
   FakeServer({DateTime? rideStartedAt})
     : rideStartedAt = rideStartedAt ?? _rideStart();
 
@@ -45,10 +48,21 @@ class FakeServer implements ReturnServer {
   );
 
   DateTime rideStartedAt;
-  Network network = Network.normal;
   int charges = 0;
   int requests = 0;
   final _receipts = <String, Receipt>{};
+  final _restored = StreamController<void>.broadcast();
+  Network _network = Network.normal;
+
+  Network get network => _network;
+  set network(Network next) {
+    final isBack = _network == Network.offline && next != Network.offline;
+    _network = next;
+    if (isBack) _restored.add(null);
+  }
+
+  @override
+  Stream<void> get restored => _restored.stream;
 
   @override
   Future<ReturnResult> finish(ReturnDraft draft) async {
