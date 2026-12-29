@@ -9,7 +9,7 @@
 - **라이선스와 보안:** `flutter_riverpod`, `riverpod`, `state_notifier`, `uuid`는 MIT, 나머지는 BSD-3이다. 2026-12-29에 아홉 개를 모두 OSV에서 조회했고 설치된 버전에 알려진 취약점은 없었다.
 - **함께 들어온 것:** `crypto`, `cupertino_ui`, `fixnum`, `listen`, `material_ui`, `state_notifier`, `uuid`. 기존 패키지의 버전은 바뀌지 않았다. `material_ui`는 앱이 직접 쓰지 않는다.
 - **실패할 때:** 부품을 넣지 않으면 `StateError`가 무엇이 빠졌는지 알린다.
-- **앱 크기:** @SIZE@
+- **앱 크기:** 서명하지 않은 아이폰 빌드가 19.7MB에서 19.9MB로 늘었다. `bloc`을 빼면 조금 줄어들 수 있다.
 - **빼는 방법:** 고장 신고의 `application/fault_report_notifier.dart`, `ui/fault_report_view.dart`와 `lib/app/fault_report_page.dart`에서만 쓴다.
 
 ## lottie 3.7.0 (2026-12-29)
