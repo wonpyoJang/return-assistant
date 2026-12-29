@@ -9,6 +9,7 @@ import '../core/theme.dart';
 import '../features/return/application/check_parking.dart';
 import '../features/return/application/late_notice_cubit.dart';
 import '../features/return/application/return_cubit.dart';
+import '../features/return/application/return_state.dart';
 import '../features/return/domain/entity/parking_photo.dart';
 import '../features/return/domain/interface/repository/draft_repository.dart';
 import '../features/return/domain/service/return_policy.dart';
@@ -20,6 +21,7 @@ import '../features/return/ui/labels.dart';
 import '../features/return/ui/return_view.dart';
 import 'control_panel.dart';
 import 'router.dart';
+import 'splash.dart';
 import 'street_scene.dart';
 
 /// 휴대폰 그림 안에 [screen]을 그리고 옆에 조작판을 둔다.
@@ -28,6 +30,7 @@ class DemoPage extends StatefulWidget {
     required this.server,
     required this.drafts,
     required this.screen,
+    this.splash,
     super.key,
   });
   final FakeServer server;
@@ -35,6 +38,7 @@ class DemoPage extends StatefulWidget {
 
   /// 주소에 맞는 화면. 주행 화면이면 [DemoRide]다.
   final Widget screen;
+  final SplashMotion? splash;
 
   @override
   State<DemoPage> createState() => _DemoPageState();
@@ -140,7 +144,15 @@ class _DemoPageState extends State<DemoPage> {
     );
     final phone = _PhoneFrame(
       child: _appOpen
-          ? _RideScope(ride: ride, child: widget.screen)
+          ? BlocSelector<ReturnCubit, ReturnState, bool>(
+              bloc: _cubit,
+              selector: (state) => state is Riding,
+              builder: (_, riding) => Splash(
+                motion: widget.splash,
+                wanted: riding,
+                child: _RideScope(ride: ride, child: widget.screen),
+              ),
+            )
           : const _ClosedApp(),
     );
     final panel = ControlPanel(

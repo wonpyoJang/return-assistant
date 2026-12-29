@@ -5,6 +5,7 @@ import 'app/demo_page.dart';
 import 'app/fake_fault_camera.dart';
 import 'app/fault_report_page.dart';
 import 'app/router.dart';
+import 'app/splash.dart';
 import 'core/prefs_client.dart';
 import 'core/theme.dart';
 import 'features/fault_report/infrastructure/fake/fake_fault_server.dart';
@@ -13,18 +14,23 @@ import 'features/return/infrastructure/device/draft_client.dart';
 import 'features/return/infrastructure/fake/fake_world.dart';
 import 'l10n/generated/app_localizations.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final server = FakeServer();
   final drafts = DeviceDraftRepository(DraftClient(PrefsClient()));
   final faults = FakeFaultServer(
     isOffline: () => server.network == Network.offline,
   );
+  final splash = await SplashMotion.load();
   runApp(
     ReturnAssistantApp(
       router: appRouter(
-        frame: (screen) =>
-            DemoPage(server: server, drafts: drafts, screen: screen),
+        frame: (screen) => DemoPage(
+          server: server,
+          drafts: drafts,
+          splash: splash,
+          screen: screen,
+        ),
         ride: (_) => const DemoRide(),
         faultReport: (_) =>
             FaultReportPage(server: faults, camera: FakeFaultCamera.new),

@@ -25,6 +25,7 @@ import '../features/return/ui/camera/phone_camera.dart';
 import '../features/return/ui/labels.dart';
 import '../features/return/ui/return_view.dart';
 import 'router.dart';
+import 'splash.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.
 /// 부품은 `main_phone.dart`가 골라 넘긴다. 여기서 만들지 않는다.
@@ -36,6 +37,7 @@ class PhonePage extends StatefulWidget {
     required this.server,
     required this.drafts,
     required this.notice,
+    this.splash,
     super.key,
   });
 
@@ -47,6 +49,7 @@ class PhonePage extends StatefulWidget {
   final ReturnServer server;
   final DraftRepository drafts;
   final LateNotice notice;
+  final SplashMotion? splash;
 
   @override
   State<PhonePage> createState() => _PhonePageState();
@@ -120,7 +123,7 @@ class _PhonePageState extends State<PhonePage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ReturnCubit, ReturnState>(
+    final page = BlocBuilder<ReturnCubit, ReturnState>(
       bloc: _cubit,
       buildWhen: (before, now) => _onBlack(before) != _onBlack(now),
       builder: (context, state) {
@@ -168,6 +171,12 @@ class _PhonePageState extends State<PhonePage> {
         if (!onBlack) return page;
         return AnnotatedRegion(value: SystemUiOverlayStyle.light, child: page);
       },
+    );
+    return BlocSelector<ReturnCubit, ReturnState, bool>(
+      bloc: _cubit,
+      selector: (state) => state is Riding,
+      builder: (_, riding) =>
+          Splash(motion: widget.splash, wanted: riding, child: page),
     );
   }
 
