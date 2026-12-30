@@ -9,6 +9,7 @@ import 'package:return_assistant/design/layouts/actions_layout.dart';
 
 import '../../application/state/return_state.dart';
 import '../../domain/value_object/fare_rule.dart';
+import '../../domain/value_object/receipt.dart';
 import '../labels.dart';
 import 'dart:async';
 import 'fare_sheet.dart';
@@ -40,12 +41,19 @@ class RidingView extends StatefulWidget {
 
 class _RidingViewState extends State<RidingView> {
   late final Timer _tick;
+  late Receipt _estimate;
 
   @override
   void initState() {
     super.initState();
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      // 요금은 1분에 한 번 바뀐다. 나머지 59초는 화면을 다시 만들지 않는다.
+      if (_price() != _estimate) setState(() {});
+    });
   }
+
+  Receipt _price() =>
+      widget.fareRule.price(clock.now().difference(widget.startedAt));
 
   @override
   void dispose() {
@@ -57,9 +65,7 @@ class _RidingViewState extends State<RidingView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
-    final estimate = widget.fareRule.price(
-      clock.now().difference(widget.startedAt),
-    );
+    final estimate = _estimate = _price();
     final pinned = pinsActions(context);
     final button = Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
