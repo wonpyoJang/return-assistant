@@ -28,7 +28,6 @@ const _mayUse = {
     '/domain/',
     'core/camera/',
     'core/connection/connection.dart',
-    'core/pictures.dart',
     'core/result.dart',
     'core/screen_slide.dart',
     'core/sound/sound.dart',
@@ -382,7 +381,7 @@ void main() {
     expect(users, ['lib/core/camera/device_camera.dart']);
   });
 
-  test('그림 라이브러리는 core/pictures.dart에서만 부른다', () {
+  test('그림 라이브러리는 그림의 주인마다 한 파일에서만 부른다', () {
     final users = [
       for (final file in _dartFiles(Directory('lib')))
         if (_imports(
@@ -390,7 +389,13 @@ void main() {
         ).any((target) => target.startsWith('package:flutter_svg')))
           file.path,
     ];
-    expect(users, ['lib/core/pictures.dart']);
+    expect(
+      users,
+      unorderedEquals([
+        'lib/design/components/warning_sign.dart',
+        'lib/features/return/ui/parts/pictures.dart',
+      ]),
+    );
   });
 
   test('로티 라이브러리는 app/splash.dart에서만 부른다', () {

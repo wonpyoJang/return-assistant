@@ -28,9 +28,10 @@
 **고른 것**
 - `assets/주인/종류/`로 둔다. 주인의 이름은 `lib/`의 폴더와 같다. 지금은 `design/`, `return/`, `app/`이다.
 - 디자인 시스템이나 여러 기능이 쓰면 `design/`에 둔다. 경고 세모는 반납과 고장 신고가 함께 써서 여기에 둔다.
+- 그림을 띄우는 위젯도 주인을 따른다. 경고 세모는 `lib/design/components/warning_sign.dart`, 반납의 그림은 `lib/features/return/ui/parts/pictures.dart`에 있다.
 - 주인이 아닌 폴더가 생기면 `test/pictures_test.dart`가 막는다.
 
-**받아들인 것:** 폴더가 생길 때마다 `pubspec.yaml`에 적어야 한다. 그림을 그리는 위젯은 아직 `lib/core/pictures.dart` 한 파일에 모여 있다.
+**받아들인 것:** 폴더가 생길 때마다 `pubspec.yaml`에 적어야 한다.
 
 ## 기록만 하는 문제가 보이면 칭찬하지 않는다 (2026-12-30)
 
@@ -528,7 +529,7 @@ Connection.kt (ConnectivityManager) ─┘
 | 크고 색이 번진다 | WebP, 화면 배율마다 한 장 |
 
 - 크기, 상태, 자리의 약속은 [그림 명세](design/pictures.md)에 있다. 승인된 시안을 옮긴 것이다.
-- 그림을 부르는 곳은 `lib/core/pictures.dart` 하나다. 두 기능이 같은 그림을 쓰고, 기능끼리는 서로 부를 수 없어서다.
+- 그림을 부르는 곳은 `lib/core/pictures.dart` 하나다. 두 기능이 같은 그림을 쓰고, 기능끼리는 서로 부를 수 없어서다. (2026-12-30에 주인마다 한 파일로 나눴다.)
 - 닫기, 카메라, 지도처럼 작고 흔한 것은 기본 아이콘을 그대로 쓴다.
 - 배율이 빠졌거나 쓰지 않는 그림이 있으면 `test/pictures_test.dart`가 막는다.
 

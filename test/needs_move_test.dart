@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/core/pictures.dart';
+import 'package:return_assistant/design/components/warning_sign.dart';
 import 'package:return_assistant/features/return/application/state/return_state.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
+import 'package:return_assistant/features/return/ui/parts/pictures.dart';
 
 import 'screens.dart';
 

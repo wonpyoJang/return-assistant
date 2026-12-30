@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/design/tokens/type.dart';
@@ -7,6 +6,7 @@ import 'package:return_assistant/features/return/application/state/return_state.
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/ui/labels.dart';
 import 'package:return_assistant/features/return/ui/parts/busy_pictures.dart';
+import 'package:return_assistant/features/return/ui/parts/pictures.dart';
 import 'package:return_assistant/features/return/ui/returned/praise.dart';
 
 /// AI가 사진을 보고 낸 답. 늦은 답이 오면 이 자리에서 바뀐다.

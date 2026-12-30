@@ -7,7 +7,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/core/pictures.dart';
+import 'package:return_assistant/design/components/warning_sign.dart';
+import 'package:return_assistant/features/return/ui/parts/pictures.dart';
 
 import 'screens.dart';
 
@@ -64,7 +65,13 @@ void main() {
   });
 
   test('넣은 그림은 모두 쓰이고 명세에 적혀 있다', () {
-    final code = File('lib/core/pictures.dart').readAsStringSync();
+    final code = [
+      for (final path in [
+        'lib/design/components/warning_sign.dart',
+        'lib/features/return/ui/parts/pictures.dart',
+      ])
+        File(path).readAsStringSync(),
+    ].join();
     final spec = File('docs/design/pictures.md').readAsStringSync();
     for (final file in [...images, ...icons]) {
       expect(code, contains(_name(file)));
