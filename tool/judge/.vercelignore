@@ -5,6 +5,8 @@
 !/check.py
 !/fcm.py
 !/fleet.py
+!/issues.json
+!/issues.py
 !/judge.py
 !/push.py
 !/shots.py

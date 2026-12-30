@@ -7,16 +7,11 @@ from datetime import datetime, timezone
 
 from vercel.blob import sync as blob
 
+import issues
+
 APP_TIMEOUT = 4.0
 NAME = re.compile(r"[a-z0-9-]{1,60}")
-# 앱이 문제를 알리는 순서와 같다.
-ISSUES = {
-    "on_tactile": "tactile",
-    "blocks_crosswalk": "crosswalk",
-    "on_road": "road",
-    "fallen": "fallen",
-}
-FOUND = ("ok", *ISSUES.values(), "missing", "unsure", "none")
+FOUND = ("ok", *issues.CODES, "missing", "unsure", "none")
 KEEP_RUNS = 10
 
 
@@ -28,7 +23,7 @@ def found(check: dict | None) -> str:
         return "missing"
     if not check["visible"]:
         return "unsure"
-    return next((name for key, name in ISSUES.items() if check[key]), "ok")
+    return next((issue.code for issue in issues.seen(check)), "ok")
 
 
 def items() -> list[dict]:
@@ -49,7 +44,7 @@ def summary(items: list[dict], answers: dict[str, dict]) -> dict:
         if item["want"] and item["name"] in answers
     ]
     good = [a for want, a in graded if want == ["ok"]]
-    stops = (*ISSUES.values(), "missing")
+    stops = (*issues.CODES, "missing")
     seconds = [answer["seconds"] for answer in answers.values()]
     return {
         "photos": len(answers),

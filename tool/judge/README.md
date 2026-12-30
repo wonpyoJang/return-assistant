@@ -13,7 +13,8 @@
 | | `testset.py` | 관리 화면의 AI 시험 자료와 기록 |
 | | `fleet.py` | 기기 번호와 위치를 지어내는 가짜 |
 | | `web.py` | 요청 확인과 응답 |
-| 함께 쓰기 | `check.py` | Gemini에 사실을 하나씩 묻는다. 서버와 `phone.py`가 쓴다 |
+| 함께 쓰기 | `issues.json`, `issues.py` | AI가 알아보는 주차 문제의 목록. 서버와 두 화면이 함께 읽는다 |
+| | `check.py` | Gemini에 사실을 하나씩 묻는다. 서버와 `phone.py`가 쓴다 |
 | | `judge.py` | Gemini 연결, 사진 줄이기, 오류 종류. 여기 있는 옛 질문은 `evaluate.py`만 쓴다 |
 | 서버 준비 | `upload_testset.py`, `set-key.sh`, `set-ops-password.sh`, `set-app-links.sh` | 시험 사진, Gemini 키, 관리자 비밀번호, 앱과 링크를 잇는 값을 넣는다 |
 

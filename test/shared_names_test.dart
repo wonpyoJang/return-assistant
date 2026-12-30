@@ -1,6 +1,7 @@
 @TestOn('vm')
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -54,12 +55,9 @@ void main() {
       '\n\n',
       RegExp(r'(\w+): bool'),
     ).toSet().difference({'vehicle', 'visible'});
-    final order = names(
-      read('tool/judge/testset.py'),
-      '\nISSUES = {',
-      '\n}',
-      pythonKey,
-    );
+    final list = (jsonDecode(read('tool/judge/issues.json')) as List)
+        .cast<Map<String, dynamic>>();
+    final order = [for (final issue in list) issue['field'] as String];
     expect(order.toSet(), asked);
 
     ParkingIssue? heard(Iterable<String> found) => JudgeCheckDto.fromJson({
@@ -75,12 +73,7 @@ void main() {
       alone.toSet(),
       {...ParkingIssue.values}..remove(ParkingIssue.noVehicle),
     );
-    final served = names(
-      read('tool/judge/testset.py'),
-      '\nISSUES = {',
-      '\n}',
-      RegExp(r': "(\w+)"'),
-    );
+    final served = [for (final issue in list) issue['code']];
     expect([
       for (final issue in alone) NoticeRequestDto.serverName(issue!),
     ], served);
