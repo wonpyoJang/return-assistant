@@ -23,7 +23,7 @@ def found(check: dict | None) -> str:
         return "missing"
     if not check["visible"]:
         return "unsure"
-    return next((issue.code for issue in issues.seen(check)), "ok")
+    return next((issue.code for issue in issues.told(check)), "ok")
 
 
 def items() -> list[dict]:

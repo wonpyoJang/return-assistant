@@ -38,6 +38,33 @@ def seen(check: dict) -> list[Issue]:
     return [issue for issue in ALL if check[issue.field]]
 
 
+def told(check: dict) -> list[Issue]:
+    """보인 문제 가운데 이용자에게 알리는 것."""
+    return [issue for issue in seen(check) if issue.stage == "advise"]
+
+
+def reply(check: dict | None) -> dict:
+    """앱에 보내는 답. 모양은 README의 「앱에 보내는 답」에 적었다.
+
+    photo가 None이면 판정하지 못한 것이다. issues가 비었다고 잘 세운 것으로
+    읽으면 안 된다.
+    """
+    photo, where, found = None, None, []
+    if check and not check["vehicle"]:
+        # 기기가 없다는 것은 확실한 답이라 사진은 clear다.
+        photo = "clear"
+        found = [{"code": "missing", "family": "photo", "stage": "advise"}]
+    elif check and not check["visible"]:
+        photo = "unclear"
+    elif check:
+        photo, where = "clear", check["where"]
+        found = [
+            issue.model_dump(include={"code", "family", "stage"})
+            for issue in seen(check)
+        ]
+    return {"version": 2, "photo": photo, "where": where, "issues": found}
+
+
 def fill(page: str) -> str:
     """화면의 ISSUE_LIST 자리에 목록을 넣는다."""
     found = json.dumps([i.model_dump() for i in ALL], ensure_ascii=False)

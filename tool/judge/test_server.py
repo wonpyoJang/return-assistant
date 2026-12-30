@@ -163,6 +163,13 @@ class ServerTest(ServerCase):
         saved = json.loads(self.blob.named("/answer.ok.bicycle.json")[0])
         self.assertEqual(saved["check"], body["check"])
         self.assertIn("model", saved)
+        told = issues.reply(body["check"])
+        for answer in (body, saved):
+            self.assertEqual({key: answer[key] for key in told}, told)
+
+    def test_AI가_답하지_못하면_판정하지_못했다고_보낸다(self):
+        _, body = self.shoot(return_value=(None, 4.0, "ServerError"))
+        self.assertEqual((body["photo"], body["issues"]), (None, []))
 
     def test_위치_정보는_저장하지_않는다(self):
         photo = jpeg(location=True)
