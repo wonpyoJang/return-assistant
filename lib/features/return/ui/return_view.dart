@@ -188,16 +188,16 @@ class _CameraStage extends ConsumerWidget {
             )),
           ),
         ),
-        if (state case NeedsMove(:final issue, :final canSkip))
+        if (state case NeedsMove(:final issue, :final others, :final canSkip))
           Popup(
             picture: const WarningSign(),
             title: l10n.issueTitle(issue),
-            body:
-                '${l10n.issueGuide(issue)}\n'
-                '${issue.needsMove ? l10n.moveFarePaused : l10n.retakeFarePaused}',
-            button: issue.needsMove
-                ? l10n.movedRetakeButton
-                : l10n.retakeButton,
+            body: [
+              l10n.issueGuide(issue),
+              if (others.isNotEmpty) l10n.issueOthers(others),
+              l10n.issuePaused(issue),
+            ].join('\n'),
+            button: l10n.issueRetake(issue),
             onPressed: notifier.retake,
             secondary: canSkip ? l10n.returnAnywayButton : null,
             onSecondary: notifier.skipMove,

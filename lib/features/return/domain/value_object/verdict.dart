@@ -22,6 +22,12 @@ class Verdict extends Equatable {
   ParkingIssue? get issue =>
       ParkingIssue.values.where(issues.contains).firstOrNull;
 
+  /// 함께 고쳐야 다시 찍었을 때 또 걸리지 않는 나머지 문제.
+  Set<ParkingIssue> get others => {
+    for (final other in ParkingIssue.values)
+      if (other != issue && other.needsMove && issues.contains(other)) other,
+  };
+
   @override
   List<Object?> get props => [issues, confidence];
 }

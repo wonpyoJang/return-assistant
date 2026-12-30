@@ -33,33 +33,51 @@ class ParkingScoreBar extends ConsumerWidget {
         button: true,
         child: SummaryCard(
           onTap: onOpen,
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: Space.s16,
-            runSpacing: Space.s8,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.s8,
             children: [
-              _Score(
-                l10n.parkingNow,
-                waiting ? l10n.parkingWaiting : l10n.parkingScore(record.score),
-              ),
-              _Score(l10n.parkingMine, l10n.parkingScore(log.myScore)),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: Space.s16,
+                runSpacing: Space.s8,
                 children: [
-                  Flexible(
-                    child: Text(
-                      l10n.parkingOpen,
-                      style: DesignText.label.copyWith(color: colors.tertiary),
-                    ),
+                  _Score(
+                    l10n.parkingNow,
+                    waiting
+                        ? l10n.parkingWaiting
+                        : l10n.parkingScore(record.score),
                   ),
-                  Icon(
-                    Icons.chevron_right,
-                    size: Extent.iconSm,
-                    color: colors.tertiary,
+                  _Score(l10n.parkingMine, l10n.parkingScore(log.myScore)),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          l10n.parkingOpen,
+                          style: DesignText.label.copyWith(
+                            color: colors.tertiary,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right,
+                        size: Extent.iconSm,
+                        color: colors.tertiary,
+                      ),
+                    ],
                   ),
                 ],
               ),
+              if (record.broken case final broken?
+                  when broken.isNotEmpty && !waiting)
+                Text(
+                  l10n.parkingLosses(broken),
+                  style: DesignText.bodySm.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
             ],
           ),
         ),
