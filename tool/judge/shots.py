@@ -31,6 +31,7 @@ DEVICES = ("bicycle", "kickboard")
 RESULTS = {
     "passed": None,
     "shadow": None,
+    "watched": None,
     "noAnswer": "AI가 제때 답하지 못함",
     "unsure": "AI가 확신하지 못함",
     "skipped": "안내를 받고 그대로 반납",

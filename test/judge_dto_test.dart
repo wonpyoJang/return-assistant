@@ -60,6 +60,21 @@ void main() {
     expect(verdictOf([watched, issue('road')]).issues, {ParkingIssue.road});
   });
 
+  test('기록만 하는 문제가 보이면 통과시키되 칭찬하지 않는다', () {
+    const policy = ReturnPolicy();
+    final watched = issue('entrance', stage: 'watch');
+    for (final retakes in [0, 1]) {
+      expect(
+        policy.decide(verdictOf([watched]), retakes: retakes),
+        const Accept(review: ReviewReason.watched),
+      );
+    }
+    expect(
+      policy.decide(verdictOf([watched, issue('road')]), retakes: 0),
+      const AskToMove(ParkingIssue.road, canSkip: true),
+    );
+  });
+
   test('기기가 없다고 하면 다시 찍기를 안내할 문제로 본다', () {
     final verdict = verdictOf([issue('missing', family: 'photo')]);
     expect(verdict.issue, ParkingIssue.noVehicle);

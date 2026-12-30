@@ -56,6 +56,7 @@ class JudgeReplyDto {
             for (final issue in issues)
               if (issue.advised) issue.toIssue(),
           },
+          watched: issues.any((issue) => !issue.advised),
           confidence: 1,
         )
       : const Verdict(confidence: 0);
