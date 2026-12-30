@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/features/return/application/use_case/submit_return.dart';
@@ -88,5 +89,24 @@ void main() {
     world.answer.complete(const Ok(_receipt));
     expect(await result, isNull);
     expect(world.log, ['save', 'send']);
+  });
+
+  test('답이 끝내 오지 않으면 실패로 끝내 다시 보낼 수 있게 한다', () {
+    fakeAsync((time) {
+      // 답을 가짜 시간 안에서 만들어야 그 시간에 맞춰 도착한다.
+      world = _World();
+      submit = SubmitReturn(server: world, drafts: world);
+      ReturnResult? result;
+      unawaited(submit(_draft).then((value) => result = value));
+      world.saved.complete();
+      time.flushMicrotasks();
+      time.elapse(SubmitReturn.sendLimit - const Duration(milliseconds: 1));
+      expect(result, isNull);
+      time.elapse(const Duration(milliseconds: 1));
+      expect((result! as Failed).failure, Failure.timedOut);
+      world.answer.complete(const Ok(_receipt));
+      time.flushMicrotasks();
+      expect(world.log, ['save', 'send'], reason: '늦은 답은 기록을 지우지 않는다');
+    });
   });
 }
