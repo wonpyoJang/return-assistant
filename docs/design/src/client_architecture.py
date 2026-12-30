@@ -29,8 +29,8 @@ def band(y,h,name,notes,fill='#f3f4f6',w=1144):
     text(44,t,name,18,INK,True)
     for i,s in enumerate(notes): text(44,t+25+i*23,s,16,SOFT)
 W=176; X=[232+i*188 for i in range(5)]; mid=[x+W/2 for x in X]; w2=W*2+12
-Y=dict(app=60,ui=164,use=250,dom=382,inf=514,core=700); out=846
-rect(12,12,1176,794,'#fff','#8b8e97',16); text(32,44,'앱',19,INK,True); text(58,44,'Flutter, iOS와 안드로이드',16,SOFT)
+Y=dict(app=60,ui=164,use=250,dom=382,inf=514,core=780); out=926
+rect(12,12,1176,874,'#fff','#8b8e97',16); text(32,44,'앱',19,INK,True); text(58,44,'Flutter, iOS와 안드로이드',16,SOFT)
 text(1168,44,'그림은 반납 기능이다. 다른 네 기능도 같은 층을 쓴다',16,SOFT,anchor='end')
 rect(28,Y['app'],1144,62,'#dfe7ff','none',12); text(44,Y['app']+26,'app/',18,INK,True); text(44,Y['app']+49,'모든 층을 조립한다',16,SOFT)
 for x,t1,t2 in [(232,'화면 잇기','go_router'),(420,'부품 끼우기','진짜와 가짜를 Riverpod으로 고른다'),(796,'기능 잇기','기능끼리는 여기서만 만난다. 아래 층은 app/을 모른다')]:
@@ -56,7 +56,10 @@ band(Y['core'],92,'core/',['기능들이','함께 쓴다'])
 A=236
 box(X[0],top('core'),A,'ApiClient','재시도, 시간 한도, 인증',BLUE,stroke=BLUE); box(X[2],top('core'),W,'PrefsClient','JSON 저장'); box(X[4],top('core'),W,'DatabaseClient','표 저장')
 arrow([(mid[0],bot('inf')),(mid[0],top('core')-4)],BLUE,head='b'); arrow([(446,bot('inf')),(446,top('core')-4)])
-arrow([(539,bot('inf')),(539,out-4)]); arrow([(mid[2],bot('inf')),(mid[2],top('core')-4)]); box(X[4],616,W,'주차 기록 기능','같은 네 층',h=60); arrow([(mid[4],bot('inf')),(mid[4],612)]); arrow([(mid[4],676),(mid[4],top('core')-4)])
+arrow([(539,bot('inf')),(539,out-4)]); arrow([(mid[2],bot('inf')),(mid[2],top('core')-4)]); rect(X[4],616,W,136,'#fff',LINE,8); text(mid[4],641,'주차 기록 기능',17,INK,True,'middle')
+for i,n in enumerate(['application/','domain/','infrastructure/']):
+    rect(X[4]+10,652+i*31,W-20,27,'#e8edfb' if i==1 else '#f3f4f6','none',5); text(mid[4],671+i*31,n,16,INK,anchor='middle')
+arrow([(mid[4],bot('inf')),(mid[4],612)]); arrow([(mid[4],752),(mid[4],top('core')-4)])
 text(44,out+38,'앱 밖',18,INK,True)
 box(X[0],out,A,'판정 서버','Python, Vercel',BLUE,stroke=BLUE); box(482,out,114,'알림','휴대폰 기능')
 box(X[2],out,W,'SharedPreferences','휴대폰 저장소'); box(X[3],out,W,'대여와 결제 서버','아직 없다',AMBER,stroke=AMBER,dash='6 5'); box(X[4],out,W,'SQLite','휴대폰 저장소')
