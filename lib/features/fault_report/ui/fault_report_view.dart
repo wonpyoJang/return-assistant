@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:return_assistant/core/pictures.dart';
+import 'package:return_assistant/design/components/warning_sign.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../application/state/fault_report_notifier.dart';

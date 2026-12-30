@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../core/pictures.dart';
 
 import '../design/components/amount_row.dart';
 import '../design/components/buttons.dart';
@@ -12,6 +11,7 @@ import '../design/components/shutter.dart';
 import '../design/components/small_badge.dart';
 import '../design/components/summary_card.dart';
 import '../design/components/toast.dart';
+import '../design/components/warning_sign.dart';
 import '../design/layouts/actions_layout.dart';
 import '../design/layouts/outcome_layout.dart';
 import '../design/layouts/shooting_layout.dart';
@@ -158,6 +158,7 @@ List<DesignGroup> designGroups(AppLocalizations l10n) => [
   (
     title: l10n.designNotices,
     samples: [
+      const DesignSample('WarningSign', WarningSign()),
       DesignSample('Toast', Toast(l10n.ridingCancelled)),
       DesignSample('Notice · line', Notice.line(l10n.faultUnsafe)),
       DesignSample(

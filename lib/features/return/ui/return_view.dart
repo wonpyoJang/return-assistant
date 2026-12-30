@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/core/screen_slide.dart';
 import 'package:return_assistant/core/sound/sound.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/components/popup.dart';
+import 'package:return_assistant/design/components/warning_sign.dart';
 import 'package:return_assistant/design/layouts/waiting_layout.dart';
 
 import '../application/use_case/check_parking.dart';
@@ -17,6 +17,7 @@ import 'camera/camera_step.dart';
 import 'dart:async';
 import 'labels.dart';
 import 'parts/busy_pictures.dart';
+import 'parts/pictures.dart';
 import 'returned/returned_view.dart';
 import 'riding/riding_view.dart';
 

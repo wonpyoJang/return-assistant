@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/design/components/amount_row.dart';
 import 'package:return_assistant/design/components/buttons.dart';
 import 'package:return_assistant/design/components/notice.dart';
 import 'package:return_assistant/design/layouts/actions_layout.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/tokens/type.dart';
+import 'package:return_assistant/features/return/ui/parts/pictures.dart';
 
 import '../../application/state/return_state.dart';
 import '../../domain/value_object/verdict.dart';

@@ -68,7 +68,7 @@
 - **지킬 것:** `http`가 함께 들어왔지만 앱의 통신은 계속 `api_client.dart`만 쓴다. 인터넷의 SVG는 부르지 않는다.
 - **실패할 때:** 그림 자리만 비고 글과 버튼은 그대로다.
 - **미확인:** 앱 크기가 얼마나 늘었는지.
-- **빼는 방법:** `lib/core/pictures.dart`에서만 쓴다. `WarningSign`을 기본 아이콘으로 바꾸면 된다.
+- **빼는 방법:** `lib/design/components/warning_sign.dart`와 `lib/features/return/ui/parts/pictures.dart`에서만 쓴다. `WarningSign`을 기본 아이콘으로 바꾸면 된다.
 
 ## SUIT 2.0.5 글꼴 (2026-12-29)
 
