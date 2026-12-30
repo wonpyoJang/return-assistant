@@ -8,7 +8,7 @@ final class Sound: NSObject {
 
   init(messenger: FlutterBinaryMessenger) {
     super.init()
-    let key = FlutterDartProject.lookupKey(forAsset: "assets/sounds/praise.wav")
+    let key = FlutterDartProject.lookupKey(forAsset: "assets/return/sounds/praise.wav")
     if let url = Bundle.main.url(forResource: key, withExtension: nil) {
       AudioServicesCreateSystemSoundID(url as CFURL, &praise)
     }

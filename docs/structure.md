@@ -15,6 +15,7 @@
 | `return/application/` | 규칙과 약속을 엮어 한 가지 일을 끝내는 곳. Flutter를 부르지 않는다. 업무 절차는 `use_case/`에 둔다. AI를 4초까지 기다리고 늦은 답을 넘기기(`check_parking.dart`), 반납을 기기에 남기고 서버에 보내기(`submit_return.dart`), 끝내지 못한 반납을 어디서부터 이어 갈지 정하기(`resume_return.dart`)가 있다. 화면 상태와 그것을 바꾸는 notifier는 `state/`에 함께 둔다. 이들이 쓰는 부품은 `return_parts.dart`의 provider로 받는다. `state`가 `use_case`를 부르고 거꾸로는 부르지 않는다 |
 | `return/infrastructure/` | 바깥과의 약속을 실제로 지키는 곳. 우리 서버(`server/`), 휴대폰의 기능(`device/`), 주고받는 JSON의 모양(`dto/`), 아무 데도 부르지 않는 가짜(`fake/`). 폴더끼리는 `dto/`만 함께 쓴다. 우리 서버의 주소와 주고받는 모양은 `server/judge_client.dart` 하나만, 휴대폰에 저장하는 이름과 모양은 `device/draft_client.dart` 하나만 안다. 앱이 다른 회사의 서버를 직접 부르게 되면 `external/`을 만든다. Gemini는 우리 서버가 부른다 |
 | `return/ui/` | 상태를 그리는 휴대폰 화면. `return_view.dart`가 상태에 맞는 화면을 고른다. 타는 중(`riding/`), 촬영(`camera/`), 완료(`returned/`), AI의 답 알림(`answer/`)으로 나누고, 함께 쓰는 조각은 `parts/`에 둔다. 화면 폴더끼리는 서로 부르지 않고 `infrastructure`도 부르지 않는다. `labels.dart`가 도메인의 값을 문구로 바꾼다 |
+| `assets/` | 앱에 넣는 글꼴, 그림, 움직임, 소리. 맨 앞 폴더가 주인이고 이름은 `lib/`과 같다. 디자인 시스템이나 여러 기능이 쓰면 `design/`, 한 기능만 쓰면 그 기능(`return/`), 앱을 켤 때 쓰면 `app/`에 둔다. 새 폴더를 만들면 `pubspec.yaml`에도 적는다 |
 | `lib/l10n/` | 모든 기능의 한국어와 영어 문구. `generated/`는 저절로 만들어지고 저장소에 올리지 않는다 |
 | `android/app/src/main/` | 안드로이드 앱의 권한, 켜질 때의 바탕색, 백업 규칙. `LateNotice.kt`는 늦은 답 알림과 푸시 주소 받기, `Connection.kt`는 통신이 되는지 알리기, `Sound.kt`는 칭찬 소리 내기, `MainActivity.kt`는 누른 푸시를 링크처럼 넘기기를 맡는다 |
 | `ios/Runner/LateNotice.swift` | 늦은 답 알림과 푸시 주소 받기. `AppDelegate.swift`가 켜고 누른 알림을 링크처럼 넘긴다. `lib/features/return/infrastructure/device/phone_notice.dart`가 부른다 |

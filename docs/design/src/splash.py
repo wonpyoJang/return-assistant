@@ -125,5 +125,5 @@ if __name__ == "__main__":
     made = {"v": "5.7.0", "fr": FPS, "ip": 0, "op": END, "w": SIZE, "h": SIZE,
             "nm": "splash", "ddd": 0, "assets": [],
             "layers": [{"ind": n, **one} for n, one in enumerate(LAYERS, 1)]}
-    (root / "assets/motion/splash.json").write_text(
+    (root / "assets/app/motion/splash.json").write_text(
         json.dumps(made, separators=(",", ":")) + "\n")

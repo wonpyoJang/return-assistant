@@ -77,7 +77,7 @@
 - **비교한 대안**
   - `google_fonts`: 앱이 켜진 뒤 글꼴을 내려받아, 통신이 끊기면 다른 글꼴로 보인다.
   - 굵기가 이어지는 글꼴 파일 하나: 1.6MB로, 두 굵기만 넣는 것(0.7MB)보다 크다.
-- **라이선스:** OFL-1.1. 앱에 넣어 나눠 줄 수 있고 라이선스 글을 함께 넣어야 한다. `assets/fonts/suit/LICENSE`도 앱에 들어간다.
+- **라이선스:** OFL-1.1. 앱에 넣어 나눠 줄 수 있고 라이선스 글을 함께 넣어야 한다. `assets/design/fonts/suit/LICENSE`도 앱에 들어간다.
 - **받은 곳:** `github.com/sun-typeface/SUIT`의 `55118d9`. 파일은 고치지 않았다.
 - **지킬 것:** 굵기는 400과 600만 있다. 다른 굵기를 쓰면 `test/architecture_test.dart`가 막는다.
 - **빼는 방법:** `pubspec.yaml`의 `fonts`와 `lib/core/theme.dart`의 `_font`를 지운다.
