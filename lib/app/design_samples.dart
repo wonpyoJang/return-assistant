@@ -158,6 +158,7 @@ List<DesignGroup> designGroups(AppLocalizations l10n) => [
   (
     title: l10n.designNotices,
     samples: [
+      const DesignSample('WarningSign', WarningSign()),
       DesignSample('Toast', Toast(l10n.ridingCancelled)),
       DesignSample('Notice · line', Notice.line(l10n.faultUnsafe)),
       DesignSample(
