@@ -6,15 +6,27 @@ import 'dart:io';
 ///     dart run tool/merge_l10n.dart && flutter gen-l10n
 ///
 /// `gen-l10n`은 폴더 하나에서 언어마다 파일 하나만 읽는다.
+/// `--check`는 쓰지 않고 합친 파일이 지금 문구와 같은지만 본다.
 /// 적는 방법은 docs/l10n.md에 있다.
-void main() {
-  final root = Directory('lib/l10n');
+void main(List<String> arguments) {
+  final onlyCheck = arguments.contains('--check');
+  final folders = arguments.where((argument) => argument != '--check');
+  final root = Directory(folders.firstOrNull ?? 'lib/l10n');
   try {
-    mergeL10n(root).forEach((path, text) {
-      File('${root.path}/$path')
-        ..createSync(recursive: true)
-        ..writeAsStringSync(text);
-      stdout.writeln('${root.path}/$path');
+    _merge(root).forEach((path, text) {
+      final file = File('${root.path}/$path');
+      if (!onlyCheck) {
+        file
+          ..createSync(recursive: true)
+          ..writeAsStringSync(text);
+        stdout.writeln(file.path);
+      } else if (!file.existsSync() || file.readAsStringSync() != text) {
+        stderr.writeln(
+          '${file.path}: 다시 합쳐야 한다. '
+          'dart run tool/merge_l10n.dart && flutter gen-l10n',
+        );
+        exitCode = 1;
+      }
     });
   } on FormatException catch (error) {
     stderr.writeln(error.message);
@@ -24,12 +36,12 @@ void main() {
 
 typedef _Arb = Map<String, dynamic>;
 
-const l10nTemplate = 'ko';
+const _template = 'ko';
 const _notOwners = {'merged', 'generated'};
 const _json = JsonEncoder.withIndent('  ');
 
 /// [root] 아래의 경로와 합친 내용. 잘못이 있으면 모두 모아 던진다.
-Map<String, String> mergeL10n(Directory root) {
+Map<String, String> _merge(Directory root) {
   final wrong = <String>[];
   final sources = _read(root, wrong);
   final locales = {for (final arbs in sources.values) ...arbs.keys};
@@ -43,7 +55,7 @@ Map<String, String> mergeL10n(Directory root) {
 
   final owners = <String, String>{};
   sources.forEach((owner, arbs) {
-    final template = arbs[l10nTemplate] ?? const {};
+    final template = arbs[_template] ?? const {};
     for (final key in template.keys.where(_isMessage)) {
       final other = owners[key];
       if (other != null) wrong.add('$key: $other와 $owner에 모두 있다');
@@ -60,7 +72,7 @@ Map<String, String> mergeL10n(Directory root) {
           if (!arb.containsKey(key)) '$owner/$locale: $key가 없다',
         for (final key in arb.keys.where(_isMessage))
           if (!template.containsKey(key))
-            '$owner/$locale: $key는 $l10nTemplate에 없다',
+            '$owner/$locale: $key는 $_template에 없다',
         for (final key in arb.keys)
           if (_isNote(key) && !arb.containsKey(key.substring(1)))
             '$owner/$locale: $key가 설명하는 문구가 없다',

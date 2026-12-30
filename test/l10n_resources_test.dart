@@ -6,8 +6,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import '../tool/merge_l10n.dart';
-
 final _korean = RegExp('[가-힣]');
 final _parameter = RegExp(r'\{(\w+)[,}]');
 final _comment = RegExp(r'^\s*//');
@@ -60,13 +58,8 @@ void main() {
   ];
 
   test('합친 파일이 나눠 적은 문구와 같다', () {
-    mergeL10n(Directory('lib/l10n')).forEach((path, text) {
-      expect(
-        File('lib/l10n/$path').readAsStringSync(),
-        text,
-        reason: 'dart run tool/merge_l10n.dart && flutter gen-l10n',
-      );
-    });
+    final result = Process.runSync('dart', ['tool/merge_l10n.dart', '--check']);
+    expect(result.exitCode, 0, reason: '${result.stderr}');
   });
 
   test('문구에 쓴 매개변수와 형식을 적어 둔 매개변수가 같다', () {
