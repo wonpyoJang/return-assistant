@@ -63,6 +63,7 @@ void main() {
           child: const Column(
             children: [
               IconTheme(data: IconThemeData(size: 52), child: WarningSign()),
+              IssuePicture(IssueScene.road),
               PiggyBank(),
               ReviewBike(),
               Text('글'),
@@ -74,6 +75,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(tester.getSize(find.byType(WarningSign)), const Size.square(52));
+    expect(tester.getSize(find.byType(IssuePicture)), const Size(176, 121));
     expect(tester.getSize(find.byType(PiggyBank)), const Size.square(38));
     expect(tester.getSize(find.byType(ReviewBike)), const Size(116, 88));
     expect(find.text('글'), findsOneWidget);

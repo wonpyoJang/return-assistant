@@ -26,6 +26,35 @@ class WarningSign extends StatelessWidget {
   }
 }
 
+/// 세운 모습의 문제. 자전거는 그대로 두고 막힌 것만 다르다.
+enum IssueScene {
+  tactile('issue_tactile.svg'),
+  crosswalk('issue_crosswalk.svg'),
+  road('issue_road.svg'),
+  fallen('issue_fallen.svg'),
+  missing('issue_missing.svg');
+
+  const IssueScene(this.file);
+  final String file;
+}
+
+/// 색이 정해져 있어 노란 안내 창 위에서만 쓴다.
+class IssuePicture extends StatelessWidget {
+  const IssuePicture(this.scene, {super.key});
+  final IssueScene scene;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 176,
+    height: 121,
+    child: SvgPicture.asset(
+      'assets/icons/${scene.file}',
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) => const SizedBox(),
+    ),
+  );
+}
+
 class PiggyBank extends StatelessWidget {
   const PiggyBank({super.key});
 
