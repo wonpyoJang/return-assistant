@@ -12,6 +12,8 @@ import '../features/bike_check/application/bike_check_parts.dart';
 import '../features/bike_check/infrastructure/fake/fake_bike_server.dart';
 import '../features/fault_report/application/fault_report_parts.dart';
 import '../features/fault_report/domain/interface/port/fault_server.dart';
+import '../features/parking_log/application/parking_log_parts.dart';
+import '../features/parking_log/infrastructure/fake/memory_parking_log.dart';
 import '../features/place_search/application/place_search_parts.dart';
 import '../features/place_search/application/state/chosen_place_notifier.dart';
 import '../features/place_search/domain/interface/repository/recent_words_repository.dart';
@@ -32,6 +34,7 @@ import '../features/return/ui/return_view.dart';
 import 'control_panel.dart';
 import 'fake_ride.dart';
 import 'landing.dart';
+import 'parking_log_link.dart';
 import 'router.dart';
 import 'splash.dart';
 import 'street_scene.dart';
@@ -65,6 +68,7 @@ class DemoPage extends StatefulWidget {
 
 class _DemoPageState extends State<DemoPage> {
   final _judge = FakeJudge();
+  final _parkings = MemoryParkingLog();
   late final _drafts = widget.drafts;
   late final _server = widget.server;
   RolloutStage _stage = RolloutStage.advise;
@@ -82,6 +86,8 @@ class _DemoPageState extends State<DemoPage> {
       returnServerProvider.overrideWithValue(_server),
       connectionProvider.overrideWithValue(_server),
       draftRepositoryProvider.overrideWithValue(_drafts),
+      returnLogProvider.overrideWith(ParkingLogLink.new),
+      parkingLogRepositoryProvider.overrideWithValue(_parkings),
       faultServerProvider.overrideWithValue(widget.faults),
       deviceNoticeProvider.overrideWithValue(const NoNotice()),
       fakeRideProvider.overrideWithValue(_server),

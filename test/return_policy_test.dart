@@ -5,7 +5,7 @@ import 'package:return_assistant/features/return/domain/value_object/verdict.dar
 
 void main() {
   const issue = ParkingIssue.tactilePaving;
-  const sure = Verdict(issue: issue, confidence: 0.95);
+  const sure = Verdict(issues: {issue}, confidence: 0.95);
 
   test('답이 없으면 통과시키고 사람이 본다', () {
     final d = const ReturnPolicy().decide(null, retakes: 0);
@@ -13,12 +13,12 @@ void main() {
   });
 
   test('기준에 딱 맞는 확신이면 문제를 알린다', () {
-    const edge = Verdict(issue: issue, confidence: 0.9);
+    const edge = Verdict(issues: {issue}, confidence: 0.9);
     expect(const ReturnPolicy().decide(edge, retakes: 0), isA<AskToMove>());
   });
 
   test('확신이 모자라면 문제가 보여도 막지 않는다', () {
-    const unsure = Verdict(issue: issue, confidence: 0.89);
+    const unsure = Verdict(issues: {issue}, confidence: 0.89);
     final d = const ReturnPolicy().decide(unsure, retakes: 0);
     expect((d as Accept).review, ReviewReason.unsure);
   });

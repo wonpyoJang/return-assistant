@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/app/parking_log_link.dart';
 import 'package:return_assistant/core/prefs_client.dart';
+import 'package:return_assistant/features/parking_log/application/parking_log_parts.dart';
+import 'package:return_assistant/features/parking_log/infrastructure/fake/memory_parking_log.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/features/return/application/state/return_notifier.dart';
 import 'package:return_assistant/features/return/application/return_parts.dart';
@@ -35,7 +38,7 @@ class RememberingJudge extends FakeJudge {
   @override
   Future<JudgeResult> judge(ParkingPhoto photo) async {
     returnIds.add(photo.returnId);
-    return const Ok(Verdict(issue: ParkingIssue.fallen, confidence: 1));
+    return const Ok(Verdict(issues: {ParkingIssue.fallen}, confidence: 1));
   }
 }
 
@@ -143,6 +146,18 @@ class World {
   final FakeJudge judge;
   late final FakeServer server;
   late ProviderContainer app;
+  final parkings = MemoryParkingLog();
+
+  /// 남은 기록의 점수. 새것부터.
+  List<int?> get scores {
+    final scores = <int?>[];
+    parkings.load().then(
+      (log) => scores.addAll(log!.records.map((r) => r.score)),
+    );
+    time.flushMicrotasks();
+    return scores;
+  }
+
   int _ids = 0;
 
   void openApp() {
@@ -156,6 +171,8 @@ class World {
         returnServerProvider.overrideWithValue(server),
         connectionProvider.overrideWithValue(connection),
         draftRepositoryProvider.overrideWithValue(drafts),
+        returnLogProvider.overrideWith(ParkingLogLink.new),
+        parkingLogRepositoryProvider.overrideWithValue(parkings),
         returnProvider.overrideWith(
           () => ReturnNotifier(newId: () => 'return-${_ids++}'),
         ),
@@ -329,6 +346,127 @@ void main() {
     expect(praised.waiting, isFalse);
     expect(w.notice.shown, isEmpty);
     expect(w.server.charges, 1);
+  });
+
+  scenario('제때 온 답으로 점수를 매겨 한 번 남긴다', (w) {
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    expect(w.scores, [100]);
+    w.wait(60);
+    expect(w.scores, [100]);
+  });
+
+  scenario('그대로 반납하면 어긴 만큼 뺀 점수를 남긴다', (w) {
+    w.judge.scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    expect(w.scores, isEmpty);
+    w.notifier.skipMove();
+    w.wait(2);
+    expect(w.scores, [60]);
+  });
+
+  scenario('옮기고 다시 찍으면 마지막 사진으로 매긴다', (w) {
+    w.judge.scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    w.notifier.retake();
+    w.judge.scene = Scene.good;
+    w.shoot();
+    w.wait(2);
+    expect(w.scores, [100]);
+  });
+
+  scenario('다시 찍은 사진에 답이 없으면 첫 사진의 점수를 쓰지 않는다', (w) {
+    w.judge.scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    w.notifier.retake();
+    w.judge.slow = true;
+    w.shoot();
+    w.wait(5);
+    expect(w.scores, [null]);
+    w.wait(10);
+    expect(w.scores, [60]);
+  });
+
+  for (final scene in [Scene.dark, Scene.missing]) {
+    scenario('${scene.name}: 확인하지 못한 사진은 점수 없이 남긴다', (w) {
+      w.judge.scene = scene;
+      w.toCamera();
+      w.shoot();
+      w.wait(2);
+      w.notifier.skipMove();
+      w.wait(2);
+      expect(w.scores, [null]);
+    });
+  }
+
+  scenario('몰래 판정하는 단계에서는 점수를 매기지 않는다', (w) {
+    w.judge.scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    expect(w.scores, [null]);
+  }, stage: RolloutStage.shadow);
+
+  scenario('늦은 답이 오면 같은 기록에 점수를 적는다', (w) {
+    w.judge.slow = true;
+    w.toCamera();
+    w.shoot();
+    w.wait(5);
+    expect(w.scores, [null]);
+    w.wait(6);
+    expect(w.scores, [100]);
+  });
+
+  scenario('새로 타기 시작한 뒤에 온 답도 앞 반납의 기록에 적는다', (w) {
+    w.judge
+      ..slow = true
+      ..scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(6);
+    w.rideAgain();
+    w.judge
+      ..slow = false
+      ..scene = Scene.good;
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    expect(w.scores, [100, null]);
+    w.wait(10);
+    expect(w.scores, [100, 60]);
+  });
+
+  scenario('보내는 사이에 온 늦은 답은 반납이 끝날 때 함께 남긴다', (w) {
+    w.judge.slow = true;
+    w.server.network = Network.offline;
+    w.toCamera();
+    w.shoot();
+    w.wait(20);
+    expect(w.scores, isEmpty);
+    w.server.network = Network.normal;
+    w.wait(60);
+    expect(w.scores, [100]);
+  });
+
+  scenario('보내다 앱이 꺼져도 다시 켜서 끝내면 점수가 남는다', (w) {
+    w.judge.scene = Scene.tactile;
+    w.server.network = Network.offline;
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    w.notifier.skipMove();
+    w.wait(2);
+    w.restartApp();
+    w.server.network = Network.normal;
+    w.wait(60);
+    expect(w.scores, [60]);
   });
 
   scenario('늦은 답이 문제거나 오지 않으면 칭찬하지 않는다', (w) {

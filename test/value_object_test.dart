@@ -12,8 +12,8 @@ T _now<T>(T value) => value;
 void main() {
   final makers = <String, (Object Function(), Object)>{
     'Verdict': (
-      () => Verdict(issue: ParkingIssue.road, confidence: _now(0.9)),
-      const Verdict(issue: ParkingIssue.road, confidence: 0.8),
+      () => Verdict(issues: {ParkingIssue.road}, confidence: _now(0.9)),
+      const Verdict(issues: {ParkingIssue.road}, confidence: 0.8),
     ),
     'Receipt': (
       () => Receipt(minutes: _now(3), fare: 1000),

@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
+import 'package:return_assistant/app/parking_log_link.dart';
+import 'package:return_assistant/features/parking_log/application/parking_log_parts.dart';
+import 'package:return_assistant/features/parking_log/infrastructure/fake/memory_parking_log.dart';
 import 'package:return_assistant/core/connection/connection.dart';
 import 'package:return_assistant/app/fault_report_page.dart';
 import 'package:return_assistant/app/bike_page.dart';
@@ -109,6 +112,8 @@ void main() {
       returnServerProvider.overrideWithValue(ride),
       connectionProvider.overrideWithValue(ride),
       draftRepositoryProvider.overrideWithValue(drafts),
+      returnLogProvider.overrideWith(ParkingLogLink.new),
+      parkingLogRepositoryProvider.overrideWithValue(MemoryParkingLog()),
       deviceNoticeProvider.overrideWithValue(notice),
       faultServerProvider.overrideWithValue(FakeFaultServer()),
     ],

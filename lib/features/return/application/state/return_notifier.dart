@@ -15,6 +15,7 @@ import 'late_notice_notifier.dart';
 import '../return_parts.dart';
 import 'return_state.dart';
 import '../use_case/check_parking.dart';
+import '../use_case/log_return.dart';
 import '../use_case/resume_return.dart';
 import '../use_case/submit_return.dart';
 
@@ -35,6 +36,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
 
   late CheckParking _checkParking;
   late SubmitReturn _submit;
+  late LogReturn _logReturn;
   late DraftRepository _drafts;
 
   Timer? _timer;
@@ -46,14 +48,19 @@ class ReturnNotifier extends Notifier<ReturnState> {
   @override
   ReturnState build() {
     final ref = this.ref;
-    _checkParking = CheckParking(
+    final logReturn = LogReturn(ref.watch(returnLogProvider));
+    _logReturn = logReturn;
+    late final CheckParking checkParking;
+    checkParking = CheckParking(
       judge: ref.watch(parkingJudgeProvider),
       policy: ref.watch(returnPolicyProvider),
       notice: ref.watch(lateNoticeProvider.notifier),
       onLate: (decision) {
+        logReturn.hearLate(checkParking.confirmed);
         if (ref.mounted) _hearLate(decision);
       },
     );
+    _checkParking = checkParking;
     _drafts = ref.watch(draftRepositoryProvider);
     final submit = SubmitReturn(
       server: ref.watch(returnServerProvider),
@@ -191,7 +198,11 @@ class ReturnNotifier extends Notifier<ReturnState> {
 
   Future<void> _accept(ReviewReason? review) async {
     _timer?.cancel();
-    _draft = _draft!.sending(photoId: _photo!.id, review: review);
+    _draft = _draft!.sending(
+      photoId: _photo!.id,
+      review: review,
+      issues: _checkParking.confirmed,
+    );
     await _send();
   }
 
@@ -214,6 +225,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
     switch (result) {
       case Ok(value: final receipt):
         _draft = null;
+        _logReturn(draft, receipt);
         final mayNotify = _checkParking.mayNotify;
         state = Returned(
           receipt,

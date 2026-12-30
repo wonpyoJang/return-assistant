@@ -1,5 +1,19 @@
 # 외부 라이브러리 기록
 
+## sqflite 2.4.8, sqflite_common_ffi 2.4.8 (2026-12-30)
+
+- **목적:** 주차 기록을 휴대폰에 남기고, 한 줄만 고치거나 지운다. `sqflite_common_ffi`는 같은 SQL을 맥과 CI의 시험에서 돌리는 데만 쓴다.
+- **비교한 대안**
+  - 이미 쓰는 `shared_preferences`: 한 건을 고칠 때마다 목록을 통째로 다시 쓴다. 쓰다가 끊기면 모두 잃는다.
+  - `drift`: 코드 생성 도구가 함께 들어온다. 표 하나에는 크다.
+  - `sqlite3`만 쓰기: 앱에 SQLite를 따로 넣어야 한다. `sqflite`는 휴대폰에 있는 것을 쓴다.
+- **라이선스와 보안:** `sqflite` 계열은 BSD-2, `synchronized`와 `sqlite3`은 MIT, 나머지는 BSD-3이다. 2026-12-30에 새로 들어온 15개를 모두 OSV에서 조회했고 설치된 버전에 알려진 취약점은 없었다.
+- **함께 들어온 것:** 앱에는 `sqflite_android`, `sqflite_common`, `sqflite_darwin`, `sqflite_platform_interface`, `synchronized`. 시험에는 `sqlite3`과 그것을 준비하는 `code_assets`, `glob`, `hooks`, `native_toolchain_c`, `pub_semver`, `record_use`, `yaml`. 기존 패키지의 버전은 바뀌지 않았다.
+- **내려받지 않게 한 것:** `sqlite3`은 그대로 두면 빌드할 때 GitHub에서 바이너리를 받는다. `pubspec.yaml`의 `hooks`에서 컴퓨터에 있는 SQLite를 쓰게 했다.
+- **실패할 때:** 파일을 열거나 쓰지 못하면 기록만 남지 않고 반납은 끝난다.
+- **미확인:** 진짜 휴대폰에서의 저장, 앱 크기가 얼마나 늘었는지.
+- **빼는 방법:** `lib/core/database_client.dart`에서만 부른다. SQL은 `parking_log_client.dart`에 있다.
+
 ## firebase-messaging 26.0.3, google-services 4.6.0 (2026-12-30)
 
 - **목적:** 앱이 꺼진 안드로이드에도 늦은 답을 알린다. 구글이 앱마다 주는 푸시 주소를 받고, 온 푸시를 알림창에 띄운다. 안드로이드 앱에만 들어가고 아이폰은 그대로 애플에 바로 보낸다.
