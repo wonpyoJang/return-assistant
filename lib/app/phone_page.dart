@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
+import '../core/connection/connection.dart';
 import '../core/result.dart';
 import '../features/place_search/application/state/chosen_place_notifier.dart';
 import '../features/place_search/ui/place_bar.dart';
@@ -82,6 +83,9 @@ class _PhonePageState extends ConsumerState<PhonePage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(isOnlineProvider, (_, now) {
+      if (now && !_connecting && _problem != null) unawaited(_connect());
+    });
     final onBlack = ref.watch(returnProvider.select(_onBlack));
     final onDark = onBlack || Theme.of(context).brightness == Brightness.dark;
     return AnnotatedRegion(

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
+import 'package:return_assistant/core/connection/connection.dart';
 import 'package:return_assistant/app/fault_report_page.dart';
 import 'package:return_assistant/app/bike_page.dart';
 import 'package:return_assistant/app/fake_ride.dart';
@@ -106,7 +107,7 @@ void main() {
       answerFeedbackProvider.overrideWithValue(feedback),
       fakeRideProvider.overrideWithValue(ride),
       returnServerProvider.overrideWithValue(ride),
-      connectionSignalProvider.overrideWithValue(ride),
+      connectionProvider.overrideWithValue(ride),
       draftRepositoryProvider.overrideWithValue(drafts),
       deviceNoticeProvider.overrideWithValue(notice),
       faultServerProvider.overrideWithValue(FakeFaultServer()),
@@ -202,6 +203,27 @@ void main() {
     await cover(tester);
     await tester.pump(const Duration(seconds: 181));
     expect(drafts.saved, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('다른 화면에 가려져도 통신이 돌아오면 바로 보낸다', (tester) async {
+    ride.network = Network.offline;
+    drafts.saved = ReturnDraft(
+      returnId: 'r',
+      pressedAt: DateTime.now(),
+      step: DraftStep.sending,
+    );
+    await open(tester);
+    // 다음 차례가 멀어지게 여러 번 실패시킨다.
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await cover(tester);
+    ride.network = Network.normal;
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(ride.charges, 1);
     await tester.pumpWidget(const SizedBox());
   });
 

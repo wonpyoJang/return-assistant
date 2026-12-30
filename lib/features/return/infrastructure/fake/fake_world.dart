@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:return_assistant/core/connection/connection.dart';
 import 'package:return_assistant/core/result.dart';
 
 import '../../domain/entity/parking_photo.dart';
 import '../../domain/entity/return_draft.dart';
-import '../../domain/interface/port/connection_signal.dart';
 import '../../domain/interface/port/parking_judge.dart';
 import '../../domain/interface/port/return_server.dart';
 import '../../domain/value_object/fare_rule.dart';
@@ -37,8 +37,8 @@ class FakeJudge implements ParkingJudge {
   }
 }
 
-class FakeServer implements ReturnServer, ConnectionSignal {
-  FakeServer({DateTime? rideStartedAt})
+class FakeServer implements ReturnServer, Connection {
+  FakeServer({DateTime? rideStartedAt, this.isOffline = _online})
     : rideStartedAt = rideStartedAt ?? _rideStart();
 
   static const fareRule = FareRule(
@@ -51,24 +51,32 @@ class FakeServer implements ReturnServer, ConnectionSignal {
   int charges = 0;
   int requests = 0;
   final _receipts = <String, Receipt>{};
-  final _restored = StreamController<void>.broadcast();
+  final _changes = StreamController<bool>.broadcast();
   Network _network = Network.normal;
+
+  /// 진짜 휴대폰에서 쓸 때 그 휴대폰의 통신을 따른다.
+  final bool Function() isOffline;
 
   Network get network => _network;
   set network(Network next) {
-    final isBack = _network == Network.offline && next != Network.offline;
     _network = next;
-    if (isBack) _restored.add(null);
+    _changes.add(_isOnline);
   }
 
+  bool get _isOnline => _network != Network.offline;
+
   @override
-  Stream<void> get restored => _restored.stream;
+  Stream<bool> get online => Stream.multi((hearing) {
+    hearing.add(_isOnline);
+    final changes = _changes.stream.listen(hearing.add);
+    hearing.onCancel = changes.cancel;
+  });
 
   @override
   Future<ReturnResult> finish(ReturnDraft draft) async {
     requests++;
     await Future<void>.delayed(const Duration(milliseconds: 600));
-    if (network == Network.offline) return const Failed(Failure.unreachable);
+    if (!_isOnline || isOffline()) return const Failed(Failure.unreachable);
     final receipt = _receipts.putIfAbsent(draft.returnId, () {
       charges++;
       return _price(draft.pressedAt);
@@ -86,6 +94,8 @@ class FakeServer implements ReturnServer, ConnectionSignal {
     final end = pressedAt.isAfter(now) ? now : pressedAt;
     return fareRule.price(end.difference(rideStartedAt));
   }
+
+  static bool _online() => false;
 
   static DateTime _rideStart() =>
       clock.now().subtract(const Duration(minutes: 12, seconds: 30));

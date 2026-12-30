@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:clock/clock.dart';
+import 'package:return_assistant/core/connection/connection.dart';
 import 'package:return_assistant/core/random_id.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:riverpod/riverpod.dart';
 
 import '../../domain/entity/parking_photo.dart';
 import '../../domain/entity/return_draft.dart';
-import '../../domain/interface/port/connection_signal.dart';
 import '../../domain/interface/repository/draft_repository.dart';
 import '../../domain/value_object/decision.dart';
 import 'late_notice_notifier.dart';
@@ -36,10 +36,8 @@ class ReturnNotifier extends Notifier<ReturnState> {
   late CheckParking _checkParking;
   late SubmitReturn _submit;
   late DraftRepository _drafts;
-  late ConnectionSignal _connection;
 
   Timer? _timer;
-  StreamSubscription<void>? _restored;
   ReturnDraft? _draft;
   ParkingPhoto? _photo;
   bool _guideSeen = false;
@@ -52,7 +50,6 @@ class ReturnNotifier extends Notifier<ReturnState> {
       notice: ref.watch(lateNoticeProvider.notifier),
     );
     _drafts = ref.watch(draftRepositoryProvider);
-    _connection = ref.watch(connectionSignalProvider);
     final submit = SubmitReturn(
       server: ref.watch(returnServerProvider),
       drafts: _drafts,
@@ -63,9 +60,9 @@ class ReturnNotifier extends Notifier<ReturnState> {
     _guideSeen = false;
     ref.onDispose(() {
       _timer?.cancel();
-      _stopListening();
       submit.stop();
     });
+    ref.onBackOnline(() => unawaited(sendNow()));
     unawaited(_resume());
     return const Riding();
   }
@@ -156,15 +153,6 @@ class ReturnNotifier extends Notifier<ReturnState> {
     await _send();
   }
 
-  /// 보내지 못한 동안만 듣는다. 늘 들으면 배터리를 쓴다.
-  void _listenForConnection() =>
-      _restored ??= _connection.restored.listen((_) => unawaited(sendNow()));
-
-  void _stopListening() {
-    unawaited(_restored?.cancel());
-    _restored = null;
-  }
-
   /// 이용자가 화면을 띄워 둔 채 요금을 계속 멈춰 두지 못하게 한다.
   void _waitForUser(ReturnState waiting) {
     _timer?.cancel();
@@ -210,7 +198,6 @@ class ReturnNotifier extends Notifier<ReturnState> {
     if (!ref.mounted || result == null) return;
     switch (result) {
       case Ok(value: final receipt):
-        _stopListening();
         _draft = null;
         final mayNotify = _checkParking.mayNotify;
         state = Returned(receipt, review: draft.review, mayNotify: mayNotify);
@@ -219,7 +206,6 @@ class ReturnNotifier extends Notifier<ReturnState> {
         state = Sending(failures: failures + 1);
         final wait = Duration(seconds: min(30, 2 << min(failures, 4)));
         _timer = Timer(wait, () => unawaited(_send()));
-        _listenForConnection();
     }
   }
 }

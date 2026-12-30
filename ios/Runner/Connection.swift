@@ -2,8 +2,8 @@ import Flutter
 import Network
 
 /// 앱이 듣는 동안 「지금 통신이 되는지」를 바뀔 때마다 보낸다.
-/// 언제 돌아왔는지는 Dart가 가린다.
-/// 듣는 쪽은 lib/features/return/infrastructure/device/phone_connection.dart 하나다.
+/// 그 말로 무엇을 할지는 Dart가 정한다.
+/// 듣는 쪽은 lib/core/connection/phone_connection.dart 하나다.
 final class Connection: NSObject, FlutterStreamHandler {
   private var monitor: NWPathMonitor?
 

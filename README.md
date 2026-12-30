@@ -138,7 +138,7 @@ flutter test --platform chrome
 | `lib/main_phone.dart` | 아이폰과 안드로이드 앱의 시작점. 맨 위 `ProviderScope`에 서버 통신과 기능별 부품을 넣는다. 서버 주소와 비밀 글자를 넘겨야 켜진다. [설치 방법](tool/judge/README.md#반납-앱이-쓰는-서버) |
 | `lib/main_design.dart` | 디자인 부품을 모아 보는 웹 화면의 시작점. 앱과 웹 데모에는 들어가지 않는다 |
 | `lib/app/` | 기능을 이어 한 화면으로 묶는 곳. 아이폰 앱의 부품은 기능마다 `assembly/`의 파일 하나가 고른다. 그 부품을 provider로 읽는 화면(`phone_page.dart`), 가짜를 직접 고르는 웹 데모(`demo_page.dart`)와 그 조작판, 고장 신고 화면(`fault_report_page.dart`), 반납할 곳 찾기 화면(`place_search_page.dart`)과 웹 데모의 가짜 카메라, 디자인 부품을 모아 보는 화면(`design_page.dart`)과 그 견본. 주소표는 `router.dart`에만, 켤 때의 움직임은 `splash.dart`에 둔다 |
-| `lib/core/` | 기능들이 함께 쓰는 것. 실패를 값으로 돌려주는 `result.dart`, 서버 통신 `api_client.dart`, 기기 저장소 `prefs_client.dart`, 겹치지 않는 번호 `random_id.dart`, 카메라를 켜고 찍고 놓는 코드 `camera/`, 기본값을 Flutter 테마로 엮는 `theme.dart`. 기능을 부르지 않는다 |
+| `lib/core/` | 기능들이 함께 쓰는 것. 실패를 값으로 돌려주는 `result.dart`, 서버 통신 `api_client.dart`, 인터넷이 되는지 알려 주는 `connection/`, 기기 저장소 `prefs_client.dart`, 겹치지 않는 번호 `random_id.dart`, 카메라를 켜고 찍고 놓는 코드 `camera/`, 기본값을 Flutter 테마로 엮는 `theme.dart`. 기능을 부르지 않는다 |
 | `lib/design/` | 화면의 모양. 색, 글자, 간격, 모서리, 움직임의 기본값(`tokens/`)과 버튼, 배지, 카드 같은 부품(`components/`), 촬영처럼 여러 화면이 쓰는 틀(`layouts/`)이 있다. 기능도 문구도 부르지 않는다 |
 | `lib/features/` | 기능마다 폴더 하나. 자전거 확인(`bike_check/`), 반납(`return/`), 고장 신고(`fault_report/`), 반납할 곳 찾기(`place_search/`)가 있다. 다른 기능을 직접 부르지 않고 `lib/app/`에서 잇는다. 안은 아래 네 층으로 나눈다. 반납으로 설명하지만 다른 기능도 같다 |
 | `return/domain/` | 업무 규칙. 번호로 구별하는 것(`entity/`), 값이 같으면 같은 것(`value_object/`), 여러 값을 보고 정하는 규칙(`service/`), 구현 없이 약속만 적은 인터페이스(`interface/`)로 나눈다. 인터페이스는 자료를 보관하고 꺼내는 것(`repository/`)과 바깥에 일을 맡기는 것(`port/`)으로 다시 나눈다. 다른 층도 Flutter도 부르지 않는다 |
@@ -148,7 +148,7 @@ flutter test --platform chrome
 | `lib/l10n/` | 모든 기능의 한국어와 영어 문구. `generated/`는 저절로 만들어지고 저장소에 올리지 않는다 |
 | `android/app/src/main/` | 안드로이드 앱의 권한, 켜질 때의 바탕색, 백업 규칙. `LateNotice.kt`는 늦은 답 알림과 푸시 주소 받기, `Connection.kt`는 통신이 되는지 알리기, `MainActivity.kt`는 누른 푸시를 링크처럼 넘기기를 맡는다 |
 | `ios/Runner/LateNotice.swift` | 늦은 답 알림과 푸시 주소 받기. `AppDelegate.swift`가 켜고 누른 알림을 링크처럼 넘긴다. `lib/features/return/infrastructure/device/phone_notice.dart`가 부른다 |
-| `ios/Runner/Connection.swift` | 통신이 되는지 바뀔 때마다 알리기. `lib/features/return/infrastructure/device/phone_connection.dart`가 듣는다 |
+| `ios/Runner/Connection.swift` | 통신이 되는지 바뀔 때마다 알리기. `lib/core/connection/phone_connection.dart`가 듣는다 |
 | `test/` | 앱 테스트. 층을 넘어 부르면 `architecture_test.dart`가 막는다. `screens.dart`와 `korean_app.dart`는 테스트가 함께 쓰는 도우미다 |
 | `tool/judge/` | AI를 재 보는 도구, 앱이 쓰는 판정 서버, 관리 화면. [자세히](tool/judge/README.md) |
 | `docs/` | [결정 기록](docs/decisions.md), [라이브러리 기록](docs/dependencies.md), [용어 사전](docs/glossary.md), [링크와 푸시로 화면 열기](docs/landing.md), [디자인 시스템 명세](docs/design/system.md), [그림 명세](docs/design/pictures.md), [스플래시 명세](docs/design/splash.md), 일하는 방법(`guides/`), 원칙(`principles/`) |
