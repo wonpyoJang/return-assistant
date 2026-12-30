@@ -92,6 +92,10 @@ void main() {
   ) async {
     final screens = {
       '완료': _with(view(const Returned(discounted), scoreBar: _bar)),
+      '깎임': _with(
+        view(const Returned(discounted), scoreBar: _bar),
+        latest: 'all',
+      ),
       '기다림': _with(view(waiting, scoreBar: _bar)),
       '목록': _with(_history()),
       '빈 목록': _with(_history(), log: MemoryParkingLog()),
@@ -201,6 +205,16 @@ void main() {
   testWidgets('이번 기록이 남지 않았으면 지난 점수를 이번 것으로 보이지 않는다', (tester) async {
     await show(tester, _with(_bar(waiting: false), latest: 'not-saved'));
     expect(find.textContaining('점'), findsNothing);
+  });
+
+  testWidgets('깎인 점수는 까닭을 함께 말한다', (tester) async {
+    await show(tester, _with(_bar(waiting: false), latest: 'all'));
+    expect(
+      find.text('점자블록 -40점, 횡단보도 -30점, 차도 -20점, 쓰러짐 -10점'),
+      findsOneWidget,
+    );
+    await show(tester, _with(_bar(waiting: false)));
+    expect(find.textContaining('-'), findsNothing);
   });
 
   testWidgets('답을 기다리는 동안에는 점수가 없다고 단정하지 않는다', (tester) async {

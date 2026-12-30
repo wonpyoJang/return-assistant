@@ -53,6 +53,10 @@ class ReturnPolicy {
     if (retakes >= maxRetakes) {
       return const Accept(review: ReviewReason.stillBlocked);
     }
-    return AskToMove(issue, canSkip: stage == RolloutStage.advise);
+    return AskToMove(
+      issue,
+      others: verdict.others,
+      canSkip: stage == RolloutStage.advise,
+    );
   }
 }

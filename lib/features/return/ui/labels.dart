@@ -24,6 +24,33 @@ extension Labels on AppLocalizations {
     ParkingIssue.noVehicle => issueNoVehicleGuide,
   };
 
+  String issuePaused(ParkingIssue issue) => switch (issue) {
+    ParkingIssue.tactilePaving ||
+    ParkingIssue.crosswalk ||
+    ParkingIssue.road => moveFarePaused,
+    ParkingIssue.fallen => standFarePaused,
+    ParkingIssue.noVehicle => retakeFarePaused,
+  };
+
+  String issueRetake(ParkingIssue issue) => switch (issue) {
+    ParkingIssue.tactilePaving ||
+    ParkingIssue.crosswalk ||
+    ParkingIssue.road => movedRetakeButton,
+    ParkingIssue.fallen => stoodRetakeButton,
+    ParkingIssue.noVehicle => retakeButton,
+  };
+
+  String issueOthers(Set<ParkingIssue> others) =>
+      issueAlso(others.map(_issueName).join(', '));
+
+  String _issueName(ParkingIssue issue) => switch (issue) {
+    ParkingIssue.tactilePaving => spotTactile,
+    ParkingIssue.crosswalk => spotCrosswalk,
+    ParkingIssue.road => spotRoad,
+    ParkingIssue.fallen => spotFallen,
+    ParkingIssue.noVehicle => issueNoVehicleTitle,
+  };
+
   /// 반납이 끝난 뒤에 보내는 말.
   String issueLate(ParkingIssue issue) => switch (issue) {
     ParkingIssue.tactilePaving => issueTactileLate,

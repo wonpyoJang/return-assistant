@@ -36,6 +36,26 @@ void main() {
     expect((enforce.decide(sure, retakes: 0) as AskToMove).canSkip, isFalse);
   });
 
+  test('함께 보인 문제도 알려, 하나만 고쳐 또 걸리지 않게 한다', () {
+    const many = Verdict(
+      issues: {
+        ParkingIssue.fallen,
+        ParkingIssue.noVehicle,
+        ParkingIssue.road,
+        issue,
+      },
+      confidence: 0.95,
+    );
+    expect(
+      const ReturnPolicy().decide(many, retakes: 0),
+      const AskToMove(
+        issue,
+        others: {ParkingIssue.road, ParkingIssue.fallen},
+        canSkip: true,
+      ),
+    );
+  });
+
   test('어느 단계든 두 번째 사진은 반드시 통과한다', () {
     for (final stage in RolloutStage.values) {
       final d = ReturnPolicy(stage: stage).decide(sure, retakes: 1);

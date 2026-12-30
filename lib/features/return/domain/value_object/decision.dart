@@ -18,10 +18,11 @@ class Accept extends Decision {
 }
 
 class AskToMove extends Decision {
-  const AskToMove(this.issue, {required this.canSkip});
+  const AskToMove(this.issue, {required this.canSkip, this.others = const {}});
   final ParkingIssue issue;
+  final Set<ParkingIssue> others;
   final bool canSkip;
 
   @override
-  List<Object?> get props => [issue, canSkip];
+  List<Object?> get props => [issue, others, canSkip];
 }

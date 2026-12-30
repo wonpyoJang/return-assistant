@@ -137,8 +137,8 @@ class ReturnNotifier extends Notifier<ReturnState> {
     switch (decision) {
       case Accept(:final review):
         await _accept(review);
-      case AskToMove(:final issue, :final canSkip):
-        _waitForUser(NeedsMove(issue, canSkip: canSkip));
+      case AskToMove(:final issue, :final others, :final canSkip):
+        _waitForUser(NeedsMove(issue, others: others, canSkip: canSkip));
     }
   }
 

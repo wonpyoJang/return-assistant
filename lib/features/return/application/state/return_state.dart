@@ -40,12 +40,13 @@ class Judging extends ReturnState {
 }
 
 class NeedsMove extends ReturnState {
-  const NeedsMove(this.issue, {required this.canSkip});
+  const NeedsMove(this.issue, {required this.canSkip, this.others = const {}});
   final ParkingIssue issue;
+  final Set<ParkingIssue> others;
   final bool canSkip;
 
   @override
-  List<Object?> get props => [issue, canSkip];
+  List<Object?> get props => [issue, others, canSkip];
 }
 
 class Sending extends ReturnState {

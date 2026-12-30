@@ -24,6 +24,19 @@ extension Labels on AppLocalizations {
     ParkingRule.upright => parkingTipUpright,
   };
 
+  /// 규칙마다 얼마나 깎였는지.
+  String parkingLosses(Set<ParkingRule> broken) => [
+    for (final rule in ParkingRule.values)
+      if (broken.contains(rule)) parkingLoss(_spot(rule), rule.points),
+  ].join(', ');
+
+  String _spot(ParkingRule rule) => switch (rule) {
+    ParkingRule.tactilePaving => spotTactile,
+    ParkingRule.crosswalk => spotCrosswalk,
+    ParkingRule.road => spotRoad,
+    ParkingRule.upright => spotFallen,
+  };
+
   String _broke(ParkingRule rule) => switch (rule) {
     ParkingRule.tactilePaving => parkingBrokeTactile,
     ParkingRule.crosswalk => parkingBrokeCrosswalk,

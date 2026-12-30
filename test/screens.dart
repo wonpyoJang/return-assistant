@@ -96,6 +96,11 @@ final states = <ReturnState>[
   const Shooting(20),
   const Judging(),
   for (final issue in ParkingIssue.values) NeedsMove(issue, canSkip: true),
+  const NeedsMove(
+    ParkingIssue.tactilePaving,
+    others: {ParkingIssue.crosswalk, ParkingIssue.road, ParkingIssue.fallen},
+    canSkip: true,
+  ),
   const Sending(),
   const Sending(failures: 1),
   const Returned(discounted),
