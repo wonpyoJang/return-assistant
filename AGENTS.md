@@ -1,6 +1,6 @@
 # 작업 안내
 
-AI 반납 도우미를 고치는 사람과 AI 에이전트가 먼저 읽는 글이다. 무엇을 왜 만드는지는 [README.md](README.md)에, 요구사항은 [docs/requirements.md](docs/requirements.md)에 있다.
+AI 반납 도우미를 고치는 사람과 AI 에이전트가 먼저 읽는 글이다. 무엇을 왜 만드는지는 [README.md](README.md)에, 요구사항은 [docs/requirements.md](docs/requirements.md)에 있다. README에는 처음 온 개발자를 위한 소개만 두고, 자세한 내용은 `docs/`에 적는다.
 
 ## 이 저장소에서 꼭 지킬 것
 
@@ -46,7 +46,7 @@ AI 반납 도우미를 고치는 사람과 AI 에이전트가 먼저 읽는 글�
 | 응답 속도와 처리량 | 가장 큰 병목을 재서 찾고 그것부터 고친다. 대기열, 동시 실행, 재시도에는 한도를 둔다 | [17](docs/principles/17-latency-throughput.md) |
 | 애니메이션 | 목적이 있는 움직임만 쓴다. 기기의 「동작 줄이기」를 따르고, 움직임으로만 알리지 않는다 | [18](docs/principles/18-animation.md) |
 | 도메인 규칙 | 업무 규칙은 그 기능의 `domain/`에 한 번만 적고, 같은 것은 같은 이름으로 부른다. 필요한 만큼만 나눈다 | [19](docs/principles/19-ddd.md) |
-| 파일 설명 | 이름만으로 알 수 없는 책임과 제약만 적는다. 어디에 무엇이 있는지는 [README](README.md#어디에-무엇이-있나)에 두고, 파일의 책임이 바뀌면 함께 고친다 | [20](docs/principles/20-file-roles.md) |
+| 파일 설명 | 이름만으로 알 수 없는 책임과 제약만 적는다. 어디에 무엇이 있는지는 [코드 구조](docs/structure.md)에 두고, 파일의 책임이 바뀌면 함께 고친다 | [20](docs/principles/20-file-roles.md) |
 | 사용 경험 | 적은 노력으로 목적을 이루게 한다. 오래 머물게 하거나 그만두기 어렵게 만들지 않는다. 좋아졌다고 적으려면 잰다 | [21](docs/principles/21-ux.md) |
 | import 경로 | `package:return_assistant/`가 기본이다. 상대 경로는 같은 폴더나 바로 곁 파일에만 쓴다. 새 파일과 고치는 import부터 맞추고 한꺼번에 바꾸지 않는다 | [22](docs/principles/22-imports.md) |
 
