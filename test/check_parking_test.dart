@@ -16,7 +16,7 @@ class _Judge implements ParkingJudge {
   @override
   Future<JudgeResult> judge(ParkingPhoto photo) => Future.delayed(
     Duration(seconds: seconds),
-    () => const Ok(Verdict(issue: ParkingIssue.road, confidence: 1)),
+    () => const Ok(Verdict(issues: {ParkingIssue.road}, confidence: 1)),
   );
 }
 

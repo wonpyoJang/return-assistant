@@ -14,9 +14,9 @@ import '../../domain/value_object/verdict.dart';
 
 enum Scene {
   good(Verdict(confidence: 0.97)),
-  tactile(Verdict(issue: ParkingIssue.tactilePaving, confidence: 0.95)),
-  missing(Verdict(issue: ParkingIssue.noVehicle, confidence: 1)),
-  dark(Verdict(issue: ParkingIssue.crosswalk, confidence: 0.55));
+  tactile(Verdict(issues: {ParkingIssue.tactilePaving}, confidence: 0.95)),
+  missing(Verdict(issues: {ParkingIssue.noVehicle}, confidence: 1)),
+  dark(Verdict(issues: {ParkingIssue.crosswalk}, confidence: 0.55));
 
   const Scene(this.verdict);
   final Verdict verdict;

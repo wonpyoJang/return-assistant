@@ -1,5 +1,6 @@
 import '../../domain/entity/return_draft.dart';
 import '../../domain/value_object/decision.dart';
+import '../../domain/value_object/verdict.dart';
 
 /// 기기에 남기는 반납 기록. 앱을 배포한 뒤에 이름을 바꾸면 업데이트한 사람의
 /// 진행 중인 반납을 잃는다. 약속과 다르면 [FormatException]을 던진다.
@@ -11,6 +12,7 @@ class DraftDto {
     required this.retakes,
     this.photoId,
     this.review,
+    this.issues,
   });
 
   DraftDto.of(ReturnDraft draft)
@@ -19,7 +21,8 @@ class DraftDto {
       step = draft.step,
       retakes = draft.retakes,
       photoId = draft.photoId,
-      review = draft.review?.name;
+      review = draft.review?.name,
+      issues = draft.issues?.map((issue) => issue.name).toList();
 
   final String returnId;
   final int pressedAtMs;
@@ -27,6 +30,9 @@ class DraftDto {
   final int retakes;
   final String? photoId;
   final String? review;
+
+  /// 이 항목이 없던 때에 남긴 기록도 읽어야 해서 빠져도 된다.
+  final List<Object?>? issues;
 
   factory DraftDto.fromJson(Map<String, dynamic> json) => switch (json) {
     {
@@ -46,6 +52,10 @@ class DraftDto {
         retakes: retakes,
         photoId: photoId,
         review: review,
+        issues: switch (json['issues']) {
+          final List<Object?> names => names,
+          _ => null,
+        },
       ),
     _ => throw const FormatException('반납 기록의 항목이 빠졌거나 모양이 다르다'),
   };
@@ -57,6 +67,7 @@ class DraftDto {
     'retakes': retakes,
     'photo_id': photoId,
     'review': review,
+    'issues': issues,
   };
 
   ReturnDraft toDraft() => ReturnDraft(
@@ -69,5 +80,15 @@ class DraftDto {
     review: review == null
         ? null
         : ReviewReason.values.asNameMap()[review] ?? ReviewReason.noAnswer,
+    issues: _knownIssues(),
   );
+
+  /// 모르는 문제를 빼고 읽으면 점수가 실제보다 높아진다.
+  Set<ParkingIssue>? _knownIssues() {
+    final known = {
+      for (final name in issues ?? const [])
+        ?ParkingIssue.values.asNameMap()[name],
+    };
+    return known.length == issues?.length ? known : null;
+  }
 }

@@ -30,6 +30,16 @@ class ReturnPolicy {
   bool mayAsk({required int retakes}) =>
       stage != RolloutStage.shadow && retakes < maxRetakes;
 
+  /// 주차 점수를 매길 때 쓰는, 사진에서 확인된 문제. 문제가 없으면 비어 있고,
+  /// 점수를 매길 만큼 알지 못하면 null이다.
+  Set<ParkingIssue>? confirmedIssues(Verdict? verdict) =>
+      verdict == null ||
+          verdict.confidence < minConfidence ||
+          verdict.issue == ParkingIssue.noVehicle ||
+          stage == RolloutStage.shadow
+      ? null
+      : verdict.issues;
+
   Decision decide(Verdict? verdict, {required int retakes}) {
     if (verdict == null) return const Accept(review: ReviewReason.noAnswer);
     if (verdict.confidence < minConfidence) {

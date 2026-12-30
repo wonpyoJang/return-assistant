@@ -25,6 +25,7 @@ void main() {
   test('쓰러져 점자블록을 막으면 점자블록을 먼저 알린다', () {
     final verdict = verdictFrom({..._fine, 'on_tactile': true, 'fallen': true});
     expect(verdict.issue, ParkingIssue.tactilePaving);
+    expect(verdict.issues, {ParkingIssue.tactilePaving, ParkingIssue.fallen});
   });
 
   for (final key in _fine.keys) {

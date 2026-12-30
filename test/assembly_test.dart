@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/app/assembly/phone_bike_check.dart';
 import 'package:return_assistant/app/assembly/phone_fault_report.dart';
+import 'package:return_assistant/app/assembly/phone_parking_log.dart';
 import 'package:return_assistant/app/assembly/phone_place_search.dart';
 import 'package:return_assistant/app/assembly/phone_ride.dart';
 import 'package:return_assistant/core/api_client.dart';
@@ -18,6 +19,7 @@ import 'package:return_assistant/features/fault_report/domain/value_object/fault
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/bike_check/application/bike_check_parts.dart';
 import 'package:return_assistant/features/fault_report/application/fault_report_parts.dart';
+import 'package:return_assistant/features/parking_log/application/parking_log_parts.dart';
 import 'package:return_assistant/features/place_search/application/place_search_parts.dart';
 import 'package:return_assistant/features/return/application/return_parts.dart';
 import 'package:return_assistant/features/return/infrastructure/server/server_feedback.dart';
@@ -43,6 +45,7 @@ void main() {
         ...phoneFaultReport,
         ...phoneBikeCheck,
         ...phonePlaceSearch,
+        ...phoneParkingLog,
       ],
     );
     expect(app.read(parkingJudgeProvider), isA<ServerJudge>());
@@ -56,6 +59,8 @@ void main() {
       bikeServerProvider,
       placeServerProvider,
       recentWordsRepositoryProvider,
+      returnLogProvider,
+      parkingLogRepositoryProvider,
     ]) {
       expect(app.read(part), same(app.read(part)));
     }
@@ -73,6 +78,7 @@ void main() {
         ...phoneFaultReport,
         ...phoneBikeCheck,
         ...phonePlaceSearch,
+        ...phoneParkingLog,
       ],
     )..listen(isOnlineProvider, (_, _) {});
     phone.add(false);

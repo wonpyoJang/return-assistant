@@ -1,0 +1,56 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../features/parking_log/application/state/parking_log_notifier.dart';
+import '../features/parking_log/domain/entity/parking_record.dart';
+import '../features/parking_log/domain/value_object/parking_rule.dart';
+import '../features/return/domain/entity/return_draft.dart';
+import '../features/return/domain/interface/port/return_log.dart';
+import '../features/return/domain/value_object/receipt.dart';
+import '../features/return/domain/value_object/verdict.dart';
+
+/// 끝난 반납을 주차 기록에 남긴다. 두 기능은 서로를 모른다.
+class ParkingLogLink implements ReturnLog {
+  ParkingLogLink(this._ref);
+
+  final Ref _ref;
+
+  @override
+  void add(ReturnDraft draft, Receipt receipt) => _keep(
+    (log) => log.add(
+      ParkingRecord(
+        returnId: draft.returnId,
+        parkedAt: draft.pressedAt,
+        minutes: receipt.minutes,
+        fare: receipt.fare,
+        broken: switch (draft.issues) {
+          null => null,
+          final issues => _broken(issues),
+        },
+      ),
+    ),
+  );
+
+  @override
+  void correct(String returnId, Set<ParkingIssue> issues) =>
+      _keep((log) => log.correct(returnId, _broken(issues)));
+
+  /// 앱이 꺼지는 중에 온 답은 남길 곳이 없다.
+  void _keep(Future<bool> Function(ParkingLogNotifier log) change) {
+    if (!_ref.mounted) return;
+    unawaited(change(_ref.read(parkingLogProvider.notifier)));
+  }
+
+  static Set<ParkingRule> _broken(Set<ParkingIssue> issues) => {
+    for (final issue in issues)
+      ?switch (issue) {
+        ParkingIssue.tactilePaving => ParkingRule.tactilePaving,
+        ParkingIssue.crosswalk => ParkingRule.crosswalk,
+        ParkingIssue.road => ParkingRule.road,
+        ParkingIssue.fallen => ParkingRule.upright,
+        // 기기가 안 보인 사진은 확인된 문제로 넘어오지 않는다.
+        ParkingIssue.noVehicle => null,
+      },
+  };
+}

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../value_object/decision.dart';
+import '../value_object/verdict.dart';
 
 enum DraftStep { shooting, sending }
 
@@ -14,6 +15,7 @@ class ReturnDraft extends Equatable {
     this.retakes = 0,
     this.photoId,
     this.review,
+    this.issues,
   });
 
   /// 반납을 누른 뒤 요금을 멈춰 두는 최대 시간.
@@ -27,6 +29,9 @@ class ReturnDraft extends Equatable {
   final String? photoId;
   final ReviewReason? review;
 
+  /// 보낸 사진에서 확인된 문제. 확인하지 못했으면 null이다.
+  final Set<ParkingIssue>? issues;
+
   Duration holdLeft(DateTime now) => holdLimit - now.difference(pressedAt);
 
   bool holdExpired(DateTime now) => holdLeft(now) <= Duration.zero;
@@ -37,15 +42,19 @@ class ReturnDraft extends Equatable {
     retakes: retakes + 1,
   );
 
-  ReturnDraft sending({required String photoId, ReviewReason? review}) =>
-      ReturnDraft(
-        returnId: returnId,
-        pressedAt: pressedAt,
-        step: DraftStep.sending,
-        retakes: retakes,
-        photoId: photoId,
-        review: review,
-      );
+  ReturnDraft sending({
+    required String photoId,
+    ReviewReason? review,
+    Set<ParkingIssue>? issues,
+  }) => ReturnDraft(
+    returnId: returnId,
+    pressedAt: pressedAt,
+    step: DraftStep.sending,
+    retakes: retakes,
+    photoId: photoId,
+    review: review,
+    issues: issues,
+  );
 
   @override
   List<Object?> get props => [
@@ -55,5 +64,6 @@ class ReturnDraft extends Equatable {
     retakes,
     photoId,
     review,
+    issues,
   ];
 }
