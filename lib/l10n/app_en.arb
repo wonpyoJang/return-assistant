@@ -254,7 +254,7 @@
   "parkingTipRoad": "Please park at the edge of the sidewalk, not on the road.",
   "parkingTipUpright": "Please stand it upright so it won’t fall.",
   "parkingUncheckedBody": "If the answer is late or the photo is unclear, we don’t score it. It doesn’t count toward your score.",
-  "parkingKeptOnPhone": "This record is only on this phone and has no photo or location.",
+  "parkingKeptOnPhone": "This record isn’t sent to our server and has no photo or location.",
   "parkingDelete": "Delete record",
   "parkingDeleteTitle": "Delete this record?",
   "parkingDeleteBody": "You can’t undo this.\nYour score will be recalculated.",

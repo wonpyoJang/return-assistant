@@ -513,7 +513,7 @@
   "parkingTipRoad": "차도 대신 보도 가장자리에 세워 주세요.",
   "parkingTipUpright": "쓰러지지 않게 똑바로 세워 주세요.",
   "parkingUncheckedBody": "답이 늦거나 사진이 흐리면 점수를 매기지 않아요. 내 주차 점수에도 넣지 않아요.",
-  "parkingKeptOnPhone": "이 기록은 이 휴대폰에만 있고, 사진과 위치는 담지 않아요.",
+  "parkingKeptOnPhone": "이 기록은 서버로 보내지 않고, 사진과 위치도 담지 않아요.",
   "parkingDelete": "기록 지우기",
   "parkingDeleteTitle": "이 기록을 지울까요?",
   "parkingDeleteBody": "지우면 되돌릴 수 없고,\n내 주차 점수도 다시 계산해요.",
