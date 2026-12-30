@@ -10,17 +10,15 @@ from unittest.mock import patch
 from PIL import Image
 
 import phone
-from check import Check
+from check import Seen
 from judge import Stopped
 
-GOOD = Check(
-    vehicle=True,
+GOOD = Seen(
+    device="bicycle",
+    under=["sidewalk"],
+    posture="upright",
+    crosswalk="clear",
     where="보도",
-    visible=True,
-    on_tactile=False,
-    blocks_crosswalk=False,
-    fallen=False,
-    on_road=False,
 )
 
 

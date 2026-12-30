@@ -1,0 +1,451 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI 반납 도우미 판정 API",
+    "version": "1.0.0",
+    "description": "개인 과제이며 더스윙의 공식 API가 아니다."
+  },
+  "servers": [
+    {
+      "url": "https://return-judge.vercel.app"
+    }
+  ],
+  "paths": {
+    "/api/judge": {
+      "post": {
+        "operationId": "judgeParking",
+        "summary": "반납 사진 한 장의 주차 상태를 묻는다",
+        "description": "앱은 4초까지 기다린다. 답이 없어도 반납은 끝난다.",
+        "security": [
+          {
+            "appToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Shot-Id",
+            "in": "header",
+            "required": false,
+            "description": "앱이 정한 사진 번호. 없으면 서버가 정한다.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Return-Id",
+            "in": "header",
+            "required": false,
+            "description": "같은 반납의 사진을 묶는 번호.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "4MB 이하의 사진.",
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "답. check가 null이면 판정하지 못했다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JudgeReply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "사진이나 사진 번호를 읽지 못했다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "토큰이 없거나 다르다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "내용이 없거나 너무 크다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "이번 달 장수를 다 썼다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Gemini가 거절했다.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JudgeReply"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Check": {
+        "properties": {
+          "vehicle": {
+            "title": "Vehicle",
+            "type": "boolean"
+          },
+          "device": {
+            "default": "other",
+            "enum": [
+              "bicycle",
+              "kickboard",
+              "other"
+            ],
+            "title": "Device",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
+          },
+          "visible": {
+            "title": "Visible",
+            "type": "boolean"
+          },
+          "on_tactile": {
+            "title": "On Tactile",
+            "type": "boolean"
+          },
+          "blocks_crosswalk": {
+            "title": "Blocks Crosswalk",
+            "type": "boolean"
+          },
+          "fallen": {
+            "title": "Fallen",
+            "type": "boolean"
+          },
+          "on_road": {
+            "title": "On Road",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "vehicle",
+          "where",
+          "visible",
+          "on_tactile",
+          "blocks_crosswalk",
+          "fallen",
+          "on_road"
+        ],
+        "title": "Check",
+        "type": "object"
+      },
+      "Crosswalk": {
+        "enum": [
+          "clear",
+          "blocked"
+        ],
+        "title": "Crosswalk",
+        "type": "string"
+      },
+      "Device": {
+        "enum": [
+          "bicycle",
+          "kickboard",
+          "other",
+          "none"
+        ],
+        "title": "Device",
+        "type": "string"
+      },
+      "Error": {
+        "properties": {
+          "error": {
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "Error",
+        "type": "object"
+      },
+      "Ground": {
+        "enum": [
+          "sidewalk",
+          "tactile",
+          "crosswalk",
+          "road",
+          "other",
+          "unknown"
+        ],
+        "title": "Ground",
+        "type": "string"
+      },
+      "JudgeReply": {
+        "properties": {
+          "check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Check"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AI가 답하지 못했으면 null."
+          },
+          "seconds": {
+            "description": "AI가 답하는 데 걸린 초.",
+            "title": "Seconds",
+            "type": "number"
+          },
+          "error": {
+            "description": "실패한 까닭. 없으면 빈 글자.",
+            "title": "Error",
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "사진 번호. 저장하지 못했으면 null.",
+            "title": "Id"
+          }
+        },
+        "required": [
+          "check",
+          "seconds",
+          "error",
+          "id"
+        ],
+        "title": "JudgeReply",
+        "type": "object"
+      },
+      "Judged": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/Result"
+          },
+          "reasons": {
+            "description": "fail일 때만 있다. 먼저 알릴 것이 앞에 온다.",
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "무엇을 하면 되는지 AI가 적은 지시 한 문장. 할 일이 없거나 AI가 적지 않았으면 null. 기록만 하고 이용자에게 보이지 않는다.",
+            "title": "Direction"
+          }
+        },
+        "required": [
+          "result",
+          "reasons"
+        ],
+        "title": "Judged",
+        "type": "object"
+      },
+      "Posture": {
+        "enum": [
+          "upright",
+          "leaning",
+          "fallen",
+          "unknown"
+        ],
+        "title": "Posture",
+        "type": "string"
+      },
+      "Reason": {
+        "enum": [
+          "missing",
+          "tactile",
+          "crosswalk",
+          "road",
+          "fallen"
+        ],
+        "title": "Reason",
+        "type": "string"
+      },
+      "Result": {
+        "enum": [
+          "pass",
+          "fail",
+          "unsure"
+        ],
+        "title": "Result",
+        "type": "string"
+      },
+      "Seen": {
+        "properties": {
+          "device": {
+            "$ref": "#/components/schemas/Device",
+            "description": "페달이 있으면 bicycle, 서서 타면 kickboard. 오토바이, 스쿠터, 종류를 모르는 탈것은 other. 일부만 보여도 탈것이면 고른다. 탈것이 확실히 없을 때만 none."
+          },
+          "under": {
+            "description": "기기를 바로 위에서 내려다봤을 때 기기에 덮이는 바닥의 종류. 바퀴와 받침대가 닿은 곳, 두 바퀴 사이 몸체 바로 밑을 넣는다. 바퀴 사이로 비쳐 보여도 기기보다 뒤나 앞에 있는 바닥은 넣지 않는다. 같은 종류는 한 번만. 확실하지 않으면 그 종류 대신 unknown.",
+            "items": {
+              "$ref": "#/components/schemas/Ground"
+            },
+            "title": "Under",
+            "type": "array"
+          },
+          "posture": {
+            "$ref": "#/components/schemas/Posture",
+            "description": "받침대로 섰으면 upright, 벽이나 기둥에 기대 섰으면 leaning, 옆으로 넘어가 누웠으면 fallen. 사진이 기운 것은 자세가 아니다. 자세가 보이지 않으면 unknown."
+          },
+          "crosswalk": {
+            "$ref": "#/components/schemas/Crosswalk",
+            "description": "횡단보도 줄무늬 위에 있거나, 사람이 횡단보도로 들어서는 바로 그 자리를 막으면 blocked. 비켜 있거나 횡단보도가 없거나 애매하면 clear."
+          },
+          "where": {
+            "description": "위 답과 같은 내용을 한국어 한 문장, 30자 안쪽으로.",
+            "title": "Where",
+            "type": "string"
+          },
+          "direction": {
+            "default": "",
+            "description": "이용자에게 하는 지시 한 문장. 보도 위에, 점자블록과 횡단보도를 비우고, 똑바로 세우려면 지금 무엇을 어떻게 하면 되는지 적는다. 한국어로 40자 안쪽, '~해 주세요'로 끝낸다. 사진에 보이는 것만 근거로 삼는다. 잘 보이지 않으면 어떻게 다시 찍을지 적는다. 할 일이 없으면 빈 글자.",
+            "title": "Direction",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device",
+          "under",
+          "posture",
+          "crosswalk",
+          "where"
+        ],
+        "title": "Seen",
+        "type": "object"
+      },
+      "ShotRecord": {
+        "description": "저장만 하고 앱에는 보내지 않는 기록. 이 버전을 배포하기 전의 기록에는\nseen, judged, prompt가 없다.",
+        "properties": {
+          "check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Check"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "seen": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Seen"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AI가 답한 그대로."
+          },
+          "judged": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Judged"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "check에서 규칙으로 정한 판정."
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt": {
+            "description": "질문, 스키마, 모델, 설정을 묶은 번호.",
+            "title": "Prompt",
+            "type": "string"
+          },
+          "taken_at": {
+            "description": "받은 시각. UTC.",
+            "title": "Taken At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "check",
+          "seconds",
+          "error",
+          "seen",
+          "judged",
+          "model",
+          "prompt",
+          "taken_at"
+        ],
+        "title": "ShotRecord",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "appToken": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

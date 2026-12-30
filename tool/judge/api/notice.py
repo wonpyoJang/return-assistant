@@ -13,6 +13,7 @@ import fcm
 import push
 import shots
 import testset
+from verdict import ISSUES
 from web import JsonHandler
 
 # 앱은 4초를 기다린 뒤 맡긴다. 더하면 앱이 늦은 답을 알리는 한도인 30초다.
@@ -33,7 +34,7 @@ def _notices(value) -> dict[str, tuple[str, str]] | None:
     for issue, words in value.items():
         match words:
             case {"title": str(title), "body": str(body)} if (
-                issue in testset.ISSUES.values()
+                issue in ISSUES.values()
                 and 0 < len(title) <= MAX_TITLE
                 and 0 < len(body) <= MAX_BODY
             ):

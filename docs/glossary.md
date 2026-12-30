@@ -69,8 +69,11 @@
 | 기기 없음 | `noVehicle` | `vehicle`이 거짓 | `missing` (시험에만 있음) |
 
 - AI의 답을 앱 이름으로 바꾸는 곳: `lib/features/return/infrastructure/dto/judge_dto.dart`의 `JudgeCheckDto.toVerdict`
-- AI의 답을 시험 이름으로 바꾸는 곳: `tool/judge/testset.py`의 `ISSUES`
+- AI의 답을 시험 이름으로 바꾸는 곳: `tool/judge/verdict.py`의 `ISSUES`
 - 앱 이름을 서버의 이름으로 바꾸는 곳: `lib/features/return/infrastructure/dto/notice_dto.dart`의 `NoticeRequestDto.serverName`
+- AI가 답한 그대로는 `Seen`, 그것을 앱이 읽는 참과 거짓으로 옮긴 것은 `Check`다. 앱은 `Check`만 안다.
+- 서버의 AI 판정 `Judged`는 `pass`, `fail`, `unsure`와 까닭(`Reason`)이다. `fail`은 사진에 문제가 보인다는 뜻이지 이용자를 막는다는 뜻이 아니다. 막을지는 앱의 「결정」이 정한다.
+- 지시(`direction`)는 AI가 적은, 이용자가 지금 할 일 한 문장이다. 기록만 하고 아직 보이지 않는다.
 - `tactile_paving`은 옛 채점 도구 `tool/judge/judge.py`, `score.py`에 남은 이름이고, `upload_testset.py`가 `tactile`로 바꾼다. 새 코드에 쓰지 않는다.
 
 ## 확인 까닭
