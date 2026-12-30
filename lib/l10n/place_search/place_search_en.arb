@@ -1,0 +1,23 @@
+{
+  "@@locale": "en",
+  "placeSearch": "Find a place to return",
+  "placeChosenClear": "Clear chosen place",
+  "placeMeters": "{meters} m",
+  "placeHint": "Place or neighborhood",
+  "placeWordClear": "Clear text",
+  "placeCancel": "Cancel",
+  "placeNear": "Nearby places to return",
+  "placeNearFailed": "We couldn’t load nearby places.\nYou can still return your bike.",
+  "placeSample": "These places are made up for this demo.",
+  "placeRecent": "Recent searches",
+  "placeRecentClear": "Clear all",
+  "placeRecentRemove": "Remove {word}",
+  "placeRecentNote": "Saved only on this phone.",
+  "placeSearching": "Searching",
+  "placeCount": "{count, plural, one{1 place found} other{{count} places found}}",
+  "placeNoneTitle": "No places match\n‘{word}’",
+  "placeNoneBody": "Try another name or neighborhood.\nYou can still return your bike.",
+  "placeFailedTitle": "We couldn’t load\nplaces to return",
+  "placeFailedBody": "Check your internet connection.\nYou can still return your bike.",
+  "placeRetry": "Try again"
+}

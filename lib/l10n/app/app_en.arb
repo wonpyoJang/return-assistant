@@ -1,0 +1,18 @@
+{
+  "@@locale": "en",
+  "appTitle": "AI Return Assistant",
+  "splashLine": "A second look at how you parked",
+  "notOfficialApp": "A portfolio recreation, not the official app",
+  "serverConnecting": "Connecting to the server",
+  "serverConnected": "Connected · payments are simulated",
+  "serverDisconnected": "Not connected: {reason} · tap to retry",
+  "@serverDisconnected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "returnFirstTitle": "Please return\nyour current bike first",
+  "returnFirstBody": "Then scan the other bike’s\nQR code again to ride it."
+}

@@ -1,0 +1,10 @@
+{
+  "@@locale": "ko",
+  "designTitle": "부품 모아 보기",
+  "designBody": "앱이 쓰는 부품을 그대로 세워 두었습니다. 밝은 화면 다음에 어두운 화면이 있습니다.",
+  "designTextSize": "글자 크기",
+  "designButtons": "버튼",
+  "designRows": "배지와 줄",
+  "designNotices": "알림",
+  "designLayouts": "화면 틀"
+}

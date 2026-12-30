@@ -1,0 +1,26 @@
+{
+  "@@locale": "ko",
+  "bikeChecking": "자전거를 확인하고 있어요",
+  "bikeQuestion": "이 자전거가 맞나요?",
+  "bikeCompare": "자전거에 적힌 번호와 같은지 봐 주세요.\n다르면 그 자전거의 QR을 다시 찍어 주세요.",
+  "bikeNumber": "번호",
+  "bikeBattery": "배터리",
+  "bikeBatteryPercent": "{percent}%",
+  "@bikeBatteryPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "bikeFare": "이용 요금",
+  "bikeRide": "이 자전거 타기",
+  "bikeUnavailableTitle": "지금은 탈 수 없는\n자전거예요",
+  "bikeUnavailableBody": "옆에 있는 다른 자전거의 QR을 찍어 주세요.",
+  "bikeNotCheckedTitle": "자전거를\n확인하지 못했어요",
+  "bikeNotCheckedBody": "인터넷 연결을 확인해 주세요.\n아직 요금은 시작되지 않았어요.",
+  "bikeCheckAgain": "다시 확인하기",
+  "bikeLater": "나중에 하기",
+  "scanTitle": "탈 자전거의\nQR을 찍어 주세요",
+  "scanBody": "휴대폰의 카메라로 자전거에 붙은 QR을 비추면\n그 자전거가 앱에서 열려요."
+}

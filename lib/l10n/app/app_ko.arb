@@ -1,0 +1,18 @@
+{
+  "@@locale": "ko",
+  "appTitle": "AI 반납 도우미",
+  "splashLine": "잘 세웠는지 함께 봐요",
+  "notOfficialApp": "포트폴리오용으로 재현한 화면이며 공식 앱이 아닙니다",
+  "serverConnecting": "서버에 연결하는 중",
+  "serverConnected": "서버에 연결됨 · 결제는 가짜입니다",
+  "serverDisconnected": "서버에 연결 안 됨: {reason} · 눌러서 다시 연결",
+  "@serverDisconnected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "returnFirstTitle": "지금 타는 자전거를\n먼저 반납해 주세요",
+  "returnFirstBody": "반납한 뒤 그 자전거의 QR을\n다시 찍으면 탈 수 있어요."
+}

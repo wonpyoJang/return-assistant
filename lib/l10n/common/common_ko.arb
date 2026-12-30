@@ -1,0 +1,29 @@
+{
+  "@@locale": "ko",
+  "fare": "{amount}원",
+  "@fare": {
+    "description": "원화 금액. 통화 표시의 위치는 언어마다 다르다",
+    "placeholders": {
+      "amount": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "ridingPerMinute": "{fare}/분",
+  "@ridingPerMinute": {
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "keepRidingButton": "계속 타기",
+  "returnButton": "주행 종료하기",
+  "cameraShoot": "사진 찍기",
+  "spotTactile": "점자블록",
+  "spotCrosswalk": "횡단보도",
+  "spotRoad": "차도",
+  "spotFallen": "쓰러짐",
+  "doneButton": "확인"
+}

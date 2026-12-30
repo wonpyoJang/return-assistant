@@ -30,7 +30,7 @@ jobs:
       - name: 패키지와 번역 코드 만들기
         run: flutter pub get --enforce-lockfile && flutter gen-l10n
       - name: 코드 모양
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: dart format --output=none --set-exit-if-changed lib test tool
       - run: flutter analyze
       - run: flutter test
       - run: flutter test --platform chrome
