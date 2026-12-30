@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:return_assistant/core/api_client.dart';
 import 'package:return_assistant/core/result.dart';
 
@@ -32,7 +33,11 @@ class JudgeClient {
     final reply = await _api.postBytesOnce(
       'judge',
       photo,
-      headers: {'X-Shot-Id': photoId, 'X-Return-Id': ?returnId},
+      headers: {
+        'X-Shot-Id': photoId,
+        'X-Return-Id': ?returnId,
+        'X-Sent-At': '${clock.now().millisecondsSinceEpoch}',
+      },
       limit: answerLimit,
     );
     return switch (reply) {

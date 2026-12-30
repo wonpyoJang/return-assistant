@@ -27,6 +27,7 @@ def _answer(path: str | None) -> dict:
     return {
         "check": answer.get("check"),
         "seconds": answer.get("seconds"),
+        "times": answer.get("times"),
         "takenAt": answer.get("taken_at"),
     }
 
