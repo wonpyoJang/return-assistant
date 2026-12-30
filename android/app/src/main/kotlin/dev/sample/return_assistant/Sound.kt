@@ -35,7 +35,7 @@ class Sound(context: Context, messenger: BinaryMessenger) {
 
     private fun load(context: Context): Int = try {
         val key = FlutterInjector.instance().flutterLoader()
-            .getLookupKeyForAsset("assets/sounds/praise.wav")
+            .getLookupKeyForAsset("assets/return/sounds/praise.wav")
         context.assets.openFd(key).use { pool.load(it, 1) }
     } catch (_: IOException) {
         0

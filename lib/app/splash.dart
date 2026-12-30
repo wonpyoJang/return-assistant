@@ -24,7 +24,7 @@ class SplashMotion {
   /// 읽지 못하거나 1초를 넘기면 null이고, 스플래시 없이 앱을 연다.
   static Future<SplashMotion?> load({AssetBundle? bundle}) async {
     try {
-      final file = AssetLottie('assets/motion/splash.json', bundle: bundle);
+      final file = AssetLottie('assets/app/motion/splash.json', bundle: bundle);
       return SplashMotion._(
         await file.load().timeout(const Duration(seconds: 1)),
       );

@@ -25,7 +25,7 @@ void main() {
 
   for (final (scale, suffix) in [(1, ''), (2, '@2x'), (3, '@3x')]) {
     test('아이폰 첫 그림 $scale배가 로티의 첫 장면과 같다', () async {
-      final json = File('assets/motion/splash.json').readAsBytesSync();
+      final json = File('assets/app/motion/splash.json').readAsBytesSync();
       final motion = LottieDrawable(await LottieComposition.fromBytes(json))
         ..setProgress(0);
       final side = SplashMotion.size * scale;

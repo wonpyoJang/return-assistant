@@ -39,7 +39,7 @@
 
 ## 고치는 방법
 
-로티는 `src/splash.py`가 만든다. 디자인 도구에서 만든 파일로 바꾸려면 `assets/motion/splash.json`만 바꾸면 된다. 그 뒤 아이폰의 첫 그림을 다시 뽑는다.
+로티는 `src/splash.py`가 만든다. 디자인 도구에서 만든 파일로 바꾸려면 `assets/app/motion/splash.json`만 바꾸면 된다. 그 뒤 아이폰의 첫 그림을 다시 뽑는다.
 
 ```
 python3 docs/design/src/splash.py

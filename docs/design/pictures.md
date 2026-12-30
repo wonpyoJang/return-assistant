@@ -6,16 +6,16 @@
 
 | 그림 | 파일 | 형식을 고른 까닭 | 화면 크기 | 배율 | 색 |
 |---|---|---|---|---|---|
-| 경고 세모 | `assets/icons/warning.svg` | 단색이고 단순해 어느 크기에서도 선명하다 | 38 | 파일 하나 | 둘레의 색 |
-| 점자블록 | `assets/icons/issue_tactile.svg` | 검정과 흰색의 단순한 도형이다 | 176 × 121 | 파일 하나 | 그림의 색 |
-| 횡단보도 | `assets/icons/issue_crosswalk.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
-| 차도 | `assets/icons/issue_road.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
-| 쓰러짐 | `assets/icons/issue_fallen.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
-| 기기 없음 | `assets/icons/issue_missing.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
-| 저금통 | `assets/images/piggy.png` | 작고 크기가 늘 같다 | 38 × 38 | 1, 2, 3배 | 그림의 색 |
-| 자전거, 다시 확인 | `assets/images/bike_review.webp` | 크고 색이 번진다. WebP가 PNG보다 작다 | 116 × 88 | 1, 2, 3배 | 그림의 색 |
+| 경고 세모 | `assets/design/icons/warning.svg` | 단색이고 단순해 어느 크기에서도 선명하다 | 38 | 파일 하나 | 둘레의 색 |
+| 점자블록 | `assets/return/icons/issue_tactile.svg` | 검정과 흰색의 단순한 도형이다 | 176 × 121 | 파일 하나 | 그림의 색 |
+| 횡단보도 | `assets/return/icons/issue_crosswalk.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
+| 차도 | `assets/return/icons/issue_road.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
+| 쓰러짐 | `assets/return/icons/issue_fallen.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
+| 기기 없음 | `assets/return/icons/issue_missing.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
+| 저금통 | `assets/return/images/piggy.png` | 작고 크기가 늘 같다 | 38 × 38 | 1, 2, 3배 | 그림의 색 |
+| 자전거, 다시 확인 | `assets/return/images/bike_review.webp` | 크고 색이 번진다. WebP가 PNG보다 작다 | 116 × 88 | 1, 2, 3배 | 그림의 색 |
 
-2배와 3배 그림은 `2.0x/`, `3.0x/` 폴더에 같은 이름으로 둔다. Flutter가 화면에 맞는 것을 고른다.
+맨 앞 폴더가 주인이다. 여러 기능이 쓰면 `assets/design/`, 한 기능만 쓰면 `assets/기능/`에 둔다. 2배와 3배 그림은 `2.0x/`, `3.0x/` 폴더에 같은 이름으로 둔다. Flutter가 화면에 맞는 것을 고른다.
 
 ## 쓰는 곳과 상태
 
@@ -35,7 +35,7 @@
 
 ## 고치는 방법
 
-원본은 `src/`에 있다. 모두 이 저장소를 위해 새로 그렸다. 원본을 고친 뒤 투명 바탕의 PNG를 1, 2, 3배로 뽑고, 자전거는 `cwebp -q 88 -alpha_q 100`으로 바꾼다. `assets/icons/`의 그림은 앱에 넣은 파일이 곧 원본이다.
+원본은 `src/`에 있다. 모두 이 저장소를 위해 새로 그렸다. 원본을 고친 뒤 투명 바탕의 PNG를 1, 2, 3배로 뽑고, 자전거는 `cwebp -q 88 -alpha_q 100`으로 바꾼다. SVG는 앱에 넣은 파일이 곧 원본이다.
 
 ## 시안과 다른 점
 

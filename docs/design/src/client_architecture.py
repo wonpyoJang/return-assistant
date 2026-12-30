@@ -78,7 +78,7 @@ H=G+78
 m=lambda i,c:f'<marker id="{i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker>'
 svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {H}" width="1200" height="{H}" font-family="SUIT,\'Apple SD Gothic Neo\',sans-serif"><defs>{m("a",INK)}{m("b",BLUE)}{m("c",AMBER)}</defs><rect width="1200" height="{H}" fill="#fff"/>'+'\n'.join(o)+'</svg>\n'
 fonts = ''.join(
-    f"@font-face{{font-family:SUIT;font-weight:{w};src:url({(root / f'assets/fonts/suit/SUIT-{n}.otf').as_uri()})}}"
+    f"@font-face{{font-family:SUIT;font-weight:{w};src:url({(root / f'assets/design/fonts/suit/SUIT-{n}.otf').as_uri()})}}"
     for n, w in [('Regular', 400), ('SemiBold', 700)]
 )
 with tempfile.TemporaryDirectory() as work:
