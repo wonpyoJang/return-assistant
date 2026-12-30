@@ -8,8 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/pictures.dart';
-import 'package:return_assistant/features/return/domain/value_object/decision.dart';
-import 'package:return_assistant/features/return/ui/returned/judge_card.dart';
 
 import 'screens.dart';
 
@@ -57,37 +55,6 @@ void main() {
     }
   });
 
-  Future<ReturnedBike> bikeOn(
-    WidgetTester tester, {
-    ReviewReason? review,
-    double width = 362,
-    double textScale = 1,
-  }) async {
-    await tester.pumpWidget(
-      app(
-        Center(
-          child: SizedBox(width: width, child: JudgeCard(review)),
-        ),
-        textScale: textScale,
-      ),
-    );
-    return tester.widget(find.byType(ReturnedBike));
-  }
-
-  testWidgets('자전거는 판정에 맞는 그림으로 보인다', (tester) async {
-    expect((await bikeOn(tester)).needsReview, isFalse);
-    final asked = await bikeOn(tester, review: ReviewReason.unsure);
-    expect(asked.needsReview, isTrue);
-    expect(asked.faint, isFalse);
-  });
-
-  testWidgets('글자와 겹칠 수 있으면 자전거가 흐려진다', (tester) async {
-    expect((await bikeOn(tester, width: 329)).faint, isTrue);
-    expect((await bikeOn(tester, width: 330)).faint, isFalse);
-    expect((await bikeOn(tester, textScale: 1.4)).faint, isTrue);
-    expect((await bikeOn(tester, textScale: 1.3)).faint, isFalse);
-  });
-
   testWidgets('그림을 못 읽어도 자리만 비고 화면은 그대로다', (tester) async {
     await tester.pumpWidget(
       app(
@@ -97,7 +64,7 @@ void main() {
             children: [
               IconTheme(data: IconThemeData(size: 52), child: WarningSign()),
               PiggyBank(),
-              ReturnedBike(needsReview: true),
+              ReviewBike(),
               Text('글'),
             ],
           ),
@@ -108,7 +75,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(tester.getSize(find.byType(WarningSign)), const Size.square(52));
     expect(tester.getSize(find.byType(PiggyBank)), const Size.square(38));
-    expect(tester.getSize(find.byType(ReturnedBike)), const Size(116, 88));
+    expect(tester.getSize(find.byType(ReviewBike)), const Size(116, 88));
     expect(find.text('글'), findsOneWidget);
   });
 }

@@ -33,9 +33,9 @@ void main() {
   }
 
   for (final (device, title, fare) in [
-    (const Locale('ko', 'KR'), '반납 완료!', '1,234,500원'),
-    (const Locale('en', 'GB'), 'Ride ended', '₩1,234,500'),
-    (const Locale('ja', 'JP'), 'Ride ended', '₩1,234,500'),
+    (const Locale('ko', 'KR'), '반납 완료 · 1234분 이용', '1,234,500원'),
+    (const Locale('en', 'GB'), 'Ride ended · 1234 min', '₩1,234,500'),
+    (const Locale('ja', 'JP'), 'Ride ended · 1234 min', '₩1,234,500'),
   ]) {
     testWidgets('기기 언어가 $device이면 「$title」로 보인다', (tester) async {
       tester.platformDispatcher.localesTestValue = [device];

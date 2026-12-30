@@ -116,7 +116,7 @@ void main() {
     for (final (state, text) in [
       (const NeedsMove(ParkingIssue.tactilePaving, canSkip: true), '점자블록'),
       (const Sending(failures: 1), '통신이 끊겨'),
-      (const Returned(receipt), '반납 완료!'),
+      (const Returned(receipt), '반납 완료'),
       (const Riding(stopped: StoppedReturn.timedOut), '시간'),
     ]) {
       await tester.pumpWidget(app(view(state), locale: const Locale('ko')));

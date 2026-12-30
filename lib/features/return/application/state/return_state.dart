@@ -57,13 +57,23 @@ class Sending extends ReturnState {
 }
 
 class Returned extends ReturnState {
-  const Returned(this.receipt, {this.review, this.mayNotify = false});
+  const Returned(
+    this.receipt, {
+    this.review,
+    this.waiting = false,
+    this.mayNotify = false,
+  });
   final Receipt receipt;
+
+  /// 없으면 잘 세웠다는 답을 받은 것이다.
   final ReviewReason? review;
+
+  /// 늦은 답이 아직 오는 중이다.
+  final bool waiting;
 
   /// 늦은 답이 아직 오는 중이고, 문제가 보이면 알린다.
   final bool mayNotify;
 
   @override
-  List<Object?> get props => [receipt, review, mayNotify];
+  List<Object?> get props => [receipt, review, waiting, mayNotify];
 }

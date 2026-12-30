@@ -153,7 +153,7 @@ void main() {
     );
     parts.read(chosenPlaceProvider.notifier).choose(fakePlaces.first);
     await returnLate(tester, 'a');
-    expect(find.text('반납 완료!'), findsOneWidget);
+    expect(find.textContaining('반납 완료'), findsOneWidget);
     expect(find.byType(NoticeBanner), findsNothing);
     expect(notice.calls, ['waitFor a', 'entrust a 5', 'prepare']);
 
@@ -191,7 +191,7 @@ void main() {
     expect(find.byType(Lottie), findsNothing);
     await tester.pump(const Duration(seconds: 1));
     await settleScreen(tester);
-    expect(find.text('반납 완료!').hitTestable(), findsOneWidget);
+    expect(find.textContaining('반납 완료').hitTestable(), findsOneWidget);
     expect(ride.charges, 1);
   }, skip: kIsWeb);
 
@@ -245,7 +245,7 @@ void main() {
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await settleScreen(tester);
     await settleScreen(tester);
-    expect(find.text('반납 완료!').hitTestable(), findsOneWidget);
+    expect(find.textContaining('반납 완료').hitTestable(), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

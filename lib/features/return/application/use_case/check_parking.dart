@@ -17,6 +17,7 @@ class CheckParking {
     required this.judge,
     required this.policy,
     required this.notice,
+    required this.onLate,
   });
 
   static const judgeTimeout = Duration(seconds: 4);
@@ -28,7 +29,14 @@ class CheckParking {
   final ReturnPolicy Function() policy;
   final LateNotice notice;
 
+  /// 늦은 답을 더 기다리지 않을 때 한 번 불린다. 끝내 답이 없으면 null이다.
+  final void Function(Decision? decision) onLate;
+
+  bool _waiting = false;
   bool _mayNotify = false;
+
+  /// 반납을 먼저 통과시키고 늦은 답을 기다리는 중이다.
+  bool get waiting => _waiting;
 
   /// 늦은 답이 아직 오는 중이고, 문제가 보이면 알린다.
   bool get mayNotify => _mayNotify;
@@ -55,6 +63,7 @@ class CheckParking {
       notice.finish(photo.id);
       return _verdict(result);
     } on TimeoutException {
+      _waiting = true;
       _mayNotify = policy().mayAsk(retakes: retakes);
       notice.entrust(photo.id, _issuesToMove(retakes));
       unawaited(_noticeLate(photo.id, answer, askedAt, retakes));
@@ -84,20 +93,25 @@ class CheckParking {
     DateTime askedAt,
     int retakes,
   ) async {
-    ParkingIssue? late;
+    Decision? late;
     try {
-      final decision = policy().decide(
-        _verdict(await answer),
-        retakes: retakes,
-      );
-      final inTime = clock.now().difference(askedAt) <= lateLimit;
-      if (decision case AskToMove(:final issue) when inTime) {
-        late = issue;
+      final result = await answer.timeout(lateLimit - judgeTimeout);
+      // 앱이 잠들면 타이머도 멈추므로 시계로 한 번 더 본다.
+      if (clock.now().difference(askedAt) <= lateLimit) {
+        late = policy().decide(_verdict(result), retakes: retakes);
       }
     } on Object {
       // 끝내 답이 없으면 운영팀 확인 목록에만 남는다.
     }
+    _waiting = false;
     _mayNotify = false;
-    notice.finish(photoId, issue: late);
+    notice.finish(
+      photoId,
+      issue: switch (late) {
+        AskToMove(:final issue) => issue,
+        _ => null,
+      },
+    );
+    onLate(late);
   }
 }

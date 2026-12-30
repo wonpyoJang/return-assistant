@@ -11,7 +11,6 @@ import 'package:return_assistant/design/tokens/colors.dart';
 const _pictures = {
   'lib/app/fake_fault_camera.dart',
   'lib/app/street_scene.dart',
-  'lib/features/return/ui/returned/judge_card.dart',
   'lib/features/return/ui/riding/map_sketch.dart',
 };
 

@@ -59,8 +59,9 @@ Widget view(
   ReturnState state, {
   DateTime? startedAt,
   ParkingIssue? lateIssue,
+  StillReturn? still,
 }) => withReturn(
-  StillReturn(state),
+  still ?? StillReturn(state),
   ReturnView(
     startedAt: startedAt ?? DateTime.now(),
     fareRule: FakeServer.fareRule,
@@ -83,6 +84,7 @@ const discounted = Receipt(minutes: 13, fare: 1750, discount: 2700);
 const waiting = Returned(
   receipt,
   review: ReviewReason.noAnswer,
+  waiting: true,
   mayNotify: true,
 );
 final states = <ReturnState>[

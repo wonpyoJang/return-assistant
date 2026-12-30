@@ -5,13 +5,12 @@ import 'package:return_assistant/design/components/buttons.dart';
 import 'package:return_assistant/design/components/notice.dart';
 import 'package:return_assistant/design/layouts/actions_layout.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
-import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/design/tokens/type.dart';
 
 import '../../application/state/return_state.dart';
 import '../../domain/value_object/verdict.dart';
 import '../labels.dart';
-import 'judge_card.dart';
+import 'parking_answer.dart';
 
 class ReturnedView extends StatelessWidget {
   const ReturnedView({
@@ -44,41 +43,29 @@ class ReturnedView extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
             child: MergeSemantics(
               child: Semantics(
                 liveRegion: true,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      l10n.returnedTitle,
-                      style: texts.headlineMedium,
-                      textScaler: MediaQuery.textScalerOf(
-                        context,
-                      ).clamp(maxScaleFactor: 2),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.returnedRide(receipt.minutes),
+                      l10n.returnedSummary(receipt.minutes),
+                      textAlign: TextAlign.center,
                       style: texts.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                     if (lateIssue case final issue?)
                       // 배너를 닫은 뒤에도 무엇을 옮길지 볼 수 있게 남긴다.
                       Notice.card(
                         title: l10n.issueTitle(issue),
                         body: l10n.issueLate(issue),
                       )
-                    else ...[
-                      JudgeCard(state.review),
-                      if (state.mayNotify) ...[
-                        const SizedBox(height: 16),
-                        const _MayNotify(),
-                      ],
-                    ],
+                    else
+                      ParkingAnswer(state),
                   ],
                 ),
               ),
@@ -108,34 +95,6 @@ class ReturnedView extends StatelessWidget {
             ),
           ),
           if (receipt.discount > 0) _Saved(receipt.discount),
-        ],
-      ),
-    );
-  }
-}
-
-class _MayNotify extends StatelessWidget {
-  const _MayNotify();
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(Corner.sm),
-      ),
-      child: Row(
-        spacing: 10,
-        children: [
-          const Icon(Icons.notifications_active, color: DesignColors.warning),
-          Expanded(
-            child: Text(
-              AppLocalizations.of(context).returnedMayNotify,
-              style: texts.bodyMedium,
-            ),
-          ),
         ],
       ),
     );
