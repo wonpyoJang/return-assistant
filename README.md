@@ -29,7 +29,7 @@ AI가 4초 안에 답하지 못하거나 고장 나도 반납은 끝난다.
 
 화면과 규칙은 `domain/`의 약속만 알고, 서버와 기기 부품은 바깥에서 갈아 끼운다.
 
-![앱 구조. app이 ui, application, domain, infrastructure, core를 조립한다. 앱은 판정 서버를 거쳐 Gemini에 묻고, AI가 늦거나 고장 나도 반납은 끝난다.](docs/images/client-architecture.png)
+![앱 구조. 반납과 주차 기록 기능이 ui, application, domain, infrastructure 네 층을 똑같이 쓰고, app에서만 만난다. 앱은 판정 서버를 거쳐 Gemini에 묻고, AI가 늦거나 고장 나도 반납은 끝난다.](docs/images/client-architecture.png)
 
 ## 실행
 
