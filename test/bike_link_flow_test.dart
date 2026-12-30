@@ -26,7 +26,7 @@ void main() {
     for (var i = 0; i < 3; i++) {
       await demo.settle(tester);
     }
-    expect(find.text('반납 완료!'), findsOneWidget);
+    expect(find.textContaining('반납 완료'), findsOneWidget);
   }
 
   testWidgets('꺼져 있던 앱을 링크로 켜면 자전거를 확인하고, 눌러야 새로 탄다', (tester) async {
@@ -156,7 +156,7 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await demo.settle(tester);
     }
-    expect(find.text('반납 완료!'), findsOneWidget);
+    expect(find.textContaining('반납 완료'), findsOneWidget);
     await close(tester);
   });
 

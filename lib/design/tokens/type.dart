@@ -14,6 +14,7 @@ TextStyle _style(double size, double height, [FontWeight? weight]) => TextStyle(
 );
 
 abstract final class DesignText {
+  static final display = _style(32, 1.25, _strong);
   static final titleXl = _style(28, 1.3, _strong);
   static final titleLg = _style(24, 1.35, _strong);
   static final titleMd = _style(20, 1.3, _strong);

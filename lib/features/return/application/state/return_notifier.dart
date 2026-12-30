@@ -41,13 +41,18 @@ class ReturnNotifier extends Notifier<ReturnState> {
   ReturnDraft? _draft;
   ParkingPhoto? _photo;
   bool _guideSeen = false;
+  bool _praisedLate = false;
 
   @override
   ReturnState build() {
+    final ref = this.ref;
     _checkParking = CheckParking(
       judge: ref.watch(parkingJudgeProvider),
       policy: ref.watch(returnPolicyProvider),
       notice: ref.watch(lateNoticeProvider.notifier),
+      onLate: (decision) {
+        if (ref.mounted) _hearLate(decision);
+      },
     );
     _drafts = ref.watch(draftRepositoryProvider);
     final submit = SubmitReturn(
@@ -58,6 +63,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
     _draft = null;
     _photo = null;
     _guideSeen = false;
+    _praisedLate = false;
     ref.onDispose(() {
       _timer?.cancel();
       submit.stop();
@@ -189,6 +195,15 @@ class ReturnNotifier extends Notifier<ReturnState> {
     await _send();
   }
 
+  /// 늦게라도 잘 세웠다는 답이 오면 완료 화면이 칭찬으로 바뀐다. 이미 보낸
+  /// 반납의 기록은 바꾸지 않는다.
+  void _hearLate(Decision? decision) {
+    _praisedLate = decision == const Accept();
+    if (state case Returned(:final receipt, :final review)) {
+      state = Returned(receipt, review: _praisedLate ? null : review);
+    }
+  }
+
   Future<void> _send() async {
     final ref = this.ref;
     final failures = state is Sending ? (state as Sending).failures : 0;
@@ -200,7 +215,12 @@ class ReturnNotifier extends Notifier<ReturnState> {
       case Ok(value: final receipt):
         _draft = null;
         final mayNotify = _checkParking.mayNotify;
-        state = Returned(receipt, review: draft.review, mayNotify: mayNotify);
+        state = Returned(
+          receipt,
+          review: _praisedLate ? null : draft.review,
+          waiting: _checkParking.waiting,
+          mayNotify: mayNotify,
+        );
         if (mayNotify) _checkParking.prepareNotice();
       case Failed():
         state = Sending(failures: failures + 1);

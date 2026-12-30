@@ -34,39 +34,26 @@ class PiggyBank extends StatelessWidget {
       const _Bitmap('$_images/piggy.png', size: Size.square(38));
 }
 
-class ReturnedBike extends StatelessWidget {
-  const ReturnedBike({
-    required this.needsReview,
-    this.faint = false,
-    super.key,
-  });
-
-  final bool needsReview;
-
-  /// 글자와 겹칠 수 있을 때 글자가 먼저 읽히게 한다.
-  final bool faint;
+/// AI의 답만으로 끝내지 못해 한 번 더 볼 때.
+class ReviewBike extends StatelessWidget {
+  const ReviewBike({super.key});
 
   @override
-  Widget build(BuildContext context) => _Bitmap(
-    needsReview ? '$_images/bike_review.webp' : '$_images/bike_checked.webp',
-    size: const Size(116, 88),
-    opacity: faint ? 0.25 : 1,
-  );
+  Widget build(BuildContext context) =>
+      const _Bitmap('$_images/bike_review.webp', size: Size(116, 88));
 }
 
 class _Bitmap extends StatelessWidget {
-  const _Bitmap(this.path, {required this.size, this.opacity = 1});
+  const _Bitmap(this.path, {required this.size});
 
   final String path;
   final Size size;
-  final double opacity;
 
   @override
   Widget build(BuildContext context) => SizedBox.fromSize(
     size: size,
     child: Image.asset(
       path,
-      opacity: AlwaysStoppedAnimation(opacity),
       excludeFromSemantics: true,
       errorBuilder: (_, _, _) => const SizedBox(),
     ),

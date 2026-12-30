@@ -43,6 +43,7 @@ void main() {
         judge: _Judge(seconds),
         policy: () => ReturnPolicy(stage: stage),
         notice: notice,
+        onLate: (_) {},
       );
       check(
         const ParkingPhoto('photo'),

@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/features/return/application/state/return_state.dart';
+
+import 'screens.dart';
+
+void main() {
+  const korean = Locale('ko');
+  final praise = find.text('잘 세웠어요!');
+
+  testWidgets('잘 세웠다는 답이 온 반납만 칭찬한다', (tester) async {
+    for (final state in states.whereType<Returned>()) {
+      await tester.pumpWidget(app(view(state), locale: korean));
+      await tester.pump(const Duration(seconds: 2));
+      final good = state.review == null && !state.waiting;
+      expect(praise, good ? findsOneWidget : findsNothing, reason: '$state');
+    }
+  });
+
+  testWidgets('답을 기다리다 칭찬으로 바뀌어도 요금은 그 자리에 있다', (tester) async {
+    final still = StillReturn(waiting);
+    await tester.pumpWidget(app(view(waiting, still: still), locale: korean));
+    await settleScreen(tester);
+    expect(find.text('사진을 보고 있어요'), findsOneWidget);
+    final fare = tester.getTopLeft(find.text('총 결제 금액'));
+
+    still.show(const Returned(receipt));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(praise, findsOneWidget);
+    expect(tester.getTopLeft(find.text('총 결제 금액')), fare);
+  });
+
+  testWidgets('「동작 줄이기」를 켜면 칭찬이 움직이지 않고 바로 보인다', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(app(view(const Returned(receipt)), locale: korean));
+    final shown = tester.widget<FadeTransition>(
+      find.ancestor(of: praise, matching: find.byType(FadeTransition)).first,
+    );
+    expect(shown.opacity.value, 1);
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+}

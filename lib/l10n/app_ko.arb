@@ -146,9 +146,8 @@
   "sendFailedBody": "요금은 주행 종료를 누른 시각까지만 계산해요.\n통신이 돌아오면 저절로 보냅니다.",
   "sendNowButton": "지금 다시 보내기",
   "returnedMayNotify": "늦게 문제가 보이면 알림을 드릴게요.",
-  "returnedTitle": "반납 완료!",
-  "returnedRide": "{minutes}분 이용 · 전기자전거",
-  "@returnedRide": {
+  "returnedSummary": "반납 완료 · {minutes}분 이용",
+  "@returnedSummary": {
     "placeholders": {
       "minutes": {
         "type": "int"
@@ -160,12 +159,14 @@
   "returnedTotal": "총 결제 금액",
   "doneButton": "확인",
   "closeButton": "닫기",
-  "judgeCardLabel": "AI가 본 주차 사진",
-  "judgedTitle": "세운 자리를",
-  "judgedHighlight": "확인했어요!",
-  "judgedFooter": "다음 사람과 보행자를 위해 고마워요",
-  "reviewTitle": "주차 상태를",
-  "reviewHighlight": "한 번 더 확인해요",
+  "praiseTitle": "잘 세웠어요!",
+  "praiseBody": "덕분에 모두가 편하게 지나가요",
+  "praiseTactile": "점자블록 비움",
+  "praiseCrosswalk": "횡단보도 비움",
+  "praiseUpright": "똑바로 세움",
+  "waitingTitle": "사진을 보고 있어요",
+  "mayLeave": "반납은 끝났으니 가셔도 돼요",
+  "reviewTitle": "한 번 더 확인할게요",
   "savedLabel": "멤버십으로",
   "savedAmount": "이번에 {fare} 아꼈어요",
   "@savedAmount": {

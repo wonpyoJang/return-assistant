@@ -200,8 +200,12 @@ void scenario(
   String name,
   void Function(World w) body, {
   RolloutStage stage = RolloutStage.advise,
+  FakeJudge? judge,
 }) {
-  test(name, () => fakeAsync((time) => body(World(time, stage: stage))));
+  test(
+    name,
+    () => fakeAsync((time) => body(World(time, stage: stage, judge: judge))),
+  );
 }
 
 void main() {
@@ -312,6 +316,43 @@ void main() {
     w.wait(5);
     expect((w.state as Returned).review, ReviewReason.noAnswer);
   });
+
+  scenario('늦게라도 잘 세웠다는 답이 오면 완료 화면이 칭찬으로 바뀐다', (w) {
+    w.judge.slow = true;
+    w.toCamera();
+    w.shoot();
+    w.wait(5);
+    expect((w.state as Returned).waiting, isTrue);
+    w.wait(6);
+    final praised = w.state as Returned;
+    expect(praised.review, isNull);
+    expect(praised.waiting, isFalse);
+    expect(w.notice.shown, isEmpty);
+    expect(w.server.charges, 1);
+  });
+
+  scenario('늦은 답이 문제거나 오지 않으면 칭찬하지 않는다', (w) {
+    w.judge
+      ..slow = true
+      ..scene = Scene.tactile;
+    w.toCamera();
+    w.shoot();
+    w.wait(60);
+    final asked = w.state as Returned;
+    expect(asked.review, ReviewReason.noAnswer);
+    expect(asked.waiting, isFalse);
+  });
+
+  scenario('30초가 지나면 그만 기다리고, 그 뒤의 답으로 칭찬하지 않는다', (w) {
+    w.toCamera();
+    w.shoot();
+    w.wait(29);
+    expect((w.state as Returned).waiting, isTrue);
+    w.wait(2);
+    expect((w.state as Returned).waiting, isFalse);
+    w.wait(30);
+    expect((w.state as Returned).review, ReviewReason.noAnswer);
+  }, judge: SlowJudge(40));
 
   scenario('반납이 끝난 뒤 문제라는 답이 오면 한 번 알린다', (w) {
     w.judge
