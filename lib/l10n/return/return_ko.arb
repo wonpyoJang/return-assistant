@@ -150,5 +150,7 @@
   "problemTimedOut": "제때 답이 없음",
   "problemClosed": "앱이 통신을 닫음",
   "problemDenied": "앱 토큰이 거절됨",
+  "problemInProgress": "아직 처리하는 중",
+  "problemConflict": "같은 번호로 다른 내용이 옴",
   "problemFailing": "서버 오류"
 }
