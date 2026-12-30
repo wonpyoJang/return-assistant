@@ -74,6 +74,8 @@ class Returned extends ReturnState {
   /// 늦은 답이 아직 오는 중이고, 문제가 보이면 알린다.
   final bool mayNotify;
 
+  bool get praised => review == null && !waiting;
+
   @override
   List<Object?> get props => [receipt, review, waiting, mayNotify];
 }

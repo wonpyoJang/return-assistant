@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/core/screen_slide.dart';
+import 'package:return_assistant/core/sound/sound.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/components/popup.dart';
 import 'package:return_assistant/design/layouts/waiting_layout.dart';
@@ -51,7 +52,13 @@ class ReturnView extends ConsumerWidget {
     final notifier = ref.watch(returnProvider.notifier);
     final l10n = AppLocalizations.of(context);
     ref.listen(returnProvider, (before, now) {
-      if (before.runtimeType != now.runtimeType) _vibrate(now);
+      final praised = _praised(now) && !_praised(before);
+      if (before.runtimeType != now.runtimeType || praised) _vibrate(now);
+      // 늦은 답은 앱을 내려 둔 사이에도 온다. 그때는 소리로 부르지 않는다.
+      final seen = WidgetsBinding.instance.lifecycleState;
+      if (praised && seen == AppLifecycleState.resumed) {
+        ref.read(soundProvider).praise();
+      }
     });
     return PopScope(
       canPop: state is Riding || state is Returned,
@@ -194,6 +201,8 @@ class _CameraStage extends ConsumerWidget {
     );
   }
 }
+
+bool _praised(ReturnState? state) => state is Returned && state.praised;
 
 /// 화면을 보지 않고 기기를 옮기는 동안에도 알 수 있게 한다.
 void _vibrate(ReturnState state) {

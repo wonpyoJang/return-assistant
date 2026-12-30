@@ -30,6 +30,7 @@ const _mayUse = {
     'core/pictures.dart',
     'core/result.dart',
     'core/screen_slide.dart',
+    'core/sound/sound.dart',
     'design/',
     'l10n/',
   ],

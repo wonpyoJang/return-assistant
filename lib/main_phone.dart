@@ -15,6 +15,8 @@ import 'app/splash.dart';
 import 'core/api_client.dart';
 import 'core/connection/connection.dart';
 import 'core/connection/phone_connection.dart';
+import 'core/sound/phone_sound.dart';
+import 'core/sound/sound.dart';
 import 'main.dart';
 
 /// 저장소에 남지 않게 빌드할 때 넘긴다. 비밀 글자는 앱 파일에서 꺼낼 수
@@ -36,6 +38,7 @@ Future<void> main() async {
           (_) => ApiClient(Uri.parse(_url), token: _token),
         ),
         connectionProvider.overrideWithValue(const PhoneConnection()),
+        soundProvider.overrideWithValue(const PhoneSound()),
         ...phoneRide,
         ...phoneFaultReport,
         ...phoneBikeCheck,
