@@ -24,4 +24,4 @@
 | `test/` | 앱 테스트. 층을 넘어 부르면 `architecture_test.dart`가 막는다. `screens.dart`와 `korean_app.dart`는 테스트가 함께 쓰는 도우미다 |
 | `tool/merge_l10n.dart` | 나눠 적은 문구를 합치고 잘못을 찾는 도구 |
 | `tool/judge/` | AI를 재 보는 도구, 앱이 쓰는 판정 서버, 관리 화면. [자세히](../tool/judge/README.md) |
-| `docs/` | [요구사항](requirements.md), [반납 흐름](return-flow.md), [출시 계획](rollout.md), [결정 기록](decisions.md), [라이브러리 기록](dependencies.md), [용어 사전](glossary.md), [문구 적는 방법](l10n.md), [링크와 푸시로 화면 열기](landing.md), [시간 한도](time-limits.md), [디자인 시스템 명세](design/system.md), [그림 명세](design/pictures.md), [스플래시 명세](design/splash.md), 일하는 방법(`guides/`), 원칙(`principles/`) |
+| `docs/` | [요구사항](requirements.md), [반납 흐름](return-flow.md), [출시 계획](rollout.md), [결정 기록](decisions.md), [라이브러리 기록](dependencies.md), [용어 사전](glossary.md), [문구 적는 방법](l10n.md), [링크와 푸시로 화면 열기](landing.md), [시간 한도](time-limits.md), [성능](performance.md), [디자인 시스템 명세](design/system.md), [그림 명세](design/pictures.md), [스플래시 명세](design/splash.md), 일하는 방법(`guides/`), 원칙(`principles/`) |
