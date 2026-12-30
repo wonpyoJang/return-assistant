@@ -41,7 +41,7 @@
 |---|---|---|
 | Gemini의 답 | 30초 | `judge.py`의 `timeout` |
 | 맡은 사진의 늦은 답 | 26초 | `api/notice.py`의 `WAIT_SECONDS` |
-| 판정할 때 저장소 기다리기 | 1.5초. 지나면 저장하지 못해도 답한다 | `api/judge.py`의 `STORE_SECONDS` |
+| 답을 보낸 뒤 저장을 기다리기 | 파일마다 1.5초. 이용자는 기다리지 않는다 | `api/judge.py`의 `STORE_SECONDS` |
 | 애플과 구글에 푸시 보내기 | 5초 | `push.py`, `fcm.py` |
 | 요청 하나 전체 | 40초. 지나면 Vercel이 끊는다 | `vercel.json`의 `maxDuration` |
 

@@ -117,6 +117,8 @@ class ServerCase(unittest.TestCase):
 
     def fetch(self, api, body=None, query="", **headers):
         server = ThreadingHTTPServer(("127.0.0.1", 0), api.handler)
+        # 답을 보낸 뒤의 저장까지 마치고 닫는다.
+        server.daemon_threads = False
         threading.Thread(target=server.serve_forever, args=(0.01,)).start()
         request = urllib.request.Request(
             f"http://127.0.0.1:{server.server_port}/{query}",
@@ -170,17 +172,65 @@ class ServerTest(ServerCase):
 
     def test_저장소가_고장_나도_답은_보낸다(self):
         self.blob.broken = lambda: 1 / 0
-        status, body = self.shoot()
+
+        def ask(*_):
+            time.sleep(0.05)
+            return GOOD, 1.0, ""
+
+        status, body = self.shoot(side_effect=ask)
         self.assertEqual((status, body["id"]), (200, None))
         self.assertEqual(body["check"]["where"], "보도")
 
-    def test_저장소가_느려도_답을_오래_붙들지_않는다(self):
-        self.blob.broken = lambda: time.sleep(1)
-        started = time.monotonic()
-        with patch.object(judge_api, "STORE_SECONDS", 0.1):
-            status, body = self.shoot()
-        self.assertEqual((status, body["id"]), (200, None))
-        self.assertLess(time.monotonic() - started, 0.9)
+    def test_저장이_끝나기_전에_답부터_보내고_저장도_마친다(self):
+        may_save = threading.Event()
+        self.blob.broken = lambda: may_save.wait(5)
+        handler = judge_api.handler
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        threading.Thread(target=server.serve_forever, args=(0.01,)).start()
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{server.server_port}/",
+            jpeg(),
+            {"Authorization": "Bearer app"},
+        )
+        with patch.object(judge_api, "ask", return_value=(GOOD, 1.0, "")):
+            with urllib.request.urlopen(request, timeout=3) as res:
+                body = json.loads(res.read())
+        self.assertEqual(body["check"]["where"], "보도")
+        self.assertEqual(self.blob.files, {})
+        may_save.set()
+        self.wait_for(lambda: len(self.blob.files) == 2)
+        self.assertIn(body["id"], shots.load_all())
+
+    def test_앱이_먼저_끊어도_저장한다(self):
+        with patch.object(
+            judge_api.handler, "reply", side_effect=BrokenPipeError
+        ):
+            with self.assertRaises(OSError):
+                self.shoot()
+        self.wait_for(lambda: len(self.blob.files) == 2)
+
+    def test_어디서_시간을_썼는지_남긴다(self):
+        sent = str(int((time.time() - 2) * 1000))
+        for header, low, high in ((sent, 1.9, 4), ("x", None, None)):
+            _, body = self.shoot(headers={"X_Sent_At": header})
+            path = f"{shots.folder(body['id'])}/answer.ok.bicycle.json"
+            self.wait_for(lambda: path in self.blob.files)
+            times = json.loads(self.blob.files[path][0])["times"]
+            self.assertEqual(times["ask"], 1.0)
+            self.assertIsNotNone(times["save_photo"])
+            if low is None:
+                self.assertIsNone(times["upload"])
+            else:
+                self.assertTrue(low <= times["upload"] <= high)
+        self.assertFalse(times["first"])
+
+    def wait_for(self, ready):
+        until = time.monotonic() + 3
+        while not ready() and time.monotonic() < until:
+            time.sleep(0.01)
+        self.assertTrue(ready())
 
     def test_이번_달_장수를_다_쓰면_묻지_않는다(self):
         self.shoot()

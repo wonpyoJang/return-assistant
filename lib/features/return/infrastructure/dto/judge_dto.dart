@@ -9,7 +9,7 @@ class JudgeReplyDto {
   final JudgeCheckDto? check;
   final double seconds;
 
-  /// 서버가 사진을 저장하지 못했으면 null이다.
+  /// 서버가 답하기 전에 사진 저장이 이미 실패했으면 null이다.
   final String? id;
   final String? error;
 

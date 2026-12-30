@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:return_assistant/core/result.dart';
 
 /// AI가 맞았는지 이용자에게 되물을 때 보여 주는 답.
-/// [shotId]가 없으면 서버가 사진을 저장하지 못한 것이다.
+/// [shotId]가 없으면 서버가 답하기 전에 사진 저장이 실패한 것이다.
 sealed class ServerAnswer extends Equatable {
   const ServerAnswer({this.shotId});
   final String? shotId;

@@ -100,6 +100,9 @@ void main() {
       expect(asked.headers.value('authorization'), 'Bearer app');
       expect(asked.headers.value('x-shot-id'), 'a');
       expect(asked.headers.value('x-return-id'), 'r');
+      final sent = int.parse(asked.headers.value('x-sent-at')!);
+      final now = DateTime.now().millisecondsSinceEpoch;
+      expect(now - sent, inInclusiveRange(0, 5000));
       final answer = answers.last! as Judged;
       expect((answer.where, answer.seconds), ('보도 위', 1.5));
       expect(answer.shotId, 'shot-1');
