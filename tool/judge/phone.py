@@ -13,6 +13,7 @@ from threading import Lock
 
 from PIL import Image
 
+import issues
 from check import check
 from judge import Stopped, connect
 
@@ -31,7 +32,8 @@ def make_handler(client, token: str, limit: int):
         def do_GET(self):
             if self.path != f"/{token}/":
                 return self.reply(404, {"error": "없는 주소"})
-            self.reply(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+            html = issues.fill(PAGE.read_text()).encode()
+            self.reply(200, html, "text/html; charset=utf-8")
 
         def do_POST(self):
             nonlocal sent

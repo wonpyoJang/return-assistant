@@ -34,12 +34,7 @@ ul{padding:0;list-style:none;margin:12px 0}li{display:flex;justify-content:space
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const FACTS = [
-  ['on_tactile', '점자블록에 닿음'],
-  ['blocks_crosswalk', '횡단보도를 막음'],
-  ['fallen', '쓰러짐'],
-  ['on_road', '차도에 있음'],
-];
+const FACTS = ISSUE_LIST.map(({ field, name }) => [field, name]);
 let shown;
 function say(title, bad, where = '', note = '') {
   $('title').textContent = title;

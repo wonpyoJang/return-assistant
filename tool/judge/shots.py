@@ -14,6 +14,8 @@ from datetime import datetime, timedelta, timezone
 
 from vercel.blob import sync as blob
 
+import issues
+
 # 한도를 넘으면 저장소가 30일 동안 잠긴다. 그 전에 우리가 멈춘다.
 # 한 장에 많아야 네 번 저장하므로 300장이면 1,200번이다.
 MONTHLY_LIMIT = 300
@@ -34,19 +36,11 @@ RESULTS = {
     "skipped": "안내를 받고 그대로 반납",
     "stillBlocked": "다시 찍어도 같은 판정",
 }
-VERDICTS = (
-    "ok",
-    "tactile",
-    "crosswalk",
-    "road",
-    "fallen",
-    "unclear",
-    "unrelated",
-)
+VERDICTS = ("ok", *issues.CODES, "unclear", "unrelated")
 # 판정을 되돌렸다는 표시. 앞 판정 파일은 지우지 않고 남긴다.
 TAKEN_BACK = "none"
 # 현장에서 조치할 판정과, 반납한 때부터 센 기한(시간). 모두 가정이다.
-FIX_HOURS = {"tactile": 1, "crosswalk": 1, "road": 1, "fallen": 3, "unclear": 3}
+FIX_HOURS = {**{i.code: i.fixHours for i in issues.ALL}, "unclear": 3}
 # 지금 조치 상태에서 옮겨 갈 수 있는 상태. 아무것도 안 했으면 open이다.
 NEXT_ACTIONS = {
     "open": ("assigned", "moved", "gone"),
@@ -91,8 +85,7 @@ def answer_kind(check: dict | None) -> str:
         return "missing"
     if not check["visible"]:
         return "unsure"
-    issues = ("on_tactile", "blocks_crosswalk", "on_road", "fallen")
-    return "issue" if any(check[name] for name in issues) else "ok"
+    return "issue" if issues.seen(check) else "ok"
 
 
 def save_photo(shot_id: str, jpeg: bytes) -> None:

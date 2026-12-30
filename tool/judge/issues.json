@@ -1,0 +1,38 @@
+[
+  {
+    "code": "tactile",
+    "field": "on_tactile",
+    "family": "place",
+    "stage": "advise",
+    "name": "점자블록",
+    "how": "점자블록 밖으로 옮겨 주세요.",
+    "fixHours": 1
+  },
+  {
+    "code": "crosswalk",
+    "field": "blocks_crosswalk",
+    "family": "place",
+    "stage": "advise",
+    "name": "횡단보도",
+    "how": "횡단보도에서 떨어진 곳으로 옮겨 주세요.",
+    "fixHours": 1
+  },
+  {
+    "code": "road",
+    "field": "on_road",
+    "family": "place",
+    "stage": "advise",
+    "name": "차도",
+    "how": "보도 가장자리로 옮겨 주세요.",
+    "fixHours": 1
+  },
+  {
+    "code": "fallen",
+    "field": "fallen",
+    "family": "posture",
+    "stage": "advise",
+    "name": "쓰러짐",
+    "how": "지나는 사람을 막지 않게 다시 세워 주세요.",
+    "fixHours": 3
+  }
+]

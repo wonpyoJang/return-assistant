@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import fleet
+import issues
 import shots
 import staff
 
@@ -342,7 +343,7 @@ class handler(staff.StaffHandler):
 
     def _page(self) -> None:
         nonce = secrets.token_urlsafe(16)
-        html = PAGE.read_text().replace("NONCE", nonce)
+        html = issues.fill(PAGE.read_text()).replace("NONCE", nonce)
         policy = (
             f"default-src 'none'; script-src 'nonce-{nonce}';"
             f" style-src 'nonce-{nonce}'; img-src 'self'; connect-src 'self';"

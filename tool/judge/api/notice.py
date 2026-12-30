@@ -10,6 +10,7 @@ import re
 import time
 
 import fcm
+import issues
 import push
 import shots
 import testset
@@ -33,7 +34,7 @@ def _notices(value) -> dict[str, tuple[str, str]] | None:
     for issue, words in value.items():
         match words:
             case {"title": str(title), "body": str(body)} if (
-                issue in testset.ISSUES.values()
+                issue in issues.CODES
                 and 0 < len(title) <= MAX_TITLE
                 and 0 < len(body) <= MAX_BODY
             ):

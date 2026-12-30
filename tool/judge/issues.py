@@ -1,0 +1,44 @@
+"""AI가 알아보는 주차 문제의 목록을 issues.json에서 읽는다.
+
+목록에서 앞에 적은 문제를 이용자에게 먼저 알린다.
+"""
+
+import json
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, TypeAdapter
+
+
+class Issue(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # 저장 파일 이름과 앱이 쓴다. 이미 저장한 자료가 있어 바꾸지 않는다.
+    code: str
+    # AI의 답(check.py의 Check)에서 이 문제를 적는 칸.
+    field: str
+    # 이용자가 할 일: place는 옮기기, posture는 세우기.
+    family: Literal["place", "posture"]
+    # watch는 기록만 하고, advise는 이용자에게 알린다.
+    stage: Literal["watch", "advise"]
+    name: str
+    how: str
+    # 현장에서 조치할 기한(시간). 가정이다.
+    fixHours: int
+
+
+ALL = TypeAdapter(tuple[Issue, ...]).validate_json(
+    Path(__file__).with_name("issues.json").read_bytes()
+)
+CODES = tuple(issue.code for issue in ALL)
+
+
+def seen(check: dict) -> list[Issue]:
+    """사진에 보인 문제. 기기나 바닥이 보이는지는 부르는 쪽이 먼저 본다."""
+    return [issue for issue in ALL if check[issue.field]]
+
+
+def fill(page: str) -> str:
+    """화면의 ISSUE_LIST 자리에 목록을 넣는다."""
+    found = json.dumps([i.model_dump() for i in ALL], ensure_ascii=False)
+    return page.replace("ISSUE_LIST", found.replace("<", "\\u003c"))

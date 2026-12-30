@@ -16,6 +16,7 @@ from unittest.mock import patch
 from PIL import Image
 from vercel.blob import BlobNotFoundError
 
+import issues
 import shots
 import staff
 import testset
@@ -820,9 +821,9 @@ class ServerTest(ServerCase):
 
     def test_화면의_기한과_조치가_서버와_같다(self):
         page = ops_api.PAGE.read_text()
-        block = page.split("const FIX_HOURS = {")[1].split("}")[0]
-        hours = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", block)}
-        self.assertEqual(hours, shots.FIX_HOURS)
+        self.assertIn('FIX_HOURS = { ...byCode("fixHours"), unclear: 3 }', page)
+        listed = {issue.code: issue.fixHours for issue in issues.ALL}
+        self.assertEqual({**listed, "unclear": 3}, shots.FIX_HOURS)
         block = page.split("const ACTIONS = {")[1].split("};")[0]
         names = set(re.findall(r"(\w+): \[", block))
         self.assertEqual(names, set(shots.NEXT_ACTIONS))
@@ -852,8 +853,22 @@ class ServerTest(ServerCase):
     def test_화면의_판정_버튼과_서버가_받는_판정이_같다(self):
         page = ops_api.PAGE.read_text()
         block = page.split("const VERDICTS = {")[1].split("}")[0]
-        names = tuple(re.findall(r"(\w+):", block))
-        self.assertEqual(names, shots.VERDICTS)
+        self.assertIn('...byCode("name")', block)
+        first, *rest = re.findall(r"(\w+):", block)
+        self.assertEqual((first, *issues.CODES, *rest), shots.VERDICTS)
+
+    def test_화면에_문제_목록이_그대로_들어간다(self):
+        page = self.fetch(ops_api)[2].decode()
+        text = page.split("const LIST = ")[1].split(";\n")[0]
+        listed = [issue.model_dump() for issue in issues.ALL]
+        self.assertEqual(json.loads(text), listed)
+        self.assertNotIn("ISSUE_LIST", page)
+
+    def test_목록의_칸은_모두_AI가_답하는_칸이다(self):
+        fields = [issue.field for issue in issues.ALL]
+        self.assertLessEqual(set(fields), set(Check.model_fields))
+        self.assertEqual(len(set(fields)), len(fields))
+        self.assertEqual(len(set(issues.CODES)), len(fields))
 
     def test_기기가_없는_사진은_답에_적는다(self):
         nothing = GOOD.model_copy(update={"vehicle": False, "visible": False})
