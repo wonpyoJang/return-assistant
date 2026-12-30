@@ -9,6 +9,7 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     private var lateNotice: LateNotice? = null
     private var connection: Connection? = null
+    private var sound: Sound? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         openLikeLink(intent)
@@ -25,11 +26,13 @@ class MainActivity : FlutterActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         lateNotice = LateNotice(this, messenger)
         connection = Connection(applicationContext, messenger)
+        sound = Sound(applicationContext, messenger)
     }
 
     // 화면이 닫히면 Dart가 그만 듣는다고 알리지 못해 여기서 멈춘다.
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         connection?.stop()
+        sound?.release()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
