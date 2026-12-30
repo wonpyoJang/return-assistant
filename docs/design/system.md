@@ -25,6 +25,8 @@
 | `info` | 2F55D4 | 9DB2FF | 강조하는 글자와 링크. |
 | `infoGround` | ECEFFE | 1E2A52 | `info`를 담는 연한 바탕. |
 | `onInfoGround` | 2F55D4 | B7C6FF | `infoGround` 위의 글자. |
+| `infoSoft` | AEBEFA | 4F66B8 | 막대그래프에서 점수를 덜 받은 주차. 글자색으로 쓰지 않는다. |
+| `lost` | A35000 | FFB566 | 지키지 못한 규칙. `surface` 위에만. |
 | `discount` | BC5B00 | DD7200 | 할인 금액. `surface` 위에만. |
 
 ## 늘 같은 색

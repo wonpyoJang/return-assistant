@@ -92,6 +92,7 @@ void main() {
         (on(DesignColors.onSurfaceQuiet), on(DesignColors.surfaceLow)),
         (on(DesignColors.info), on(DesignColors.surface)),
         (on(DesignColors.onInfoGround), on(DesignColors.infoGround)),
+        (on(DesignColors.lost), on(DesignColors.surface)),
         (on(DesignColors.discount), on(DesignColors.surface)),
         (DesignColors.onWarning, DesignColors.warning),
         (DesignColors.onMember, DesignColors.member),

@@ -5,6 +5,7 @@ import '../../domain/entity/parking_record.dart';
 import '../../domain/interface/repository/parking_log_repository.dart';
 import '../../domain/value_object/parking_rule.dart';
 import '../parking_log_parts.dart';
+import 'latest_parking_notifier.dart';
 
 /// 읽지 못했으면 값이 null이다.
 final parkingLogProvider =
@@ -19,7 +20,10 @@ class ParkingLogNotifier extends AsyncNotifier<ParkingLog?> {
   @override
   Future<ParkingLog?> build() => ref.watch(parkingLogRepositoryProvider).load();
 
-  Future<bool> add(ParkingRecord record) => _change(_repository.save(record));
+  Future<bool> add(ParkingRecord record) {
+    ref.read(latestParkingProvider.notifier).set(record.returnId);
+    return _change(_repository.save(record));
+  }
 
   Future<bool> correct(String returnId, Set<ParkingRule> broken) =>
       _change(_repository.correct(returnId, broken));

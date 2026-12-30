@@ -10,6 +10,9 @@ abstract final class AppPaths {
   /// 주행 화면 위에 뜬다. 고르거나 닫으면 주행 화면으로 돌아간다.
   static const places = '$ride/places';
 
+  /// 주행 화면 위에 뜬다. 뒤에 반납 번호를 붙이면 기록 하나다.
+  static const parkings = '$ride/parkings';
+
   /// 타는 자전거가 없을 때.
   static const scan = '/scan';
 

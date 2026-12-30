@@ -24,9 +24,21 @@ Future<bool> openFaultReport(BuildContext context) async {
 
 /// 반납할 곳을 찾는 화면을 띄운다. 이미 떠 있으면 또 띄우지 않는다.
 void openPlaceSearch(BuildContext context) {
-  final router = GoRouter.of(context);
-  if (router.state.matchedLocation == AppPaths.places) return;
-  unawaited(router.push<void>(AppPaths.places, extra: _From.app));
+  _openOnce(GoRouter.of(context), AppPaths.places);
+}
+
+/// 내 주차 점수와 기록을 띄운다. 이미 떠 있으면 또 띄우지 않는다.
+void openParkings(BuildContext context) =>
+    _openOnce(GoRouter.of(context), AppPaths.parkings);
+
+void openParking(BuildContext context, String returnId) => _openOnce(
+  GoRouter.of(context),
+  '${AppPaths.parkings}/${Uri.encodeComponent(returnId)}',
+);
+
+void _openOnce(GoRouter router, String location) {
+  if (router.state.uri.path == location) return;
+  unawaited(router.push<void>(location, extra: _From.app));
 }
 
 /// 위에 뜬 화면을 모두 닫고 주행 화면으로 간다.
@@ -40,6 +52,8 @@ GoRouter appRouter({
   required WidgetBuilder ride,
   required WidgetBuilder faultReport,
   required WidgetBuilder places,
+  required WidgetBuilder parkings,
+  required Widget Function(String returnId) parking,
   required WidgetBuilder scan,
   required Widget Function(BikeLanding landing) bike,
   Widget Function(Widget screen)? frame,
@@ -58,6 +72,14 @@ GoRouter appRouter({
         GoRoute(
           path: AppPaths.places.substring(AppPaths.ride.length + 1),
           builder: (context, _) => places(context),
+        ),
+        GoRoute(
+          path: AppPaths.parkings.substring(AppPaths.ride.length + 1),
+          builder: (context, _) => parkings(context),
+        ),
+        GoRoute(
+          path: '${AppPaths.parkings.substring(AppPaths.ride.length + 1)}/:id',
+          builder: (_, state) => parking(state.pathParameters['id']!),
         ),
       ],
     ),

@@ -60,6 +60,7 @@ Widget view(
   DateTime? startedAt,
   ParkingIssue? lateIssue,
   StillReturn? still,
+  Widget Function({required bool waiting})? scoreBar,
 }) => withReturn(
   still ?? StillReturn(state),
   ReturnView(
@@ -68,6 +69,7 @@ Widget view(
     onReportFault: () {},
     onRideAgain: () {},
     lateIssue: lateIssue,
+    scoreBar: scoreBar,
     camera: (step) => CameraFrame(
       viewfinder: const SizedBox(),
       secondsLeft: step.secondsLeft,

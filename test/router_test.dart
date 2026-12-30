@@ -29,6 +29,8 @@ void main() {
       ride: (_) => const _Ride(),
       faultReport: (_) => const Text('신고'),
       places: (_) => const Text('찾기'),
+      parkings: (_) => const Text('내 주차'),
+      parking: (id) => Text('기록 $id'),
       scan: (_) => const Text('찍기'),
       bike: (landing) => Text('자전거 ${landing.number}'),
     ),
@@ -51,6 +53,8 @@ void main() {
     '/b',
     AppPaths.faultReport,
     AppPaths.places,
+    AppPaths.parkings,
+    '${AppPaths.parkings}/return-1',
   ]) {
     testWidgets('$unknown: 모르는 주소면 주행 화면으로 보낸다', (tester) async {
       await tester.pumpWidget(ReturnAssistantApp(router: router));
@@ -77,6 +81,39 @@ void main() {
       expect(find.text('주행 1'), findsOneWidget);
     });
   }
+
+  testWidgets('주차 기록은 앱 안에서만 열리고 한 겹씩 닫힌다', (tester) async {
+    await tester.pumpWidget(ReturnAssistantApp(router: router));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('주행 0'));
+    await tester.pump();
+    final ride = tester.element(find.text('주행 1'));
+    openParkings(ride);
+    await tester.pumpAndSettle();
+    expect(find.text('내 주차'), findsOneWidget);
+    openParking(tester.element(find.text('내 주차')), 'a/b 1');
+    await tester.pumpAndSettle();
+    expect(find.text('기록 a/b 1'), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('내 주차'), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('주행 1'), findsOneWidget);
+  });
+
+  testWidgets('두 번 눌러도 주차 기록은 한 번만 뜬다', (tester) async {
+    await tester.pumpWidget(ReturnAssistantApp(router: router));
+    await tester.pumpAndSettle();
+    final ride = tester.element(find.text('주행 0'));
+    openParkings(ride);
+    await tester.pump();
+    openParkings(ride);
+    await tester.pumpAndSettle();
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('주행 0'), findsOneWidget);
+  });
 
   testWidgets('기기의 밝기가 바뀌어도 하던 일을 잃지 않는다', (tester) async {
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);

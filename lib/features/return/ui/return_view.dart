@@ -29,6 +29,7 @@ class ReturnView extends ConsumerWidget {
     required this.camera,
     required this.onReportFault,
     this.placeBar,
+    this.scoreBar,
     this.onRideAgain,
     this.lateIssue,
     super.key,
@@ -41,6 +42,10 @@ class ReturnView extends ConsumerWidget {
 
   /// 주행 카드 아래에 끼울 다른 기능의 한 줄.
   final Widget? placeBar;
+
+  /// 반납 완료 화면의 AI 답 아래에 끼울 다른 기능의 한 줄. 늦은 답을 기다리는
+  /// 중인지 알려 준다.
+  final Widget Function({required bool waiting})? scoreBar;
   final VoidCallback? onRideAgain;
 
   /// 반납이 끝난 뒤 온 답이 알린 문제.
@@ -101,6 +106,7 @@ class ReturnView extends ConsumerWidget {
             Returned() => ReturnedView(
               state: state,
               lateIssue: lateIssue,
+              scoreBar: scoreBar?.call(waiting: state.waiting),
               onDone: onRideAgain,
             ),
           },

@@ -15,6 +15,7 @@ import '../features/fault_report/domain/interface/port/fault_server.dart';
 import '../features/parking_log/application/parking_log_parts.dart';
 import '../features/parking_log/infrastructure/fake/memory_parking_log.dart';
 import '../features/place_search/application/place_search_parts.dart';
+import '../features/parking_log/ui/parking_score_bar.dart';
 import '../features/place_search/application/state/chosen_place_notifier.dart';
 import '../features/place_search/domain/interface/repository/recent_words_repository.dart';
 import '../features/place_search/infrastructure/fake/fake_place_server.dart';
@@ -170,6 +171,10 @@ class _DemoPageState extends State<DemoPage> {
           fareRule: FakeServer.fareRule,
           onReportFault: _reportFault,
           placeBar: PlaceBar(onSearch: () => openPlaceSearch(context)),
+          scoreBar: ({required waiting}) => ParkingScoreBar(
+            waiting: waiting,
+            onOpen: () => openParkings(context),
+          ),
           onRideAgain: _newRide,
           lateIssue: seenIssue,
           camera: (step) => CameraFrame(
