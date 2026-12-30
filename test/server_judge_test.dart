@@ -20,13 +20,13 @@ import 'package:return_assistant/features/return/infrastructure/server/server_fe
 import 'package:return_assistant/features/return/infrastructure/server/server_judge.dart';
 
 const _fine = {
-  'vehicle': true,
+  'version': 2,
+  'photo': 'clear',
   'where': '보도 위',
-  'visible': true,
-  'on_tactile': false,
-  'blocks_crosswalk': false,
-  'fallen': false,
-  'on_road': false,
+  'issues': <Object>[],
+  'seconds': 1.5,
+  'error': '',
+  'id': 'shot-1',
 };
 
 class _Answering implements ReturnServer {
@@ -86,9 +86,10 @@ void main() {
 
     test('사진을 보내고 답을 받는다', () async {
       reply = {
-        'check': {..._fine, 'blocks_crosswalk': true},
-        'seconds': 1.5,
-        'id': 'shot-1',
+        ..._fine,
+        'issues': [
+          {'code': 'crosswalk', 'family': 'place', 'stage': 'advise'},
+        ],
       };
       final verdict = await judge.judge(
         ParkingPhoto('a', path: photo.path, returnId: 'r'),
@@ -108,15 +109,6 @@ void main() {
       expect(answer.shotId, 'shot-1');
     });
 
-    test('기기가 없으면 AI가 쓴 위치를 넘기지 않는다', () async {
-      reply = {
-        'check': {..._fine, 'vehicle': false, 'where': 'not applicable'},
-        'seconds': 4.4,
-      };
-      await judge.judge(ParkingPhoto('a', path: photo.path));
-      expect((answers.last! as Judged).where, isNull);
-    });
-
     test('거절과 서버 오류를 나눠 알린다', () async {
       for (final (code, problem) in [
         (401, Failure.denied),
@@ -130,13 +122,10 @@ void main() {
 
     test('약속과 다른 답이면 까닭을 남기고 실패한다', () async {
       for (final wrong in <Map<String, Object?>>[
-        {'check': 'text'},
-        {
-          'check': {..._fine}..remove('fallen'),
-          'seconds': 1,
-        },
-        {'check': _fine, 'seconds': null},
-        {'check': _fine, 'seconds': 1, 'id': 7},
+        {'check': <String, Object>{}, 'seconds': 1, 'error': ''},
+        {..._fine}..remove('issues'),
+        {..._fine, 'seconds': null},
+        {..._fine, 'id': 7},
       ]) {
         reply = wrong;
         await expectLater(

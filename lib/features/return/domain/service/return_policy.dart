@@ -35,7 +35,7 @@ class ReturnPolicy {
   Set<ParkingIssue>? confirmedIssues(Verdict? verdict) =>
       verdict == null ||
           verdict.confidence < minConfidence ||
-          verdict.issue == ParkingIssue.noVehicle ||
+          verdict.issue?.needsMove == false ||
           stage == RolloutStage.shadow
       ? null
       : verdict.issues;

@@ -33,8 +33,11 @@ class ParkingLogLink implements ReturnLog {
   );
 
   @override
-  void correct(String returnId, Set<ParkingIssue> issues) =>
-      _keep((log) => log.correct(returnId, _broken(issues)));
+  void correct(String returnId, Set<ParkingIssue> issues) {
+    if (_broken(issues) case final broken?) {
+      _keep((log) => log.correct(returnId, broken));
+    }
+  }
 
   /// 앱이 꺼지는 중에 온 답은 남길 곳이 없다.
   void _keep(Future<bool> Function(ParkingLogNotifier log) change) {
@@ -42,15 +45,20 @@ class ParkingLogLink implements ReturnLog {
     unawaited(change(_ref.read(parkingLogProvider.notifier)));
   }
 
-  static Set<ParkingRule> _broken(Set<ParkingIssue> issues) => {
-    for (final issue in issues)
-      ?switch (issue) {
-        ParkingIssue.tactilePaving => ParkingRule.tactilePaving,
-        ParkingIssue.crosswalk => ParkingRule.crosswalk,
-        ParkingIssue.road => ParkingRule.road,
-        ParkingIssue.fallen => ParkingRule.upright,
-        // 기기가 안 보인 사진은 확인된 문제로 넘어오지 않는다.
-        ParkingIssue.noVehicle => null,
-      },
+  /// 앱이 모르는 문제가 섞이면 얼마나 깎을지 알 수 없어 null이다.
+  static Set<ParkingRule>? _broken(Set<ParkingIssue> issues) {
+    final rules = {for (final issue in issues) ?_rule(issue)};
+    return rules.length == issues.length ? rules : null;
+  }
+
+  static ParkingRule? _rule(ParkingIssue issue) => switch (issue) {
+    ParkingIssue.tactilePaving => ParkingRule.tactilePaving,
+    ParkingIssue.crosswalk => ParkingRule.crosswalk,
+    ParkingIssue.road => ParkingRule.road,
+    ParkingIssue.fallen => ParkingRule.upright,
+    ParkingIssue.otherPlace ||
+    ParkingIssue.otherPosture ||
+    ParkingIssue.noVehicle ||
+    ParkingIssue.otherPhoto => null,
   };
 }

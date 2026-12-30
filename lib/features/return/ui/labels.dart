@@ -12,32 +12,34 @@ extension Labels on AppLocalizations {
     ParkingIssue.tactilePaving => issueTactileTitle,
     ParkingIssue.crosswalk => issueCrosswalkTitle,
     ParkingIssue.road => issueRoadTitle,
+    ParkingIssue.otherPlace => issuePlaceTitle,
     ParkingIssue.fallen => issueFallenTitle,
+    ParkingIssue.otherPosture => issuePostureTitle,
     ParkingIssue.noVehicle => issueNoVehicleTitle,
+    ParkingIssue.otherPhoto => issuePhotoTitle,
   };
 
   String issueGuide(ParkingIssue issue) => switch (issue) {
     ParkingIssue.tactilePaving => issueTactileGuide,
     ParkingIssue.crosswalk => issueCrosswalkGuide,
     ParkingIssue.road => issueRoadGuide,
+    ParkingIssue.otherPlace => issuePlaceGuide,
     ParkingIssue.fallen => issueFallenGuide,
+    ParkingIssue.otherPosture => issueFallenGuide,
     ParkingIssue.noVehicle => issueNoVehicleGuide,
+    ParkingIssue.otherPhoto => issueNoVehicleGuide,
   };
 
-  String issuePaused(ParkingIssue issue) => switch (issue) {
-    ParkingIssue.tactilePaving ||
-    ParkingIssue.crosswalk ||
-    ParkingIssue.road => moveFarePaused,
-    ParkingIssue.fallen => standFarePaused,
-    ParkingIssue.noVehicle => retakeFarePaused,
+  String issuePaused(ParkingIssue issue) => switch (issue.family) {
+    IssueFamily.place => moveFarePaused,
+    IssueFamily.posture => standFarePaused,
+    IssueFamily.photo => retakeFarePaused,
   };
 
-  String issueRetake(ParkingIssue issue) => switch (issue) {
-    ParkingIssue.tactilePaving ||
-    ParkingIssue.crosswalk ||
-    ParkingIssue.road => movedRetakeButton,
-    ParkingIssue.fallen => stoodRetakeButton,
-    ParkingIssue.noVehicle => retakeButton,
+  String issueRetake(ParkingIssue issue) => switch (issue.family) {
+    IssueFamily.place => movedRetakeButton,
+    IssueFamily.posture => stoodRetakeButton,
+    IssueFamily.photo => retakeButton,
   };
 
   String issueOthers(Set<ParkingIssue> others) =>
@@ -47,8 +49,11 @@ extension Labels on AppLocalizations {
     ParkingIssue.tactilePaving => spotTactile,
     ParkingIssue.crosswalk => spotCrosswalk,
     ParkingIssue.road => spotRoad,
+    ParkingIssue.otherPlace => spotPlace,
     ParkingIssue.fallen => spotFallen,
+    ParkingIssue.otherPosture => spotPosture,
     ParkingIssue.noVehicle => issueNoVehicleTitle,
+    ParkingIssue.otherPhoto => issuePhotoTitle,
   };
 
   /// 반납이 끝난 뒤에 보내는 말.
@@ -56,8 +61,11 @@ extension Labels on AppLocalizations {
     ParkingIssue.tactilePaving => issueTactileLate,
     ParkingIssue.crosswalk => issueCrosswalkLate,
     ParkingIssue.road => issueRoadLate,
+    ParkingIssue.otherPlace => issuePlaceLate,
     ParkingIssue.fallen => issueFallenLate,
+    ParkingIssue.otherPosture => issueFallenLate,
     ParkingIssue.noVehicle => issueNoVehicleLate,
+    ParkingIssue.otherPhoto => issueNoVehicleLate,
   };
 
   String reviewReason(ReviewReason reason) => switch (reason) {

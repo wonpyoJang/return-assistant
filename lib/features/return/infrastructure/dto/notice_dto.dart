@@ -33,17 +33,8 @@ class NoticeRequestDto {
     'link': link,
     'notices': {
       for (final MapEntry(key: issue, value: words) in notices.entries)
-        ?serverName(issue): {'title': words.title, 'body': words.body},
+        if (issue.needsMove)
+          ?issue.code: {'title': words.title, 'body': words.body},
     },
-  };
-
-  /// `tool/judge/testset.py`의 `ISSUES`와 같은 이름. 옮길 것이 없으면
-  /// null이다.
-  static String? serverName(ParkingIssue issue) => switch (issue) {
-    ParkingIssue.tactilePaving => 'tactile',
-    ParkingIssue.crosswalk => 'crosswalk',
-    ParkingIssue.road => 'road',
-    ParkingIssue.fallen => 'fallen',
-    ParkingIssue.noVehicle => null,
   };
 }
