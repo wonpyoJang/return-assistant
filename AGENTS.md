@@ -1,6 +1,6 @@
 # 작업 안내
 
-AI 반납 도우미를 고치는 사람과 AI 에이전트가 먼저 읽는 글이다. 무엇을 왜 만드는지는 [README.md](README.md)에 있다.
+AI 반납 도우미를 고치는 사람과 AI 에이전트가 먼저 읽는 글이다. 무엇을 왜 만드는지는 [README.md](README.md)에, 요구사항은 [docs/requirements.md](docs/requirements.md)에 있다.
 
 ## 이 저장소에서 꼭 지킬 것
 
