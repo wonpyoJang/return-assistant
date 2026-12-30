@@ -151,6 +151,6 @@ flutter test --platform chrome
 | `ios/Runner/Connection.swift` | 통신이 되는지 바뀔 때마다 알리기. `lib/core/connection/phone_connection.dart`가 듣는다 |
 | `test/` | 앱 테스트. 층을 넘어 부르면 `architecture_test.dart`가 막는다. `screens.dart`와 `korean_app.dart`는 테스트가 함께 쓰는 도우미다 |
 | `tool/judge/` | AI를 재 보는 도구, 앱이 쓰는 판정 서버, 관리 화면. [자세히](tool/judge/README.md) |
-| `docs/` | [결정 기록](docs/decisions.md), [라이브러리 기록](docs/dependencies.md), [용어 사전](docs/glossary.md), [링크와 푸시로 화면 열기](docs/landing.md), [디자인 시스템 명세](docs/design/system.md), [그림 명세](docs/design/pictures.md), [스플래시 명세](docs/design/splash.md), 일하는 방법(`guides/`), 원칙(`principles/`) |
+| `docs/` | [결정 기록](docs/decisions.md), [라이브러리 기록](docs/dependencies.md), [용어 사전](docs/glossary.md), [링크와 푸시로 화면 열기](docs/landing.md), [시간 한도](docs/time-limits.md), [디자인 시스템 명세](docs/design/system.md), [그림 명세](docs/design/pictures.md), [스플래시 명세](docs/design/splash.md), 일하는 방법(`guides/`), 원칙(`principles/`) |
 
 고치기 전에는 [작업 안내](AGENTS.md)를 먼저 읽는다.

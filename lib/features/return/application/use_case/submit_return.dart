@@ -11,6 +11,9 @@ import '../../domain/interface/repository/draft_repository.dart';
 class SubmitReturn {
   SubmitReturn({required this.server, required this.drafts});
 
+  /// 답이 오지 않는 연결에 붙잡히면 다시 보낼 수도 없다.
+  static const sendLimit = Duration(seconds: 10);
+
   final ReturnServer server;
   final DraftRepository drafts;
 
@@ -23,7 +26,9 @@ class SubmitReturn {
   Future<ReturnResult?> call(ReturnDraft draft) async {
     await drafts.save(draft);
     if (_stopped) return null;
-    final result = await server.finish(draft);
+    final result = await server
+        .finish(draft)
+        .timeout(sendLimit, onTimeout: () => const Failed(Failure.timedOut));
     if (_stopped) return null;
     // 기기 저장소가 느려도 영수증은 바로 보인다.
     if (result is Ok) unawaited(drafts.clear());

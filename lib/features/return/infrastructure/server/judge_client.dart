@@ -17,7 +17,7 @@ class JudgeClient {
   static const answerLimit = Duration(seconds: 30);
 
   /// 서버는 답을 기다렸다가 답하므로 그보다 먼저 끊지 않는다.
-  static const _noticeLimit = Duration(seconds: 35);
+  static const noticeLimit = Duration(seconds: 35);
 
   final ApiClient _api;
 
@@ -52,7 +52,7 @@ class JudgeClient {
     await _api.postBytesOnce(
       'notice',
       utf8.encode(jsonEncode(request.toJson())),
-      limit: _noticeLimit,
+      limit: noticeLimit,
     ),
   );
 
