@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
 from datetime import datetime, timezone
 
+import issues
 import shots
 from check import MODEL, ask
 from judge import Stopped, connect, prepare
@@ -98,8 +99,11 @@ class handler(JsonHandler):
             print(f"멈춤: {reason}", flush=True)
             error, status = "Gemini가 거절했습니다", 502
 
+        found = answer and answer.model_dump()
         result = {
-            "check": answer and answer.model_dump(),
+            **issues.reply(found),
+            # version 2를 모르는 앱이 읽는다.
+            "check": found,
             "seconds": round(seconds, 1),
             "error": error,
         }

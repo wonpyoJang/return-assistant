@@ -85,7 +85,7 @@ def answer_kind(check: dict | None) -> str:
         return "missing"
     if not check["visible"]:
         return "unsure"
-    return "issue" if issues.seen(check) else "ok"
+    return "issue" if issues.told(check) else "ok"
 
 
 def save_photo(shot_id: str, jpeg: bytes) -> None:

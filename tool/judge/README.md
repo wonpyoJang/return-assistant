@@ -108,6 +108,31 @@ export GEMINI_API_KEY=$(security find-generic-password -s gemini-api-key -w)
 | `/api/tests` | 시스템 관리자가 정답을 아는 사진으로 AI를 시험한다 |
 | `GET /api/cleanup` | 30일이 지난 것을 지운다. Vercel이 날마다 부른다 |
 
+### 앱에 보내는 답
+
+`POST /api/judge`의 답이다. 문제가 늘어도 모양은 바뀌지 않고 `issues`에 들어가는 `code`만 늘어난다.
+
+```json
+{
+  "version": 2,
+  "photo": "clear",
+  "where": "점자블록 위에 바퀴가 닿아 있습니다",
+  "issues": [{"code": "tactile", "family": "place", "stage": "advise"}],
+  "seconds": 2.4,
+  "error": "",
+  "id": "20261230T063000-0a1b2c3d"
+}
+```
+
+| 이름 | 값 | 읽는 법 |
+|---|---|---|
+| `photo` | `clear`, `unclear`, `null` | `unclear`는 잘 보이지 않음, `null`은 AI가 답하지 못함. **둘 다 `issues`가 비어 있어도 잘 세운 것이 아니다** |
+| `code` | `issues.json`의 이름과 `missing`(기기 없음) | 모르는 이름이면 `family`에 맞는 기본 안내를 한다 |
+| `family` | `place`, `posture`, `photo` | 할 일이 차례로 옮기기, 세우기, 다시 찍기 |
+| `stage` | `watch`, `advise` | `watch`는 기록만 하고 이용자에게 알리지 않는다 |
+
+`check`는 `version` 2를 모르는 앱을 위해 함께 보내는 옛 답이다. 새 코드에서는 읽지 않는다.
+
 Vercel에 넣을 값은 `GEMINI_API_KEY`, `APP_TOKEN`, `CRON_SECRET`, `OPS_PASSWORD`다. Gemini 키는 `set-key.sh`가 넣는다. 운영 화면 비밀번호 `OPS_PASSWORD`는 `set-ops-password.sh`가 만들어 넣는다. 애플 푸시 키(`APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`)는 `set-push-key.sh`가, 구글 서비스 계정 키 `FCM_ACCOUNT`는 `set-fcm-key.sh`가 넣는다. 없으면 그쪽 푸시만 보내지 않고 나머지는 그대로 돈다. QR 링크에 쓰는 `APNS_TEAM_ID`와 `ANDROID_CERT_SHA256`은 `set-app-links.sh`가 넣는다. 없으면 링크가 앱 대신 안내 페이지를 연다. 저장소(Blob)는 처음부터 비공개로 만든다. 나중에 바꿀 수 없다.
 
 관리 화면에는 아이디 `admin`과 `OPS_PASSWORD`로 들어가 다른 계정을 만든다. AI 시험에 쓸 사진은 `upload_testset.py`로 올린다. 폴더에는 `items.json`(`name`, `sent`, `want`)과, `sent`에 적은 사진이 든 `sent/`가 있어야 한다. `--send`를 붙이지 않으면 장수와 크기만 알려 준다.
