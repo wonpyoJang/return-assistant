@@ -14,7 +14,8 @@ class MapButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 120),
+      // 안내 한 줄이 끼어도 예상 요금이 밀려나지 않을 만큼만 남긴다.
+      constraints: const BoxConstraints(minHeight: 88),
       child: Stack(
         children: [
           const Align(
