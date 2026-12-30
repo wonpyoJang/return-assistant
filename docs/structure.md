@@ -1,5 +1,7 @@
 # 코드 구조
 
+층이 서로 부르는 방향은 [앱 구조 그림](images/client-architecture.png)에 있다. 그림은 `docs/design/src/client_architecture.py`로 만든다.
+
 | 위치 | 내용 |
 |---|---|
 | `lib/main.dart` | 웹 데모의 시작점. AI와 서버가 가짜다 |
