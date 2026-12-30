@@ -1,4 +1,5 @@
-arb-dir: lib/l10n
+# 합친 결과다. 문구는 lib/l10n/주인/에 적는다 (docs/l10n.md).
+arb-dir: lib/l10n/merged
 template-arb-file: app_ko.arb
 # 지원하지 않는 언어의 기기는 맨 앞 언어로 보인다.
 preferred-supported-locales: [en, ko]
