@@ -1,9 +1,12 @@
 import unittest
 from unittest.mock import patch
 
+from pydantic import ValidationError
+
 import issues
 import shots
 import testset
+from check import PROMPT, Check
 
 FINE = {
     "vehicle": True,
@@ -50,6 +53,34 @@ class IssuesTest(unittest.TestCase):
         self.assertEqual((reply["photo"], reply["where"]), ("clear", None))
         self.assertEqual(codes(reply), ["missing"])
         self.assertEqual(reply["issues"][0]["family"], "photo")
+
+    def test_따로_칸이_없는_문제는_also에서_찾는다(self):
+        reply = issues.reply({**FINE, "also": ["entrance", "path"]})
+        self.assertEqual(codes(reply), ["path", "entrance"])
+        self.assertEqual({i["stage"] for i in reply["issues"]}, {"watch"})
+        self.assertNotIn("entrance", testset.FOUND + shots.VERDICTS)
+
+    def test_AI에게_묻는_말과_고를_이름이_목록과_같다(self):
+        choices = Check.model_json_schema()["properties"]["also"]["items"]
+        self.assertEqual(choices["enum"], list(issues.ALSO))
+        for code, ask in issues.ALSO.items():
+            self.assertIn(f"  - {code}: {ask}\n", PROMPT)
+
+    def test_also가_이상해도_나머지_답은_살린다(self):
+        for also, kept in [
+            (["hydrant", "처음 보는 이름"], ["hydrant"]),
+            (None, []),
+            ("path", []),
+        ]:
+            check = Check.model_validate({**FINE, "also": also})
+            self.assertEqual(check.also, kept)
+        self.assertEqual(Check.model_validate(FINE).also, [])
+
+    def test_묻는_방법은_하나만_적는다(self):
+        one = issues.ALL[0].model_dump()
+        for wrong in ({"ask": "또 묻기"}, {"field": None}):
+            with self.assertRaises(ValidationError):
+                issues.Issue(**{**one, **wrong})
 
     def test_기록만_하는_문제는_알릴_것으로_세지_않는다(self):
         first, *rest = issues.ALL

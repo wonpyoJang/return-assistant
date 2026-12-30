@@ -872,10 +872,11 @@ class ServerTest(ServerCase):
         self.assertNotIn("ISSUE_LIST", page)
 
     def test_목록의_칸은_모두_AI가_답하는_칸이다(self):
-        fields = [issue.field for issue in issues.ALL]
+        fields = [issue.field for issue in issues.ALL if issue.field]
         self.assertLessEqual(set(fields), set(Check.model_fields))
         self.assertEqual(len(set(fields)), len(fields))
-        self.assertEqual(len(set(issues.CODES)), len(fields))
+        codes = {issue.code for issue in issues.ALL}
+        self.assertEqual(len(codes), len(issues.ALL))
 
     def test_기기가_없는_사진은_답에_적는다(self):
         nothing = GOOD.model_copy(update={"vehicle": False, "visible": False})

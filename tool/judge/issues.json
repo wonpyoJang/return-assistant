@@ -34,5 +34,77 @@
     "name": "쓰러짐",
     "how": "지나는 사람을 막지 않게 다시 세워 주세요.",
     "fixHours": 3
+  },
+  {
+    "code": "path",
+    "ask": "몸체가 보도를 가로지르거나 한가운데 있어 사람이 돌아가야 한다. 가장자리에 붙어 있으면 고르지 않는다.",
+    "family": "place",
+    "stage": "watch",
+    "name": "지나갈 길",
+    "how": "보도 가장자리로 붙여 주세요.",
+    "fixHours": 1
+  },
+  {
+    "code": "entrance",
+    "ask": "건물이나 가게의 문이 사진에 보이고 그 바로 앞을 막는다.",
+    "family": "place",
+    "stage": "watch",
+    "name": "출입문",
+    "how": "문 앞을 비우고 옆으로 옮겨 주세요.",
+    "fixHours": 3
+  },
+  {
+    "code": "driveway",
+    "ask": "차단기나 셔터, 낮춘 턱이 보이는 주차장 입구를 막는다.",
+    "family": "place",
+    "stage": "watch",
+    "name": "차 드나드는 길",
+    "how": "주차장 입구를 비워 주세요.",
+    "fixHours": 1
+  },
+  {
+    "code": "ramp",
+    "ask": "휠체어용 경사로나 승강기 문 바로 앞을 막는다. 횡단보도의 낮춘 턱은 고르지 않는다.",
+    "family": "place",
+    "stage": "watch",
+    "name": "경사로, 승강기 앞",
+    "how": "휠체어와 유모차가 지나가게 비워 주세요.",
+    "fixHours": 1
+  },
+  {
+    "code": "station",
+    "ask": "지하철역 출입구가 사진에 보이고 그 바로 앞을 막는다.",
+    "family": "place",
+    "stage": "watch",
+    "name": "지하철역 출입구",
+    "how": "출입구에서 떨어진 곳으로 옮겨 주세요.",
+    "fixHours": 1
+  },
+  {
+    "code": "bus_stop",
+    "ask": "버스 정류장 표지나 대기소가 보이고 타고 내리는 자리를 막는다.",
+    "family": "place",
+    "stage": "watch",
+    "name": "정류장",
+    "how": "정류장에서 떨어진 곳으로 옮겨 주세요.",
+    "fixHours": 1
+  },
+  {
+    "code": "bike_lane",
+    "ask": "색이나 자전거 표시가 보이는 자전거도로 위에 있다.",
+    "family": "place",
+    "stage": "watch",
+    "name": "자전거도로",
+    "how": "자전거도로 밖으로 옮겨 주세요.",
+    "fixHours": 1
+  },
+  {
+    "code": "hydrant",
+    "ask": "소화전이 사진에 보이고 그 바로 앞이나 옆에 있다.",
+    "family": "place",
+    "stage": "watch",
+    "name": "소방시설",
+    "how": "소화전에서 떨어진 곳으로 옮겨 주세요.",
+    "fixHours": 1
   }
 ]

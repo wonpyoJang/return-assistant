@@ -34,7 +34,8 @@ ul{padding:0;list-style:none;margin:12px 0}li{display:flex;justify-content:space
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const FACTS = ISSUE_LIST.map(({ field, name }) => [field, name]);
+const FACTS = ISSUE_LIST.filter(({ stage }) => stage === 'advise');
+const seen = (check, { field, code }) => field ? check[field] : check.also.includes(code);
 let shown;
 function say(title, bad, where = '', note = '') {
   $('title').textContent = title;
@@ -57,12 +58,12 @@ async function send(file) {
     const note = `${got.seconds}초 걸림 · 앞으로 ${got.left}장 더 보낼 수 있어요.${late}`;
     if (!got.check) return say('답을 받지 못했어요', true, '실제 앱이라면 그대로 반납하고 운영팀이 확인합니다.', note);
     const c = got.check;
-    const bad = FACTS.some(([key]) => c[key]);
+    const bad = FACTS.some((issue) => seen(c, issue));
     say(!c.vehicle ? '기기가 안 보여요' : !c.visible ? '사진이 잘 안 보여요' : bad ? '옮겨 주세요' : '잘 세웠어요', bad || !c.visible, c.where, note);
-    for (const [key, name] of FACTS) {
+    for (const issue of FACTS) {
       const li = document.createElement('li'), v = document.createElement('b');
-      v.textContent = c[key] ? '예' : '아니요';
-      li.append(name, v);
+      v.textContent = seen(c, issue) ? '예' : '아니요';
+      li.append(issue.name, v);
       $('facts').append(li);
     }
   } catch {
