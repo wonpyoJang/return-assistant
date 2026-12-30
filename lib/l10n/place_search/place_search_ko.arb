@@ -1,0 +1,51 @@
+{
+  "@@locale": "ko",
+  "placeSearch": "반납할 곳 찾기",
+  "placeChosenClear": "고른 곳 지우기",
+  "placeMeters": "{meters}m",
+  "@placeMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "placeHint": "장소나 동네 이름",
+  "placeWordClear": "적은 말 지우기",
+  "placeCancel": "취소",
+  "placeNear": "가까운 반납할 곳",
+  "placeNearFailed": "가까운 곳을 불러오지 못했어요.\n찾지 못해도 반납은 할 수 있어요.",
+  "placeSample": "시연용으로 지어낸 장소예요.",
+  "placeRecent": "최근에 찾은 곳",
+  "placeRecentClear": "모두 지우기",
+  "placeRecentRemove": "{word} 지우기",
+  "@placeRecentRemove": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "placeRecentNote": "이 휴대폰에만 저장해요.",
+  "placeSearching": "찾는 중이에요",
+  "placeCount": "{count}곳을 찾았어요",
+  "@placeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeNoneTitle": "‘{word}’에\n맞는 곳이 없어요",
+  "@placeNoneTitle": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "placeNoneBody": "다른 이름이나 동네로 찾아 보세요.\n찾지 못해도 반납은 할 수 있어요.",
+  "placeFailedTitle": "반납할 곳을\n불러오지 못했어요",
+  "placeFailedBody": "인터넷 연결을 확인해 주세요.\n찾지 못해도 반납은 할 수 있어요.",
+  "placeRetry": "다시 찾기"
+}

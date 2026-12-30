@@ -1,30 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// 꾸밈 그림. 크기와 형식의 약속은 docs/design/pictures.md에 있다.
+/// 반납만 쓰는 꾸밈 그림. 크기와 형식의 약속은 docs/design/pictures.md에 있다.
 /// 화면 읽기는 건너뛰고, 그림이 없어도 자리만 비우고 화면은 그대로 쓴다.
-const _images = 'assets/images';
-
-/// `Icon`처럼 크기와 색을 둘레의 [IconTheme]에서 받는다.
-class WarningSign extends StatelessWidget {
-  const WarningSign({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final IconThemeData(:size, :color) = IconTheme.of(context);
-    return SizedBox.square(
-      dimension: size,
-      child: SvgPicture.asset(
-        'assets/icons/warning.svg',
-        colorFilter: color == null
-            ? null
-            : ColorFilter.mode(color, BlendMode.srcIn),
-        excludeFromSemantics: true,
-        errorBuilder: (_, _, _) => const SizedBox(),
-      ),
-    );
-  }
-}
+const _images = 'assets/return/images';
 
 /// 세운 모습의 문제. 자전거는 그대로 두고 막힌 것만 다르다.
 enum IssueScene {
@@ -48,7 +27,7 @@ class IssuePicture extends StatelessWidget {
     width: 176,
     height: 121,
     child: SvgPicture.asset(
-      'assets/icons/${scene.file}',
+      'assets/return/icons/${scene.file}',
       excludeFromSemantics: true,
       errorBuilder: (_, _, _) => const SizedBox(),
     ),

@@ -68,7 +68,7 @@
 - **지킬 것:** `http`가 함께 들어왔지만 앱의 통신은 계속 `api_client.dart`만 쓴다. 인터넷의 SVG는 부르지 않는다.
 - **실패할 때:** 그림 자리만 비고 글과 버튼은 그대로다.
 - **미확인:** 앱 크기가 얼마나 늘었는지.
-- **빼는 방법:** `lib/core/pictures.dart`에서만 쓴다. `WarningSign`을 기본 아이콘으로 바꾸면 된다.
+- **빼는 방법:** `lib/design/components/warning_sign.dart`와 `lib/features/return/ui/parts/pictures.dart`에서만 쓴다. `WarningSign`을 기본 아이콘으로 바꾸면 된다.
 
 ## SUIT 2.0.5 글꼴 (2026-12-29)
 
@@ -77,7 +77,7 @@
 - **비교한 대안**
   - `google_fonts`: 앱이 켜진 뒤 글꼴을 내려받아, 통신이 끊기면 다른 글꼴로 보인다.
   - 굵기가 이어지는 글꼴 파일 하나: 1.6MB로, 두 굵기만 넣는 것(0.7MB)보다 크다.
-- **라이선스:** OFL-1.1. 앱에 넣어 나눠 줄 수 있고 라이선스 글을 함께 넣어야 한다. `assets/fonts/suit/LICENSE`도 앱에 들어간다.
+- **라이선스:** OFL-1.1. 앱에 넣어 나눠 줄 수 있고 라이선스 글을 함께 넣어야 한다. `assets/design/fonts/suit/LICENSE`도 앱에 들어간다.
 - **받은 곳:** `github.com/sun-typeface/SUIT`의 `55118d9`. 파일은 고치지 않았다.
 - **지킬 것:** 굵기는 400과 600만 있다. 다른 굵기를 쓰면 `test/architecture_test.dart`가 막는다.
 - **빼는 방법:** `pubspec.yaml`의 `fonts`와 `lib/core/theme.dart`의 `_font`를 지운다.
@@ -125,7 +125,7 @@
 - **함께 들어온 것:** 없음. 기존 패키지의 버전은 바뀌지 않았다. `intl` 버전은 Flutter SDK가 정하므로 Flutter와 함께 올린다.
 - **실패할 때:** 문구가 빠지면 컴파일이 막힌다.
 - **미확인:** 앱 크기가 얼마나 늘었는지.
-- **빼는 방법:** `lib/l10n/`을 바꾸면 된다. 화면은 `AppLocalizations`만 부른다.
+- **빼는 방법:** `lib/l10n/`과 `tool/merge_l10n.dart`를 바꾸면 된다. 화면은 `AppLocalizations`만 부른다.
 
 ## go_router 17.5.0 (2026-12-29)
 

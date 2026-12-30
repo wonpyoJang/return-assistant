@@ -7,7 +7,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/core/pictures.dart';
+import 'package:return_assistant/design/components/warning_sign.dart';
+import 'package:return_assistant/features/return/ui/parts/pictures.dart';
 
 import 'screens.dart';
 
@@ -26,17 +27,34 @@ String _name(FileSystemEntity file) => file.path.split('/').last;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final images = Directory('assets/images').listSync().whereType<File>();
-  final icons = Directory('assets/icons').listSync().whereType<File>();
+  final images = Directory('assets/return/images').listSync().whereType<File>();
+  final icons = [
+    for (final file in Directory('assets').listSync(recursive: true))
+      if (file is File && file.path.endsWith('.svg')) file,
+  ];
+
+  test('파일은 디자인 시스템, 앱, 기능 가운데 한 주인의 폴더에 있다', () {
+    final owners = {
+      'app',
+      'design',
+      for (final feature in Directory('lib/features').listSync())
+        _name(feature),
+    };
+    expect(owners, containsAll(Directory('assets').listSync().map(_name)));
+  });
 
   test('배율마다 같은 그림이 정확한 크기로 있다', () async {
     expect(images, isNotEmpty);
     for (final scale in [2, 3]) {
-      final names = Directory('assets/images/$scale.0x').listSync().map(_name);
+      final names = Directory(
+        'assets/return/images/$scale.0x',
+      ).listSync().map(_name);
       expect(names, unorderedEquals(images.map(_name)));
       for (final image in images) {
         final one = await _decode(image.path);
-        final big = await _decode('assets/images/$scale.0x/${_name(image)}');
+        final big = await _decode(
+          'assets/return/images/$scale.0x/${_name(image)}',
+        );
         expect(
           (big.width, big.height),
           (one.width * scale, one.height * scale),
@@ -47,7 +65,13 @@ void main() {
   });
 
   test('넣은 그림은 모두 쓰이고 명세에 적혀 있다', () {
-    final code = File('lib/core/pictures.dart').readAsStringSync();
+    final code = [
+      for (final path in [
+        'lib/design/components/warning_sign.dart',
+        'lib/features/return/ui/parts/pictures.dart',
+      ])
+        File(path).readAsStringSync(),
+    ].join();
     final spec = File('docs/design/pictures.md').readAsStringSync();
     for (final file in [...images, ...icons]) {
       expect(code, contains(_name(file)));

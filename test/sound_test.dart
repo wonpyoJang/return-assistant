@@ -96,8 +96,8 @@ void main() {
     ]) {
       final code = File(path).readAsStringSync();
       expect(code, contains('"return_assistant/sound"'));
-      expect(code, contains('"assets/sounds/praise.wav"'));
+      expect(code, contains('"assets/return/sounds/praise.wav"'));
     }
-    expect(File('assets/sounds/praise.wav').existsSync(), isTrue);
+    expect(File('assets/return/sounds/praise.wav').existsSync(), isTrue);
   });
 }

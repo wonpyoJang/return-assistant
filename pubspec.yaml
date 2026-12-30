@@ -34,17 +34,18 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - assets/fonts/suit/LICENSE
-    - assets/icons/
-    - assets/images/
-    - assets/motion/
-    - assets/sounds/
+    - assets/design/fonts/suit/LICENSE
+    - assets/design/icons/
+    - assets/return/icons/
+    - assets/return/images/
+    - assets/app/motion/
+    - assets/return/sounds/
   fonts:
     - family: SUIT
       fonts:
-        - asset: assets/fonts/suit/SUIT-Regular.otf
+        - asset: assets/design/fonts/suit/SUIT-Regular.otf
           weight: 400
-        - asset: assets/fonts/suit/SUIT-SemiBold.otf
+        - asset: assets/design/fonts/suit/SUIT-SemiBold.otf
           weight: 600
 
 # 시험에서만 쓰는 SQLite를 내려받지 않고 컴퓨터에 있는 것을 쓴다.

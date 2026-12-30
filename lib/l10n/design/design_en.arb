@@ -1,0 +1,10 @@
+{
+  "@@locale": "en",
+  "designTitle": "Design components",
+  "designBody": "These are the same components the app uses: light first, then dark.",
+  "designTextSize": "Text size",
+  "designButtons": "Buttons",
+  "designRows": "Badges and rows",
+  "designNotices": "Notices",
+  "designLayouts": "Layouts"
+}
