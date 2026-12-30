@@ -1,0 +1,13 @@
+{
+  "@@locale": "en",
+  "fare": "₩{amount}",
+  "ridingPerMinute": "{fare}/min",
+  "keepRidingButton": "Keep riding",
+  "returnButton": "End ride",
+  "cameraShoot": "Take photo",
+  "spotTactile": "Tactile paving",
+  "spotCrosswalk": "Crosswalk",
+  "spotRoad": "Road",
+  "spotFallen": "Fallen over",
+  "doneButton": "Done"
+}

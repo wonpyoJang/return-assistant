@@ -52,7 +52,7 @@ AI 반납 도우미를 고치는 사람과 AI 에이전트가 먼저 읽는 글�
 
 **이름 짓기:** 새 이름을 만들기 전에 [용어 사전](docs/glossary.md)을 본다. 앱과 서버가 함께 쓰는 이름이 어긋나면 `test/shared_names_test.dart`가 막는다.
 
-**다국어화 상태:** 앱은 한국어와 영어를 지원한다. 문구를 더하면 `lib/l10n/`의 두 ARB 파일에 함께 적는다. 관리 화면 `tool/judge/`에는 한국어가 바로 적혀 있다. 지키지 못한 규칙은 PR에 적는다.
+**다국어화 상태:** 앱은 한국어와 영어를 지원한다. 문구는 `lib/l10n/주인/`의 두 언어 파일에 함께 적고 합친다. `lib/l10n/merged/`는 만들어지는 파일이라 고치지 않는다([적는 방법](docs/l10n.md)). 관리 화면 `tool/judge/`에는 한국어가 바로 적혀 있다. 지키지 못한 규칙은 PR에 적는다.
 
 **모바일 화면 상태:** 아이폰과 안드로이드가 같은 시작점 `lib/main_phone.dart`를 쓴다. 안드로이드는 실기기에서 아직 보지 않았다. 색, 글자, 간격, 모서리의 값은 `lib/design/tokens/`에서만 정하고([명세](docs/design/system.md)), 화면은 기기의 밝기를 따른다. 확인하지 못한 플랫폼과 항목은 PR에 「미검증」으로 적는다.
 
@@ -66,7 +66,7 @@ flutter test
 flutter test --platform chrome
 ```
 
-- PR을 올리면 GitHub에서도 같은 확인이 돈다. 번역이 빠지거나 문구를 코드에 바로 적으면 `test/l10n_resources_test.dart`가 막는다.
+- PR을 올리면 GitHub에서도 같은 확인이 돈다. 번역이 빠지거나, 합치지 않았거나, 다른 기능의 문구를 쓰거나, 문구를 코드에 바로 적으면 `test/l10n_resources_test.dart`가 막는다.
 - 셋 다 통과해야 PR을 올린다. 브라우저에서만 실패한 적이 있어 마지막 줄도 빼지 않는다.
 - 버그는 실패하는 테스트로 먼저 재현한 뒤 고친다.
 - 층이나 [앱 구조 그림](docs/images/client-architecture.png)에 나온 부품을 바꾸면 같은 PR에서 그림도 고친다. `docs/design/src/client_architecture.py`를 고쳐 돌리면 새로 나온다(맥과 크롬 필요). 저절로 막아 주는 테스트는 없다.

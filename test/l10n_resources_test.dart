@@ -99,7 +99,7 @@ void main() {
                   owner != _name(feature) &&
                   !(_alsoOwns[_name(feature)] ?? const []).contains(owner) &&
                   RegExp('\\b$key\\b').hasMatch(file.readAsStringSync()))
-                '${file.path}: $key는 $owner의 문구다. common으로 옮긴다',
+                '${file.path}: $key의 주인은 $owner. common으로 옮긴다',
     ];
     expect(borrowed, isEmpty);
   });

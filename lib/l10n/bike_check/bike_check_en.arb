@@ -1,0 +1,19 @@
+{
+  "@@locale": "en",
+  "bikeChecking": "Checking the bike",
+  "bikeQuestion": "Is this your bike?",
+  "bikeCompare": "Check that the number on the bike matches.\nIf it doesn’t, scan that bike’s QR code again.",
+  "bikeNumber": "Number",
+  "bikeBattery": "Battery",
+  "bikeBatteryPercent": "{percent}%",
+  "bikeFare": "Fare",
+  "bikeRide": "Ride this bike",
+  "bikeUnavailableTitle": "This bike isn’t\navailable right now",
+  "bikeUnavailableBody": "Please scan the QR code on another bike nearby.",
+  "bikeNotCheckedTitle": "We couldn’t\ncheck the bike",
+  "bikeNotCheckedBody": "Check your internet connection.\nYou haven’t been charged yet.",
+  "bikeCheckAgain": "Check again",
+  "bikeLater": "Not now",
+  "scanTitle": "Scan the QR code\non a bike",
+  "scanBody": "Point your phone’s camera at the code on the bike.\nThe bike will open in the app."
+}
