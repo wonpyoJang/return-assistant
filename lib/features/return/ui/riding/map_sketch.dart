@@ -7,24 +7,26 @@ class MapSketch extends StatelessWidget {
   const MapSketch({super.key});
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _MapPainter(switch (Theme.of(context).brightness) {
-      Brightness.light => _day,
-      Brightness.dark => _night,
-    }),
-    size: Size.infinite,
-    child: Stack(
-      children: [
-        for (final (x, y, icon, color) in _places)
-          Align(
-            alignment: Alignment(x, y),
-            child: CircleAvatar(
-              radius: 9,
-              backgroundColor: color,
-              child: Icon(icon, size: 12, color: Colors.white),
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(
+      painter: _MapPainter(switch (Theme.of(context).brightness) {
+        Brightness.light => _day,
+        Brightness.dark => _night,
+      }),
+      size: Size.infinite,
+      child: Stack(
+        children: [
+          for (final (x, y, icon, color) in _places)
+            Align(
+              alignment: Alignment(x, y),
+              child: CircleAvatar(
+                radius: 9,
+                backgroundColor: color,
+                child: Icon(icon, size: 12, color: Colors.white),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     ),
   );
 }
@@ -80,6 +82,9 @@ const _Palette _night = (
   walk: Color(0xFF9A4A5E),
 );
 
+/// 동네를 기울인 정도.
+const _tilt = 0.72;
+
 class _MapPainter extends CustomPainter {
   const _MapPainter(this.colors);
   final _Palette colors;
@@ -90,11 +95,12 @@ class _MapPainter extends CustomPainter {
       ..clipRect(Offset.zero & size)
       ..drawColor(colors.ground, BlendMode.src)
       ..translate(size.width / 2, size.height / 2)
-      ..rotate(0.72);
+      ..rotate(_tilt);
     final reach = (size.longestSide / 100).ceil();
     for (var column = -reach; column <= reach; column++) {
       for (var row = -reach; row <= reach; row++) {
-        _block(canvas, column, row);
+        final middle = Offset(column * 100 + 52, row * 72 + 37);
+        if (_shows(middle, 52, size)) _block(canvas, column, row);
       }
     }
 
@@ -111,11 +117,18 @@ class _MapPainter extends CustomPainter {
       );
     fill.color = colors.walk;
     for (var at = -far; at < far; at += 7) {
-      canvas
-        ..drawCircle(Offset(at, -64), 1.3, fill)
-        ..drawCircle(Offset(-52, at), 1.3, fill)
-        ..drawCircle(Offset(148, at), 1.3, fill);
+      for (final dot in [Offset(at, -64), Offset(-52, at), Offset(148, at)]) {
+        if (_shows(dot, 1.3, size)) canvas.drawCircle(dot, 1.3, fill);
+      }
     }
+  }
+
+  /// 기울인 동네의 [at]에서 [reach]만큼 뻗은 것이 화면에 걸치는지.
+  static bool _shows(Offset at, double reach, Size size) {
+    final x = at.dx * cos(_tilt) - at.dy * sin(_tilt);
+    final y = at.dx * sin(_tilt) + at.dy * cos(_tilt);
+    return x.abs() < size.width / 2 + reach &&
+        y.abs() < size.height / 2 + reach;
   }
 
   /// 늘 같은 동네가 나오게 자리 번호로 모양을 고른다.
