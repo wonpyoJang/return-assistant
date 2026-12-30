@@ -13,7 +13,7 @@ from threading import Lock
 
 from PIL import Image
 
-from check import check
+from check import check, to_check
 from judge import Stopped, connect
 
 PAGE = Path(__file__).with_name("phone.html")
@@ -51,7 +51,7 @@ def make_handler(client, token: str, limit: int):
                     return self.reply(429, {"error": "정한 장수를 다 썼습니다"})
                 sent += 1
             try:
-                answer, seconds, error = check(client, photo)
+                seen, seconds, error = check(client, photo)
             except Stopped as reason:
                 print(f"멈춤: {reason}", flush=True)
                 return self.reply(502, {"error": "Gemini가 거절했습니다"})
@@ -59,7 +59,7 @@ def make_handler(client, token: str, limit: int):
             self.reply(
                 200,
                 {
-                    "check": answer and answer.model_dump(),
+                    "check": seen and to_check(seen).model_dump(),
                     "seconds": round(seconds, 1),
                     "error": error,
                     "left": limit - sent,

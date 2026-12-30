@@ -13,7 +13,9 @@
 | | `testset.py` | 관리 화면의 AI 시험 자료와 기록 |
 | | `fleet.py` | 기기 번호와 위치를 지어내는 가짜 |
 | | `web.py` | 요청 확인과 응답 |
-| 함께 쓰기 | `check.py` | Gemini에 사실을 하나씩 묻는다. 서버와 `phone.py`가 쓴다 |
+| 함께 쓰기 | `check.py` | Gemini에 사실을 하나씩 묻고, 앱이 읽는 모양으로 옮긴다. 서버와 `phone.py`가 쓴다 |
+| | `verdict.py` | 본 사실에서 pass, fail, unsure와 까닭을 정한다. 규칙은 여기에만 있다 |
+| | `openapi.py` | 앱이 부르는 API의 문서 `docs/api/openapi.json`을 코드에서 만든다. `check.py`나 `verdict.py`의 모양을 바꾸면 다시 돌린다 |
 | | `judge.py` | Gemini 연결, 사진 줄이기, 오류 종류. 여기 있는 옛 질문은 `evaluate.py`만 쓴다 |
 | 서버 준비 | `upload_testset.py`, `set-key.sh`, `set-ops-password.sh`, `set-app-links.sh` | 시험 사진, Gemini 키, 관리자 비밀번호, 앱과 링크를 잇는 값을 넣는다 |
 
@@ -89,7 +91,7 @@ export GEMINI_API_KEY=$(security find-generic-password -s gemini-api-key -w)
 
 - 와이파이 구간은 암호화되지 않는다. 공용 와이파이에서는 쓰지 않는다.
 - 무료 등급은 1분에 15번까지 받고, 보낸 사진을 구글이 활용할 수 있다.
-- `check.py`는 확신 점수 대신 「점자블록에 닿았나」 같은 사실을 묻는다. 확신은 틀린 답에서도 0.95였다.
+- `check.py`는 확신 점수 대신 「기기 밑에 어떤 바닥이 있나」 같은 사실을 묻는다. 확신은 틀린 답에서도 0.95였다.
 
 ## 반납 앱이 쓰는 서버
 

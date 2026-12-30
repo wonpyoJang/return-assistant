@@ -19,7 +19,7 @@ from vercel.blob import BlobNotFoundError
 import shots
 import staff
 import testset
-from check import Check
+from check import Check, Seen, to_check
 from judge import Stopped
 
 judge_api = importlib.import_module("api.judge")
@@ -31,16 +31,17 @@ tests_api = importlib.import_module("api.tests")
 notice_api = importlib.import_module("api.notice")
 
 NOW = datetime(2026, 12, 27, 4, 0, tzinfo=timezone.utc)
-GOOD = Check(
-    vehicle=True,
+GOOD = Seen(
     device="bicycle",
+    under=["sidewalk"],
+    posture="upright",
+    crosswalk="clear",
     where="보도",
-    visible=True,
-    on_tactile=False,
-    blocks_crosswalk=False,
-    fallen=False,
-    on_road=False,
 )
+
+
+def on(**facts) -> Seen:
+    return Seen(**GOOD.model_dump() | facts)
 
 
 def jpeg(location: bool = False) -> bytes:
@@ -280,12 +281,10 @@ class ServerTest(ServerCase):
 
     def test_자전거와_킥보드를_나눠_보여_준다(self):
         for device in ("bicycle", "kickboard", "kickboard", "other"):
-            answer = GOOD.model_copy(update={"device": device})
-            self.shoot(return_value=(answer, 1.0, ""))
+            self.shoot(return_value=(on(device=device), 1.0, ""))
         # 종류를 묻기 전에 저장한 사진과, 기기가 없는 사진
         self.put_shot(1, answer="ok")
-        nothing = {"vehicle": False, "visible": False}
-        self.shoot(return_value=(GOOD.model_copy(update=nothing), 1.0, ""))
+        self.shoot(return_value=(on(device="none"), 1.0, ""))
 
         everything = ops_api.list_items("all", "")
         self.assertEqual(
@@ -330,7 +329,7 @@ class ServerTest(ServerCase):
             self.assertEqual(status, 400)
 
     def test_종류를_빠뜨려도_나머지_답은_쓴다(self):
-        answer = GOOD.model_dump(exclude={"device"})
+        answer = to_check(GOOD).model_dump(exclude={"device"})
         self.assertEqual(Check.model_validate(answer).device, "other")
 
     def sign_in(self, username="admin", password="ops"):
@@ -525,7 +524,7 @@ class ServerTest(ServerCase):
 
     def test_시험_한_장을_묻고_답을_돌려준다(self):
         self.put_tests()
-        bad = GOOD.model_copy(update={"on_tactile": True, "fallen": True})
+        bad = on(under=["tactile"], posture="fallen")
         for reply, expected in (
             ({"return_value": (bad, 1.24, "")}, (200, "tactile")),
             ({"return_value": (None, 9.0, "Down")}, (200, "none")),
@@ -806,8 +805,7 @@ class ServerTest(ServerCase):
         self.assertEqual(names, shots.VERDICTS)
 
     def test_기기가_없는_사진은_답에_적는다(self):
-        nothing = GOOD.model_copy(update={"vehicle": False, "visible": False})
-        self.shoot(return_value=(nothing, 1.0, ""))
+        self.shoot(return_value=(on(device="none"), 1.0, ""))
         self.assertEqual(len(self.blob.named("/answer.missing.none.json")), 1)
 
     def test_이름이_바뀌기_전에_저장한_답도_읽는다(self):

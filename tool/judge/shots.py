@@ -14,6 +14,8 @@ from datetime import datetime, timedelta, timezone
 
 from vercel.blob import sync as blob
 
+from verdict import Reason, Result, decide_result
+
 # 한도를 넘으면 저장소가 30일 동안 잠긴다. 그 전에 우리가 멈춘다.
 # 한 장에 많아야 네 번 저장하므로 300장이면 1,200번이다.
 MONTHLY_LIMIT = 300
@@ -87,12 +89,12 @@ def month_is_full(month: str) -> bool:
 def answer_kind(check: dict | None) -> str:
     if check is None:
         return "none"
-    if not check["vehicle"]:
-        return "missing"
-    if not check["visible"]:
+    judged = decide_result(check)
+    if judged.result == Result.UNSURE:
         return "unsure"
-    issues = ("on_tactile", "blocks_crosswalk", "on_road", "fallen")
-    return "issue" if any(check[name] for name in issues) else "ok"
+    if Reason.MISSING in judged.reasons:
+        return "missing"
+    return "issue" if judged.reasons else "ok"
 
 
 def save_photo(shot_id: str, jpeg: bytes) -> None:

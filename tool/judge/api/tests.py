@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import staff
 import testset
-from check import MODEL, ask
+from check import MODEL, ask, to_check
 from judge import Stopped, connect, prepare
 
 _client = None
@@ -69,12 +69,12 @@ class handler(staff.StaffHandler):
         data = prepare(io.BytesIO(testset.photo(name)))
         _client = _client or connect()
         try:
-            answer, seconds, error = ask(_client, data)
+            seen, seconds, error = ask(_client, data)
         except Stopped as reason:
             print(f"시험 멈춤: {reason}", flush=True)
             text = "Gemini가 거절했습니다. 한도를 다 썼을 수 있습니다"
             return self.reply(429, {"error": text})
-        check = answer and answer.model_dump()
+        check = seen and to_check(seen).model_dump()
         value = {
             "found": testset.found(check),
             "where": check["where"] if check else "",

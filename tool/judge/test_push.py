@@ -12,8 +12,7 @@ from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa, utils
 import fcm
 import push
 import shots
-from check import Check
-from test_server import GOOD, NOW, ServerCase, notice_api
+from test_server import GOOD, NOW, ServerCase, notice_api, on
 
 DEVICE = "ab" * 32
 WORDS = {"title": "차도에 있어요", "body": "옮겨 주세요."}
@@ -48,10 +47,6 @@ def parts_of(jwt: str) -> list[bytes]:
     ]
 
 
-def on(**facts) -> Check:
-    return GOOD.model_copy(update=facts)
-
-
 class NoticeTest(ServerCase):
     def setUp(self):
         super().setUp()
@@ -75,14 +70,14 @@ class NoticeTest(ServerCase):
         self.shoot(headers=headers, return_value=(check, 6.0, ""))
 
     def test_맡긴_문제면_앱이_준_글로_알린다(self):
-        self.answer(on(on_road=True))
+        self.answer(on(under=["road"]))
         self.assertEqual(self.entrust(), (200, {"sent": True}))
         self.send.assert_called_once_with(
             DEVICE, self.id, *WORDS.values(), None
         )
 
     def test_안드로이드는_구글로_누르면_열_화면과_함께_보낸다(self):
-        self.answer(on(on_road=True))
+        self.answer(on(under=["road"]))
         android = {"os": "android", "device": "fid_" * 5, "link": "/ride"}
         with patch.object(fcm, "send", return_value=True) as send:
             self.assertEqual(self.entrust(**android), (200, {"sent": False}))
@@ -95,13 +90,13 @@ class NoticeTest(ServerCase):
 
     def test_맡긴_뒤에_온_답도_알린다(self):
         with patch.object(notice_api, "WAIT_SECONDS", 5):
-            late = threading.Timer(0.2, self.answer, [on(on_road=True)])
+            late = threading.Timer(0.2, self.answer, [on(under=["road"])])
             late.start()
             self.assertEqual(self.entrust(), (200, {"sent": True}))
             late.join()
 
     def test_맡기지_않은_답은_알리지_않는다(self):
-        for check in (GOOD, None, on(fallen=True), on(vehicle=False, on_road=True)):
+        for check in (GOOD, None, on(posture="fallen"), on(device="none")):
             self.id = shots.new_id(NOW)
             self.answer(check)
             self.assertEqual(self.entrust(), (200, {"sent": False}))
@@ -112,7 +107,7 @@ class NoticeTest(ServerCase):
         self.send.assert_not_called()
 
     def test_기기_주소를_저장하지_않는다(self):
-        self.answer(on(on_road=True))
+        self.answer(on(under=["road"]))
         self.entrust()
         for path, (body, _) in self.blob.files.items():
             self.assertNotIn(DEVICE, path)
@@ -125,7 +120,7 @@ class NoticeTest(ServerCase):
         load.assert_not_called()
 
     def test_푸시나_저장소가_고장_나도_주소를_남기지_않는다(self):
-        self.answer(on(on_road=True))
+        self.answer(on(under=["road"]))
         with patch("builtins.print") as log:
             self.send.side_effect = httpx2.ConnectError(DEVICE)
             self.assertEqual(self.entrust(), (200, {"sent": False}))

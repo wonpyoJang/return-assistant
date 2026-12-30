@@ -55,7 +55,7 @@ void main() {
       RegExp(r'(\w+): bool'),
     ).toSet().difference({'vehicle', 'visible'});
     final order = names(
-      read('tool/judge/testset.py'),
+      read('tool/judge/verdict.py'),
       '\nISSUES = {',
       '\n}',
       pythonKey,
@@ -76,7 +76,7 @@ void main() {
       {...ParkingIssue.values}..remove(ParkingIssue.noVehicle),
     );
     final served = names(
-      read('tool/judge/testset.py'),
+      read('tool/judge/verdict.py'),
       '\nISSUES = {',
       '\n}',
       RegExp(r': "(\w+)"'),

@@ -8,8 +8,9 @@ from contextvars import copy_context
 from datetime import datetime, timezone
 
 import shots
-from check import MODEL, ask
+from check import MODEL, PROMPT_ID, ask, to_check
 from judge import Stopped, connect, prepare
+from verdict import decide_result
 from web import JsonHandler
 
 # Vercel은 4.5MB가 넘는 요청을 받지 않는다.
@@ -73,19 +74,28 @@ class handler(JsonHandler):
         jpeg = base64.b64decode(data)
         photo_job = _start(shots.save_photo, shot_id, jpeg)
         _client = _client or connect()
-        answer, seconds, error, status = None, 0.0, "", 200
+        seen, seconds, error, status = None, 0.0, "", 200
         try:
-            answer, seconds, error = ask(_client, data)
+            seen, seconds, error = ask(_client, data)
         except Stopped as reason:
             print(f"멈춤: {reason}", flush=True)
             error, status = "Gemini가 거절했습니다", 502
 
+        check = seen and to_check(seen).model_dump()
         result = {
-            "check": answer and answer.model_dump(),
+            "check": check,
             "seconds": round(seconds, 1),
             "error": error,
         }
-        record = {**result, "model": MODEL, "taken_at": now.isoformat()}
+        # 앱에는 보내지 않는다. 앱이 쓰기 시작하면 바꾸기 어려운 약속이 된다.
+        record = {
+            **result,
+            "seen": seen and seen.model_dump(),
+            "judged": seen and decide_result(check, seen.direction).model_dump(),
+            "model": MODEL,
+            "prompt": PROMPT_ID,
+            "taken_at": now.isoformat(),
+        }
         answer_job = _start(
             shots.save_answer,
             shot_id,

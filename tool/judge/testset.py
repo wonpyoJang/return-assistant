@@ -7,15 +7,10 @@ from datetime import datetime, timezone
 
 from vercel.blob import sync as blob
 
+from verdict import ISSUES, Result, decide_result
+
 APP_TIMEOUT = 4.0
 NAME = re.compile(r"[a-z0-9-]{1,60}")
-# 앱이 문제를 알리는 순서와 같다.
-ISSUES = {
-    "on_tactile": "tactile",
-    "blocks_crosswalk": "crosswalk",
-    "on_road": "road",
-    "fallen": "fallen",
-}
 FOUND = ("ok", *ISSUES.values(), "missing", "unsure", "none")
 KEEP_RUNS = 10
 
@@ -24,11 +19,10 @@ def found(check: dict | None) -> str:
     """앱이 이용자에게 하는 말을 기준으로 답을 하나로 줄인다."""
     if check is None:
         return "none"
-    if not check["vehicle"]:
-        return "missing"
-    if not check["visible"]:
+    judged = decide_result(check)
+    if judged.result == Result.UNSURE:
         return "unsure"
-    return next((name for key, name in ISSUES.items() if check[key]), "ok")
+    return judged.reasons[0].value if judged.reasons else "ok"
 
 
 def items() -> list[dict]:
