@@ -21,7 +21,8 @@ android {
 
     defaultConfig {
         applicationId = "dev.sample.return_assistant"
-        minSdk = flutter.minSdkVersion
+        // 안드로이드 10. 고른 까닭은 docs/decisions.md에 있다.
+        minSdk = 29
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
