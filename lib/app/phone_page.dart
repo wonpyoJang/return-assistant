@@ -7,6 +7,7 @@ import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../core/connection/connection.dart';
 import '../core/result.dart';
+import '../features/parking_log/ui/parking_score_bar.dart';
 import '../features/place_search/application/state/chosen_place_notifier.dart';
 import '../features/place_search/ui/place_bar.dart';
 import '../features/return/application/state/late_notice_notifier.dart';
@@ -106,6 +107,10 @@ class _PhonePageState extends ConsumerState<PhonePage> {
                     onReportFault: _reportFault,
                     placeBar: PlaceBar(
                       onSearch: () => openPlaceSearch(context),
+                    ),
+                    scoreBar: ({required waiting}) => ParkingScoreBar(
+                      waiting: waiting,
+                      onOpen: () => openParkings(context),
                     ),
                     onRideAgain: _rideAgain,
                     lateIssue: seenIssue,

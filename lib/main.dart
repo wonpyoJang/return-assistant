@@ -5,6 +5,7 @@ import 'app/bike_page.dart';
 import 'app/demo_page.dart';
 import 'app/fake_fault_camera.dart';
 import 'app/fault_report_page.dart';
+import 'app/parking_pages.dart';
 import 'app/place_search_page.dart';
 import 'app/router.dart';
 import 'app/splash.dart';
@@ -41,6 +42,8 @@ Future<void> main() async {
         ride: (_) => const DemoRide(),
         faultReport: (_) => const FaultReportPage(camera: FakeFaultCamera.new),
         places: (_) => const PlaceSearchPage(),
+        parkings: (_) => const ParkingHistoryPage(),
+        parking: ParkingRecordPage.new,
         scan: (_) => const ScanPage(),
         bike: BikePage.new,
       ),

@@ -13,6 +13,7 @@ import 'package:return_assistant/app/fault_report_page.dart';
 import 'package:return_assistant/app/bike_page.dart';
 import 'package:return_assistant/app/fake_ride.dart';
 import 'package:return_assistant/app/phone_page.dart';
+import 'package:return_assistant/app/parking_pages.dart';
 import 'package:return_assistant/app/place_search_page.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/app/splash.dart';
@@ -288,6 +289,8 @@ void main() {
       ride: (_) => const PhonePage(),
       faultReport: (_) => const FaultReportPage(),
       places: (_) => const PlaceSearchPage(),
+      parkings: (_) => const ParkingHistoryPage(),
+      parking: ParkingRecordPage.new,
       scan: (_) => const ScanPage(),
       bike: BikePage.new,
     );

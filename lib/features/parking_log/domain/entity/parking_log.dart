@@ -12,13 +12,14 @@ class ParkingLog extends Equatable {
   /// 새것부터.
   final List<ParkingRecord> records;
 
-  /// 점수가 있는 최근 [averaged]번의 평균. 점수가 하나도 없으면 null이다.
+  /// 내 주차 점수에 들어간 점수. 새것부터.
+  List<int> get averagedScores => [
+    ...records.map((record) => record.score).nonNulls.take(averaged),
+  ];
+
+  /// [averagedScores]의 평균. 점수가 하나도 없으면 null이다.
   int? get myScore {
-    final scores = records
-        .map((record) => record.score)
-        .nonNulls
-        .take(averaged)
-        .toList();
+    final scores = averagedScores;
     if (scores.isEmpty) return null;
     return (scores.reduce((a, b) => a + b) / scores.length).round();
   }
