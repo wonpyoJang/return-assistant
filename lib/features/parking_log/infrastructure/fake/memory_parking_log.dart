@@ -11,9 +11,36 @@ class MemoryParkingLog implements ParkingLogRepository {
   final Map<String, ParkingRecord> _records;
 
   @override
-  Future<ParkingLog?> load() async => ParkingLog(
-    _records.values.toList()..sort((a, b) => b.parkedAt.compareTo(a.parkedAt)),
+  Future<ParkingLog?> load(int count) async => more(
+    ParkingLog(
+      const [],
+      averagedScores: [
+        ..._newest.map((r) => r.score).nonNulls.take(ParkingLog.averaged),
+      ],
+    ),
+    count,
   );
+
+  @override
+  Future<ParkingLog?> more(ParkingLog log, int count) async {
+    final last = log.records.lastOrNull;
+    final older = [
+      for (final record in _newest)
+        if (last == null || _newestFirst(record, last) > 0) record,
+    ];
+    return log.followedBy([
+      ...older.take(count),
+    ], hasMore: older.length > count);
+  }
+
+  List<ParkingRecord> get _newest =>
+      _records.values.toList()..sort(_newestFirst);
+
+  static int _newestFirst(ParkingRecord a, ParkingRecord b) =>
+      switch (b.parkedAt.compareTo(a.parkedAt)) {
+        0 => b.returnId.compareTo(a.returnId),
+        final order => order,
+      };
 
   @override
   Future<bool> save(ParkingRecord record) async {

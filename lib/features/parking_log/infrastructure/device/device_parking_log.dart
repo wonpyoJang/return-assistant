@@ -11,16 +11,36 @@ import 'parking_log_client.dart';
 class DeviceParkingLog implements ParkingLogRepository {
   DeviceParkingLog(this._client);
 
-  /// 한 화면에 보이는 만큼만 읽는다. 더 오래된 기록도 지우지는 않는다.
-  static const shown = 100;
-
   final ParkingLogClient _client;
 
   @override
-  Future<ParkingLog?> load() async => switch (await _client.newest(shown)) {
-    Ok(:final value) => ParkingLog([for (final dto in value) dto.toRecord()]),
-    Failed() => null,
-  };
+  Future<ParkingLog?> load(int count) async =>
+      switch (await _client.newestScored(ParkingLog.averaged)) {
+        Ok(:final value) => more(
+          ParkingLog(
+            const [],
+            averagedScores: [for (final dto in value) ?dto.toRecord().score],
+          ),
+          count,
+        ),
+        Failed() => null,
+      };
+
+  /// 하나 더 읽어 뒤에 남은 것이 있는지 안다.
+  @override
+  Future<ParkingLog?> more(ParkingLog log, int count) async {
+    final last = log.records.lastOrNull;
+    final answer = await _client.newest(
+      count + 1,
+      after: last == null ? null : ParkingRecordDto.of(last),
+    );
+    return switch (answer) {
+      Ok(:final value) => log.followedBy([
+        for (final dto in value.take(count)) dto.toRecord(),
+      ], hasMore: value.length > count),
+      Failed() => null,
+    };
+  }
 
   @override
   Future<bool> save(ParkingRecord record) async =>

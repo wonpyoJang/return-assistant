@@ -26,17 +26,10 @@ void main() {
   test('확인하지 못한 기록은 0점이 아니라 점수가 없다', () {
     expect(_record(null).score, isNull);
     expect(ParkingLog([_record(null)]).myScore, isNull);
-    expect(const ParkingLog().myScore, isNull);
   });
 
-  test('내 점수는 점수가 있는 최근 열 번의 평균이다', () {
-    final fine = _record({});
-    final log = ParkingLog([
-      _record({ParkingRule.road}),
-      _record(null),
-      for (var i = 0; i < 9; i++) fine,
-      _record({...ParkingRule.values}),
-    ]);
-    expect(log.myScore, 98);
+  test('내 점수는 점수들의 평균을 반올림한다', () {
+    const log = ParkingLog([], averagedScores: [80, 100, 100]);
+    expect(log.myScore, 93);
   });
 }

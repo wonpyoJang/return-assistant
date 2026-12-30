@@ -22,7 +22,7 @@ void main() {
 
   Future<List<int?>> scores() async {
     await pumpEventQueue();
-    final records = await log.load();
+    final records = await log.load(20);
     return [for (final record in records!.records) record.score];
   }
 

@@ -61,7 +61,7 @@ void main() {
     final again = DeviceParkingLog(
       ParkingLogClient(open('${folder.path}/log.db')),
     );
-    expect((await again.load())!.records, [unknown, fine, old]);
+    expect((await again.load(20))!.records, [unknown, fine, old]);
     expect(lines, isEmpty);
   });
 
@@ -70,20 +70,20 @@ void main() {
     await log.save(_record('a'));
     await log.save(_record('b', hour: 10));
     await log.correct('a', {ParkingRule.crosswalk});
-    final records = (await log.load())!.records;
+    final records = (await log.load(20))!.records;
     expect(records.map((r) => (r.returnId, r.score)), [('b', null), ('a', 70)]);
   });
 
   test('부른 차례대로 끝나 기다리지 않아도 늦은 답이 남는다', () async {
     await (log.save(_record('a')), log.correct('a', {})).wait;
-    expect((await log.load())!.find('a')!.score, 100);
+    expect((await log.load(20))!.find('a')!.score, 100);
   });
 
   test('지운 기록은 늦은 답이 와도 되살아나지 않는다', () async {
     await log.save(_record('a'));
     await log.remove('a');
     await log.correct('a', {});
-    expect((await log.load())!.records, isEmpty);
+    expect((await log.load(20))!.records, isEmpty);
   });
 
   test('번호에 따옴표가 있어도 글자로만 다룬다', () async {
@@ -91,13 +91,13 @@ void main() {
     await log.save(_record(id));
     await log.save(_record('b', hour: 10));
     await log.remove(id);
-    expect((await log.load())!.records.single.returnId, 'b');
+    expect((await log.load(20))!.records.single.returnId, 'b');
   });
 
   test('모르는 규칙이 적힌 기록은 점수를 높이지 않고 비운다', () async {
     await log.save(_record('a'));
     await database.write('UPDATE parkings SET broken = ?', ['road,newer']);
-    expect((await log.load())!.records.single.score, isNull);
+    expect((await log.load(20))!.records.single.score, isNull);
   });
 
   test('표의 모양이 바뀌면 남은 기록에 새 단계만 실행한다', () async {
@@ -121,7 +121,7 @@ void main() {
     File(path).writeAsStringSync('데이터베이스가 아닌 글' * 100);
     final broken = DeviceParkingLog(ParkingLogClient(open(path)));
     expect(await broken.save(_record('secret')), isFalse);
-    expect(await broken.load(), isNull);
+    expect(await broken.load(20), isNull);
     expect(lines, hasLength(2));
     expect(lines.join(), isNot(contains('secret')));
   });
