@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/features/return/application/state/return_state.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 
@@ -33,5 +34,14 @@ void main() {
     );
     expect(find.text('점자블록을 막고 있어요'), findsOneWidget);
     expect(find.textContaining('이것도 함께 고쳐 주세요: 차도, 쓰러짐'), findsOneWidget);
+  });
+
+  testWidgets('문제마다 다른 그림을 보인다', (tester) async {
+    final scenes = <IssueScene>{};
+    for (final issue in ParkingIssue.values) {
+      await show(tester, NeedsMove(issue, canSkip: true));
+      scenes.add(tester.widget<IssuePicture>(find.byType(IssuePicture)).scene);
+    }
+    expect(scenes, hasLength(ParkingIssue.values.length));
   });
 }

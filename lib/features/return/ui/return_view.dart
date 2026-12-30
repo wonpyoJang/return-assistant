@@ -190,7 +190,7 @@ class _CameraStage extends ConsumerWidget {
         ),
         if (state case NeedsMove(:final issue, :final others, :final canSkip))
           Popup(
-            picture: const WarningSign(),
+            picture: IssuePicture(_scene(issue)),
             title: l10n.issueTitle(issue),
             body: [
               l10n.issueGuide(issue),
@@ -207,6 +207,14 @@ class _CameraStage extends ConsumerWidget {
     );
   }
 }
+
+IssueScene _scene(ParkingIssue issue) => switch (issue) {
+  ParkingIssue.tactilePaving => IssueScene.tactile,
+  ParkingIssue.crosswalk => IssueScene.crosswalk,
+  ParkingIssue.road => IssueScene.road,
+  ParkingIssue.fallen => IssueScene.fallen,
+  ParkingIssue.noVehicle => IssueScene.missing,
+};
 
 bool _praised(ReturnState? state) => state is Returned && state.praised;
 
