@@ -67,4 +67,11 @@ class MemoryParkingLog implements ParkingLogRepository {
     _records.remove(returnId);
     return true;
   }
+
+  /// 웹 데모의 카메라는 가짜라 찍은 사진이 없다.
+  @override
+  Future<bool> keepPhoto(String returnId, String path) async => false;
+
+  @override
+  Future<List<int>?> photo(String returnId) async => null;
 }

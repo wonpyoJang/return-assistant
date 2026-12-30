@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/parking_log/application/parking_log_parts.dart';
 import '../features/parking_log/application/state/parking_log_notifier.dart';
 import '../features/parking_log/domain/entity/parking_record.dart';
 import '../features/parking_log/domain/value_object/parking_rule.dart';
@@ -15,6 +16,14 @@ class ParkingLogLink implements ReturnLog {
   ParkingLogLink(this._ref);
 
   final Ref _ref;
+
+  @override
+  void keepPhoto(String returnId, String path) {
+    if (!_ref.mounted) return;
+    unawaited(
+      _ref.read(parkingLogRepositoryProvider).keepPhoto(returnId, path),
+    );
+  }
 
   @override
   void add(ReturnDraft draft, Receipt receipt) => _keep(

@@ -203,6 +203,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
       review: review,
       issues: _checkParking.confirmed,
     );
+    _logReturn.keepPhoto(_draft!, _photo!);
     await _send();
   }
 

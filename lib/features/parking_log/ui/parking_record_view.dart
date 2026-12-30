@@ -16,6 +16,7 @@ import '../domain/entity/parking_record.dart';
 import '../domain/value_object/parking_rule.dart';
 import 'labels.dart';
 import 'parts/parking_header.dart';
+import 'parts/record_photo.dart';
 
 /// 기록 하나를 보이고, 한 번 물은 뒤에 지운다.
 class ParkingRecordView extends ConsumerStatefulWidget {
@@ -162,6 +163,7 @@ class _Record extends StatelessWidget {
               ],
             ),
           ),
+          RecordPhoto(record.returnId),
           const SizedBox(height: Space.s12),
           if (broken == null)
             _Tip(title: l10n.parkingUnchecked, body: l10n.parkingUncheckedBody)

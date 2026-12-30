@@ -239,6 +239,8 @@ class _NoDrafts implements DraftRepository {
 class _NoLog implements ReturnLog {
   const _NoLog();
   @override
+  void keepPhoto(String returnId, String path) {}
+  @override
   void add(ReturnDraft draft, Receipt receipt) {}
   @override
   void correct(String returnId, Set<ParkingIssue> issues) {}

@@ -146,7 +146,7 @@ class World {
   final FakeJudge judge;
   late final FakeServer server;
   late ProviderContainer app;
-  final parkings = MemoryParkingLog();
+  final parkings = _Parkings();
 
   /// 남은 기록의 점수. 새것부터.
   List<int?> get scores {
@@ -205,12 +205,23 @@ class World {
     notifier.closeGuide();
   }
 
-  void shoot() {
-    notifier.takePhoto(const ParkingPhoto('photo'));
+  void shoot({String? path}) {
+    notifier.takePhoto(ParkingPhoto('photo', path: path));
     time.flushMicrotasks();
   }
 
   void wait(int seconds) => time.elapse(Duration(seconds: seconds));
+}
+
+/// 남기라고 한 사진을 적어 둔다.
+class _Parkings extends MemoryParkingLog {
+  final kept = <(String, String)>[];
+
+  @override
+  Future<bool> keepPhoto(String returnId, String path) async {
+    kept.add((returnId, path));
+    return true;
+  }
 }
 
 void scenario(
@@ -366,6 +377,35 @@ void main() {
     w.notifier.skipMove();
     w.wait(2);
     expect(w.scores, [60]);
+  });
+
+  scenario('낸 사진은 보내지 못해도 남기고, 옮기기 전 사진은 남기지 않는다', (w) {
+    w.server.network = Network.offline;
+    w.judge.scene = Scene.tactile;
+    w.toCamera();
+    w.shoot(path: 'first');
+    w.wait(2);
+    expect(w.parkings.kept, isEmpty);
+    w.notifier.retake();
+    w.time.flushMicrotasks();
+    w.judge.scene = Scene.good;
+    w.shoot(path: 'second');
+    w.wait(2);
+    expect(w.state, isA<Sending>());
+    expect(w.parkings.kept, [('return-0', 'second')]);
+    w.restartApp();
+    w.server.network = Network.normal;
+    w.wait(60);
+    expect(w.scores, [100]);
+    expect(w.parkings.kept, hasLength(1));
+  });
+
+  scenario('사진을 찍지 못하면 남기지 않고 반납한다', (w) {
+    w.toCamera();
+    w.shoot();
+    w.wait(2);
+    expect(w.state, isA<Returned>());
+    expect(w.parkings.kept, isEmpty);
   });
 
   scenario('옮기고 다시 찍으면 마지막 사진으로 매긴다', (w) {
