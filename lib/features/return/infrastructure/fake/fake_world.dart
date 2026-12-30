@@ -37,6 +37,10 @@ class FakeJudge implements ParkingJudge {
   }
 }
 
+/// 같은 번호의 반납이 처음과 같은지 가리는 값. 앱이 꺼졌다 켜지면 누른 때는
+/// 밀리초까지만 남고, 업데이트하면 확인할 까닭이 바뀔 수 있어 견주지 않는다.
+typedef _Content = (int pressedAtMs, String? photoId);
+
 class FakeServer implements ReturnServer, Connection {
   FakeServer({DateTime? rideStartedAt, this.isOffline = _online})
     : rideStartedAt = rideStartedAt ?? _rideStart();
@@ -50,7 +54,9 @@ class FakeServer implements ReturnServer, Connection {
   DateTime rideStartedAt;
   int charges = 0;
   int requests = 0;
-  final _receipts = <String, Receipt>{};
+
+  /// 결제가 끝나기 전에는 영수증이 없다.
+  final _received = <String, (_Content, Receipt?)>{};
   final _changes = StreamController<bool>.broadcast();
   Network _network = Network.normal;
 
@@ -75,18 +81,34 @@ class FakeServer implements ReturnServer, Connection {
   @override
   Future<ReturnResult> finish(ReturnDraft draft) async {
     requests++;
-    await Future<void>.delayed(const Duration(milliseconds: 600));
+    await _wait();
     if (!_isOnline || isOffline()) return const Failed(Failure.unreachable);
-    final receipt = _receipts.putIfAbsent(draft.returnId, () {
-      charges++;
-      return _price(draft.pressedAt);
-    });
+    final result = await _payOnce(draft);
     if (network == Network.replyLost) {
       network = Network.normal;
       return const Failed(Failure.disconnected);
     }
+    return result;
+  }
+
+  Future<ReturnResult> _payOnce(ReturnDraft draft) async {
+    final content = (draft.pressedAt.millisecondsSinceEpoch, draft.photoId);
+    if (_received[draft.returnId] case (final first, final receipt)?) {
+      if (first != content) return const Failed(Failure.conflict);
+      if (receipt == null) return const Failed(Failure.inProgress);
+      return Ok(receipt);
+    }
+    // 결제하는 사이 같은 번호가 또 와도 알아보게 먼저 적는다.
+    _received[draft.returnId] = (content, null);
+    await _wait();
+    charges++;
+    final receipt = _price(draft.pressedAt);
+    _received[draft.returnId] = (content, receipt);
     return Ok(receipt);
   }
+
+  static Future<void> _wait() =>
+      Future<void>.delayed(const Duration(milliseconds: 300));
 
   /// 기기 시계는 틀릴 수 있어 대여 시작과 지금 사이로 맞춘다.
   Receipt _price(DateTime pressedAt) {

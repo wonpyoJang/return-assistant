@@ -135,6 +135,8 @@
   "problemTimedOut": "timed out",
   "problemClosed": "closed by the app",
   "problemDenied": "app token rejected",
+  "problemInProgress": "still processing",
+  "problemConflict": "same ID, different content",
   "problemFailing": "server error",
   "demoPanelTitle": "Try different situations",
   "demoPanelBody": "The AI and server are fakes with fixed answers.",

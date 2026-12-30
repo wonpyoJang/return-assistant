@@ -87,6 +87,8 @@ extension Labels on AppLocalizations {
     Failure.timedOut => problemTimedOut,
     Failure.closed => problemClosed,
     Failure.denied => problemDenied,
+    Failure.inProgress => problemInProgress,
+    Failure.conflict => problemConflict,
     Failure.failing => problemFailing,
   };
 }
