@@ -3,11 +3,11 @@ import 'package:return_assistant/core/pictures.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/design/tokens/type.dart';
-
-import '../../application/state/return_state.dart';
-import '../labels.dart';
-import '../parts/busy_pictures.dart';
-import 'praise.dart';
+import 'package:return_assistant/features/return/application/state/return_state.dart';
+import 'package:return_assistant/features/return/domain/value_object/decision.dart';
+import 'package:return_assistant/features/return/ui/labels.dart';
+import 'package:return_assistant/features/return/ui/parts/busy_pictures.dart';
+import 'package:return_assistant/features/return/ui/returned/praise.dart';
 
 /// AI가 사진을 보고 낸 답. 늦은 답이 오면 이 자리에서 바뀐다.
 class ParkingAnswer extends StatelessWidget {
@@ -16,6 +16,7 @@ class ParkingAnswer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (state.review == ReviewReason.watched) return const _MayLeave();
     final l10n = AppLocalizations.of(context);
     return ConstrainedBox(
       // 답이 바뀌어도 아래의 요금이 움직이지 않게 한다.
@@ -37,6 +38,23 @@ class ParkingAnswer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// AI가 본 것을 믿을 만한지 모를 때. 칭찬도 부탁도 하지 않는다.
+class _MayLeave extends StatelessWidget {
+  const _MayLeave();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: Space.s32),
+    child: Text(
+      AppLocalizations.of(context).mayLeave,
+      textAlign: TextAlign.center,
+      style: DesignText.titleLg.copyWith(
+        color: Theme.of(context).colorScheme.onSurface,
+      ),
+    ),
+  );
 }
 
 class _Plain extends StatelessWidget {

@@ -2,8 +2,8 @@ import 'package:equatable/equatable.dart';
 
 import 'verdict.dart';
 
-/// 사람이 다시 봐야 하는 까닭.
-enum ReviewReason { noAnswer, unsure, shadow, skipped, stillBlocked }
+/// 통과시켰지만 잘 세웠다고 말할 수 없는 까닭.
+enum ReviewReason { noAnswer, unsure, shadow, watched, skipped, stillBlocked }
 
 sealed class Decision extends Equatable {
   const Decision();

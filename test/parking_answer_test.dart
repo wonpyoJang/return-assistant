@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/features/return/application/state/return_state.dart';
+import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 
 import 'screens.dart';
 
@@ -15,6 +16,14 @@ void main() {
       final good = state.review == null && !state.waiting;
       expect(praise, good ? findsOneWidget : findsNothing, reason: '$state');
     }
+  });
+
+  testWidgets('기록만 하는 문제가 보이면 끝났다고만 말한다', (tester) async {
+    const state = Returned(receipt, review: ReviewReason.watched);
+    await tester.pumpWidget(app(view(state), locale: korean));
+    await settleScreen(tester);
+    expect(find.text('반납은 끝났으니 가셔도 돼요'), findsOneWidget);
+    expect(find.text('한 번 더 확인할게요'), findsNothing);
   });
 
   testWidgets('답을 기다리다 칭찬으로 바뀌어도 요금은 그 자리에 있다', (tester) async {

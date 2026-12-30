@@ -46,7 +46,9 @@ class ReturnPolicy {
       return const Accept(review: ReviewReason.unsure);
     }
     final issue = verdict.issue;
-    if (issue == null) return const Accept();
+    if (issue == null) {
+      return Accept(review: verdict.watched ? ReviewReason.watched : null);
+    }
     if (stage == RolloutStage.shadow) {
       return const Accept(review: ReviewReason.shadow);
     }

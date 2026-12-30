@@ -35,10 +35,18 @@ enum ParkingIssue {
 }
 
 class Verdict extends Equatable {
-  const Verdict({this.issues = const {}, required this.confidence});
+  const Verdict({
+    this.issues = const {},
+    this.watched = false,
+    required this.confidence,
+  });
 
-  /// 사진에서 함께 보인 문제 모두. 비었으면 잘 세웠다는 판정이다.
+  /// 사진에서 함께 보인 문제 모두.
   final Set<ParkingIssue> issues;
+
+  /// 얼마나 맞히는지 아직 재는 중인 문제가 보였다. 틀릴 수 있어 이용자에게
+  /// 알리지 않지만, 잘 세웠다고도 하지 않는다.
+  final bool watched;
   final double confidence;
 
   /// 이용자에게 알릴 문제 하나.
@@ -52,5 +60,5 @@ class Verdict extends Equatable {
   };
 
   @override
-  List<Object?> get props => [issues, confidence];
+  List<Object?> get props => [issues, watched, confidence];
 }
