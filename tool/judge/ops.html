@@ -416,8 +416,9 @@
 <script nonce="NONCE">
   // 서버가 issues.json의 목록을 넣는다.
   const LIST = ISSUE_LIST;
+  const TOLD = LIST.filter(({ stage }) => stage === "advise");
   const byCode = (key) => Object.fromEntries(
-    LIST.map((issue) => [issue.code, issue[key]]));
+    TOLD.map((issue) => [issue.code, issue[key]]));
   const VERDICTS = { ok: "문제없음", ...byCode("name"),
     unclear: "판단 불가", unrelated: "반납과 무관" };
   const FOUND = { ...VERDICTS, missing: "기기 없음", unsure: "잘 안 보임",
@@ -612,11 +613,17 @@
 
   function answerText({ check, seconds }) {
     if (!check) return "AI: 답 없음";
-    const issues = LIST.filter((issue) => check[issue.field]);
+    const names = (list) => list
+      .filter(({ field, code }) => field ? check[field]
+        : check.also?.includes(code))
+      .map(({ name }) => name).join(", ");
     const found = check.vehicle === false ? "기기가 없음"
       : !check.visible ? "잘 보이지 않음"
-      : issues.map((issue) => issue.name).join(", ") || "문제없음";
-    return `AI: ${found}. ${check.where} (${seconds}초)`;
+      : names(TOLD) || "문제없음";
+    const watched = check.visible
+      && names(LIST.filter((issue) => !TOLD.includes(issue)));
+    return `AI: ${found}. ${check.where} (${seconds}초)`
+      + (watched ? ` 기록만: ${watched}` : "");
   }
 
   function photoButton(src, alt) {
@@ -1144,8 +1151,8 @@
         ...shot.last ? [] : [make("p", "다시 찍기 전 사진입니다. "
           + "판정만 남기고 맡기지는 않습니다.", "soft")],
         choices("문제없음", [{ ...option("ok"), look: "primary whole" }]),
-        choices("문제 있음", keys.slice(1, 5).map(option)),
-        choices("그 밖", keys.slice(5).map(option))];
+        choices("문제 있음", keys.slice(1, -2).map(option)),
+        choices("그 밖", keys.slice(-2).map(option))];
     };
 
     const giving = () => {
