@@ -50,17 +50,12 @@ class ServerJudge implements ParkingJudge {
       (Failed(problem), NoReply(problem));
 
   (JudgeResult, ServerAnswer) _toAnswer(JudgeReplyDto dto) {
-    final check = dto.check;
-    if (check == null) {
+    if (dto.photo == null) {
       return (const Failed(Failure.failing), NotJudged(dto.error ?? ''));
     }
     return (
-      Ok(check.toVerdict()),
-      Judged(
-        check.vehicle ? check.where : null,
-        seconds: dto.seconds,
-        shotId: dto.id,
-      ),
+      Ok(dto.toVerdict()),
+      Judged(dto.where, seconds: dto.seconds, shotId: dto.id),
     );
   }
 }

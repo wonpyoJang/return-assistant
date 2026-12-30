@@ -80,11 +80,14 @@
 | 횡단보도 | `crosswalk` | `blocks_crosswalk` | `crosswalk` |
 | 차도 | `road` | `on_road` | `road` |
 | 쓰러짐 | `fallen` | `fallen` | `fallen` |
-| 기기 없음 | `noVehicle` | `vehicle`이 거짓 | `missing` (시험에만 있음) |
+| 기기 없음 | `noVehicle` | `vehicle`이 거짓 | `missing` |
+| 앱이 모르는 문제 | `otherPlace`, `otherPosture`, `otherPhoto` | | 서버의 이름 그대로 |
 
-- AI의 답을 앱 이름으로 바꾸는 곳: `lib/features/return/infrastructure/dto/judge_dto.dart`의 `JudgeCheckDto.toVerdict`
+- AI의 답을 앱 이름으로 바꾸는 곳: `lib/features/return/infrastructure/dto/judge_dto.dart`의 `JudgeIssueDto.toIssue`
 - 서버가 알아보는 문제의 목록: `tool/judge/issues.json`. 이름, 순서, 할 일, 조치 기한을 서버와 관리 화면이 여기서만 읽는다.
-- 앱 이름을 서버의 이름으로 바꾸는 곳: `lib/features/return/infrastructure/dto/notice_dto.dart`의 `NoticeRequestDto.serverName`
+- 앱 이름과 서버의 이름을 잇는 곳: `ParkingIssue.code`
+- 묶음(`IssueFamily`)은 이용자가 할 일로 나눈다. `place`는 옮기기, `posture`는 세우기, `photo`는 다시 찍기다. 앱이 모르는 문제는 묶음에 맞는 기본 안내를 한다.
+- 단계는 `watch`(기록만)와 `advise`(이용자에게 알림)다. 앱의 출시 단계 `RolloutStage`와 다르다.
 - `tactile_paving`은 옛 채점 도구 `tool/judge/judge.py`, `score.py`에 남은 이름이고, `upload_testset.py`가 `tactile`로 바꾼다. 새 코드에 쓰지 않는다.
 
 ## 확인 까닭

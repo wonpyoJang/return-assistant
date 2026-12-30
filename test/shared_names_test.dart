@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/app/landing.dart';
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
-import 'package:return_assistant/features/return/infrastructure/dto/judge_dto.dart';
 import 'package:return_assistant/features/return/infrastructure/dto/notice_dto.dart';
 
 String read(String path) => File(path).readAsStringSync();
@@ -48,37 +47,22 @@ void main() {
     expect(page.toSet(), app);
   });
 
-  test('서버가 묻는 문제를 앱이 같은 순서로 모두 알아듣는다', () {
-    final asked = names(
-      read('tool/judge/check.py'),
-      'class Check(BaseModel):',
-      '\n\n',
-      RegExp(r'(\w+): bool'),
-    ).toSet().difference({'vehicle', 'visible'});
+  test('서버가 이용자에게 알리는 문제를 앱이 같은 순서로 모두 안다', () {
     final list = (jsonDecode(read('tool/judge/issues.json')) as List)
         .cast<Map<String, dynamic>>();
-    final order = [for (final issue in list) issue['field'] as String];
-    expect(order.toSet(), asked);
-
-    ParkingIssue? heard(Iterable<String> found) => JudgeCheckDto.fromJson({
-      'vehicle': true,
-      'visible': true,
-      'where': '',
-      for (final key in asked) key: found.contains(key),
-    }).toVerdict().issue;
-    final alone = [
-      for (final key in order) heard([key]),
+    final codes = [for (final issue in list) issue['code'] as String];
+    final known = [
+      for (final issue in ParkingIssue.values)
+        if (issue.needsMove) ?issue.code,
     ];
-    expect(
-      alone.toSet(),
-      {...ParkingIssue.values}..remove(ParkingIssue.noVehicle),
-    );
-    final served = [for (final issue in list) issue['code']];
-    expect([
-      for (final issue in alone) NoticeRequestDto.serverName(issue!),
-    ], served);
-    for (var i = 0; i < order.length; i++) {
-      expect(heard(order.skip(i)), alone[i], reason: order[i]);
+    expect(known, codes.where(known.contains));
+    for (final issue in list) {
+      final family = IssueFamily.values.byName(issue['family'] as String);
+      final found = ParkingIssue.of(issue['code'] as String, family);
+      expect(found.family, family, reason: '$issue');
+      if (issue['stage'] == 'advise') {
+        expect(found.code, issue['code'], reason: '앱에 그림과 문구가 없다');
+      }
     }
   });
 

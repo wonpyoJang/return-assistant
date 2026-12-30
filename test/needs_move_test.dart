@@ -36,12 +36,26 @@ void main() {
     expect(find.textContaining('이것도 함께 고쳐 주세요: 차도, 쓰러짐'), findsOneWidget);
   });
 
+  testWidgets('앱이 모르는 문제는 경고 그림과 묶음의 말로 안내한다', (tester) async {
+    for (final (issue, title, button) in [
+      (ParkingIssue.otherPlace, '다른 사람이 지나갈 자리를\n막고 있어요', '옮겼어요, 다시 찍기'),
+      (ParkingIssue.otherPosture, '바르게 서 있지 않아요', '세웠어요, 다시 찍기'),
+      (ParkingIssue.otherPhoto, '사진을 다시 찍어 주세요', '다시 찍기'),
+    ]) {
+      await show(tester, NeedsMove(issue, canSkip: true));
+      expect(find.byType(WarningSign), findsOneWidget);
+      expect(find.text(title), findsOneWidget);
+      expect(find.text(button), findsOneWidget);
+    }
+  });
+
   testWidgets('문제마다 다른 그림을 보인다', (tester) async {
     final scenes = <IssueScene>{};
-    for (final issue in ParkingIssue.values) {
+    final known = ParkingIssue.values.where((issue) => issue.code != null);
+    for (final issue in known) {
       await show(tester, NeedsMove(issue, canSkip: true));
       scenes.add(tester.widget<IssuePicture>(find.byType(IssuePicture)).scene);
     }
-    expect(scenes, hasLength(ParkingIssue.values.length));
+    expect(scenes, hasLength(known.length));
   });
 }

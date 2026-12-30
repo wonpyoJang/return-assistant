@@ -190,7 +190,10 @@ class _CameraStage extends ConsumerWidget {
         ),
         if (state case NeedsMove(:final issue, :final others, :final canSkip))
           Popup(
-            picture: IssuePicture(_scene(issue)),
+            picture: switch (_scene(issue)) {
+              final scene? => IssuePicture(scene),
+              null => const WarningSign(),
+            },
             title: l10n.issueTitle(issue),
             body: [
               l10n.issueGuide(issue),
@@ -208,12 +211,16 @@ class _CameraStage extends ConsumerWidget {
   }
 }
 
-IssueScene _scene(ParkingIssue issue) => switch (issue) {
+/// 앱이 모르는 문제는 맞는 그림이 없어 null이다.
+IssueScene? _scene(ParkingIssue issue) => switch (issue) {
   ParkingIssue.tactilePaving => IssueScene.tactile,
   ParkingIssue.crosswalk => IssueScene.crosswalk,
   ParkingIssue.road => IssueScene.road,
   ParkingIssue.fallen => IssueScene.fallen,
   ParkingIssue.noVehicle => IssueScene.missing,
+  ParkingIssue.otherPlace ||
+  ParkingIssue.otherPosture ||
+  ParkingIssue.otherPhoto => null,
 };
 
 bool _praised(ReturnState? state) => state is Returned && state.praised;

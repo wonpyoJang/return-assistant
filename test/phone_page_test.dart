@@ -161,7 +161,8 @@ void main() {
     await returnLate(tester, 'a');
     expect(find.textContaining('반납 완료'), findsOneWidget);
     expect(find.byType(NoticeBanner), findsNothing);
-    expect(notice.calls, ['waitFor a', 'entrust a 5', 'prepare']);
+    final all = ParkingIssue.values.length;
+    expect(notice.calls, ['waitFor a', 'entrust a $all', 'prepare']);
 
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
