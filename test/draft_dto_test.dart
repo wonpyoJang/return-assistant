@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/prefs_client.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
+import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
 import 'package:return_assistant/features/return/infrastructure/device/draft_client.dart';
 import 'package:return_assistant/features/return/infrastructure/dto/draft_dto.dart';
@@ -19,6 +20,10 @@ const _saved = {
   'review': 'stillBlocked',
 };
 
+const _issues = {
+  'issues': ['tactilePaving', 'road'],
+};
+
 void main() {
   final prefs = MemoryPrefs();
   final lines = <String>[];
@@ -32,12 +37,29 @@ void main() {
   });
 
   test('기기에 남은 기록을 그대로 읽고 쓴다', () {
-    final draft = DraftDto.fromJson(_saved).toDraft();
+    final draft = DraftDto.fromJson({..._saved, ..._issues}).toDraft();
     expect(draft.returnId, 'return-1');
     expect(draft.step, DraftStep.sending);
     expect(draft.review, ReviewReason.stillBlocked);
-    expect(DraftDto.of(draft).toJson(), _saved);
+    expect(draft.issues, {ParkingIssue.tactilePaving, ParkingIssue.road});
+    expect(DraftDto.of(draft).toJson(), {..._saved, ..._issues});
   });
+
+  test('확인된 문제를 남기지 않던 때의 기록도 이어 간다', () {
+    expect(DraftDto.fromJson(_saved).toDraft().issues, isNull);
+  });
+
+  for (final issues in <Object>[
+    ['road', 'fromNewerApp'],
+    [7],
+    'road',
+  ]) {
+    test('$issues: 모르는 문제가 섞이면 확인하지 못한 것으로 읽는다', () {
+      final dto = DraftDto.fromJson({..._saved, 'issues': issues});
+      expect(dto.toDraft().returnId, 'return-1');
+      expect(dto.toDraft().issues, isNull);
+    });
+  }
 
   test('모르는 확인 까닭이 있어도 반납을 이어 가고 확인 목록에 남긴다', () {
     final dto = DraftDto.fromJson({..._saved, 'review': 'fromNewerApp'});

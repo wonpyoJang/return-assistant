@@ -76,16 +76,17 @@ class JudgeCheckDto {
   /// 잘 보이지 않는다고 하면 확신이 없는 것으로 본다.
   Verdict toVerdict() {
     if (!vehicle) {
-      return const Verdict(issue: ParkingIssue.noVehicle, confidence: 1);
+      return const Verdict(issues: {ParkingIssue.noVehicle}, confidence: 1);
     }
     if (!visible) return const Verdict(confidence: 0);
-    final issue = switch (this) {
-      JudgeCheckDto(onTactile: true) => ParkingIssue.tactilePaving,
-      JudgeCheckDto(blocksCrosswalk: true) => ParkingIssue.crosswalk,
-      JudgeCheckDto(onRoad: true) => ParkingIssue.road,
-      JudgeCheckDto(fallen: true) => ParkingIssue.fallen,
-      _ => null,
-    };
-    return Verdict(issue: issue, confidence: 1);
+    return Verdict(
+      issues: {
+        if (onTactile) ParkingIssue.tactilePaving,
+        if (blocksCrosswalk) ParkingIssue.crosswalk,
+        if (onRoad) ParkingIssue.road,
+        if (fallen) ParkingIssue.fallen,
+      },
+      confidence: 1,
+    );
   }
 }

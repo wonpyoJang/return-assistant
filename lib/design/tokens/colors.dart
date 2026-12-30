@@ -25,6 +25,8 @@ abstract final class DesignColors {
   static const info = Tone(Color(0xFF2F55D4), Color(0xFF9DB2FF));
   static const infoGround = Tone(Color(0xFFECEFFE), Color(0xFF1E2A52));
   static const onInfoGround = Tone(Color(0xFF2F55D4), Color(0xFFB7C6FF));
+  static const infoSoft = Tone(Color(0xFFAEBEFA), Color(0xFF4F66B8));
+  static const lost = Tone(Color(0xFFA35000), Color(0xFFFFB566));
   static const discount = Tone(Color(0xFFBC5B00), Color(0xFFDD7200));
 
   static const warning = Color(0xFFFFC107);

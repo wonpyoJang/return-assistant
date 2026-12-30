@@ -21,6 +21,7 @@ const _mayUse = {
     'core/result.dart',
     'core/api_client.dart',
     'core/prefs_client.dart',
+    'core/database_client.dart',
   ],
   'ui': [
     '/application/',
@@ -193,11 +194,22 @@ void main() {
       for (final file in _dartFiles(Directory('lib/features')))
         for (final target in _imports(file))
           if (_inside(file, target)
-              case 'core/api_client.dart' || 'core/prefs_client.dart')
+              case 'core/api_client.dart' ||
+                  'core/prefs_client.dart' ||
+                  'core/database_client.dart')
             file.path,
     ];
     expect(users, isNotEmpty);
     expect(users, everyElement(endsWith('_client.dart')));
+  });
+
+  test('SQLite는 core의 파일 하나만 안다', () {
+    final users = [
+      for (final file in _dartFiles(Directory('lib')))
+        if (_imports(file).any((target) => target.contains('sqflite')))
+          file.path,
+    ];
+    expect(users, ['lib/core/database_client.dart']);
   });
 
   test('application은 use_case, state, 부품 목록으로 나눈다', () {

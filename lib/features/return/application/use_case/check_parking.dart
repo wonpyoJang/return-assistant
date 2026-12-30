@@ -34,6 +34,7 @@ class CheckParking {
 
   bool _waiting = false;
   bool _mayNotify = false;
+  Set<ParkingIssue>? _confirmed;
 
   /// 반납을 먼저 통과시키고 늦은 답을 기다리는 중이다.
   bool get waiting => _waiting;
@@ -41,11 +42,20 @@ class CheckParking {
   /// 늦은 답이 아직 오는 중이고, 문제가 보이면 알린다.
   bool get mayNotify => _mayNotify;
 
+  /// 마지막 사진에서 확인된 문제. 답을 믿을 수 없거나 아직 없으면 null이다.
+  Set<ParkingIssue>? get confirmed => _confirmed;
+
   void prepareNotice() => notice.prepare();
 
   Future<Decision> call(ParkingPhoto photo, {required int retakes}) async {
     final verdict = await _judgeInTime(photo, retakes);
-    return policy().decide(verdict, retakes: retakes);
+    return _decide(verdict, retakes);
+  }
+
+  Decision _decide(Verdict? verdict, int retakes) {
+    final rules = policy();
+    _confirmed = rules.confirmedIssues(verdict);
+    return rules.decide(verdict, retakes: retakes);
   }
 
   static Verdict? _verdict(JudgeResult result) => switch (result) {
@@ -78,7 +88,7 @@ class CheckParking {
   Set<ParkingIssue> _issuesToMove(int retakes) => {
     for (final issue in ParkingIssue.values)
       if (policy().decide(
-            Verdict(issue: issue, confidence: 1),
+            Verdict(issues: {issue}, confidence: 1),
             retakes: retakes,
           )
           is AskToMove)
@@ -98,7 +108,7 @@ class CheckParking {
       final result = await answer.timeout(lateLimit - judgeTimeout);
       // 앱이 잠들면 타이머도 멈추므로 시계로 한 번 더 본다.
       if (clock.now().difference(askedAt) <= lateLimit) {
-        late = policy().decide(_verdict(result), retakes: retakes);
+        late = _decide(_verdict(result), retakes);
       }
     } on Object {
       // 끝내 답이 없으면 운영팀 확인 목록에만 남는다.

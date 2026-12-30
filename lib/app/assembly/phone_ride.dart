@@ -19,6 +19,7 @@ import '../../features/return/infrastructure/server/server_notice.dart';
 import '../../features/return/ui/labels.dart';
 import '../fake_ride.dart';
 import '../landing.dart';
+import '../parking_log_link.dart';
 
 final _client = Provider((ref) => JudgeClient(ref.watch(apiClientProvider)));
 final _feedback = Provider((ref) => ServerFeedback(ref.watch(_client)));
@@ -36,6 +37,7 @@ final phoneRide = <Override>[
   draftRepositoryProvider.overrideWith(
     (ref) => DeviceDraftRepository(DraftClient(ref.watch(prefsClientProvider))),
   ),
+  returnLogProvider.overrideWith(ParkingLogLink.new),
   deviceNoticeProvider.overrideWith((ref) {
     final phone = PhoneNotice(_noticeWords);
     return ServerNotice(

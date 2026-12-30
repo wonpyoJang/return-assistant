@@ -372,6 +372,161 @@
   "placeFailedTitle": "반납할 곳을\n불러오지 못했어요",
   "placeFailedBody": "인터넷 연결을 확인해 주세요.\n찾지 못해도 반납은 할 수 있어요.",
   "placeRetry": "다시 찾기",
+  "parkingNow": "이번 주차",
+  "parkingMine": "내 주차 점수",
+  "parkingOpen": "기록 보기",
+  "parkingPoints": "{points}점",
+  "@parkingPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingNoScore": "점수 없음",
+  "parkingWaiting": "확인 중",
+  "parkingHistoryTitle": "내 주차",
+  "parkingAverageOf": "점수가 있는 최근 {count}번의 평균",
+  "@parkingAverageOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingNoAverage": "AI가 확인한 주차가 아직 없어요",
+  "parkingListTitle": "주차 기록",
+  "parkingKeptAll": "모두 잘 지켰어요",
+  "parkingUnchecked": "AI가 확인하지 못했어요",
+  "parkingBrokeTactile": "점자블록을 막았어요",
+  "parkingBrokeCrosswalk": "횡단보도를 막았어요",
+  "parkingBrokeRoad": "차도에 세웠어요",
+  "parkingBrokeUpright": "쓰러져 있었어요",
+  "parkingAndMore": "{first} 외 {count}가지",
+  "@parkingAndMore": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingToday": "오늘 {time}",
+  "@parkingToday": {
+    "placeholders": {
+      "time": {
+        "type": "DateTime",
+        "format": "jm"
+      }
+    }
+  },
+  "parkingYesterday": "어제 {time}",
+  "@parkingYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "DateTime",
+        "format": "jm"
+      }
+    }
+  },
+  "parkingOnDay": "{day} {time}",
+  "@parkingOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "DateTime",
+        "format": "MMMd"
+      },
+      "time": {
+        "type": "DateTime",
+        "format": "jm"
+      }
+    }
+  },
+  "parkingOnDate": "{day} {time}",
+  "@parkingOnDate": {
+    "placeholders": {
+      "day": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      },
+      "time": {
+        "type": "DateTime",
+        "format": "jm"
+      }
+    }
+  },
+  "parkingDayTitle": "{day} 주차",
+  "@parkingDayTitle": {
+    "placeholders": {
+      "day": {
+        "type": "DateTime",
+        "format": "MMMd"
+      }
+    }
+  },
+  "parkingDateTitle": "{day} 주차",
+  "@parkingDateTitle": {
+    "placeholders": {
+      "day": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "parkingRide": "{time} · {minutes}분 이용 · {fare}",
+  "@parkingRide": {
+    "placeholders": {
+      "time": {
+        "type": "DateTime",
+        "format": "jm"
+      },
+      "minutes": {
+        "type": "int"
+      },
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingRuleTactile": "점자블록 비움",
+  "parkingRuleCrosswalk": "횡단보도 비움",
+  "parkingRuleRoad": "차도에 세우지 않음",
+  "parkingRuleUpright": "똑바로 세움",
+  "parkingKept": "잘 지켰어요",
+  "parkingLost": "아쉬워요",
+  "parkingOutOf": "{points} / {full}점",
+  "@parkingOutOf": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "full": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingTipTitle": "다음에는 이렇게 해 보세요",
+  "parkingTipTactile": "점자블록 밖에 세워 주세요.",
+  "parkingTipCrosswalk": "횡단보도에서 떨어진 곳에 세워 주세요.",
+  "parkingTipRoad": "차도 대신 보도 가장자리에 세워 주세요.",
+  "parkingTipUpright": "쓰러지지 않게 똑바로 세워 주세요.",
+  "parkingUncheckedBody": "답이 늦거나 사진이 흐리면 점수를 매기지 않아요. 내 주차 점수에도 넣지 않아요.",
+  "parkingKeptOnPhone": "이 기록은 서버로 보내지 않고, 사진과 위치도 담지 않아요.",
+  "parkingDelete": "기록 지우기",
+  "parkingDeleteTitle": "이 기록을 지울까요?",
+  "parkingDeleteBody": "지우면 되돌릴 수 없고,\n내 주차 점수도 다시 계산해요.",
+  "parkingDeleteYes": "지우기",
+  "parkingDeleteNo": "그대로 두기",
+  "parkingDeleteFailed": "지우지 못했어요. 잠시 뒤에 다시 해 주세요.",
+  "parkingNoneTitle": "아직 주차 기록이\n없어요",
+  "parkingNoneBody": "반납하면 여기에 점수가 남아요.",
+  "parkingFailedTitle": "주차 기록을\n읽지 못했어요",
+  "parkingFailedBody": "반납은 그대로 할 수 있어요.",
+  "parkingRetry": "다시 읽기",
+  "parkingGoneTitle": "이 기록을\n찾지 못했어요",
+  "parkingGoneBody": "이미 지운 기록일 수 있어요.",
   "scanTitle": "탈 자전거의\nQR을 찍어 주세요",
   "scanBody": "휴대폰의 카메라로 자전거에 붙은 QR을 비추면\n그 자전거가 앱에서 열려요.",
   "demoScan": "다른 자전거의 QR 찍기",

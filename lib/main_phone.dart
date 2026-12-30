@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/assembly/phone_bike_check.dart';
 import 'app/assembly/phone_fault_report.dart';
+import 'app/assembly/phone_parking_log.dart';
 import 'app/assembly/phone_place_search.dart';
 import 'app/assembly/phone_ride.dart';
 import 'app/bike_page.dart';
 import 'app/fault_report_page.dart';
 import 'app/launch.dart';
 import 'app/phone_page.dart';
+import 'app/parking_pages.dart';
 import 'app/place_search_page.dart';
 import 'app/router.dart';
 import 'app/splash.dart';
@@ -43,6 +45,7 @@ Future<void> main() async {
         ...phoneFaultReport,
         ...phoneBikeCheck,
         ...phonePlaceSearch,
+        ...phoneParkingLog,
       ],
       child: ReturnAssistantApp(
         router: appRouter(
@@ -51,6 +54,8 @@ Future<void> main() async {
           ride: (_) => const PhonePage(),
           faultReport: (_) => const FaultReportPage(),
           places: (_) => const PlaceSearchPage(),
+          parkings: (_) => const ParkingHistoryPage(),
+          parking: ParkingRecordPage.new,
           scan: (_) => const ScanPage(),
           bike: BikePage.new,
         ),

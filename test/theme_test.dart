@@ -42,6 +42,8 @@ void main() {
         ride: (_) => const Scaffold(),
         faultReport: (_) => const SizedBox(),
         places: (_) => const SizedBox(),
+        parkings: (_) => const SizedBox(),
+        parking: (_) => const SizedBox(),
         scan: (_) => const SizedBox(),
         bike: (_) => const SizedBox(),
       );

@@ -6,6 +6,7 @@ import 'package:return_assistant/app/demo_page.dart';
 import 'package:return_assistant/app/fake_fault_camera.dart';
 import 'package:return_assistant/app/fault_report_page.dart';
 import 'package:return_assistant/app/launch.dart';
+import 'package:return_assistant/app/parking_pages.dart';
 import 'package:return_assistant/app/place_search_page.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/core/prefs_client.dart';
@@ -46,6 +47,8 @@ class Demo {
     ride: (_) => const DemoRide(),
     faultReport: (_) => const FaultReportPage(camera: FakeFaultCamera.new),
     places: (_) => const PlaceSearchPage(),
+    parkings: (_) => const ParkingHistoryPage(),
+    parking: ParkingRecordPage.new,
     scan: (_) => const ScanPage(),
     bike: BikePage.new,
     launch: launch,

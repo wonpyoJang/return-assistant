@@ -3,6 +3,7 @@ import 'package:riverpod/riverpod.dart';
 import '../domain/interface/port/answer_feedback.dart';
 import '../domain/interface/port/late_notice.dart';
 import '../domain/interface/port/parking_judge.dart';
+import '../domain/interface/port/return_log.dart';
 import '../domain/interface/port/return_server.dart';
 import '../domain/interface/repository/draft_repository.dart';
 import '../domain/service/return_policy.dart';
@@ -16,6 +17,9 @@ final returnServerProvider = Provider<ReturnServer>(
 );
 final draftRepositoryProvider = Provider<DraftRepository>(
   (_) => _missing('draftRepositoryProvider'),
+);
+final returnLogProvider = Provider<ReturnLog>(
+  (_) => _missing('returnLogProvider'),
 );
 final deviceNoticeProvider = Provider<LateNotice>(
   (_) => _missing('deviceNoticeProvider'),

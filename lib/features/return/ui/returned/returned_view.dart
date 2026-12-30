@@ -17,10 +17,12 @@ class ReturnedView extends StatelessWidget {
     required this.state,
     required this.onDone,
     this.lateIssue,
+    this.scoreBar,
     super.key,
   });
   final Returned state;
   final ParkingIssue? lateIssue;
+  final Widget? scoreBar;
   final VoidCallback? onDone;
 
   @override
@@ -71,6 +73,11 @@ class ReturnedView extends StatelessWidget {
               ),
             ),
           ),
+          if (scoreBar case final scoreBar?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              child: scoreBar,
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
             child: Column(
