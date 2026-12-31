@@ -68,8 +68,10 @@ class JudgeClient {
   Result<JudgeReplyDto, Failure> _read(ApiReply reply) {
     try {
       final dto = JudgeReplyDto.fromJson(reply.body);
-      if (dto.photo != null || dto.error != null) return Ok(dto);
-      return Ok(JudgeReplyDto(error: '${reply.status}'));
+      if (dto.photo == null) {
+        _api.log('POST judge: 판정 없음 (${dto.error ?? reply.status})');
+      }
+      return Ok(dto);
     } on FormatException catch (cause) {
       _api.log('POST judge: ${cause.message}');
       return const Failed(Failure.unreadable);

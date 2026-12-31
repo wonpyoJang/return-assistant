@@ -259,7 +259,7 @@
   "noticeSeen": "Got it",
   "answerJudged": "Gemini: {where} ({seconds}s)",
   "answerNoVehicle": "no vehicle in view",
-  "answerMissing": "Gemini: no answer ({error})",
+  "answerMissing": "AI couldn't give an answer",
   "answerNotSaved": "The photo wasn't saved",
   "answerAsk": "Is this right?",
   "answerRight": "Yes",
