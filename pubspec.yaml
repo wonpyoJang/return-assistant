@@ -1,5 +1,5 @@
 name: return_assistant
-description: "A new Flutter project."
+description: "공유자전거와 공유킥보드를 반납할 때 주차가 적절한지 AI가 봐 주는 앱"
 publish_to: 'none'
 version: 0.1.0+1
 

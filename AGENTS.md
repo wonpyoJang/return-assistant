@@ -66,8 +66,10 @@ flutter test
 flutter test --platform chrome
 ```
 
+판정 서버를 고치면 `tool/judge/`에서 `.venv/bin/python -m unittest`도 돌린다([준비](tool/judge/README.md#실행)).
+
 - PR을 올리면 GitHub에서도 같은 확인이 돈다. 번역이 빠지거나, 합치지 않았거나, 다른 기능의 문구를 쓰거나, 문구를 코드에 바로 적으면 `test/l10n_resources_test.dart`가 막는다.
-- 셋 다 통과해야 PR을 올린다. 브라우저에서만 실패한 적이 있어 마지막 줄도 빼지 않는다.
+- 모두 통과해야 PR을 올린다. 브라우저에서만 실패한 적이 있어 마지막 줄도 빼지 않는다.
 - 버그는 실패하는 테스트로 먼저 재현한 뒤 고친다.
 - 층이나 [앱 구조 그림](docs/images/client-architecture.png)에 나온 부품을 바꾸면 같은 PR에서 그림도 고친다. `docs/design/src/client_architecture.py`를 고쳐 돌리면 새로 나온다(맥과 크롬 필요). 저절로 막아 주는 테스트는 없다.
 - 화면을 바꾸면 브라우저에서 직접 눌러 본다. 돌리지 못한 확인은 PR에 적는다.
