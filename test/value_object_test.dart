@@ -40,7 +40,7 @@ void main() {
       () => Judged(_now('인도 위'), seconds: 1.2, shotId: 'a'),
       const Judged('인도 위', seconds: 1.2, shotId: 'b'),
     ),
-    'NotJudged': (() => NotJudged(_now('한도')), const NotJudged('오류')),
+    'NotJudged': (() => NotJudged(), const NoReply(Failure.failing)),
     'NoReply': (
       () => NoReply(_now(Failure.timedOut)),
       const NoReply(Failure.unreachable),

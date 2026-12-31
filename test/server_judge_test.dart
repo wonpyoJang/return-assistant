@@ -52,6 +52,7 @@ void main() {
     var status = 200;
     late HttpRequest asked;
     final paths = <String>[];
+    final lines = <String>[];
     List<int> received = [];
 
     setUp(() async {
@@ -69,8 +70,10 @@ void main() {
       final api = ApiClient(
         Uri.parse('http://127.0.0.1:${server.port}/api/'),
         token: 'app',
+        log: lines.add,
       );
       answers.clear();
+      lines.clear();
       status = 200;
       final client = JudgeClient(api);
       judge = ServerJudge(client, onAnswer: answers.add);
@@ -171,11 +174,12 @@ void main() {
       );
     });
 
-    test('서버가 까닭을 적지 않으면 상태 번호를 남긴다', () async {
+    test('판정하지 못한 까닭은 로그에만 남긴다', () async {
       reply = {'check': null};
       status = 500;
       await judge.judge(ParkingPhoto('a', path: photo.path));
-      expect((answers.last! as NotJudged).error, '500');
+      expect(answers.last, const NotJudged());
+      expect(lines, contains('POST judge: 판정 없음 (500)'));
     });
 
     test('사진을 읽지 못하면 보내지 않고 까닭을 남긴다', () async {

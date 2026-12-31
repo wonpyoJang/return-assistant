@@ -18,12 +18,12 @@ class Judged extends ServerAnswer {
   List<Object?> get props => [where, seconds, shotId];
 }
 
+/// 서버는 답했지만 AI가 판정하지 못했다.
 class NotJudged extends ServerAnswer {
-  const NotJudged(this.error);
-  final String error;
+  const NotJudged();
 
   @override
-  List<Object?> get props => [error, shotId];
+  List<Object?> get props => [shotId];
 }
 
 /// 우리 서버의 답을 받지 못했다. 사진이 저장됐는지도 알 수 없다.

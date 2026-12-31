@@ -53,6 +53,13 @@ void main() {
     expect(find.text('맞아요'), findsNothing);
   });
 
+  testWidgets('AI가 답하지 못하면 오류 이름 없이 그렇다고만 보인다', (tester) async {
+    await show(tester, const NotJudged());
+    expect(find.text('AI가 답하지 못했어요'), findsOneWidget);
+    expect(find.text('사진은 저장되지 않았어요'), findsNothing);
+    expect(find.text('맞아요'), findsNothing);
+  });
+
   testWidgets('서버의 답을 받지 못하면 까닭만 보인다', (tester) async {
     await show(tester, const NoReply(Failure.timedOut));
     expect(find.text('서버의 답을 받지 못함: 제때 답이 없음'), findsOneWidget);

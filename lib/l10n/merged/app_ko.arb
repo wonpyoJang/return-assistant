@@ -474,15 +474,7 @@
     }
   },
   "answerNoVehicle": "기기가 보이지 않음",
-  "answerMissing": "Gemini: 답 없음 ({error})",
-  "@answerMissing": {
-    "description": "error는 서버가 준 까닭이라 번역하지 않는다",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "answerMissing": "AI가 답하지 못했어요",
   "answerNotSaved": "사진은 저장되지 않았어요",
   "answerAsk": "판정이 맞나요?",
   "answerRight": "맞아요",
