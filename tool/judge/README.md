@@ -141,9 +141,16 @@ Vercel에 넣을 값은 `GEMINI_API_KEY`, `APP_TOKEN`, `CRON_SECRET`, `OPS_PASSW
 
 ```bash
 export FLUTTER_XCODE_DEVELOPMENT_TEAM=<애플 개발 팀 번호>
-flutter run --release -t lib/main_phone.dart \
+flutter build ios --release -t lib/main_phone.dart \
+  --split-debug-info=build/symbols \
   --dart-define=JUDGE_URL=https://<프로젝트>.vercel.app/api/ \
   --dart-define=JUDGE_TOKEN=<APP_TOKEN과 같은 값>
+xcrun devicectl device install app --device <휴대폰 번호> \
+  build/ios/iphoneos/Runner.app
 ```
+
+안드로이드는 `ios`를 `apk`로 바꿔 빌드하고 `adb install -r build/app/outputs/flutter-apk/app-release.apk`로 설치한다. `flutter install`은 전에 깔린 앱을 지워 주차 기록이 사라질 수 있으니 쓰지 않는다.
+
+`--split-debug-info`는 디버그 정보를 앱 밖에 둬 앱을 1.5MB 줄인다([까닭](../../docs/decisions.md)). 앱이 멈춘 기록을 읽으려면 그 빌드의 `build/symbols/`가 필요하다. `flutter symbolize`에 넣는다.
 
 시크릿은 앱 파일에서 꺼낼 수 있다. 혼자 시험하는 앱에만 쓰고 나눠 주지 않는다.

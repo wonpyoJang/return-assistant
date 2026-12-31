@@ -56,18 +56,19 @@
 - **미확인:** 진짜 아이폰에서 장면이 끊기지 않는지.
 - **빼는 방법:** `lib/app/splash.dart`에서만 쓴다.
 
-## flutter_svg 2.6.0 (2026-12-29)
+## vector_graphics 1.3.2, vector_graphics_compiler 1.3.10 (2027-01-01)
 
-- **목적:** SVG 그림을 그린다. Flutter는 SVG를 직접 읽지 못한다.
+- **목적:** SVG 그림을 그린다. Flutter는 SVG를 직접 읽지 못한다. `vector_graphics_compiler`가 빌드할 때 SVG를 미리 바꾸고, 앱에는 바뀐 파일을 그리는 `vector_graphics`만 들어간다.
 - **비교한 대안**
-  - 기본 아이콘이나 PNG: 지금 한 장이면 충분하다. 다만 디자이너가 주는 단색 아이콘이 늘면 배율마다 세 장씩 관리해야 한다. 큰 앱을 가정해 넣었다.
-  - 아이콘 글꼴 만들기: 라이브러리는 필요 없지만, 아이콘을 바꿀 때마다 글꼴을 다시 만들어야 한다.
+  - `flutter_svg`: 2026-12-29부터 쓰다가 바꿨다. 앱이 SVG를 직접 해석해서 해석기가 앱에 들어간다.
+  - 기본 아이콘이나 PNG: 디자이너가 주는 단색 아이콘이 늘면 배율마다 세 장씩 관리해야 한다.
+  - 아이콘 글꼴 만들기: 아이콘을 바꿀 때마다 글꼴을 다시 만들어야 한다.
   - `CustomPainter`: 그림을 코드로 옮겨야 해서 디자이너가 준 파일을 그대로 쓸 수 없다.
-- **라이선스와 보안:** `flutter_svg`, `path_parsing`, `petitparser`, `xml`은 MIT, 나머지는 BSD-3이다. 2026-12-29에 열 개를 모두 OSV에서 조회했고 설치된 버전에 알려진 취약점은 없었다.
-- **함께 들어온 것:** `http`, `http_parser`, `path_parsing`, `petitparser`, `typed_data`, `vector_graphics`, `vector_graphics_codec`, `vector_graphics_compiler`, `xml`. 기존 패키지의 버전은 바뀌지 않았다.
-- **지킬 것:** `http`가 함께 들어왔지만 앱의 통신은 계속 `api_client.dart`만 쓴다. 인터넷의 SVG는 부르지 않는다.
+- **라이선스와 보안:** 둘 다 BSD-3이고 Flutter 팀이 관리한다. 2027-01-01에 `vector_graphics_codec`까지 OSV에서 조회했고 알려진 취약점은 없었다.
+- **함께 들어온 것:** 새로 들어온 것은 없다. `flutter_svg`가 데려온 것을 직접 쓴다.
+- **지킬 것:** SVG는 `pubspec.yaml`에서 `transformers`가 붙은 폴더에만 둔다. 붙지 않으면 그림 자리가 빈다. 인터넷의 SVG는 부르지 않는다.
 - **실패할 때:** 그림 자리만 비고 글과 버튼은 그대로다.
-- **미확인:** 앱 크기가 얼마나 늘었는지.
+- **앱 크기:** `flutter_svg`를 쓸 때보다 0.43MB 작다.
 - **빼는 방법:** `lib/design/components/warning_sign.dart`와 `lib/features/return/ui/parts/pictures.dart`에서만 쓴다. `WarningSign`을 기본 아이콘으로 바꾸면 된다.
 
 ## SUIT 2.0.5 글꼴 (2026-12-29)
