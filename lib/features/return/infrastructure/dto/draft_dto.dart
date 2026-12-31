@@ -2,8 +2,8 @@ import '../../domain/entity/return_draft.dart';
 import '../../domain/value_object/decision.dart';
 import '../../domain/value_object/verdict.dart';
 
-/// 기기에 남기는 반납 기록. 앱을 배포한 뒤에 이름을 바꾸면 업데이트한 사람의
-/// 진행 중인 반납을 잃는다. 약속과 다르면 [FormatException]을 던진다.
+/// 휴대폰에 두는 끝내지 못한 반납. 앱을 배포한 뒤에 이름을 바꾸면 업데이트한
+/// 사람의 반납을 잃는다. 약속과 다르면 [FormatException]을 던진다.
 class DraftDto {
   const DraftDto({
     required this.returnId,
@@ -57,7 +57,7 @@ class DraftDto {
           _ => null,
         },
       ),
-    _ => throw const FormatException('반납 기록의 항목이 빠졌거나 모양이 다르다'),
+    _ => throw const FormatException('끝내지 못한 반납의 항목이 빠졌거나 모양이 다르다'),
   };
 
   Map<String, dynamic> toJson() => {

@@ -7,7 +7,7 @@ abstract interface class LateNotice {
   void waitFor(String photoId);
 
   /// 반납이 끝났는데 알릴 답이 아직 오는 중이면 불린다.
-  /// 허락을 받아야 하는 기기는 까닭이 보이는 이때 묻는다.
+  /// 허락을 받아야 하는 휴대폰은 까닭이 보이는 이때 묻는다.
   void prepare();
 
   /// 앱이 꺼져도 닿게, 답이 [issues] 가운데 하나면 알려 달라고 맡긴다.

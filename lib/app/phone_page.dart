@@ -120,7 +120,7 @@ class _PhonePageState extends ConsumerState<PhonePage> {
                   AnswerBar(
                     key: ObjectKey(answer),
                     answer: answer,
-                    onLabel: _feedback.label,
+                    onOpinion: _feedback.saveOpinion,
                   )
                 else
                   _ServerStatus(

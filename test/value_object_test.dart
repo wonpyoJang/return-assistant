@@ -37,8 +37,8 @@ void main() {
       const AskToMove(ParkingIssue.road, canSkip: false),
     ),
     'Judged': (
-      () => Judged(_now('인도 위'), seconds: 1.2, shotId: 'a'),
-      const Judged('인도 위', seconds: 1.2, shotId: 'b'),
+      () => Judged(_now('인도 위'), seconds: 1.2, photoId: 'a'),
+      const Judged('인도 위', seconds: 1.2, photoId: 'b'),
     ),
     'NotJudged': (() => NotJudged(), const NoReply(Failure.failing)),
     'NoReply': (

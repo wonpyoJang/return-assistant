@@ -49,7 +49,7 @@ void main() {
     ]);
   });
 
-  test('기기가 없다는 답은 기기 알림으로 부르지 않는다', () async {
+  test('기기가 없다는 답은 휴대폰 알림으로 부르지 않는다', () async {
     final calls = <Object?>[];
     messenger.setMockMethodCallHandler(channel, (call) async {
       calls.add([call.method, call.arguments]);
@@ -78,7 +78,7 @@ void main() {
     expect(calls, ['askPermission']);
   });
 
-  test('푸시 주소를 기기에 묻고, 받지 못했으면 없다고 한다', () async {
+  test('푸시 주소를 휴대폰에 묻고, 받지 못했으면 없다고 한다', () async {
     String? address;
     messenger.setMockMethodCallHandler(
       channel,

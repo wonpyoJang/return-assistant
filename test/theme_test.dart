@@ -35,7 +35,7 @@ void main() {
       // Flutter 3.44의 대비 검사는 웹에서 이미 버린 그림을 읽어 실패한다.
     }, skip: kIsWeb);
 
-    testWidgets('기기가 ${brightness.name}이면 앱도 따른다', (tester) async {
+    testWidgets('휴대폰이 ${brightness.name}이면 앱도 따른다', (tester) async {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       final router = appRouter(

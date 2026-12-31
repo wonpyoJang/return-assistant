@@ -36,7 +36,7 @@ void main() {
     lines.clear();
   });
 
-  test('기기에 남은 기록을 그대로 읽고 쓴다', () {
+  test('휴대폰에 남은 기록을 그대로 읽고 쓴다', () {
     final draft = DraftDto.fromJson({..._saved, ..._issues}).toDraft();
     expect(draft.returnId, 'return-1');
     expect(draft.step, DraftStep.sending);

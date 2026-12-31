@@ -3,7 +3,7 @@ import 'package:return_assistant/core/result.dart';
 import '../../domain/entity/fault_report.dart';
 import '../../domain/interface/port/fault_server.dart';
 
-/// 신고를 받을 진짜 서버가 없어 기기의 메모리에만 둔다.
+/// 신고를 받을 진짜 서버가 없어 휴대폰의 메모리에만 둔다.
 class FakeFaultServer implements FaultServer {
   FakeFaultServer({this.isOffline = _online});
 

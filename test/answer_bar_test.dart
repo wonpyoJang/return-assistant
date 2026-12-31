@@ -17,7 +17,7 @@ void main() {
         Scaffold(
           body: AnswerBar(
             answer: answer,
-            onLabel: (id, {required right}) async {
+            onOpinion: (id, {required right}) async {
               sent.add((id, right));
               return works;
             },
@@ -29,7 +29,7 @@ void main() {
 
   testWidgets('저장에 실패하면 다시 누를 수 있다', (tester) async {
     works = false;
-    await show(tester, const Judged('보도 위', seconds: 1.5, shotId: 'a'));
+    await show(tester, const Judged('보도 위', seconds: 1.5, photoId: 'a'));
     await tester.tap(find.text('틀려요'));
     await tester.pump();
     expect(find.text('저장하지 못했어요'), findsOneWidget);

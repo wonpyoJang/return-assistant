@@ -4,7 +4,7 @@ import 'package:return_assistant/design/design.dart';
 import '../labels.dart';
 import 'pin_dot.dart';
 
-/// 화면을 채우려고 지어낸 값. 기기에서 읽지 않는다.
+/// 화면을 채우려고 지어낸 값. 자전거에서 읽지 않는다.
 const _sampleKilometersPerMinute = 0.11;
 const _sampleBattery = 90;
 

@@ -110,7 +110,7 @@ class FakeServer implements ReturnServer, Connection {
   static Future<void> _wait() =>
       Future<void>.delayed(const Duration(milliseconds: 300));
 
-  /// 기기 시계는 틀릴 수 있어 대여 시작과 지금 사이로 맞춘다.
+  /// 휴대폰 시계는 틀릴 수 있어 대여 시작과 지금 사이로 맞춘다.
   Receipt _price(DateTime pressedAt) {
     final now = clock.now();
     final end = pressedAt.isAfter(now) ? now : pressedAt;

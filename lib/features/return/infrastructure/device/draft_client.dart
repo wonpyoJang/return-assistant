@@ -3,7 +3,7 @@ import 'package:return_assistant/core/result.dart';
 
 import '../dto/draft_dto.dart';
 
-/// 반납 기록을 저장하는 이름과 모양을 아는 단 한 곳.
+/// 끝내지 못한 반납을 저장하는 이름과 모양을 아는 단 한 곳.
 class DraftClient {
   DraftClient(this._prefs);
 

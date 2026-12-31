@@ -55,7 +55,7 @@ class ServerJudge implements ParkingJudge {
     }
     return (
       Ok(dto.toVerdict()),
-      Judged(dto.where, seconds: dto.seconds, shotId: dto.id),
+      Judged(dto.where, seconds: dto.seconds, photoId: dto.id),
     );
   }
 }

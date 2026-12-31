@@ -34,7 +34,7 @@ class PhoneNotice implements LateNotice {
   @override
   void entrust(String photoId, Set<ParkingIssue> issues) {}
 
-  /// 애플이나 구글이 이 기기에 준 푸시 주소. 바뀔 수 있어 앱에 저장하지 않는다.
+  /// 애플이나 구글이 이 휴대폰에 준 푸시 주소. 바뀔 수 있어 앱에 저장하지 않는다.
   /// 푸시 설정 없이 만든 앱이거나 아직 받지 못했으면 null이다.
   Future<PushAddress?> pushAddress() async {
     final device = await _call<String>('pushAddress');

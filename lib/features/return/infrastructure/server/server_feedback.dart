@@ -24,8 +24,8 @@ class ServerFeedback implements AnswerFeedback {
   Future<Failure?> connect() => _client.connect();
 
   @override
-  Future<bool> label(String shotId, {required bool right}) async =>
-      await _client.saveOpinion(shotId, right: right) == null;
+  Future<bool> saveOpinion(String photoId, {required bool right}) async =>
+      await _client.saveOpinion(photoId, right: right) == null;
 
   /// 다시 볼 사진을 고를 수 있게 반납이 어떻게 끝났는지 알린다.
   Future<bool> report(ReturnDraft draft) async {

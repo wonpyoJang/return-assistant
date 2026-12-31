@@ -50,7 +50,7 @@ final phoneRide = <Override>[
   }),
 ];
 
-/// 화면 밖에서 쓰는 문구라 앱과 같은 방법으로 기기의 언어를 고른다.
+/// 화면 밖에서 쓰는 문구라 앱과 같은 방법으로 휴대폰의 언어를 고른다.
 NoticeWords _noticeWords(ParkingIssue issue) {
   final l10n = lookupAppLocalizations(
     basicLocaleListResolution(

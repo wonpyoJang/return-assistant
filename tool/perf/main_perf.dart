@@ -224,7 +224,7 @@ class _NoFeedback implements AnswerFeedback {
   @override
   Future<Failure?> connect() async => null;
   @override
-  Future<bool> label(String shotId, {required bool right}) async => true;
+  Future<bool> saveOpinion(String photoId, {required bool right}) async => true;
 }
 
 class _NoDrafts implements DraftRepository {

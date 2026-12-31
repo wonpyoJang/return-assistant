@@ -90,7 +90,7 @@ void main() {
     expect(asked, isEmpty);
   });
 
-  test('맡긴 뒤에도 앱이 살아 있으면 기기에서 알린다', () async {
+  test('맡긴 뒤에도 앱이 살아 있으면 휴대폰에서 알린다', () async {
     notice
       ..entrust('a', {ParkingIssue.road})
       ..finish('a', issue: ParkingIssue.road);

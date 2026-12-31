@@ -9,7 +9,7 @@ final lateNoticeProvider = NotifierProvider<LateNoticeNotifier, ParkingIssue?>(
 );
 
 /// 반납을 끝낸 뒤에 온 답 가운데 앱에서 알릴 문제. 없으면 null이다.
-/// 시스템 알림을 거절한 사람도 앱에서는 보게 기기의 알림과 따로 알린다.
+/// 시스템 알림을 거절한 사람도 앱에서는 보게 휴대폰의 알림과 따로 알린다.
 class LateNoticeNotifier extends Notifier<ParkingIssue?> implements LateNotice {
   late LateNotice _device;
   String? _lastPhotoId;

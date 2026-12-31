@@ -1,7 +1,7 @@
 import '../../domain/entity/parking_record.dart';
 import '../../domain/value_object/parking_rule.dart';
 
-/// 기기에 남기는 한 줄. 앱을 배포한 뒤에 이름을 바꾸면 남은 기록을 잃는다.
+/// 휴대폰에 남기는 한 줄. 앱을 배포한 뒤에 이름을 바꾸면 남은 기록을 잃는다.
 /// 약속과 다르면 [FormatException]을 던진다.
 class ParkingRecordDto {
   const ParkingRecordDto({

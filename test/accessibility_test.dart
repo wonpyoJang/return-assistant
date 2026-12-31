@@ -17,8 +17,8 @@ import 'screens.dart';
 const largestText = 3.1;
 
 Widget answerBar() => AnswerBar(
-  answer: const Judged('left side', seconds: 2, shotId: 'shot'),
-  onLabel: (_, {required right}) async => true,
+  answer: const Judged('left side', seconds: 2, photoId: 'shot'),
+  onOpinion: (_, {required right}) async => true,
 );
 
 void main() {

@@ -3,7 +3,7 @@ import 'package:return_assistant/core/result.dart';
 
 import '../dto/recent_words_dto.dart';
 
-/// 최근에 찾은 말을 저장하는 이름과 모양을 아는 단 한 곳.
+/// 최근 검색어를 저장하는 이름과 모양을 아는 단 한 곳.
 class RecentWordsClient {
   RecentWordsClient(this._prefs);
 

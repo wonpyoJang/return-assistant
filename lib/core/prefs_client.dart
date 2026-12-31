@@ -10,13 +10,13 @@ enum PrefsFailure {
   /// 저장한 글이 약속한 모양이 아니다. 다시 읽어도 같다.
   unreadable,
 
-  /// 기기의 저장소가 읽거나 쓰지 못했다.
+  /// 휴대폰의 저장소가 읽거나 쓰지 못했다.
   unavailable,
 }
 
 final prefsClientProvider = Provider((_) => PrefsClient());
 
-/// 기기의 저장소에 JSON 객체를 두고 꺼낸다. 이름마다 무엇이 들었는지는
+/// 휴대폰의 저장소에 JSON 객체를 두고 꺼낸다. 이름마다 무엇이 들었는지는
 /// 호출하는 쪽이 안다. 저장소가 고장 나도 던지지 않고 실패를 돌려준다.
 class PrefsClient {
   PrefsClient({SharedPreferencesAsync? prefs, this.log = _developerLog})

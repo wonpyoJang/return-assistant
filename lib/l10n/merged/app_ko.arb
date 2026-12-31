@@ -88,7 +88,7 @@
   "demoNetworkOffline": "끊김",
   "demoNetworkReplyLost": "첫 답만 유실",
   "demoStage": "출시 단계",
-  "stageShadow": "몰래 판정",
+  "stageShadow": "섀도 모드",
   "stageAdvise": "안내만",
   "stageEnforce": "한 번은 옮기기",
   "demoScan": "다른 자전거의 QR 찍기",
@@ -322,7 +322,7 @@
   "placeNear": "가까운 반납할 곳",
   "placeNearFailed": "가까운 곳을 불러오지 못했어요.\n찾지 못해도 반납은 할 수 있어요.",
   "placeSample": "시연용으로 지어낸 장소예요.",
-  "placeRecent": "최근에 찾은 곳",
+  "placeRecent": "최근 검색어",
   "placeRecentClear": "모두 지우기",
   "placeRecentRemove": "{word} 지우기",
   "@placeRecentRemove": {
