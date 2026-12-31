@@ -72,8 +72,7 @@ extension Labels on AppLocalizations {
   String? reviewReason(ReviewReason reason) => switch (reason) {
     ReviewReason.noAnswer => reviewNoAnswer,
     ReviewReason.unsure => reviewUnsure,
-    ReviewReason.shadow => reviewShadow,
-    ReviewReason.watched => null,
+    ReviewReason.shadow || ReviewReason.watched => null,
     ReviewReason.skipped => reviewSkipped,
     ReviewReason.stillBlocked => reviewStillBlocked,
   };

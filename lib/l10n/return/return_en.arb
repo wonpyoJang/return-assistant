@@ -64,7 +64,6 @@
   "savedAmount": "You saved {fare} on this ride",
   "reviewNoAnswer": "We haven't been able to check your photo yet",
   "reviewUnsure": "We couldn't tell from the photo alone",
-  "reviewShadow": "Someone will look at your photo",
   "reviewSkipped": "You saw our tip and returned it as is",
   "reviewStillBlocked": "The new photo still shows something to fix",
   "noticeSeen": "Got it",

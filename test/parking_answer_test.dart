@@ -18,12 +18,14 @@ void main() {
     }
   });
 
-  testWidgets('기록만 하는 문제가 보이면 끝났다고만 말한다', (tester) async {
-    const state = Returned(receipt, review: ReviewReason.watched);
-    await tester.pumpWidget(app(view(state), locale: korean));
-    await settleScreen(tester);
-    expect(find.text('반납은 끝났으니 가셔도 돼요'), findsOneWidget);
-    expect(find.text('한 번 더 확인할게요'), findsNothing);
+  testWidgets('AI가 본 문제를 알리지 않을 때는 끝났다고만 말한다', (tester) async {
+    for (final review in [ReviewReason.watched, ReviewReason.shadow]) {
+      final state = Returned(receipt, review: review);
+      await tester.pumpWidget(app(view(state), locale: korean));
+      await settleScreen(tester);
+      expect(find.text('반납은 끝났으니 가셔도 돼요'), findsOneWidget);
+      expect(find.text('한 번 더 확인할게요'), findsNothing, reason: '$review');
+    }
   });
 
   testWidgets('답을 기다리다 칭찬으로 바뀌어도 요금은 그 자리에 있다', (tester) async {

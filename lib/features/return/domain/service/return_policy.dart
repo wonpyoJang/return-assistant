@@ -14,7 +14,7 @@ enum RolloutStage {
 }
 
 /// AI가 틀리거나 멈춰도 반납은 끝나야 한다.
-/// 그래서 막는 경우는 하나뿐이고, 나머지는 모두 통과시켜 사람이 본다.
+/// 그래서 막는 경우는 하나뿐이고, 나머지는 모두 통과시킨다.
 class ReturnPolicy {
   const ReturnPolicy({
     this.stage = RolloutStage.advise,

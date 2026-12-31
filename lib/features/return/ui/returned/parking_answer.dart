@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/design/design.dart';
 import 'package:return_assistant/features/return/application/state/return_state.dart';
-import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/ui/labels.dart';
 import 'package:return_assistant/features/return/ui/parts/busy_pictures.dart';
 import 'package:return_assistant/features/return/ui/parts/pictures.dart';
@@ -14,8 +13,12 @@ class ParkingAnswer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (state.review == ReviewReason.watched) return const _MayLeave();
     final l10n = AppLocalizations.of(context);
+    final why = switch (state.review) {
+      final review? => l10n.reviewReason(review),
+      null => null,
+    };
+    if (state.review != null && why == null) return const _MayLeave();
     return ConstrainedBox(
       // 답이 바뀌어도 아래의 요금이 움직이지 않게 한다.
       constraints: const BoxConstraints(minHeight: 312),
@@ -26,10 +29,10 @@ class ParkingAnswer extends StatelessWidget {
             title: l10n.waitingTitle,
             note: mayNotify ? const _MayNotify() : null,
           ),
-          Returned(:final review?) => _Plain(
+          Returned(review: _?) => _Plain(
             picture: const ReviewBike(),
             title: l10n.reviewTitle,
-            why: l10n.reviewReason(review),
+            why: why,
           ),
           _ => const Praise(),
         },
@@ -38,7 +41,7 @@ class ParkingAnswer extends StatelessWidget {
   }
 }
 
-/// AI가 본 것을 믿을 만한지 모를 때. 칭찬도 부탁도 하지 않는다.
+/// AI가 본 문제를 이용자에게 알리지 않을 때. 칭찬도 부탁도 하지 않는다.
 class _MayLeave extends StatelessWidget {
   const _MayLeave();
 
