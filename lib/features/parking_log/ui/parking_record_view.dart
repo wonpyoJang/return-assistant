@@ -3,15 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:return_assistant/design/components/buttons.dart';
-import 'package:return_assistant/design/components/large_text.dart';
-import 'package:return_assistant/design/components/popup.dart';
-import 'package:return_assistant/design/components/word_text.dart';
-import 'package:return_assistant/design/layouts/actions_layout.dart';
-import 'package:return_assistant/design/layouts/outcome_layout.dart';
-import 'package:return_assistant/design/tokens/colors.dart';
-import 'package:return_assistant/design/tokens/shape.dart';
-import 'package:return_assistant/design/tokens/type.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../application/state/parking_log_notifier.dart';
 import '../domain/entity/parking_record.dart';

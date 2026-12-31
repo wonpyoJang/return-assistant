@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/tokens/colors.dart';
+import 'package:return_assistant/design/design.dart';
 
 class PinDot extends StatelessWidget {
   const PinDot({required this.size, required this.halo, super.key});

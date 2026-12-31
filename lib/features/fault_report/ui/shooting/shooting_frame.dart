@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/layouts/shooting_layout.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../labels.dart';
 

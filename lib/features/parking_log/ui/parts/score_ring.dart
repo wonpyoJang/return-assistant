@@ -1,9 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/word_text.dart';
-import 'package:return_assistant/design/tokens/shape.dart';
-import 'package:return_assistant/design/tokens/type.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../../domain/entity/parking_log.dart';
 import '../labels.dart';

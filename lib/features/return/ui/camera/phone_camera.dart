@@ -2,7 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/camera/device_camera.dart';
 import 'package:return_assistant/core/camera/viewfinder.dart';
-import 'package:return_assistant/design/layouts/shooting_layout.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../../domain/entity/parking_photo.dart';
 import '../labels.dart';

@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/buttons.dart';
-import 'package:return_assistant/design/components/large_text.dart';
-import 'package:return_assistant/design/components/notice.dart';
-import 'package:return_assistant/design/components/word_text.dart';
-import 'package:return_assistant/design/layouts/actions_layout.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../../domain/entity/fault_report.dart';
 import '../../domain/value_object/fault_part.dart';

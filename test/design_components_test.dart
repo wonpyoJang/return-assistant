@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/app/design_samples.dart';
 import 'package:return_assistant/core/theme.dart';
-import 'package:return_assistant/design/components/buttons.dart';
-import 'package:return_assistant/design/components/map_pill.dart';
-import 'package:return_assistant/design/layouts/actions_layout.dart';
+import 'package:return_assistant/design/design.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
 Widget _alone(Widget part, Brightness brightness, {Color? ground}) =>

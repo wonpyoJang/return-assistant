@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/value_object/server_answer.dart';
 import '../labels.dart';
-import '../../../../design/components/buttons.dart';
+import 'package:return_assistant/design/design.dart';
 
 /// Gemini의 답을 보이고 맞았는지 묻는다. 정확도를 잴 자료가 된다.
 class AnswerBar extends StatefulWidget {

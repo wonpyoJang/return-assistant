@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/large_text.dart';
-import 'package:return_assistant/design/components/word_text.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../labels.dart';
 import 'pin_dot.dart';
-import '../../../../design/tokens/shape.dart';
-import '../../../../design/components/ends_row.dart';
 
 /// 화면을 채우려고 지어낸 값. 기기에서 읽지 않는다.
 const _sampleKilometersPerMinute = 0.11;

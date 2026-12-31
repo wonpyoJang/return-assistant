@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/tokens/colors.dart';
-import 'package:return_assistant/design/tokens/shape.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../../domain/entity/parking_log.dart';
 

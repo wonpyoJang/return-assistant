@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/layouts/actions_layout.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../labels.dart';
 import 'pin_dot.dart';
-import '../../../../design/tokens/colors.dart';
-import '../../../../design/components/map_pill.dart';
 
 /// 「고장 신고」만 눌린다. 나머지는 원본의 모양만 있어 스크린 리더가 읽지 않는다.
 class MapButtons extends StatelessWidget {

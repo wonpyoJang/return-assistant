@@ -5,7 +5,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/design/tokens/colors.dart';
+import 'package:return_assistant/design/design.dart';
 
 /// 한 곳에서만 쓰는 그림이라 색을 직접 적는다.
 const _pictures = {

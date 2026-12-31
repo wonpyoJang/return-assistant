@@ -98,7 +98,7 @@
 
 ## 부품
 
-부품은 `lib/design/components/`에 있다. 문구를 정하지 않고 화면에서 받는다.
+부품은 `lib/design/components/`에 있다. 문구를 정하지 않고 화면에서 받는다. 새 파일은 `lib/design/design.dart`에도 더한다.
 
 | 부품 | 쓰는 곳 | 지킬 것 |
 |---|---|---|
