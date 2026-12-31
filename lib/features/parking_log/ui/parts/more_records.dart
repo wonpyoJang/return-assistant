@@ -7,7 +7,7 @@ import 'package:return_assistant/design/design.dart';
 import '../../application/state/parking_log_notifier.dart';
 import '../labels.dart';
 
-/// 목록의 끝. 화면에 가까워져 만들어지면 다음 기록을 읽는다. 읽을 때마다 새로
+/// 목록과 넘겨 보는 기록의 끝. 화면에 가까워져 만들어지면 다음 기록을 읽는다. 읽을 때마다 새로
 /// 만들어지도록 부르는 쪽이 key를 바꾼다.
 class MoreRecords extends ConsumerStatefulWidget {
   const MoreRecords({super.key});

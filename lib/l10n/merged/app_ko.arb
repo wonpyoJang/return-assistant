@@ -167,6 +167,8 @@
   },
   "parkingNoAverage": "AI가 확인한 주차가 아직 없어요",
   "parkingListTitle": "주차 기록",
+  "parkingNewer": "더 최근 기록",
+  "parkingOlder": "더 오래된 기록",
   "parkingKeptAll": "모두 잘 지켰어요",
   "parkingUnchecked": "AI가 확인하지 못했어요",
   "parkingBrokeTactile": "점자블록을 막았어요",
