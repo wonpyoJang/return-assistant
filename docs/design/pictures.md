@@ -11,7 +11,7 @@
 | 횡단보도 | `assets/return/icons/issue_crosswalk.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
 | 차도 | `assets/return/icons/issue_road.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
 | 쓰러짐 | `assets/return/icons/issue_fallen.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
-| 기기 없음 | `assets/return/icons/issue_missing.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
+| 사진에 기기 없음 | `assets/return/icons/issue_missing.svg` | 위와 같다 | 176 × 121 | 파일 하나 | 그림의 색 |
 | 저금통 | `assets/return/images/piggy.png` | 작고 크기가 늘 같다 | 38 × 38 | 1, 2, 3배 | 그림의 색 |
 | 자전거, 다시 확인 | `assets/return/images/bike_review.webp` | 크고 색이 번진다. WebP가 PNG보다 작다 | 116 × 88 | 1, 2, 3배 | 그림의 색 |
 
@@ -37,12 +37,12 @@
 
 주차의 P다. 둥근 부분은 자전거 바퀴이고, 안의 체크는 「잘 세웠다」는 뜻이다. 색은 토큰의 `pin`과 `warning`을 쓴다. 더스윙의 로고와 아이콘은 옮기지 않았다.
 
-| 기기 | 파일 | 모양 |
+| 휴대폰 | 파일 | 모양 |
 |---|---|---|
 | 아이폰 | `ios/Runner/Assets.xcassets/AppIcon.appiconset/` | 1024 한 장씩. 밝은 것, 어두운 것, 한 색으로 물들인 것 |
-| 안드로이드 | `res/mipmap-anydpi/ic_launcher.xml` | 바탕과 그림을 나눠 두어 기기가 모양대로 자르고, 한 색으로도 바꾼다 |
+| 안드로이드 | `res/mipmap-anydpi/ic_launcher.xml` | 바탕과 그림을 나눠 두어 휴대폰이 모양대로 자르고, 한 색으로도 바꾼다 |
 
-최소 사양이 iOS 16과 안드로이드 10이라 크기마다 따로 둔 옛 그림은 뺐다. 고칠 때는 `src/app_icon.py`를 고쳐 돌린다. 두 기기의 파일이 함께 바뀐다.
+최소 사양이 iOS 16과 안드로이드 10이라 크기마다 따로 둔 옛 그림은 뺐다. 고칠 때는 `src/app_icon.py`를 고쳐 돌린다. 두 휴대폰의 파일이 함께 바뀐다.
 
 ## 고치는 방법
 

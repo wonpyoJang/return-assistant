@@ -2,7 +2,7 @@
 
     python3 docs/design/src/client_architecture.py
 
-GitHub에서는 글꼴이 기기마다 달라 글이 넘칠 수 있어, 맥의 크롬으로 PNG를 뽑는다.
+GitHub에서는 글꼴이 휴대폰과 컴퓨터마다 달라 글이 넘칠 수 있어, 맥의 크롬으로 PNG를 뽑는다.
 """
 import subprocess
 import tempfile
@@ -37,9 +37,9 @@ W,L,P=156,116,158; X=[178+i*166 for i in range(5)]; PX=1006
 mid=[x+W/2 for x in X[:4]]+[X[4]+L/2]; pm=PX+P/2; w2=W*2+10
 Y=dict(app=60,ui=178,use=258,dom=436,inf=568,core=710); out=854; F=142
 rect(12,12,1176,802,'#fff','#8b8e97',16); text(32,44,'앱',19,INK,True); text(58,44,'Flutter, iOS와 안드로이드',16,SOFT)
-text(1168,44,'나머지 세 기능도 같은 네 층을 쓴다',16,SOFT,anchor='end')
+text(1168,44,'나머지 세 기능도 같은 네 레이어를 쓴다',16,SOFT,anchor='end')
 band(Y['app'],66,'app/',['모두를 조립한다'],'#dfe7ff')
-for x,t1,t2 in [(178,'화면 잇기','go_router'),(320,'부품 끼우기','진짜와 가짜를 Riverpod으로 고른다'),(610,'기능 잇기','아래 층은 app/을 모른다')]:
+for x,t1,t2 in [(178,'화면 잇기','go_router'),(320,'의존성 주입','진짜와 가짜를 Riverpod으로 고른다'),(610,'기능 잇기','아래 레이어는 app/을 모른다')]:
     text(x,Y['app']+28,t1,17,INK,True); text(x,Y['app']+51,t2,16,SOFT)
 band(Y['ui'],48,'ui/',[])
 band(Y['use'],92+N,'application/',['일의 차례를','정한다'])
@@ -55,24 +55,24 @@ arrow([(mid[0],Y['ui']+48),(mid[0],NY-4)]); text(mid[0]+14,Y['ui']+72,'누름을
 arrow([(pm,Y['ui']+48),(pm,NY-4)])
 rect(X[0],NY,X[4]+L-X[0],36,'#fff',LINE,8); text(X[0]+14,NY+24,'ReturnNotifier',17,INK,True); text(X[0]+146,NY+24,'화면의 상태를 갖고, 아래를 차례로 시킨다',16,SOFT)
 box(X[0],top('use'),w2,'CheckParking','4초를 넘거나 고장 나면 통과시킨다',BLUE,stroke=BLUE)
-box(X[2],top('use'),w2,'SubmitReturn','기기에 먼저 저장하고, 받을 때까지 보낸다')
+box(X[2],top('use'),w2,'SubmitReturn','휴대폰에 먼저 저장하고, 받을 때까지 보낸다')
 box(X[4],top('use'),L,'LogReturn','기록을 남긴다')
 rect(PX,NY,P,N+64,'#fff',LINE,8); text(pm,NY+49,'ParkingLogNotifier',16,INK,True,'middle'); text(pm,NY+73,'기록과 점수',16,SOFT,anchor='middle')
-for i,(n,d) in enumerate([('ParkingJudge','사진 판정'),('LateNotice','늦은 답 알림'),('DraftRepository','하던 반납'),('ReturnServer','반납과 결제'),('ReturnLog','끝난 반납')]):
+for i,(n,d) in enumerate([('ParkingJudge','사진 판정'),('LateNotice','늦은 답 알림'),('DraftRepository','끝내지 못한 반납'),('ReturnServer','반납과 결제'),('ReturnLog','끝난 반납')]):
     box(X[i],top('dom'),L if i==4 else W,n,d,BLUE if i==0 else INK,stroke=BLUE if i==0 else LINE)
     arrow([(mid[i],bot('use')),(mid[i],top('dom')-4)],BLUE if i==0 else INK,head='b' if i==0 else 'a')
 box(PX,top('dom'),P,'ParkingLogRepository','주차 기록',size=14); arrow([(pm,bot('use')),(pm,top('dom')-4)])
-for i,(n,d) in enumerate([('ServerJudge','서버에 묻는다'),('ServerNotice','기기와 서버에 맡긴다'),('DeviceDraftRepository','기기에 남긴다'),('FakeServer','가짜가 답한다')]):
+for i,(n,d) in enumerate([('ServerJudge','서버에 묻는다'),('ServerNotice','휴대폰과 서버에 맡긴다'),('DeviceDraftRepository','휴대폰에 남긴다'),('FakeServer','가짜가 답한다')]):
     c=BLUE if i==0 else AMBER if i==3 else INK
     box(X[i],top('inf'),W,n,d,c,stroke=BLUE if i==0 else AMBER if i==3 else LINE,dash='6 5' if i==3 else '',size=14 if i==2 else 17)
     arrow([(mid[i],top('inf')),(mid[i],bot('dom')+4)],BLUE if i==0 else INK,'6 5','b' if i==0 else 'a')
-box(PX,top('inf'),P,'DeviceParkingLog','기기에 남긴다',size=16); arrow([(pm,top('inf')),(pm,bot('dom')+4)],INK,'6 5')
+box(PX,top('inf'),P,'DeviceParkingLog','휴대폰에 남긴다',size=16); arrow([(pm,top('inf')),(pm,bot('dom')+4)],INK,'6 5')
 # 두 기능을 잇는 app/의 부품
 box(884,Y['app']+5,198,'ParkingLogLink','반납을 주차 기록에 넘긴다',h=57)
 arrow([(977,Y['app']+62),(977,top('dom')+32),(X[4]+L+4,top('dom')+32)],INK,'6 5')
 arrow([(989,Y['app']+62),(989,NY+55),(PX-4,NY+55)])
 A=208
-box(X[0],top('core'),A,'ApiClient','재시도, 시간 한도, 인증',BLUE,stroke=BLUE); box(X[2],top('core'),W,'PrefsClient','JSON 저장'); box(PX,top('core'),P,'DatabaseClient','표 저장')
+box(X[0],top('core'),A,'ApiClient','재시도, 타임아웃, 인증',BLUE,stroke=BLUE); box(X[2],top('core'),W,'PrefsClient','JSON 저장'); box(PX,top('core'),P,'DatabaseClient','표 저장')
 n1,n2=368,452
 arrow([(mid[0],bot('inf')),(mid[0],top('core')-4)],BLUE,head='b'); arrow([(n1,bot('inf')),(n1,top('core')-4)])
 arrow([(n2,bot('inf')),(n2,out-4)]); arrow([(mid[2],bot('inf')),(mid[2],top('core')-4)]); arrow([(pm,bot('inf')),(pm,top('core')-4)])
