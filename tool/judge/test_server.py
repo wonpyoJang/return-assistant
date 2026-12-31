@@ -171,6 +171,18 @@ class ServerTest(ServerCase):
         _, body = self.shoot(return_value=(None, 4.0, "ServerError"))
         self.assertEqual((body["photo"], body["issues"]), (None, []))
 
+    def test_구글이_적은_오류는_기록에만_남긴다(self):
+        failure = {"status": 503, "message": "key=abc", "seconds": 1.2}
+
+        def ask(*_, on_failure):
+            on_failure(failure)
+            return GOOD, 3.0, ""
+
+        _, body = self.shoot(side_effect=ask)
+        saved = json.loads(self.blob.named("/answer.ok.bicycle.json")[0])
+        self.assertEqual(saved["failures"], [failure])
+        self.assertNotIn("abc", json.dumps(body))
+
     def test_위치_정보는_저장하지_않는다(self):
         photo = jpeg(location=True)
         self.assertTrue(Image.open(io.BytesIO(photo)).getexif().get_ifd(0x8825))
@@ -181,7 +193,7 @@ class ServerTest(ServerCase):
     def test_저장소가_고장_나도_답은_보낸다(self):
         self.blob.broken = lambda: 1 / 0
 
-        def ask(*_):
+        def ask(*_, **__):
             time.sleep(0.05)
             return GOOD, 1.0, ""
 

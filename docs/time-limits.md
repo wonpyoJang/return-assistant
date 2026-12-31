@@ -40,6 +40,7 @@
 | 무엇 | 한도 | 코드 |
 |---|---|---|
 | Gemini의 답 | 30초 | `judge.py`의 `timeout` |
+| Gemini에 다시 묻기 | 2초 안에 500번대로 실패하면 0.3초 쉬고 한 번 | `check.py`의 `RETRY_WITHIN`, `RETRY_WAIT` |
 | 맡은 사진의 늦은 답 | 26초 | `api/notice.py`의 `WAIT_SECONDS` |
 | 답을 보낸 뒤 저장을 기다리기 | 파일마다 1.5초. 이용자는 기다리지 않는다 | `api/judge.py`의 `STORE_SECONDS` |
 | 애플과 구글에 푸시 보내기 | 5초 | `push.py`, `fcm.py` |
