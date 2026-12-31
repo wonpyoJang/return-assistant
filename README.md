@@ -57,5 +57,6 @@ flutter test
 | [반납 흐름](docs/return-flow.md) | 화면이 바뀌는 순서, 누가 무엇을 정하는지, 잘못될 때 |
 | [코드 구조](docs/structure.md) | 폴더마다 맡은 일 |
 | [결정 기록](docs/decisions.md) | 무엇과 견주어 골랐는지 |
+| [정확도](docs/accuracy.md) | AI가 얼마나 맞혔고 얼마나 늦었는지, 아직 말할 수 없는 것 |
 | [출시 계획](docs/rollout.md) | 단계, 되돌리는 기준, 먼저 확인할 질문 |
 | [작업 안내](AGENTS.md) | 고치기 전에 읽는 글. 테스트하는 법과 나머지 문서 |
