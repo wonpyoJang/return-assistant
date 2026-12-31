@@ -21,7 +21,7 @@ import 'core/sound/phone_sound.dart';
 import 'core/sound/sound.dart';
 import 'main.dart';
 
-/// 저장소에 남지 않게 빌드할 때 넘긴다. 비밀 글자는 앱 파일에서 꺼낼 수
+/// 저장소에 남지 않게 빌드할 때 넘긴다. 시크릿은 앱 파일에서 꺼낼 수
 /// 있으므로 혼자 시험하는 앱에만 쓴다.
 const _url = String.fromEnvironment('JUDGE_URL');
 const _token = String.fromEnvironment('JUDGE_TOKEN');

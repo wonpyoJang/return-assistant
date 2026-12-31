@@ -3,7 +3,7 @@ import '../value_object/verdict.dart';
 
 /// 출시 단계. 뒤로 갈수록 AI가 이용자에게 끼치는 영향이 커진다.
 enum RolloutStage {
-  /// 이용자 몰래 판정만 한다.
+  /// 섀도 모드. 판정만 하고 이용자에게 알리지 않는다.
   shadow,
 
   /// 옮겨 달라고 하지만 건너뛸 수 있다.

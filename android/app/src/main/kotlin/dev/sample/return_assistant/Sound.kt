@@ -9,7 +9,7 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.IOException
 
 // 짧은 효과음을 낸다. 시스템 효과음으로 내어 무음과 진동 모드를 따른다.
-// 부르는 쪽은 lib/core/sound/phone_sound.dart 하나다.
+// 호출하는 쪽은 lib/core/sound/phone_sound.dart 하나다.
 class Sound(context: Context, messenger: BinaryMessenger) {
     private val pool = SoundPool.Builder()
         .setAudioAttributes(

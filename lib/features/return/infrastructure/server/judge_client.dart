@@ -9,7 +9,7 @@ import '../dto/judge_dto.dart';
 import '../dto/notice_dto.dart';
 
 /// 판정 서버(`tool/judge/api`)의 주소와 주고받는 모양을 아는 단 한 곳.
-/// 받은 답이 반납에 무슨 뜻인지는 부르는 쪽이 정한다.
+/// 받은 답이 반납에 무슨 뜻인지는 호출하는 쪽이 정한다.
 class JudgeClient {
   JudgeClient(this._api);
 

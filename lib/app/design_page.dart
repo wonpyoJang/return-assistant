@@ -6,7 +6,7 @@ import '../l10n/generated/app_localizations.dart';
 import 'control_panel.dart';
 import 'design_samples.dart';
 
-/// 디자인 부품을 밝은 화면과 어두운 화면에 나란히 세워 둔다.
+/// 디자인 컴포넌트를 밝은 화면과 어두운 화면에 나란히 세워 둔다.
 class DesignPage extends StatefulWidget {
   const DesignPage({super.key});
 
@@ -102,7 +102,7 @@ class _SampleRow extends StatelessWidget {
   );
 }
 
-/// 부품 하나가 놓이는 자리. 너비는 휴대폰과 비슷하다.
+/// 컴포넌트 하나가 놓이는 자리. 너비는 휴대폰과 비슷하다.
 class _Stand extends StatelessWidget {
   const _Stand(this.sample, this.brightness, this.textScale);
   final DesignSample sample;

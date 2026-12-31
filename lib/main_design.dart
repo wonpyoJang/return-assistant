@@ -4,7 +4,7 @@ import 'app/design_page.dart';
 import 'core/theme.dart';
 import 'l10n/generated/app_localizations.dart';
 
-/// 앱에 넣지 않고 디자인 부품만 모아 보는 웹 화면의 시작점.
+/// 앱에 넣지 않고 디자인 컴포넌트만 모아 보는 웹 화면의 진입점.
 void main() => runApp(const DesignApp());
 
 class DesignApp extends StatelessWidget {

@@ -24,7 +24,7 @@ import '../parking_log_link.dart';
 final _client = Provider((ref) => JudgeClient(ref.watch(apiClientProvider)));
 final _feedback = Provider((ref) => ServerFeedback(ref.watch(_client)));
 
-/// 아이폰 앱의 주행과 반납. 대여와 결제만 가짜 부품을 쓴다.
+/// 아이폰 앱의 주행과 반납. 대여와 결제만 가짜 의존성을 쓴다.
 final phoneRide = <Override>[
   answerFeedbackProvider.overrideWith((ref) => ref.watch(_feedback)),
   parkingJudgeProvider.overrideWith(

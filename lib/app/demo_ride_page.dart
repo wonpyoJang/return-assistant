@@ -70,7 +70,7 @@ class DemoWorld extends InheritedWidget {
   final FakeServer server;
   final VoidCallback onNewRide;
 
-  /// 가짜 부품은 같은 객체인 채 속만 바뀌므로 늘 다시 그린다.
+  /// 가짜 의존성은 같은 객체인 채 속만 바뀌므로 늘 다시 그린다.
   @override
   bool updateShouldNotify(DemoWorld old) => true;
 }

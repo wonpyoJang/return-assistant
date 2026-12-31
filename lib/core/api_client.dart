@@ -14,13 +14,13 @@ typedef ApiFailure = ({Failure problem, int? status});
 
 typedef ApiResult = Result<ApiReply, ApiFailure>;
 
-/// 주소와 비밀 글자는 시작점만 안다.
+/// 주소와 시크릿은 진입점만 안다.
 final apiClientProvider = Provider<ApiClient>(
   (_) => throw StateError('apiClientProvider에 부품을 넣어야 한다'),
 );
 
-/// 우리 서버와 HTTP로 JSON을 주고받는다. 주소, 인증, 연결, 시간 한도, 다시
-/// 보내기는 여기서만 다룬다. 답의 뜻은 부르는 쪽이 읽는다.
+/// 우리 서버와 HTTP로 JSON을 주고받는다. 주소, 인증, 연결, 타임아웃,
+/// 재시도는 여기서만 다룬다. 답의 뜻은 호출하는 쪽이 읽는다.
 /// 끝내 답을 받지 못하면 던지지 않고 [Failed]를 돌려준다.
 class ApiClient {
   ApiClient(
@@ -33,7 +33,7 @@ class ApiClient {
     ],
   });
 
-  /// 다시 보내기와 그 사이 쉬는 시간까지 모두 더한 한도.
+  /// 재시도와 그 사이 쉬는 시간까지 모두 더한 한도.
   static const defaultLimit = Duration(seconds: 10);
 
   /// 한꺼번에 오가는 요청의 한도. 넘치면 자리가 날 때까지 기다린다.
@@ -55,7 +55,7 @@ class ApiClient {
   /// 토큰과 주고받은 내용은 넘기지 않는다.
   final void Function(String line) log;
 
-  /// 다시 보내기 전에 쉬는 시간. 개수가 곧 다시 보내는 횟수다.
+  /// 재시도 간격(백오프). 개수가 곧 재시도 횟수다.
   final List<Duration> retryWaits;
   final _client = HttpClient()
     ..connectionTimeout = const Duration(seconds: 3)
@@ -89,7 +89,7 @@ class ApiClient {
     });
   }
 
-  /// 서버가 받았을지 모르면 다시 보내지 않는다. 닿지 못했을 때만 또 보낸다.
+  /// 서버가 받았을지 모르면 재시도하지 않는다. 닿지 못했을 때만 또 보낸다.
   /// 오래 기다리는 요청이라 줄 세우지 않는다. 앞 사진의 늦은 답이 다음 사진의
   /// 판정을 막으면 안 된다.
   Future<ApiResult> postBytesOnce(
@@ -197,7 +197,7 @@ class ApiClient {
   }
 }
 
-/// 다시 보내더라도 하나로 치는 요청.
+/// 재시도를 모두 묶어 한 건으로 세는 요청.
 class _Call {
   _Call(
     this.method,

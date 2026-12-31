@@ -26,7 +26,7 @@ Future<void> main() async {
       router: appRouter(
         frame: (screen) => DemoPage(
           server: server,
-          // 휴대폰 앱에서도 서버가 가짜인 기능이라 같은 부품을 쓴다.
+          // 휴대폰 앱에서도 서버가 가짜인 기능이라 같은 의존성을 쓴다.
           parts: [...phoneFaultReport, ...phoneBikeCheck, ...phonePlaceSearch],
           splash: splash,
           screen: screen,

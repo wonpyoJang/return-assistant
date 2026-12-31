@@ -20,7 +20,7 @@ APP = "dev.sample.returnAssistant"
 SECRETS = ("APNS_KEY", "APNS_KEY_ID", "APNS_TEAM_ID")
 # 애플은 길이를 약속하지 않는다. 주소에 넣는 값이라 글자만 가린다.
 DEVICE = re.compile(r"(?:[0-9a-f]{2}){16,200}")
-# 애플은 20분보다 자주 바뀌거나 60분이 넘은 증표를 거절한다.
+# 애플은 20분보다 자주 바뀌거나 60분이 넘은 토큰을 거절한다.
 PASS_SECONDS = 30 * 60
 
 
@@ -37,12 +37,12 @@ def to_text(data: bytes) -> str:
 
 
 def join_parts(*parts: dict) -> str:
-    """증표(JWT)에서 서명할 앞부분."""
+    """토큰(JWT)에서 서명할 앞부분."""
     return ".".join(to_text(json.dumps(part).encode()) for part in parts)
 
 
 def make_pass(now: float) -> str:
-    """애플에 보일 증표(JWT). 서버가 여러 대여도 30분 동안 같은 값이 나온다."""
+    """애플에 보일 토큰(JWT). 서버가 여러 대여도 30분 동안 같은 값이 나온다."""
     key = serialization.load_pem_private_key(
         os.environ["APNS_KEY"].encode(), password=None
     )

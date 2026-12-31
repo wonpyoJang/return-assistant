@@ -19,7 +19,7 @@ import '../use_case/log_return.dart';
 import '../use_case/resume_return.dart';
 import '../use_case/submit_return.dart';
 
-/// 다른 화면에 가려져도 제한 시간과 다시 보내기는 계속 돈다.
+/// 다른 화면에 가려져도 제한 시간과 재시도는 계속 돈다.
 /// 새로 타면 `invalidate`로 처음부터 다시 만든다.
 final returnProvider = NotifierProvider<ReturnNotifier, ReturnState>(
   ReturnNotifier.new,
@@ -158,7 +158,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
   }
 
   /// 답을 기다리는 중이면 보내지 않는다. 겹치면 늦게 실패한 쪽이 끝난 반납을
-  /// 다시 보내려 한다.
+  /// 재시도하려 한다.
   Future<void> sendNow() async {
     final waiting = _timer?.isActive ?? false;
     if (state is! Sending || !waiting) return;

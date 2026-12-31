@@ -14,7 +14,7 @@ const _pictures = {
   'lib/features/return/ui/riding/map_sketch.dart',
 };
 
-/// 명세의 표에서 토큰의 이름과 값만 읽는다. 부품의 이름은 대문자로 시작한다.
+/// 명세의 표에서 토큰의 이름과 값만 읽는다. 컴포넌트의 이름은 대문자로 시작한다.
 Map<String, List<String>> _written() {
   final row = RegExp(r'^\| `([a-z]\w*)` \| (.+) \| [^|]+ \|$', multiLine: true);
   final spec = File('docs/design/system.md').readAsStringSync();

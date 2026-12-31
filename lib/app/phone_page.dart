@@ -25,7 +25,7 @@ import 'fake_ride.dart';
 import 'router.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.
-/// 부품은 `assembly/`가 고른다.
+/// 의존성은 `assembly/`가 고른다.
 class PhonePage extends ConsumerStatefulWidget {
   const PhonePage({super.key});
 
