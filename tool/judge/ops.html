@@ -421,7 +421,7 @@
     TOLD.map((issue) => [issue.code, issue[key]]));
   const VERDICTS = { ok: "문제없음", ...byCode("name"),
     unclear: "판단 불가", unrelated: "반납과 무관" };
-  const FOUND = { ...VERDICTS, missing: "기기 없음", unsure: "잘 안 보임",
+  const FOUND = { ...VERDICTS, missing: "사진에 기기 없음", unsure: "잘 안 보임",
     none: "답 없음" };
   const TABS = {
     mine: ["내 조치", "field", "나에게 맡긴 기기, 기한이 이른 것부터"],
@@ -434,13 +434,13 @@
   const SETTINGS = ["accounts", "tests"];
   const DEVICES = { bicycle: "자전거", kickboard: "킥보드",
     unknown: "구분 안 됨" };
-  const RESULTS = { passed: ["통과", "good"], shadow: ["통과", "good"],
-    watched: ["통과", "good"],
+  const RESULTS = { passed: ["잘 세움", "good"],
+    shadow: ["알리지 않음", "good"], watched: ["기록만 함", "good"],
     skipped: ["안내받고 그대로 반납", "warn"],
-    stillBlocked: ["다시 찍어도 같은 판정", "warn"],
+    stillBlocked: ["다시 찍어도 문제가 보임", "warn"],
     noAnswer: ["AI가 늦어 그대로 반납", "warn"],
     unsure: ["AI가 확신 못 함", "warn"] };
-  const KINDS = { ok: "문제없음", issue: "문제 있음", missing: "기기 없음",
+  const KINDS = { ok: "문제없음", issue: "문제 있음", missing: "사진에 기기 없음",
     unsure: "잘 안 보임", none: "답 없음", unknown: "열어서 확인" };
   // 반납한 때부터 센 조치 기한(시간). 여기 없는 판정은 조치하지 않는다.
   // 아직 판정하지 않았으면 가장 급한 문제일 수 있어 1시간으로 본다.
@@ -453,7 +453,7 @@
     assigned: ["moved", "gone", "open"], moved: ["open"], gone: ["open"] };
   const HOW = { ...byCode("how"),
     unclear: "사진으로는 알 수 없었습니다. 문제가 있으면 옮겨 주세요." };
-  const RIGHTS = { review: "사진 보고 판정하기", fix: "끝난 판정 고치기",
+  const RIGHTS = { review: "사진 보고 판정하기", rejudge: "끝난 판정 고치기",
     settle: "조치 끝내기", field: "맡은 기기 옮기고 끝내기",
     accounts: "계정 관리", tests: "AI 시험" };
   // Gemini 한도는 1분 15번이다. 시험하는 동안에도 실제 반납이 쓸 몫을 남긴다.
@@ -618,7 +618,7 @@
       .filter(({ field, code }) => field ? check[field]
         : check.also?.includes(code))
       .map(({ name }) => name).join(", ");
-    const found = check.vehicle === false ? "기기가 없음"
+    const found = check.vehicle === false ? "사진에 기기 없음"
       : !check.visible ? "잘 보이지 않음"
       : names(TOLD) || "문제없음";
     const watched = check.visible
@@ -652,7 +652,7 @@
     for (const text of shot.why) why.append(make("span", text, "tag warn"));
     // 다시 찍거나 도중에 그만두면 앱이 결과를 보내지 않는다.
     if (!shot.result) why.append(make("span", "반납 결과 없음", "tag"));
-    else if (!shot.why.length) why.append(make("span", "통과하고 반납", "tag"));
+    else if (!shot.why.length) why.append(make("span", "볼 까닭 없음", "tag"));
     if (shot.verdict) why.append(make("span", "판정함", "tag good"));
     info.append(why);
     info.append(make("p", answerText(shot)));
@@ -665,7 +665,7 @@
     for (const [key, name] of Object.entries(VERDICTS)) {
       const button = make("button", name);
       button.setAttribute("aria-pressed", shot.verdict === key);
-      button.disabled = Boolean(shot.verdict) && !me.can.includes("fix");
+      button.disabled = Boolean(shot.verdict) && !me.can.includes("rejudge");
       button.onclick = () => review(shot, key, row);
       row.append(button);
     }
@@ -1182,7 +1182,7 @@
         }
       }
       const mine = past.at(-1)?.shot === now;
-      if (mine || me.can.includes("fix")) {
+      if (mine || me.can.includes("rejudge")) {
         const change = make("button", "판정 바꾸기", "plain");
         change.onclick = mine ? undo : () => { changing = true; show(); };
         row.append(change);
@@ -1324,9 +1324,9 @@
     const period = picker("기간", { 1: "오늘", 7: "최근 7일" });
     const kind = picker("기기", DEVICES);
     const answer = picker("AI 판정", KINDS);
-    const result = picker("반납 결과", { passed: "통과",
-      other: "통과 없이 반납", none: "결과 없음" });
-    const human = picker("사람 판정", { none: "아직 없음", ...VERDICTS });
+    const result = picker("반납 결과", { other: "사람이 볼 결과",
+      passed: "사람이 볼 결과 아님", none: "결과 없음" });
+    const human = picker("운영팀 판정", { none: "아직 없음", ...VERDICTS });
     const pickers = [period, kind, answer, result, human];
     const clear = make("button", "조건 지우기", "plain");
     let group = "";
@@ -1353,7 +1353,7 @@
         Math.ceil(found.length / PAGE_SIZE) - 1));
       const start = page * PAGE_SIZE;
       const rows = table(["찍은 시각", "기기", "AI 판정", "반납 결과",
-        "사람 판정", "지금 상태"]);
+        "운영팀 판정", "지금 상태"]);
       rows.className = "returns";
       rows.append(...found.slice(start, start + PAGE_SIZE)
         .map((one) => returnRow(one, show)));
@@ -1620,7 +1620,7 @@
     const stats = make("div", "", "stats");
     const showStats = (run) => stats.replaceChildren(...[
       ["맞음", `${run.right}/${run.graded}`],
-      ["잘 세웠는데 막음", `${run.wronglyStopped}/${run.good}`],
+      ["잘 세웠는데 문제라고 함", `${run.wronglyStopped}/${run.good}`],
       ["답 없음", run.noAnswer], ["가운데 시간", `${run.median}초`],
       ["4초 넘음", run.late]].map(([label, value]) => {
       const box = make("div", "", "panel");
@@ -1668,7 +1668,8 @@
     wide.append(photos);
     const old = make("div", "", "panel wide");
     const showOld = () => {
-      const past = table(["언제", "누가", "모델", "맞음", "막음", "답 없음",
+      const past = table(["언제", "누가", "모델", "맞음",
+        "잘 세웠는데 문제라고 함", "답 없음",
         "가운데"]);
       for (const run of runs) {
         const line = make("tr");

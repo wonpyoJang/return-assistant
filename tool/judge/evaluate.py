@@ -51,7 +51,7 @@ def report(rows: list[tuple[str, Judged]], model: str) -> str:
         lines.append(
             f"유료라면: ${dollars:.4f} (한 장 ${dollars / len(rows):.4f})"
         )
-    lines += ["", "확신 기준 | 잘 세웠는데 막음 | 잘못 세운 것을 찾음"]
+    lines += ["", "확신 기준 | 잘 세웠는데 문제라고 함 | 잘못 세운 것을 찾음"]
     for threshold in THRESHOLDS:
         s = score(rows, threshold)
         lines.append(

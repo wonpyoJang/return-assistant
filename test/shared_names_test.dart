@@ -79,6 +79,28 @@ void main() {
     }
   });
 
+  test('관리 화면의 역할과 조치 이름이 용어 사전에 있다', () {
+    final glossary = read('docs/glossary.md');
+    final firstWord = RegExp(r'\w+"?: [(\[]\s*"([^"]+)"');
+    final roles = names(
+      read('tool/judge/staff.py'),
+      '\nROLES = {',
+      '\n}',
+      firstWord,
+    );
+    final actions = names(
+      read('tool/judge/ops.html'),
+      'const ACTIONS = {',
+      '};',
+      firstWord,
+    );
+    expect(roles, hasLength(4));
+    expect(actions, hasLength(4));
+    for (final name in [...roles, ...actions, '확인할 것', '맡길 것']) {
+      expect(glossary, contains(name));
+    }
+  });
+
   test('문제와 확인 까닭이 용어 사전에 있다', () {
     final glossary = read('docs/glossary.md');
     for (final name in [

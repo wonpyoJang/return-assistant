@@ -22,10 +22,10 @@ from web import JsonHandler
 ROLES = {
     "field": ("현장 담당", ("field",)),
     "reviewer": ("확인 담당", ("review",)),
-    "manager": ("운영 책임자", ("review", "fix", "settle")),
+    "manager": ("운영 책임자", ("review", "rejudge", "settle")),
     "sysadmin": (
         "시스템 관리자",
-        ("review", "fix", "settle", "accounts", "tests"),
+        ("review", "rejudge", "settle", "accounts", "tests"),
     ),
 }
 # 저장소에 없는 계정이다. 비밀번호가 OPS_PASSWORD라서 다른 관리자가 모두
