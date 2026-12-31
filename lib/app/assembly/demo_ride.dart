@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/misc.dart';
+import 'package:return_assistant/core/connection/connection.dart';
+import 'package:return_assistant/core/prefs_client.dart';
+import 'package:return_assistant/features/return/application/return_parts.dart';
+import 'package:return_assistant/features/return/domain/service/return_policy.dart';
+import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
+import 'package:return_assistant/features/return/infrastructure/device/draft_client.dart';
+import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
+import 'package:return_assistant/features/return/infrastructure/fake/no_notice.dart';
 
-import '../../core/connection/connection.dart';
-import '../../core/prefs_client.dart';
-import '../../features/return/application/return_parts.dart';
-import '../../features/return/domain/service/return_policy.dart';
-import '../../features/return/infrastructure/device/device_draft_repository.dart';
-import '../../features/return/infrastructure/device/draft_client.dart';
-import '../../features/return/infrastructure/fake/fake_world.dart';
-import '../../features/return/infrastructure/fake/no_notice.dart';
 import '../fake_ride.dart';
 import '../parking_log_link.dart';
 

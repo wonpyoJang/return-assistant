@@ -1,16 +1,16 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:return_assistant/features/parking_log/ui/parking_score_bar.dart';
+import 'package:return_assistant/features/place_search/ui/place_bar.dart';
+import 'package:return_assistant/features/return/application/state/late_notice_notifier.dart';
+import 'package:return_assistant/features/return/application/state/return_notifier.dart';
+import 'package:return_assistant/features/return/domain/entity/parking_photo.dart';
+import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
+import 'package:return_assistant/features/return/ui/answer/notice_banner.dart';
+import 'package:return_assistant/features/return/ui/camera/camera_frame.dart';
+import 'package:return_assistant/features/return/ui/return_view.dart';
 
-import '../features/parking_log/ui/parking_score_bar.dart';
-import '../features/place_search/ui/place_bar.dart';
-import '../features/return/application/state/late_notice_notifier.dart';
-import '../features/return/application/state/return_notifier.dart';
-import '../features/return/domain/entity/parking_photo.dart';
-import '../features/return/infrastructure/fake/fake_world.dart';
-import '../features/return/ui/answer/notice_banner.dart';
-import '../features/return/ui/camera/camera_frame.dart';
-import '../features/return/ui/return_view.dart';
 import 'router.dart';
 import 'street_scene.dart';
 
