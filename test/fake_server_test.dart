@@ -82,7 +82,7 @@ void main() {
     expect(server.charges, 1);
   });
 
-  test('기기에 남겼다가 다시 읽은 반납은 같은 내용이다', () {
+  test('휴대폰에 남겼다가 다시 읽은 반납은 같은 내용이다', () {
     final saved = DraftDto.of(_draft()).toJson();
     final loaded = DraftDto.fromJson(saved).toDraft();
     expect(loaded, isNot(_draft()), reason: '마이크로초는 남지 않는다');

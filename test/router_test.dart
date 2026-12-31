@@ -115,7 +115,7 @@ void main() {
     expect(find.text('주행 0'), findsOneWidget);
   });
 
-  testWidgets('기기의 밝기가 바뀌어도 하던 일을 잃지 않는다', (tester) async {
+  testWidgets('휴대폰의 밝기가 바뀌어도 하던 일을 잃지 않는다', (tester) async {
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     await tester.pumpWidget(ReturnAssistantApp(router: router));
     await tester.pumpAndSettle();

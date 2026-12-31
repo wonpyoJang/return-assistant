@@ -6,7 +6,7 @@ import '../../domain/entity/return_draft.dart';
 import '../../domain/interface/port/return_server.dart';
 import '../../domain/interface/repository/draft_repository.dart';
 
-/// 반납을 잃지 않게 기기에 먼저 남기고 서버에 보낸다. 서버가 받아야 지운다.
+/// 반납을 잃지 않게 휴대폰에 먼저 남기고 서버에 보낸다. 서버가 받아야 지운다.
 /// 실패하면 기록이 남으므로 같은 반납으로 다시 부르면 된다.
 class SubmitReturn {
   SubmitReturn({required this.server, required this.drafts});
@@ -30,7 +30,7 @@ class SubmitReturn {
         .finish(draft)
         .timeout(sendLimit, onTimeout: () => const Failed(Failure.timedOut));
     if (_stopped) return null;
-    // 기기 저장소가 느려도 영수증은 바로 보인다.
+    // 휴대폰 저장소가 느려도 영수증은 바로 보인다.
     if (result is Ok) unawaited(drafts.clear());
     return result;
   }

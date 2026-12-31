@@ -17,7 +17,7 @@ ButtonStyle growingButton(BuildContext context, [double size = 24]) =>
     IconButton.styleFrom(iconSize: growingIcon(context, size));
 
 /// 큰 글자에서는 글이 화면 끝에서 딱 끝나 보일 수 있어, 아래에 더 있다는
-/// 막대를 늘 보인다. 기기의 기본 막대는 흐리고 가늘어 저시력인 사람이 못 본다.
+/// 막대를 늘 보인다. 휴대폰의 기본 막대는 흐리고 가늘어 저시력인 사람이 못 본다.
 class LargeTextBar extends StatefulWidget {
   const LargeTextBar({required this.builder, this.color, super.key});
   final Widget Function(ScrollController controller) builder;
@@ -49,7 +49,7 @@ class _LargeTextBarState extends State<LargeTextBar> {
       radius: const Radius.circular(3),
       thumbColor: widget.color ?? Theme.of(context).colorScheme.primary,
       child: ScrollConfiguration(
-        // 기기의 기본 막대가 겹쳐 두 개로 보이지 않게 한다.
+        // 휴대폰의 기본 막대가 겹쳐 두 개로 보이지 않게 한다.
         behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
         child: content,
       ),

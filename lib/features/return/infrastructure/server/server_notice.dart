@@ -5,7 +5,7 @@ import '../../domain/value_object/verdict.dart';
 import '../dto/notice_dto.dart';
 import 'judge_client.dart';
 
-/// 늦은 답을 기기에서 알리면서, 앱이 꺼질 때를 대비해 서버에도 맡긴다.
+/// 늦은 답을 휴대폰에서 알리면서, 앱이 꺼질 때를 대비해 서버에도 맡긴다.
 class ServerNotice implements LateNotice {
   ServerNotice(
     this._client, {

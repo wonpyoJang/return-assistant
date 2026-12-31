@@ -35,7 +35,7 @@ class _MoreRecordsState extends ConsumerState<MoreRecords> {
 
   @override
   Widget build(BuildContext context) {
-    // 기기에서 바로 읽으므로 기다리라는 표시가 깜빡이지 않게 비워 둔다.
+    // 휴대폰에서 바로 읽으므로 기다리라는 표시가 깜빡이지 않게 비워 둔다.
     if (!_failed) return const SizedBox(height: Extent.touch);
     final l10n = AppLocalizations.of(context);
     return Padding(

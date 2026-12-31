@@ -18,7 +18,7 @@ void main() {
     expect(recent.words, ['6', '2', '5', '4', '3']);
   });
 
-  group('기기에', () {
+  group('휴대폰에', () {
     late MemoryPrefs prefs;
     late List<String> lines;
     late DeviceRecentWords repository;

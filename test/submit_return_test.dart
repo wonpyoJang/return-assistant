@@ -54,7 +54,7 @@ void main() {
     submit = SubmitReturn(server: world, drafts: world);
   });
 
-  test('기기에 남긴 뒤에 보내고 서버가 받으면 지운다', () async {
+  test('휴대폰에 남긴 뒤에 보내고 서버가 받으면 지운다', () async {
     final result = submit(_draft);
     await pumpEventQueue();
     expect(world.log, ['save'], reason: '남기기 전에는 보내지 않는다');

@@ -65,8 +65,8 @@ class _Feedback implements AnswerFeedback {
   Future<Failure?> connect() async => problem;
 
   @override
-  Future<bool> label(String shotId, {required bool right}) async {
-    labels.add((shotId, right));
+  Future<bool> saveOpinion(String photoId, {required bool right}) async {
+    labels.add((photoId, right));
     return true;
   }
 }
@@ -152,7 +152,7 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('반납 뒤에 온 답을 배너와 기기 알림에 함께 넘긴다', (tester) async {
+  testWidgets('반납 뒤에 온 답을 배너와 휴대폰 알림에 함께 넘긴다', (tester) async {
     await open(tester);
     final parts = ProviderScope.containerOf(
       tester.element(find.byType(ReturnView)),
@@ -269,7 +269,7 @@ void main() {
 
   testWidgets('AI의 답을 보이고 의견을 사진 번호와 함께 넘긴다', (tester) async {
     await open(tester);
-    feedback.shown.add(const Judged('보도 위', seconds: 1.5, shotId: 'shot-1'));
+    feedback.shown.add(const Judged('보도 위', seconds: 1.5, photoId: 'shot-1'));
     await tester.pump();
     await tester.pump();
     expect(find.textContaining('보도 위'), findsOneWidget);

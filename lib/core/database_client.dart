@@ -6,12 +6,12 @@ import 'result.dart';
 
 typedef DatabaseRow = Map<String, Object?>;
 
-/// 기기의 데이터베이스가 읽거나 쓰지 못했다. 까닭은 로그에 있다.
+/// 휴대폰의 데이터베이스가 읽거나 쓰지 못했다. 까닭은 로그에 있다.
 class DatabaseFailure {
   const DatabaseFailure();
 }
 
-/// 기기의 SQLite 파일 하나를 읽고 쓴다. 표의 모양은 호출하는 쪽이 안다.
+/// 휴대폰의 SQLite 파일 하나를 읽고 쓴다. 표의 모양은 호출하는 쪽이 안다.
 /// 고장 나도 던지지 않고 실패를 돌려준다.
 class DatabaseClient {
   DatabaseClient(
@@ -25,7 +25,7 @@ class DatabaseClient {
   static void _developerLog(String line) =>
       developer.log(line, name: 'database');
 
-  /// 기기에 만드는 파일의 이름.
+  /// 휴대폰에 만드는 파일의 이름.
   final String name;
 
   /// 표의 모양을 바꾸는 SQL. 배포한 뒤에는 고치지 않고 뒤에 더한다. 휴대폰에

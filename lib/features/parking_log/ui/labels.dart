@@ -5,7 +5,7 @@ import '../domain/value_object/parking_rule.dart';
 
 export 'package:return_assistant/l10n/generated/app_localizations.dart';
 
-/// 도메인의 값을 이용자가 읽는 말로 바꾼다. 시각은 기기의 시간대로 보인다.
+/// 도메인의 값을 이용자가 읽는 말로 바꾼다. 시각은 휴대폰의 시간대로 보인다.
 extension Labels on AppLocalizations {
   String parkingScore(int? score) =>
       score == null ? parkingNoScore : parkingPoints(score);

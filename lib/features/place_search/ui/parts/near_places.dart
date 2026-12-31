@@ -36,7 +36,7 @@ class NearPlaces extends ConsumerWidget {
             ),
           ),
         ),
-        // 답이 왔을 때 아래의 최근에 찾은 곳이 밀리면 잘못 누른다.
+        // 답이 왔을 때 아래의 최근 검색어가 밀리면 잘못 누른다.
         if (near.isLoading)
           ConstrainedBox(
             constraints: const BoxConstraints(

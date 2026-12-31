@@ -36,7 +36,7 @@ const _mayUse = {
   ],
 };
 
-/// 기기나 화면 없이도 돌아야 하는 레이어가 쓸 수 있는 바깥 코드.
+/// 휴대폰이나 화면 없이도 돌아야 하는 레이어가 쓸 수 있는 바깥 코드.
 const _pure = {
   'domain': {'dart:math', 'package:equatable'},
   'application': {
@@ -188,7 +188,7 @@ void main() {
     expect(found, isPositive);
   });
 
-  test('기능에서는 이름이 Client인 파일만 서버나 기기 저장소와 통신한다', () {
+  test('기능에서는 이름이 Client인 파일만 서버나 휴대폰 저장소와 통신한다', () {
     final users = [
       for (final file in _dartFiles(Directory('lib/features')))
         for (final target in _imports(file))
@@ -439,7 +439,7 @@ void main() {
     expect(users, ['lib/app/splash.dart']);
   });
 
-  test('기기 저장소 라이브러리는 prefs_client.dart에서만 부른다', () {
+  test('휴대폰 저장소 라이브러리는 prefs_client.dart에서만 부른다', () {
     final users = [
       for (final file in _dartFiles(Directory('lib')))
         if (_imports(

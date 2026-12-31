@@ -109,7 +109,7 @@ void main() {
       expect(now - sent, inInclusiveRange(0, 5000));
       final answer = answers.last! as Judged;
       expect((answer.where, answer.seconds), ('보도 위', 1.5));
-      expect(answer.shotId, 'shot-1');
+      expect(answer.photoId, 'shot-1');
     });
 
     test('거절과 서버 오류를 나눠 알린다', () async {
@@ -119,7 +119,7 @@ void main() {
       ]) {
         status = code;
         expect(await feedback.connect(), problem);
-        expect(await feedback.label('shot-1', right: true), isFalse);
+        expect(await feedback.saveOpinion('shot-1', right: true), isFalse);
       }
     });
 
@@ -191,7 +191,7 @@ void main() {
 
     test('의견을 사진 번호와 함께 보낸다', () async {
       reply = {'ok': true};
-      expect(await feedback.label('shot-1', right: false), isTrue);
+      expect(await feedback.saveOpinion('shot-1', right: false), isTrue);
       expect(asked.uri.path, '/api/label');
       expect(jsonDecode(utf8.decode(received)), {
         'id': 'shot-1',
@@ -242,7 +242,7 @@ void main() {
       expect(await feedback.connect(), isNull);
       await server.close(force: true);
       expect(await feedback.connect(), Failure.unreachable);
-      expect(await feedback.label('shot-1', right: true), isFalse);
+      expect(await feedback.saveOpinion('shot-1', right: true), isFalse);
     });
   });
 }

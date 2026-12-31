@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// 최근에 찾은 말. 새것이 앞에 오고 같은 말은 한 번만 있다.
+/// 최근 검색어. 새것이 앞에 오고 같은 말은 한 번만 있다.
 class RecentWords extends Equatable {
   const RecentWords([this.words = const []]);
 

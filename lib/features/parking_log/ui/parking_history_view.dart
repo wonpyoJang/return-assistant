@@ -49,7 +49,7 @@ class ParkingHistoryView extends ConsumerWidget {
                   ),
                 ],
               ),
-              // 기기에서 바로 읽으므로 기다리라는 말이 깜빡이지 않게 비워 둔다.
+              // 휴대폰에서 바로 읽으므로 기다리라는 말이 깜빡이지 않게 비워 둔다.
               AsyncLoading() => const SizedBox.shrink(),
             },
           ),

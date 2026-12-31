@@ -23,7 +23,7 @@
   "demoNetworkOffline": "Offline",
   "demoNetworkReplyLost": "First reply lost",
   "demoStage": "Rollout stage",
-  "stageShadow": "Silent check",
+  "stageShadow": "Shadow mode",
   "stageAdvise": "Advice only",
   "stageEnforce": "Must move once",
   "demoScan": "Scan another bike’s QR code"

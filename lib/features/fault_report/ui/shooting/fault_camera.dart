@@ -6,7 +6,7 @@ import 'no_camera.dart';
 import 'shooting_frame.dart';
 import 'shooting_step.dart';
 
-/// 기기의 카메라로 고장 난 곳을 찍는다.
+/// 휴대폰의 카메라로 고장 난 곳을 찍는다.
 class FaultCamera extends StatefulWidget {
   const FaultCamera({required this.step, super.key});
   final ShootingStep step;

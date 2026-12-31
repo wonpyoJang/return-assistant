@@ -38,7 +38,7 @@ class PlaceSearchNotifier extends Notifier<PlaceSearchState> {
 
   void type(String text) => _find(text.trim(), after: pause);
 
-  /// 최근에 찾은 말을 고르면 더 적지 않으므로 바로 묻는다.
+  /// 최근 검색어를 고르면 더 적지 않으므로 바로 묻는다.
   void searchNow(String word) => _find(word.trim(), after: Duration.zero);
 
   void retry() {

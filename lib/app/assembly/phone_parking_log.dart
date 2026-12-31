@@ -13,7 +13,7 @@ final parkingDatabaseProvider = Provider(
   ),
 );
 
-/// 휴대폰 앱의 주차 기록. 기기의 데이터베이스에 남긴다.
+/// 휴대폰 앱의 주차 기록. 휴대폰의 데이터베이스에 남긴다.
 final phoneParkingLog = <Override>[
   parkingLogRepositoryProvider.overrideWith(
     (ref) =>

@@ -43,7 +43,7 @@ void main() {
     notifier = app.read(lateNoticeProvider.notifier);
   });
 
-  test('늦게 온 문제를 앱과 기기에 함께 알린다', () {
+  test('늦게 온 문제를 앱과 휴대폰에 함께 알린다', () {
     notifier
       ..waitFor('a')
       ..prepare()
@@ -98,7 +98,7 @@ void main() {
     expect(seen.last, ParkingIssue.fallen);
   });
 
-  test('화면이 닫힌 뒤에 온 답은 기기에만 알리고 오류를 내지 않는다', () {
+  test('화면이 닫힌 뒤에 온 답은 휴대폰에만 알리고 오류를 내지 않는다', () {
     notifier.waitFor('a');
     app.dispose();
     notifier

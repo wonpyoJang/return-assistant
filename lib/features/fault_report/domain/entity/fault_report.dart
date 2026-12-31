@@ -10,7 +10,7 @@ class FaultReport extends Equatable {
   final String id;
   final Set<FaultPart> parts;
 
-  /// 기기에 있는 사진의 경로. 없어도 신고할 수 있다.
+  /// 휴대폰에 있는 사진의 경로. 없어도 신고할 수 있다.
   final String? photo;
 
   bool get canSend => parts.isNotEmpty;

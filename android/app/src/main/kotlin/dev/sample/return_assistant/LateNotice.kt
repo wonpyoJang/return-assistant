@@ -45,7 +45,7 @@ class LateNotice(private val activity: FlutterActivity, messenger: BinaryMesseng
             "pushAddress" -> pushAddress(result)
             "waitFor" -> {
                 // 맡길 때 바로 쓰게 미리 받는다. 사진을 찍기 전에는 구글에
-                // 이 기기를 알리지 않는다.
+                // 이 휴대폰을 알리지 않는다.
                 register()
                 result.success(null)
             }
