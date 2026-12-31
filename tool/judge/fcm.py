@@ -72,7 +72,7 @@ def _message(device: str, notice_id: str, title: str, body: str, link: str | Non
 def send(
     device: str, notice_id: str, title: str, body: str, link: str | None = None
 ) -> bool:
-    """구글이 받았으면 True. 기기에 떴는지는 알 수 없다."""
+    """구글이 받았으면 True. 휴대폰에 떴는지는 알 수 없다."""
     account = json.loads(os.environ[SECRET])
     with httpx2.Client(timeout=5) as client:
         signed_in = client.post(
@@ -92,6 +92,6 @@ def send(
             json=_message(device, notice_id, title, body, link),
         )
     if reply.status_code != 200:
-        # 답에 기기 주소가 섞일 수 있어 숫자만 적는다.
+        # 답에 푸시 주소가 섞일 수 있어 숫자만 적는다.
         print(f"푸시 거절: {reply.status_code}", flush=True)
     return reply.status_code == 200

@@ -2,7 +2,7 @@
 
 보내는 모양은 docs/landing.md에 있다. 어떤 문제를 뭐라고
 알릴지는 앱이 정하고, 여기서는 답과 같은 이름의 글을 그대로 보낸다.
-기기 주소는 기다리는 동안만 들고 있고 저장하지 않는다.
+휴대폰의 푸시 주소는 기다리는 동안만 들고 있고 저장하지 않는다.
 """
 
 import json
@@ -82,7 +82,7 @@ class handler(JsonHandler):
             words = answer and notices.get(testset.found(answer["check"]))
             sent = bool(words) and sender.send(device, shot_id, *words, link)
         except Exception as problem:
-            # 까닭에 기기 주소가 섞일 수 있어 종류만 적는다.
+            # 까닭에 푸시 주소가 섞일 수 있어 종류만 적는다.
             print(f"푸시 실패: {type(problem).__name__}", flush=True)
             sent = False
         self.reply(200, {"sent": sent})

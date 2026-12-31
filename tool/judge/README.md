@@ -62,7 +62,7 @@ export GEMINI_API_KEY=$(security find-generic-password -s gemini-api-key -w)
 
 ## 결과 읽는 법
 
-- **잘 세웠는데 막음:** 가장 피해야 할 실수다. 출시 조건은 2% 이하(가정).
+- **잘 세웠는데 문제라고 함:** 가장 피해야 할 실수다. 출시 조건은 2% 이하(가정).
 - **잘못 세운 것을 찾음:** 문제 종류까지 맞힌 것만 센다.
 - 4초를 넘긴 답은 앱이 기다리지 않으므로 막지 않은 것으로 센다.
 
@@ -127,7 +127,7 @@ export GEMINI_API_KEY=$(security find-generic-password -s gemini-api-key -w)
 | 이름 | 값 | 읽는 법 |
 |---|---|---|
 | `photo` | `clear`, `unclear`, `null` | `unclear`는 잘 보이지 않음, `null`은 AI가 답하지 못함. **둘 다 `issues`가 비어 있어도 잘 세운 것이 아니다** |
-| `code` | `issues.json`의 이름과 `missing`(기기 없음) | 모르는 이름이면 `family`에 맞는 기본 안내를 한다 |
+| `code` | `issues.json`의 이름과 `missing`(사진에 기기 없음) | 모르는 이름이면 `family`에 맞는 기본 안내를 한다 |
 | `family` | `place`, `posture`, `photo` | 할 일이 차례로 옮기기, 세우기, 다시 찍기 |
 | `stage` | `watch`, `advise` | `watch`는 기록만 하고 이용자에게 알리지 않는다 |
 

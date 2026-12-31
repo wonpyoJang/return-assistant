@@ -35,7 +35,7 @@ RESULTS = {
     "noAnswer": "AI가 제때 답하지 못함",
     "unsure": "AI가 확신하지 못함",
     "skipped": "안내를 받고 그대로 반납",
-    "stillBlocked": "다시 찍어도 같은 판정",
+    "stillBlocked": "다시 찍어도 문제가 보임",
 }
 VERDICTS = ("ok", *issues.CODES, "unclear", "unrelated")
 # 판정을 되돌렸다는 표시. 앞 판정 파일은 지우지 않고 남긴다.

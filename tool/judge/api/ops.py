@@ -250,7 +250,7 @@ class handler(staff.StaffHandler):
             return
         if not shots.is_id(shot_id) or verdict not in shots.VERDICTS:
             return self.reply(400, {"error": "판정을 읽지 못했습니다"})
-        if not self.can("fix") and shots.is_reviewed(shot_id):
+        if not self.can("rejudge") and shots.is_reviewed(shot_id):
             return self.reply(403, {"error": "끝난 판정은 고칠 수 없습니다"})
         now = datetime.now(timezone.utc).isoformat()
         note = {"at": now, "by": self.username}

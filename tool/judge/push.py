@@ -60,7 +60,7 @@ def make_pass(now: float) -> str:
 def send(
     device: str, notice_id: str, title: str, body: str, link: str | None = None
 ) -> bool:
-    """애플이 받았으면 True. 기기에 떴는지는 애플도 알려 주지 않는다."""
+    """애플이 받았으면 True. 휴대폰에 떴는지는 애플도 알려 주지 않는다."""
     with httpx2.Client(http2=True, timeout=5) as client:
         reply = client.post(
             f"{HOST}/3/device/{device}",
@@ -82,6 +82,6 @@ def send(
             | ({"link": link} if link else {}),
         )
     if reply.status_code != 200:
-        # 기기 주소는 남기지 않는다. 애플이 준 까닭만 적는다.
+        # 푸시 주소는 남기지 않는다. 애플이 준 까닭만 적는다.
         print(f"푸시 거절: {reply.status_code} {reply.text[:80]}", flush=True)
     return reply.status_code == 200
