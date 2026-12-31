@@ -418,7 +418,7 @@ void main() {
       for (final file in _dartFiles(Directory('lib')))
         if (_imports(
           file,
-        ).any((target) => target.startsWith('package:flutter_svg')))
+        ).any((target) => target.startsWith('package:vector_graphics')))
           file.path,
     ];
     expect(

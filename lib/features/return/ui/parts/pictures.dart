@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vector_graphics/vector_graphics_compat.dart';
 
 /// 반납만 쓰는 꾸밈 그림. 크기와 형식의 약속은 docs/design/pictures.md에 있다.
 /// 화면 읽기는 건너뛰고, 그림이 없어도 자리만 비우고 화면은 그대로 쓴다.
@@ -26,8 +26,8 @@ class IssuePicture extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     width: 176,
     height: 121,
-    child: SvgPicture.asset(
-      'assets/return/icons/${scene.file}',
+    child: createCompatVectorGraphic(
+      loader: AssetBytesLoader('assets/return/icons/${scene.file}'),
       excludeFromSemantics: true,
       errorBuilder: (_, _, _) => const SizedBox(),
     ),

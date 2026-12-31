@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/design/design.dart';
 import 'package:return_assistant/features/return/ui/parts/pictures.dart';
+import 'package:vector_graphics/vector_graphics.dart';
 
 import 'screens.dart';
 
@@ -76,6 +77,14 @@ void main() {
     for (final file in [...images, ...icons]) {
       expect(code, contains(_name(file)));
       expect(spec, contains(file.path));
+    }
+  });
+
+  test('SVG는 모두 빌드할 때 바뀌어 앱이 그릴 수 있다', () async {
+    expect(icons, isNotEmpty);
+    for (final icon in icons) {
+      final picture = await vg.loadPicture(AssetBytesLoader(icon.path), null);
+      expect(picture.size.isEmpty, isFalse, reason: icon.path);
     }
   });
 
