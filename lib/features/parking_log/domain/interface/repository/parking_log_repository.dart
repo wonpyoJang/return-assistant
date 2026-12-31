@@ -17,5 +17,12 @@ abstract interface class ParkingLogRepository {
   /// 이용자가 그 사이 지운 기록이면 되살리지 않는다.
   Future<bool> correct(String returnId, Set<ParkingRule> broken);
 
+  /// 사진도 함께 지운다.
   Future<bool> remove(String returnId);
+
+  /// [path]의 사진을 베껴 둔다. 기록보다 먼저 와도 된다.
+  Future<bool> keepPhoto(String returnId, String path);
+
+  /// 남긴 사진이 없거나 읽지 못하면 null이다.
+  Future<List<int>?> photo(String returnId);
 }

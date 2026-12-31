@@ -2,7 +2,8 @@ import 'package:equatable/equatable.dart';
 
 import '../value_object/parking_rule.dart';
 
-/// 끝난 반납 하나의 주차 기록. 사진과 위치는 담지 않는다.
+/// 끝난 반납 하나의 주차 기록. 위치는 담지 않고, 사진은
+/// 저장소에 따로 묻는다.
 class ParkingRecord extends Equatable {
   const ParkingRecord({
     required this.returnId,

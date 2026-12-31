@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:return_assistant/core/database_client.dart';
 import 'package:return_assistant/core/result.dart';
 
@@ -20,9 +22,26 @@ class ParkingLogClient {
     )
     ''',
     'CREATE INDEX parkings_newest ON parkings (parked_at_ms, return_id)',
+    // 목록을 읽을 때 사진까지 읽지 않도록 표를 나눈다.
+    '''
+    CREATE TABLE parking_photos (
+      return_id TEXT PRIMARY KEY,
+      jpeg BLOB NOT NULL
+    )
+    ''',
+    // 기록만 지워지고 사진이 남는 일이 없도록 한 번에 지운다.
+    '''
+    CREATE TRIGGER parking_photos_follow AFTER DELETE ON parkings
+    BEGIN
+      DELETE FROM parking_photos WHERE return_id = OLD.return_id;
+    END
+    ''',
   ];
 
   final DatabaseClient _database;
+
+  /// 안드로이드는 2MB가 넘는 줄을 읽지 못한다. 지금 사진은 1MB가 안 된다.
+  static const photoLimit = 1900000;
 
   static const _newestFirst = 'ORDER BY parked_at_ms DESC, return_id DESC';
 
@@ -85,4 +104,27 @@ class ParkingLogClient {
 
   Future<DatabaseFailure?> delete(String returnId) =>
       _database.write('DELETE FROM parkings WHERE return_id = ?', [returnId]);
+
+  Future<DatabaseFailure?> putPhoto(String returnId, List<int> jpeg) async {
+    if (jpeg.length > photoLimit) {
+      _database.log('write $file: 사진이 너무 크다 ${jpeg.length}');
+      return const DatabaseFailure();
+    }
+    return _database.write(
+      'INSERT OR REPLACE INTO parking_photos (return_id, jpeg) VALUES (?, ?)',
+      [returnId, Uint8List.fromList(jpeg)],
+    );
+  }
+
+  Future<Result<List<int>?, DatabaseFailure>> photo(String returnId) async {
+    final answer = await _database.read(
+      'SELECT jpeg FROM parking_photos WHERE return_id = ?',
+      [returnId],
+    );
+    return switch (answer) {
+      Ok(value: [{'jpeg': final Uint8List jpeg}]) => Ok(jpeg),
+      Ok() => const Ok(null),
+      Failed(:final failure) => Failed(failure),
+    };
+  }
 }

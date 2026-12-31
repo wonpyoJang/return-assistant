@@ -116,6 +116,47 @@ void main() {
     ]);
   });
 
+  File shot(List<int> bytes) =>
+      File('${folder.path}/shot.jpg')..writeAsBytesSync(bytes);
+
+  test('사진은 카메라의 파일이 사라져도 남고, 기록과 함께 지워진다', () async {
+    final file = shot([1, 2, 3]);
+    expect(await log.keepPhoto('a', file.path), isTrue);
+    file.deleteSync();
+    await log.save(_record('a'));
+    await log.save(_record('b'));
+    // 같은 기록을 다시 적거나 고쳐도 사진은 그대로다.
+    await log.save(_record('a'));
+    await log.correct('a', {});
+    expect(await log.photo('a'), [1, 2, 3]);
+    expect(await log.photo('b'), isNull);
+
+    await log.remove('a');
+    expect(await log.photo('a'), isNull);
+    final left = await database.read('SELECT return_id FROM parking_photos');
+    expect((left as Ok<List<DatabaseRow>, DatabaseFailure>).value, isEmpty);
+  });
+
+  test('파일이 없거나 너무 큰 사진은 남기지 않고, 기록은 그대로 남는다', () async {
+    expect(await log.keepPhoto('a', '${folder.path}/none.jpg'), isFalse);
+    final big = shot(List.filled(ParkingLogClient.photoLimit + 1, 0));
+    expect(await log.keepPhoto('a', big.path), isFalse);
+    await log.save(_record('a'));
+    expect(await log.photo('a'), isNull);
+    expect((await log.load(20))!.find('a'), isNotNull);
+  });
+
+  test('업데이트하기 전에 남은 기록에도 사진을 남길 수 있다', () async {
+    final path = '${folder.path}/old.db';
+    final old = open(path, versions: [ParkingLogClient.versions.first]);
+    await DeviceParkingLog(ParkingLogClient(old)).save(_record('a'));
+    await old.close();
+    final now = DeviceParkingLog(ParkingLogClient(open(path)));
+    expect(await now.keepPhoto('b', shot([1]).path), isTrue);
+    expect(await now.photo('b'), [1]);
+    expect((await now.load(20))!.records, [_record('a')]);
+  });
+
   test('파일이 깨지면 던지지 않고, 내용 없이 로그만 남긴다', () async {
     final path = '${folder.path}/broken.db';
     File(path).writeAsStringSync('데이터베이스가 아닌 글' * 100);

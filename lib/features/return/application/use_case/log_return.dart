@@ -1,3 +1,4 @@
+import '../../domain/entity/parking_photo.dart';
 import '../../domain/entity/return_draft.dart';
 import '../../domain/interface/port/return_log.dart';
 import '../../domain/value_object/receipt.dart';
@@ -11,6 +12,11 @@ class LogReturn {
   final ReturnLog _log;
   String? _logged;
   Set<ParkingIssue>? _late;
+
+  /// 찍지 못한 사진이면 남길 것이 없다.
+  void keepPhoto(ReturnDraft draft, ParkingPhoto photo) {
+    if (photo.path case final path?) _log.keepPhoto(draft.returnId, path);
+  }
 
   void call(ReturnDraft draft, Receipt receipt) {
     _log.add(draft, receipt);

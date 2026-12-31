@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:return_assistant/core/result.dart';
 
 import '../../domain/entity/parking_log.dart';
@@ -53,4 +55,23 @@ class DeviceParkingLog implements ParkingLogRepository {
   @override
   Future<bool> remove(String returnId) async =>
       await _client.delete(returnId) == null;
+
+  /// 카메라가 만든 파일은 임시 폴더에 있어 언제든 사라진다.
+  @override
+  Future<bool> keepPhoto(String returnId, String path) async {
+    final List<int> bytes;
+    try {
+      bytes = await File(path).readAsBytes();
+    } on FileSystemException {
+      return false;
+    }
+    return await _client.putPhoto(returnId, bytes) == null;
+  }
+
+  @override
+  Future<List<int>?> photo(String returnId) async =>
+      switch (await _client.photo(returnId)) {
+        Ok(:final value) => value,
+        Failed() => null,
+      };
 }
