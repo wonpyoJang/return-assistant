@@ -1,6 +1,8 @@
 package dev.sample.return_assistant
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
@@ -14,6 +16,13 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         openLikeLink(intent)
         super.onCreate(savedInstanceState)
+        keepPhoneUpright(resources.configuration)
+    }
+
+    // 접는 휴대폰을 펴면 앱을 다시 켜지 않은 채 큰 화면이 된다.
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        keepPhoneUpright(newConfig)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -41,6 +50,17 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         lateNotice?.answered(requestCode, grantResults)
+    }
+
+    // 매니페스트에 적으면 태블릿까지 막는다. 600dp는 안드로이드가 큰 화면을
+    // 나누는 기준이다.
+    private fun keepPhoneUpright(screen: Configuration) {
+        requestedOrientation =
+            if (screen.smallestScreenWidthDp < 600) {
+                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            } else {
+                ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
     }
 
     // 푸시를 누르면 구글이 `link`를 덧붙여 앱을 연다. 링크 자리에 옮기면
