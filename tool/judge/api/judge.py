@@ -93,8 +93,11 @@ class handler(JsonHandler):
         photo_job = _start(_save_photo, shot_id, jpeg)
         _client = _client or connect()
         answer, seconds, error, status = None, 0.0, "", 200
+        failures = []
         try:
-            answer, seconds, error = ask(_client, data)
+            answer, seconds, error = ask(
+                _client, data, on_failure=failures.append
+            )
         except Stopped as reason:
             print(f"멈춤: {reason}", flush=True)
             error, status = "Gemini가 거절했습니다", 502
@@ -131,6 +134,8 @@ class handler(JsonHandler):
             "model": MODEL,
             "taken_at": now.isoformat(),
             "times": times,
+            # 구글이 쓴 글이라 앱에는 보내지 않고 기록에만 둔다.
+            "failures": failures,
         }
         answer_job = _start(
             shots.save_answer,

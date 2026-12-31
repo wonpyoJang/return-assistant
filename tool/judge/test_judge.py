@@ -19,7 +19,8 @@ from score import score
 class FakeGemini:
     """이 컴퓨터 안에서만 도는 가짜 API. 받은 요청을 기억한다."""
 
-    def __init__(self, text="", status="completed", code=200):
+    def __init__(self, text="", status="completed", code=200, codes=()):
+        """codes를 주면 요청마다 차례로 그 상태 번호로 답한다."""
         fake = self
         self.requests = []
         body = {
@@ -42,17 +43,20 @@ class FakeGemini:
                 "total_tokens": 1200,
             },
         }
-        if code != 200:
-            body = {"error": {"code": code, "message": "x"}}
+        codes = codes or (code,)
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
                 size = int(self.headers["content-length"])
+                turn = min(len(fake.requests), len(codes) - 1)
                 fake.requests.append(json.loads(self.rfile.read(size)))
+                code, reply = codes[turn], body
+                if code != 200:
+                    reply = {"error": {"code": code, "message": "x"}}
                 self.send_response(code)
                 self.send_header("content-type", "application/json")
                 self.end_headers()
-                self.wfile.write(json.dumps(body).encode())
+                self.wfile.write(json.dumps(reply).encode())
 
             def log_message(self, *args):
                 pass

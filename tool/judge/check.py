@@ -1,6 +1,7 @@
 """확신 점수 대신 눈에 보이는 사실을 하나씩 묻는다."""
 
 import time
+from collections.abc import Callable
 from typing import Annotated, Literal
 
 from google import genai
@@ -11,6 +12,10 @@ import issues
 from judge import Stopped, prepare
 
 MODEL = "gemini-3.5-flash-lite"
+
+# 이보다 늦게 실패했으면 다시 물어도 이용자가 기다리는 4초를 넘기기 쉽다.
+RETRY_WITHIN = 2.0
+RETRY_WAIT = 0.3
 
 PROMPT = f"""\
 공유 자전거나 킥보드를 반납하며 찍은 사진이다.
@@ -59,11 +64,38 @@ def check(client: genai.Client, photo, model: str = MODEL):
     return ask(client, prepare(photo), model)
 
 
-def ask(client: genai.Client, data: str, model: str = MODEL):
-    """줄여 둔 사진으로 묻고 (답, 걸린 초, 실패한 까닭)을 돌려준다."""
+def _print(failure: dict) -> None:
+    print(f"Gemini 실패: {failure}", flush=True)
+
+
+def ask(
+    client: genai.Client,
+    data: str,
+    model: str = MODEL,
+    on_failure: Callable[[dict], None] = _print,
+):
+    """줄여 둔 사진으로 묻고 (답, 걸린 초, 실패한 까닭)을 돌려준다.
+
+    구글 쪽 오류로 금방 실패하면 한 번만 다시 묻는다. 까닭에는 500과 503이
+    같은 이름으로 적혀, 번호와 설명은 실패할 때마다 on_failure로 넘긴다.
+    """
+    started = time.monotonic()
+    answer, error, failure = _ask_once(client, data, model)
+    if failure:
+        on_failure(failure)
+        if failure["seconds"] < RETRY_WITHIN:
+            time.sleep(RETRY_WAIT)
+            answer, error, failure = _ask_once(client, data, model)
+            if failure:
+                on_failure(failure)
+    return answer, time.monotonic() - started, error
+
+
+def _ask_once(client: genai.Client, data: str, model: str):
+    """(답, 실패한 까닭, 구글 쪽 오류의 자세한 내용)."""
     image = {"type": "image", "data": data, "mime_type": "image/jpeg"}
     started = time.monotonic()
-    answer, error = None, ""
+    answer, error, failure = None, "", None
     try:
         reply = client.interactions.create(
             model=model,
@@ -81,6 +113,11 @@ def ask(client: genai.Client, data: str, model: str = MODEL):
         if problem.status_code < 500:
             raise Stopped(str(problem)) from problem
         error = type(problem).__name__
+        failure = {
+            "status": problem.status_code,
+            "message": str(problem)[:200],
+            "seconds": round(time.monotonic() - started, 2),
+        }
     except (APIError, ValidationError) as problem:
         error = type(problem).__name__
-    return answer, time.monotonic() - started, error
+    return answer, error, failure
