@@ -3,10 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:return_assistant/design/components/large_text.dart';
-import 'package:return_assistant/design/components/word_text.dart';
-import 'package:return_assistant/design/tokens/shape.dart';
-import 'package:return_assistant/design/tokens/type.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../../application/state/parking_photo_provider.dart';
 import '../labels.dart';

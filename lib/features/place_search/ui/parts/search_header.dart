@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/buttons.dart';
-import 'package:return_assistant/design/components/large_text.dart';
-import 'package:return_assistant/design/tokens/shape.dart';
+import 'package:return_assistant/design/design.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
 /// 아이폰은 오른쪽의 「취소」로, 안드로이드는 왼쪽의 뒤로 가기로 닫는다.

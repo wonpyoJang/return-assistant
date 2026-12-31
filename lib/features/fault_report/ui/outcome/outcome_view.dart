@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/buttons.dart';
-import 'package:return_assistant/design/components/summary_card.dart';
-import 'package:return_assistant/design/components/word_text.dart';
-import 'package:return_assistant/design/layouts/outcome_layout.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../../domain/entity/fault_report.dart';
 import '../labels.dart';

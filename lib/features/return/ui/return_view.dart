@@ -3,10 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/core/screen_slide.dart';
 import 'package:return_assistant/core/sound/sound.dart';
-import 'package:return_assistant/design/tokens/colors.dart';
-import 'package:return_assistant/design/components/popup.dart';
-import 'package:return_assistant/design/components/warning_sign.dart';
-import 'package:return_assistant/design/layouts/waiting_layout.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../application/use_case/check_parking.dart';
 import '../application/state/return_notifier.dart';

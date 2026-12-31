@@ -1,15 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/large_text.dart';
-import 'package:return_assistant/design/components/word_text.dart';
-import 'package:return_assistant/design/tokens/colors.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../../domain/value_object/fare_rule.dart';
 import '../../domain/value_object/receipt.dart';
 import '../labels.dart';
-import '../../../../design/tokens/shape.dart';
-import '../../../../design/components/amount_row.dart';
-import '../../../../design/components/ends_row.dart';
-import '../../../../design/components/small_badge.dart';
 
 class FareSheet extends StatelessWidget {
   const FareSheet({required this.rule, required this.estimate, super.key});

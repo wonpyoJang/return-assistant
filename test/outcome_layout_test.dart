@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/design/layouts/outcome_layout.dart';
+import 'package:return_assistant/design/design.dart';
 
 import 'screens.dart';
 

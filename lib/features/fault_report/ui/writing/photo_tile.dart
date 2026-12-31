@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/large_text.dart';
-import 'package:return_assistant/design/components/word_text.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../labels.dart';
-import '../../../../design/tokens/shape.dart';
-import '../../../../design/components/summary_card.dart';
 
 class PhotoTile extends StatelessWidget {
   const PhotoTile({required this.attached, required this.onTap, super.key});

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/pick_tile.dart';
-import 'package:return_assistant/design/layouts/actions_layout.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../../domain/value_object/fault_part.dart';
 import '../labels.dart';

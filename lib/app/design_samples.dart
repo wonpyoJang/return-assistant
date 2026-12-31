@@ -1,25 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../design/components/amount_row.dart';
-import '../design/components/buttons.dart';
-import '../design/components/ends_row.dart';
-import '../design/components/large_text.dart';
-import '../design/components/map_pill.dart';
-import '../design/components/notice.dart';
-import '../design/components/pick_tile.dart';
-import '../design/components/popup.dart';
-import '../design/components/shutter.dart';
-import '../design/components/small_badge.dart';
-import '../design/components/summary_card.dart';
-import '../design/components/toast.dart';
-import '../design/components/warning_sign.dart';
-import '../design/components/word_text.dart';
-import '../design/layouts/actions_layout.dart';
-import '../design/layouts/outcome_layout.dart';
-import '../design/layouts/shooting_layout.dart';
-import '../design/layouts/waiting_layout.dart';
-import '../design/tokens/colors.dart';
-import '../design/tokens/type.dart';
+import 'package:return_assistant/design/design.dart';
 import '../features/return/ui/parts/busy_pictures.dart';
 import '../features/return/ui/riding/map_sketch.dart';
 import '../l10n/generated/app_localizations.dart';

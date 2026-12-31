@@ -299,8 +299,33 @@ void main() {
   test('화면 틀은 토큰과 부품만 부른다', () {
     final wrong = _wrong(
       Directory('lib/design/layouts'),
-      (_, inside) => inside == null || inside.startsWith('design/'),
+      (_, inside) =>
+          inside == null ||
+          inside.startsWith('design/') && inside != 'design/design.dart',
     );
+    expect(wrong, isEmpty);
+  });
+
+  test('디자인 파일은 모두 묶음 파일에 있다', () {
+    final all = [
+      for (final file in _dartFiles(Directory('lib/design')))
+        if (!file.path.endsWith('design/design.dart'))
+          file.path.substring('lib/design/'.length),
+    ];
+    expect(_imports(File('lib/design/design.dart')), unorderedEquals(all));
+  });
+
+  test('기능과 app은 디자인을 묶음 파일로만 부른다', () {
+    final wrong = [
+      for (final folder in ['features', 'app'])
+        ..._wrong(
+          Directory('lib/$folder'),
+          (_, inside) =>
+              inside == null ||
+              !inside.startsWith('design/') ||
+              inside == 'design/design.dart',
+        ),
+    ];
     expect(wrong, isEmpty);
   });
 

@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:return_assistant/design/components/large_text.dart';
-import 'package:return_assistant/design/components/summary_card.dart';
-import 'package:return_assistant/design/components/word_text.dart';
-import 'package:return_assistant/design/tokens/shape.dart';
-import 'package:return_assistant/design/tokens/type.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../application/state/latest_parking_notifier.dart';
 import '../application/state/parking_log_notifier.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/layouts/outcome_layout.dart';
+import 'package:return_assistant/design/design.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
 /// 앱 안에는 QR을 읽는 화면이 없어 휴대폰의 카메라를 쓰게 한다.

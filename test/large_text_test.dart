@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/design/components/amount_row.dart';
-import 'package:return_assistant/design/components/word_text.dart';
+import 'package:return_assistant/design/design.dart';
 import 'package:return_assistant/features/fault_report/ui/shooting/no_camera.dart';
 import 'package:return_assistant/features/return/application/state/return_state.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';

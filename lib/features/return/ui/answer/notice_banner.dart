@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/notice.dart';
-import 'package:return_assistant/design/tokens/motion.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../../domain/value_object/verdict.dart';
 import '../labels.dart';

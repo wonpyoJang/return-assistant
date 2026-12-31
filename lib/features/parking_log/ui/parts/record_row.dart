@@ -1,10 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/word_text.dart';
-import 'package:return_assistant/design/layouts/actions_layout.dart';
-import 'package:return_assistant/design/tokens/colors.dart';
-import 'package:return_assistant/design/tokens/shape.dart';
-import 'package:return_assistant/design/tokens/type.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../../domain/entity/parking_record.dart';
 import '../labels.dart';

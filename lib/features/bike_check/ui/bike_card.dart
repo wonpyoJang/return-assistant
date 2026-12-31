@@ -1,11 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/buttons.dart';
-import 'package:return_assistant/design/components/ends_row.dart';
-import 'package:return_assistant/design/components/large_text.dart';
-import 'package:return_assistant/design/components/summary_card.dart';
-import 'package:return_assistant/design/components/word_text.dart';
-import 'package:return_assistant/design/layouts/actions_layout.dart';
-import 'package:return_assistant/design/tokens/shape.dart';
+import 'package:return_assistant/design/design.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
 import '../domain/entity/bike.dart';

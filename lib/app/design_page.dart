@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
-import '../design/tokens/shape.dart';
-import '../design/tokens/type.dart';
+import 'package:return_assistant/design/design.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'control_panel.dart';
 import 'design_samples.dart';

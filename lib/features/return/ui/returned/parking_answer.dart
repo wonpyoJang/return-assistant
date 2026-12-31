@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/large_text.dart';
-import 'package:return_assistant/design/components/word_text.dart';
-import 'package:return_assistant/design/tokens/colors.dart';
-import 'package:return_assistant/design/tokens/shape.dart';
-import 'package:return_assistant/design/tokens/type.dart';
+import 'package:return_assistant/design/design.dart';
 import 'package:return_assistant/features/return/application/state/return_state.dart';
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/ui/labels.dart';

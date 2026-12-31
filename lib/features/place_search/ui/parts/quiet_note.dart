@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/components/word_text.dart';
-import 'package:return_assistant/design/tokens/shape.dart';
+import 'package:return_assistant/design/design.dart';
 
 /// 목록 끝에 붙이는 작은 설명.
 class QuietNote extends StatelessWidget {

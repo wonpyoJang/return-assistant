@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/app/landing.dart';
 import 'package:return_assistant/app/launch.dart';
-import 'package:return_assistant/design/components/popup.dart';
+import 'package:return_assistant/design/design.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
 

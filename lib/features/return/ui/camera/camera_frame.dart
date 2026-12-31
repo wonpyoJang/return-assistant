@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:return_assistant/design/tokens/colors.dart';
-import 'package:return_assistant/design/components/large_text.dart';
-import 'package:return_assistant/design/layouts/shooting_layout.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../labels.dart';
 import 'camera_guide.dart';

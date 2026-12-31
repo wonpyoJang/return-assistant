@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:return_assistant/design/tokens/colors.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../core/connection/connection.dart';
 import '../core/result.dart';

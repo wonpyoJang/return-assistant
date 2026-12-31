@@ -2,10 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/core/connection/connection.dart';
-import 'package:return_assistant/design/components/buttons.dart';
-import 'package:return_assistant/design/components/large_text.dart';
-import 'package:return_assistant/design/components/notice.dart';
-import 'package:return_assistant/design/components/toast.dart';
+import 'package:return_assistant/design/design.dart';
 
 import '../../application/state/return_state.dart';
 import '../../domain/value_object/fare_rule.dart';

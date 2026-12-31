@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../design/components/popup.dart';
+import 'package:return_assistant/design/design.dart';
 import '../features/return/application/state/return_notifier.dart';
 import '../features/return/application/state/return_state.dart';
 import '../l10n/generated/app_localizations.dart';
