@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:return_assistant/app/landing.dart';
+import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
 
@@ -26,7 +26,7 @@ void main() {
     expect(find.textContaining('반납 완료'), findsOneWidget);
     await demo.tap(tester, '앱 끄기');
     await demo.tap(tester, '앱 다시 켜기');
-    demo.router.go(AppPaths.parkings);
+    openParkings(tester.element(find.text('주행 종료하기')));
     await demo.settle(tester);
     expect(find.text('내 주차'), findsOneWidget, reason: '기록이 없으면 이 제목도 없다');
     await tester.pumpWidget(const SizedBox());
