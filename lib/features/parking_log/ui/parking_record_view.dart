@@ -6,15 +6,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/design/design.dart';
 
 import '../application/state/parking_log_notifier.dart';
+import '../domain/entity/parking_log.dart';
 import '../domain/entity/parking_record.dart';
 import '../domain/value_object/parking_rule.dart';
 import 'labels.dart';
+import 'parts/more_records.dart';
 import 'parts/parking_header.dart';
 import 'parts/record_photo.dart';
 
-/// 기록 하나를 보이고, 한 번 물은 뒤에 지운다.
+/// 기록 하나를 보이고, 옆으로 밀어 목록의 차례대로 앞뒤 기록을 본다. 지우기는
+/// 한 번 물은 뒤에 한다.
 class ParkingRecordView extends ConsumerStatefulWidget {
   const ParkingRecordView(this.returnId, {required this.onClose, super.key});
+
+  /// 처음 보이는 기록.
   final String returnId;
   final VoidCallback onClose;
 
@@ -24,85 +29,163 @@ class ParkingRecordView extends ConsumerStatefulWidget {
 
 class _ParkingRecordViewState extends ConsumerState<ParkingRecordView> {
   /// 지운 뒤 화면이 닫히는 동안에도 내용을 그대로 둔다.
-  ParkingRecord? _seen;
-  bool _asking = false;
-  bool _deleting = false;
-  bool _failed = false;
+  ParkingLog? _seen;
 
-  Future<void> _delete() async {
+  /// 처음 보일 기록을 찾은 뒤에 만든다.
+  PageController? _pages;
+  int _index = 0;
+
+  /// 지울지 묻고 있는 기록과 지우지 못한 기록.
+  String? _asking;
+  String? _failed;
+  bool _deleting = false;
+
+  @override
+  void dispose() {
+    _pages?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _delete(String returnId) async {
     if (_deleting) return;
     _deleting = true;
     final log = ref.read(parkingLogProvider.notifier);
-    final removed = await log.remove(widget.returnId);
+    final removed = await log.remove(returnId);
     if (!mounted) return;
     setState(() {
-      _asking = false;
-      _deleting = false;
-      _failed = !removed;
+      _asking = null;
+      _deleting = removed;
+      _failed = removed ? null : returnId;
     });
     if (removed) widget.onClose();
   }
 
-  void _ask(bool asking) => setState(() {
-    _asking = asking;
-    _failed = false;
+  void _ask(String? returnId) => setState(() {
+    _asking = returnId;
+    _failed = null;
   });
+
+  void _turnTo(int index) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pages!.jumpToPage(index);
+    } else {
+      unawaited(
+        _pages!.animateToPage(
+          index,
+          duration: Motion.slide,
+          curve: Curves.easeInOut,
+        ),
+      );
+    }
+  }
+
+  PageController? _open(ParkingLog? log) {
+    if (_pages != null || log == null) return _pages;
+    final index = log.records.indexWhere(
+      (record) => record.returnId == widget.returnId,
+    );
+    if (index < 0) return null;
+    return _pages = PageController(initialPage: _index = index);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final log = ref.watch(parkingLogProvider);
-    final record = _seen = log.value?.find(widget.returnId) ?? _seen;
+    final now = ref.watch(parkingLogProvider);
+    if (!_deleting) _seen = now.value ?? _seen;
+    final log = _seen;
+    final pages = _open(log);
+    final asking = _asking;
+    // 아직 읽지 않은 기록이 있으면 끝에 이어 읽는 쪽을 하나 더 둔다.
+    final count = log == null ? 0 : log.records.length + (log.hasMore ? 1 : 0);
     return PopScope(
-      canPop: !_asking,
+      canPop: asking == null,
       onPopInvokedWithResult: (left, _) {
-        if (!left) _ask(false);
+        if (!left) _ask(null);
       },
       child: Stack(
         fit: StackFit.expand,
         children: [
           ExcludeFocus(
-            excluding: _asking,
+            excluding: asking != null,
             child: ExcludeSemantics(
-              excluding: _asking,
+              excluding: asking != null,
               child: SafeArea(
                 bottom: false,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    BackButton(
-                      style: growingButton(context),
-                      onPressed: widget.onClose,
+                    Row(
+                      children: [
+                        BackButton(
+                          style: growingButton(context),
+                          onPressed: widget.onClose,
+                        ),
+                        const Spacer(),
+                        // 밀 수 없거나 밀리는 줄 모르는 사람도 넘길 수 있다.
+                        if (pages != null && count > 1) ...[
+                          IconButton(
+                            style: growingButton(context),
+                            tooltip: l10n.parkingNewer,
+                            onPressed: _index > 0
+                                ? () => _turnTo(_index - 1)
+                                : null,
+                            icon: const Icon(Icons.chevron_left),
+                          ),
+                          IconButton(
+                            style: growingButton(context),
+                            tooltip: l10n.parkingOlder,
+                            onPressed: _index < count - 1
+                                ? () => _turnTo(_index + 1)
+                                : null,
+                            icon: const Icon(Icons.chevron_right),
+                          ),
+                        ],
+                      ],
                     ),
                     Expanded(
-                      child: switch (record) {
-                        final record? => _Record(
-                          record,
-                          failed: _failed,
-                          onDelete: () => _ask(true),
-                        ),
-                        null when log.isLoading => const SizedBox.shrink(),
-                        null => OutcomeLayout(
-                          picture: const Icon(Icons.search_off),
-                          title: l10n.parkingGoneTitle,
-                          body: l10n.parkingGoneBody,
-                        ),
-                      },
+                      child: pages != null && log != null
+                          ? PageView.builder(
+                              controller: pages,
+                              onPageChanged: (index) =>
+                                  setState(() => _index = index),
+                              itemCount: count,
+                              itemBuilder: (_, index) {
+                                if (index == log.records.length) {
+                                  return Center(
+                                    child: MoreRecords(key: ValueKey(index)),
+                                  );
+                                }
+                                final record = log.records[index];
+                                return _Record(
+                                  record,
+                                  failed: _failed == record.returnId,
+                                  onDelete: () => _ask(record.returnId),
+                                );
+                              },
+                            )
+                          : now.isLoading
+                          ? const SizedBox.shrink()
+                          : OutcomeLayout(
+                              picture: const Icon(Icons.search_off),
+                              title: l10n.parkingGoneTitle,
+                              body: l10n.parkingGoneBody,
+                            ),
                     ),
                   ],
                 ),
               ),
             ),
           ),
-          if (_asking)
+          if (asking != null)
             Popup(
               picture: const Icon(Icons.delete_outline),
               title: l10n.parkingDeleteTitle,
               body: [l10n.parkingDeleteBody],
               button: l10n.parkingDeleteYes,
-              onPressed: () => unawaited(_delete()),
+              onPressed: () => unawaited(_delete(asking)),
               secondary: l10n.parkingDeleteNo,
-              onSecondary: () => _ask(false),
+              onSecondary: () => _ask(null),
             ),
         ],
       ),
@@ -145,7 +228,13 @@ class _Record extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ParkingHeader(l10n.parkingTitle(record.parkedAt, now: clock.now())),
+          // 버튼으로 넘기면 초점이 버튼에 남아, 바뀐 기록을 따로 읽어 준다.
+          Semantics(
+            liveRegion: true,
+            child: ParkingHeader(
+              l10n.parkingTitle(record.parkedAt, now: clock.now()),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.s24),
             child: Column(

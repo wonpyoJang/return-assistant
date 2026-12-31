@@ -120,6 +120,8 @@
   "parkingAverageOf": "{count, plural, one{Your latest scored parking} other{Average of your last {count} scored parkings}}",
   "parkingNoAverage": "AI hasn’t checked any of your parkings yet",
   "parkingListTitle": "History",
+  "parkingNewer": "Newer record",
+  "parkingOlder": "Older record",
   "parkingKeptAll": "You followed every rule",
   "parkingUnchecked": "AI couldn’t check this one",
   "parkingBrokeTactile": "It blocked tactile paving",

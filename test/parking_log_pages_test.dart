@@ -18,6 +18,7 @@ import 'package:return_assistant/features/parking_log/infrastructure/device/devi
 import 'package:return_assistant/features/parking_log/infrastructure/device/parking_log_client.dart';
 import 'package:return_assistant/features/parking_log/infrastructure/fake/memory_parking_log.dart';
 import 'package:return_assistant/features/parking_log/ui/parking_history_view.dart';
+import 'package:return_assistant/features/parking_log/ui/parking_record_view.dart';
 import 'package:return_assistant/features/parking_log/ui/parts/record_row.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -206,5 +207,160 @@ void main() {
     await tester.pumpAndSettle();
     expect(read(app), 30);
     expect(find.text('다시 읽기'), findsNothing);
+  });
+
+  group('기록 하나에서', () {
+    /// 요금이 기록마다 달라 어느 기록인지 알 수 있다.
+    ParkingRecord numbered(int number) => ParkingRecord(
+      returnId: 'r$number',
+      parkedAt: DateTime.utc(2026).add(Duration(hours: number)),
+      minutes: number,
+      fare: 1750,
+      broken: const {},
+    );
+    List<ParkingRecord> records(int count) => [
+      for (var i = count; i > 0; i--) numbered(i),
+    ];
+    Finder shown(int number) => find.textContaining('$number분 이용');
+
+    Future<void> open(
+      WidgetTester tester,
+      MemoryParkingLog log,
+      int number, {
+      VoidCallback? onClose,
+      bool still = false,
+    }) async {
+      final page = ParkingRecordView('r$number', onClose: onClose ?? () {});
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [parkingLogRepositoryProvider.overrideWithValue(log)],
+          child: app(
+            Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: still),
+                child: page,
+              ),
+            ),
+            locale: const Locale('ko'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(shown(number), findsOneWidget);
+    }
+
+    Future<void> swipe(WidgetTester tester, double dx) async {
+      await tester.fling(find.byType(PageView), Offset(dx, 0), 1000);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('왼쪽으로 밀면 더 오래된 기록, 오른쪽으로 밀면 더 최근 기록이다', (tester) async {
+      await open(tester, MemoryParkingLog(records(3)), 2);
+      await swipe(tester, -300);
+      expect(shown(1), findsOneWidget);
+      await swipe(tester, -300);
+      expect(shown(1), findsOneWidget, reason: '마지막 기록이다');
+      await swipe(tester, 300);
+      await swipe(tester, 300);
+      expect(shown(3), findsOneWidget);
+      await swipe(tester, 300);
+      expect(shown(3), findsOneWidget, reason: '가장 최근 기록이다');
+    });
+
+    for (final still in [false, true]) {
+      testWidgets('밀지 않고 버튼으로도 넘긴다 (동작 줄이기 $still)', (tester) async {
+        await open(tester, MemoryParkingLog(records(2)), 2, still: still);
+        IconButton button(String name) => tester.widget(
+          find.ancestor(
+            of: find.byTooltip(name),
+            matching: find.byType(IconButton),
+          ),
+        );
+        expect(button('더 최근 기록').onPressed, isNull);
+        await tester.tap(find.byTooltip('더 오래된 기록'));
+        await tester.pump();
+        if (still) expect(shown(1), findsOneWidget);
+        await tester.pumpAndSettle();
+        expect(shown(1), findsOneWidget);
+        expect(button('더 오래된 기록').onPressed, isNull);
+      });
+    }
+
+    testWidgets(
+      '아이폰에서 왼쪽 가장자리를 밀면 기록을 넘기지 않고 목록으로 돌아간다',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              parkingLogRepositoryProvider.overrideWithValue(
+                MemoryParkingLog(records(3)),
+              ),
+            ],
+            child: app(
+              Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => Scaffold(
+                        body: ParkingRecordView('r2', onClose: () {}),
+                      ),
+                    ),
+                  ),
+                  child: const Text('목록'),
+                ),
+              ),
+              locale: const Locale('ko'),
+            ),
+          ),
+        );
+        await tester.tap(find.text('목록'));
+        await tester.pumpAndSettle();
+        expect(shown(2), findsOneWidget);
+        await tester.flingFrom(const Offset(5, 300), const Offset(400, 0), 900);
+        await tester.pumpAndSettle();
+        expect(find.byType(ParkingRecordView), findsNothing);
+        expect(find.text('목록'), findsOneWidget);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets('기록이 하나뿐이면 넘기는 버튼이 없다', (tester) async {
+      await open(tester, MemoryParkingLog(records(1)), 1);
+      expect(find.byTooltip('더 오래된 기록'), findsNothing);
+    });
+
+    testWidgets('읽은 기록의 끝에서 밀면 이어 읽은 기록이 나온다', (tester) async {
+      await open(tester, MemoryParkingLog(records(50)), 31);
+      await swipe(tester, -300);
+      expect(shown(30), findsOneWidget);
+      await swipe(tester, -300);
+      expect(shown(29), findsOneWidget);
+    });
+
+    testWidgets('이어 읽지 못하면 알리고, 다시 읽으면 이어진다', (tester) async {
+      final log = _Slow(records(50))..broken = true;
+      await open(tester, log, 31);
+      await swipe(tester, -300);
+      expect(find.text('다시 읽기'), findsOneWidget);
+      log.broken = false;
+      await tester.tap(find.text('다시 읽기'));
+      await tester.pumpAndSettle();
+      expect(shown(30), findsOneWidget);
+    });
+
+    testWidgets('넘긴 뒤에 지우면 처음 연 것이 아니라 보고 있는 기록이 지워진다', (tester) async {
+      final log = MemoryParkingLog(records(3));
+      var closed = 0;
+      await open(tester, log, 3, onClose: () => closed++);
+      await swipe(tester, -300);
+      await tester.tap(find.text('기록 지우기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('지우기'));
+      await tester.pumpAndSettle();
+      final left = (await log.load(20))!.records.map((it) => it.returnId);
+      expect(left, ['r3', 'r1']);
+      expect(closed, 1);
+      expect(shown(2), findsOneWidget, reason: '닫히는 동안 다른 기록이 보이지 않는다');
+    });
   });
 }
