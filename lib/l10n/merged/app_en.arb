@@ -158,6 +158,7 @@
   "parkingNoneBody": "Your score will show up here after you return a bike.",
   "parkingFailedTitle": "We couldn’t read\nyour parking history",
   "parkingFailedBody": "You can still return your bike.",
+  "parkingMoreFailed": "Couldn’t load older records.",
   "parkingRetry": "Try again",
   "parkingGoneTitle": "We couldn’t find\nthis record",
   "parkingGoneBody": "It may have been deleted.",

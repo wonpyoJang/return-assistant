@@ -8,6 +8,7 @@ import 'package:return_assistant/design/tokens/type.dart';
 import '../application/state/parking_log_notifier.dart';
 import '../domain/entity/parking_log.dart';
 import 'labels.dart';
+import 'parts/more_records.dart';
 import 'parts/parking_header.dart';
 import 'parts/record_row.dart';
 import 'parts/score_bars.dart';
@@ -75,8 +76,11 @@ class _History extends StatelessWidget {
         padding: EdgeInsets.only(
           bottom: MediaQuery.paddingOf(context).bottom + Space.s16,
         ),
-        itemCount: log.records.length + 1,
+        itemCount: 1 + log.records.length + (log.hasMore ? 1 : 0),
         itemBuilder: (_, index) {
+          if (index > log.records.length) {
+            return MoreRecords(key: ValueKey(log.records.length));
+          }
           if (index > 0) {
             final record = log.records[index - 1];
             return RecordRow(record, onTap: () => onOpen(record.returnId));

@@ -42,7 +42,8 @@ class _Broken extends MemoryParkingLog {
   bool readable = false;
 
   @override
-  Future<ParkingLog?> load() async => readable ? super.load() : null;
+  Future<ParkingLog?> load(int count) async =>
+      readable ? super.load(count) : null;
 
   @override
   Future<bool> remove(String returnId) async => false;
@@ -244,14 +245,14 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('그대로 두기'));
     await tester.pump();
-    expect((await log.load())!.find('road'), isNotNull);
+    expect((await log.load(20))!.find('road'), isNotNull);
 
     await tester.tap(find.text('기록 지우기'));
     await tester.pump();
     await tester.tap(find.text('지우기'));
     await tester.pump();
     await tester.pump();
-    expect((await log.load())!.find('road'), isNull);
+    expect((await log.load(20))!.find('road'), isNull);
     expect(closed, 1);
   });
 

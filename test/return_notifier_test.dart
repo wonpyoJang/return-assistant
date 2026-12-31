@@ -151,9 +151,9 @@ class World {
   /// 남은 기록의 점수. 새것부터.
   List<int?> get scores {
     final scores = <int?>[];
-    parkings.load().then(
-      (log) => scores.addAll(log!.records.map((r) => r.score)),
-    );
+    parkings
+        .load(20)
+        .then((log) => scores.addAll(log!.records.map((r) => r.score)));
     time.flushMicrotasks();
     return scores;
   }

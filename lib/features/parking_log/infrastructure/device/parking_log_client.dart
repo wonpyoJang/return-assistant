@@ -19,16 +19,38 @@ class ParkingLogClient {
       broken TEXT
     )
     ''',
+    'CREATE INDEX parkings_newest ON parkings (parked_at_ms, return_id)',
   ];
 
   final DatabaseClient _database;
 
+  static const _newestFirst = 'ORDER BY parked_at_ms DESC, return_id DESC';
+
+  /// [after]가 있으면 그보다 오래된 것만 읽는다. 몇 번째부터인지로 물으면 그
+  /// 사이 더하거나 지운 만큼 밀려 겹치거나 빠진다.
   Future<Result<List<ParkingRecordDto>, DatabaseFailure>> newest(
+    int count, {
+    ParkingRecordDto? after,
+  }) => _records(
+    after == null ? '' : 'WHERE (parked_at_ms, return_id) < (?, ?)',
+    [
+      if (after != null) ...[after.parkedAtMs, after.returnId],
+      count,
+    ],
+  );
+
+  /// AI가 확인한 것만 읽는다.
+  Future<Result<List<ParkingRecordDto>, DatabaseFailure>> newestScored(
     int count,
+  ) => _records('WHERE broken IS NOT NULL', [count]);
+
+  Future<Result<List<ParkingRecordDto>, DatabaseFailure>> _records(
+    String where,
+    List<Object?> values,
   ) async {
     final answer = await _database.read(
-      'SELECT * FROM parkings ORDER BY parked_at_ms DESC LIMIT ?',
-      [count],
+      'SELECT * FROM parkings $where $_newestFirst LIMIT ?',
+      values,
     );
     switch (answer) {
       case Failed(:final failure):
