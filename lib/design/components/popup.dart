@@ -4,6 +4,8 @@ import '../tokens/colors.dart';
 import '../tokens/motion.dart';
 import '../tokens/shape.dart';
 import 'buttons.dart';
+import 'large_text.dart';
+import 'word_text.dart';
 
 /// 하던 일을 멈추고 하나를 고르게 하는 안내 창.
 class Popup extends StatelessWidget {
@@ -21,7 +23,9 @@ class Popup extends StatelessWidget {
 
   final Widget picture;
   final String title;
-  final String body;
+
+  /// 이어 읽으면 뜻이 달라지지 않게 문장마다 따로 받는다.
+  final List<String> body;
   final String button;
   final VoidCallback onPressed;
   final String? secondary;
@@ -30,6 +34,8 @@ class Popup extends StatelessWidget {
   /// 이용자가 고칠 문제면 `Notice`와 같은 노란색으로 말한다.
   final bool warns;
 
+  static const _gutter = Space.s12;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
@@ -37,10 +43,11 @@ class Popup extends StatelessWidget {
     final (ground, ink, quiet) = warns
         ? (DesignColors.warning, DesignColors.onWarning, DesignColors.onWarning)
         : (colors.surface, colors.onSurface, colors.onSurfaceVariant);
+    final large = isLargeText(context);
     return ColoredBox(
       color: DesignColors.scrim,
       child: Center(
-        child: SingleChildScrollView(
+        child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: Space.s24,
             vertical: Space.s16,
@@ -48,10 +55,11 @@ class Popup extends StatelessWidget {
           child: _FadeIn(
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(
-                Space.s16,
-                Space.s32,
-                Space.s16,
+              // 스크롤 막대가 글과 겹치지 않게 여백의 일부를 안쪽에서 준다.
+              padding: EdgeInsets.fromLTRB(
+                Space.s16 - _gutter,
+                large ? Space.s16 : Space.s32,
+                Space.s16 - _gutter,
                 Space.s16,
               ),
               decoration: BoxDecoration(
@@ -59,40 +67,67 @@ class Popup extends StatelessWidget {
                 borderRadius: BorderRadius.circular(Corner.md),
               ),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  IconTheme(
-                    data: IconThemeData(size: 52, color: ink),
-                    child: picture,
-                  ),
-                  const SizedBox(height: Space.s20),
-                  MergeSemantics(
-                    child: Semantics(
-                      liveRegion: true,
+                  // 글이 길어도 할 일은 늘 보이게 글만 민다.
+                  Flexible(
+                    child: LargeTextScroll(
+                      gutter: _gutter,
+                      bar: warns ? ink : null,
                       child: Column(
                         children: [
-                          Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            style: texts.titleLarge?.copyWith(color: ink),
-                            // iOS처럼 이미 큰 제목은 본문보다 덜 키운다.
-                            textScaler: MediaQuery.textScalerOf(
-                              context,
-                            ).clamp(maxScaleFactor: 2),
-                          ),
-                          const SizedBox(height: Space.s8),
-                          Text(
-                            body,
-                            textAlign: TextAlign.center,
-                            style: texts.bodyMedium?.copyWith(color: quiet),
+                          // 큰 글자에서는 그림보다 글에 자리를 준다.
+                          if (!large) ...[
+                            IconTheme(
+                              data: IconThemeData(size: 52, color: ink),
+                              child: picture,
+                            ),
+                            const SizedBox(height: Space.s20),
+                          ],
+                          MergeSemantics(
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Column(
+                                children: [
+                                  WordText(
+                                    title,
+                                    textAlign: TextAlign.center,
+                                    style: texts.titleLarge?.copyWith(
+                                      color: ink,
+                                    ),
+                                    textScaler: titleScaler(context),
+                                  ),
+                                  const SizedBox(height: Space.s8),
+                                  Column(
+                                    spacing: large ? Space.s12 : 0,
+                                    children: [
+                                      for (final sentence in body)
+                                        WordText(
+                                          sentence,
+                                          textAlign: TextAlign.center,
+                                          style: texts.bodyMedium?.copyWith(
+                                            color: quiet,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: Space.s24),
-                  MainButton(button, on: on, onPressed: onPressed),
-                  if (secondary case final secondary?)
+                  SizedBox(height: large ? Space.s12 : Space.s24),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: _gutter),
+                    child: MainButton(button, on: on, onPressed: onPressed),
+                  ),
+                  if (secondary case final secondary?) ...[
+                    if (large) const SizedBox(height: Space.s12),
                     QuietButton(secondary, on: on, onPressed: onSecondary),
+                  ],
                 ],
               ),
             ),

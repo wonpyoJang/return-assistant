@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/design/layouts/actions_layout.dart';
 
 import '../labels.dart';
 import 'pin_dot.dart';
@@ -36,10 +37,12 @@ class MapButtons extends StatelessWidget {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        MapPill(
-                          icon: Icons.person_add_alt_1,
-                          label: l10n.ridingAddRider,
-                        ),
+                        // 모양만 있는 버튼이라, 큰 글자에서는 자리를 내준다.
+                        if (pinsActions(context))
+                          MapPill(
+                            icon: Icons.person_add_alt_1,
+                            label: l10n.ridingAddRider,
+                          ),
                         MapPill(
                           icon: Icons.build_outlined,
                           label: l10n.ridingReportFault,

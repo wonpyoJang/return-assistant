@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/design/components/large_text.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 
 import '../labels.dart';
 import 'pin_dot.dart';
@@ -34,15 +36,13 @@ class RideCard extends StatelessWidget {
               start: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  WordText(
                     l10n.ridingTitle(minutes),
                     style: texts.headlineSmall,
-                    textScaler: MediaQuery.textScalerOf(
-                      context,
-                    ).clamp(maxScaleFactor: 2),
+                    textScaler: titleScaler(context),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  WordText(
                     l10n.ridingDistance(
                       (minutes * _sampleKilometersPerMinute * 10).round() / 10,
                     ),
@@ -87,12 +87,15 @@ class RideCard extends StatelessWidget {
                         child: PinDot(size: 12, halo: 3),
                       ),
                     ),
-                    TextSpan(text: l10n.ridingAddress),
+                    TextSpan(
+                      text: keepWords(context, l10n.ridingAddress),
+                      semanticsLabel: l10n.ridingAddress,
+                    ),
                   ],
                 ),
                 style: texts.bodyMedium,
               ),
-              end: Text(
+              end: WordText(
                 l10n.ridingReturnZone,
                 style: texts.bodyMedium?.copyWith(
                   color: colors.onTertiaryContainer,

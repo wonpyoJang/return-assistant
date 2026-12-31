@@ -96,7 +96,7 @@ class ReturnView extends ConsumerWidget {
             Sending(:final failures) when failures > 0 => Popup(
               picture: const Icon(Icons.cloud_off),
               title: l10n.sendFailedTitle,
-              body: l10n.sendFailedBody,
+              body: l10n.sendFailedBody.split('\n'),
               button: l10n.sendNowButton,
               onPressed: notifier.sendNow,
             ),
@@ -200,7 +200,7 @@ class _CameraStage extends ConsumerWidget {
               l10n.issueGuide(issue),
               if (others.isNotEmpty) l10n.issueOthers(others),
               l10n.issuePaused(issue),
-            ].join('\n'),
+            ],
             button: l10n.issueRetake(issue),
             onPressed: notifier.retake,
             secondary: canSkip ? l10n.returnAnywayButton : null,

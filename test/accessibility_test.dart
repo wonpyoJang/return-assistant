@@ -68,11 +68,15 @@ void main() {
         textScale: largestText,
       ),
     );
-    final guide = tester.getRect(find.textContaining('옮겨 주세요'));
     final button = tester.getRect(find.byType(FilledButton));
-    expect(guide.bottom, lessThanOrEqualTo(button.top));
-    await tester.ensureVisible(find.byType(TextButton));
+    expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
     expect(find.byType(TextButton).hitTestable(), findsOneWidget);
+    // 글만 밀리고 버튼은 그대로 있어, 끝까지 내리면 안내가 다 보인다.
+    await tester.drag(findWords('옮겨 주세요'), const Offset(0, -900));
+    await tester.pump();
+    final guide = tester.getRect(findWords('옮겨 주세요'));
+    expect(guide.bottom, lessThanOrEqualTo(button.top));
+    expect(tester.getRect(find.byType(FilledButton)), button);
   });
 
   testWidgets('누를 곳이 충분히 크고 이름이 있다', (tester) async {

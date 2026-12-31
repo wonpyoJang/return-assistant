@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../components/large_text.dart';
+import '../components/word_text.dart';
 import '../tokens/colors.dart';
 import '../tokens/shape.dart';
 import '../tokens/type.dart';
@@ -63,14 +65,12 @@ class OutcomeLayout extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: Space.s8,
                   children: [
-                    Text(
+                    WordText(
                       title,
                       style: DesignText.titleXl,
-                      textScaler: MediaQuery.textScalerOf(
-                        context,
-                      ).clamp(maxScaleFactor: 2),
+                      textScaler: titleScaler(context),
                     ),
-                    Text(
+                    WordText(
                       body,
                       style: DesignText.body.copyWith(
                         color: colors.onSurfaceVariant,

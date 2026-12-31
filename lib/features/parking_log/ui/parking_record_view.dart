@@ -101,7 +101,7 @@ class _ParkingRecordViewState extends ConsumerState<ParkingRecordView> {
             Popup(
               picture: const Icon(Icons.delete_outline),
               title: l10n.parkingDeleteTitle,
-              body: l10n.parkingDeleteBody,
+              body: [l10n.parkingDeleteBody],
               button: l10n.parkingDeleteYes,
               onPressed: () => unawaited(_delete()),
               secondary: l10n.parkingDeleteNo,

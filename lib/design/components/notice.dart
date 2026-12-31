@@ -5,6 +5,8 @@ import '../tokens/colors.dart';
 import '../tokens/shape.dart';
 import '../tokens/type.dart';
 import 'buttons.dart';
+import 'large_text.dart';
+import 'word_text.dart';
 
 /// 이용자가 지금 알아야 할 문제를 알리는 노란 경고. 한 화면에 하나만 둔다.
 class Notice extends StatelessWidget {
@@ -65,26 +67,35 @@ class TopNotice extends StatelessWidget {
       ),
       child: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
+        child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: Space.s16,
+            horizontal: Space.s4,
             vertical: Space.s20,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             spacing: Space.s16,
             children: [
-              MergeSemantics(
-                child: Semantics(
-                  liveRegion: true,
-                  child: _Message(title, body),
+              Flexible(
+                child: LargeTextScroll(
+                  gutter: Space.s12,
+                  bar: DesignColors.onWarning,
+                  child: MergeSemantics(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: _Message(title, body),
+                    ),
+                  ),
                 ),
               ),
-              MainButton(
-                button,
-                on: ButtonGround.warning,
-                compact: true,
-                onPressed: onPressed,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.s12),
+                child: MainButton(
+                  button,
+                  on: ButtonGround.warning,
+                  compact: true,
+                  onPressed: onPressed,
+                ),
               ),
             ],
           ),
@@ -102,26 +113,38 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const ink = DesignColors.onWarning;
+    final icon = Icon(
+      Icons.warning_amber_rounded,
+      size: growingIcon(context),
+      color: ink,
+    );
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.s8,
+      children: [
+        WordText(
+          title,
+          style: (body == null ? DesignText.titleSm : DesignText.titleMd)
+              .copyWith(color: ink),
+        ),
+        if (body case final body?)
+          WordText(body, style: DesignText.body.copyWith(color: ink)),
+      ],
+    );
+    // 큰 글자 옆에 아이콘을 두면 한 줄에 몇 글자 들어가지 않는다.
+    if (isLargeText(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.s8,
+        children: [icon, words],
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: Space.s8,
       children: [
-        const Icon(Icons.warning_amber_rounded, color: ink),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Space.s8,
-            children: [
-              Text(
-                title,
-                style: (body == null ? DesignText.titleSm : DesignText.titleMd)
-                    .copyWith(color: ink),
-              ),
-              if (body case final body?)
-                Text(body, style: DesignText.body.copyWith(color: ink)),
-            ],
-          ),
-        ),
+        icon,
+        Expanded(child: words),
       ],
     );
   }
