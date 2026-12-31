@@ -7,7 +7,7 @@
 | `lib/main.dart` | 웹 데모의 시작점. AI와 서버가 가짜다 |
 | `lib/main_phone.dart` | 아이폰과 안드로이드 앱의 시작점. 맨 위 `ProviderScope`에 서버 통신과 기능별 부품을 넣는다. 서버 주소와 비밀 글자를 넘겨야 켜진다. [설치 방법](../tool/judge/README.md#반납-앱이-쓰는-서버) |
 | `lib/main_design.dart` | 디자인 부품을 모아 보는 웹 화면의 시작점. 앱과 웹 데모에는 들어가지 않는다 |
-| `lib/app/` | 기능을 이어 한 화면으로 묶는 곳. 아이폰 앱의 부품은 기능마다 `assembly/`의 파일 하나가 고른다. 그 부품을 provider로 읽는 화면(`phone_page.dart`), 가짜를 직접 고르는 웹 데모(`demo_page.dart`)와 그 조작판, 고장 신고 화면(`fault_report_page.dart`), 반납할 곳 찾기 화면(`place_search_page.dart`)과 웹 데모의 가짜 카메라, 디자인 부품을 모아 보는 화면(`design_page.dart`)과 그 견본. 주소표는 `router.dart`에만, 켤 때의 움직임은 `splash.dart`에 둔다 |
+| `lib/app/` | 기능을 이어 한 화면으로 묶는 곳. 부품은 기능마다 `assembly/`의 파일 하나가 고른다. `demo_`로 시작하면 웹 데모만 쓰고, 나머지는 휴대폰 앱이 쓴다. 휴대폰 앱의 주행 화면(`phone_page.dart`), 웹 데모의 휴대폰 그림과 조작판(`demo_page.dart`), 웹 데모의 주행 화면(`demo_ride_page.dart`), 고장 신고 화면(`fault_report_page.dart`), 반납할 곳 찾기 화면(`place_search_page.dart`)과 웹 데모의 가짜 카메라, 디자인 부품을 모아 보는 화면(`design_page.dart`)과 그 견본. 주소표는 `router.dart`에만, 켤 때의 움직임은 `splash.dart`에 둔다 |
 | `lib/core/` | 기능들이 함께 쓰는 것. 실패를 값으로 돌려주는 `result.dart`, 서버 통신 `api_client.dart`, 인터넷이 되는지 알려 주는 `connection/`, 기기 저장소 `prefs_client.dart`, 기기의 SQLite `database_client.dart`, 겹치지 않는 번호 `random_id.dart`, 카메라를 켜고 찍고 놓는 코드 `camera/`, 기본값을 Flutter 테마로 엮는 `theme.dart`. 기능을 부르지 않는다 |
 | `lib/design/` | 화면의 모양. 색, 글자, 간격, 모서리, 움직임의 기본값(`tokens/`)과 버튼, 배지, 카드 같은 부품(`components/`), 촬영처럼 여러 화면이 쓰는 틀(`layouts/`)이 있다. 화면은 이 모두를 내보내는 `design.dart`만 부른다. 기능도 문구도 부르지 않는다 |
 | `lib/features/` | 기능마다 폴더 하나. 자전거 확인(`bike_check/`), 반납(`return/`), 고장 신고(`fault_report/`), 반납할 곳 찾기(`place_search/`), 주차 점수와 기록(`parking_log/`)이 있다. 다른 기능을 직접 부르지 않고 `lib/app/`에서 잇는다. 안은 아래 네 층으로 나눈다. 반납으로 설명하지만 다른 기능도 같다 |

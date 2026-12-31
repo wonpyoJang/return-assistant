@@ -1,41 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'app/assembly/phone_bike_check.dart';
+import 'app/assembly/phone_fault_report.dart';
+import 'app/assembly/phone_place_search.dart';
 import 'app/bike_page.dart';
 import 'app/demo_page.dart';
+import 'app/demo_ride_page.dart';
 import 'app/fake_fault_camera.dart';
 import 'app/fault_report_page.dart';
 import 'app/parking_pages.dart';
 import 'app/place_search_page.dart';
 import 'app/router.dart';
 import 'app/splash.dart';
-import 'core/prefs_client.dart';
 import 'core/theme.dart';
-import 'features/fault_report/infrastructure/fake/fake_fault_server.dart';
-import 'features/place_search/infrastructure/device/device_recent_words.dart';
-import 'features/place_search/infrastructure/device/recent_words_client.dart';
-import 'features/return/infrastructure/device/device_draft_repository.dart';
-import 'features/return/infrastructure/device/draft_client.dart';
 import 'features/return/infrastructure/fake/fake_world.dart';
 import 'l10n/generated/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final server = FakeServer();
-  final drafts = DeviceDraftRepository(DraftClient(PrefsClient()));
-  final faults = FakeFaultServer(
-    isOffline: () => server.network == Network.offline,
-  );
-  final recentWords = DeviceRecentWords(RecentWordsClient(PrefsClient()));
   final splash = await SplashMotion.load();
   runApp(
     ReturnAssistantApp(
       router: appRouter(
         frame: (screen) => DemoPage(
           server: server,
-          drafts: drafts,
-          faults: faults,
-          recentWords: recentWords,
+          // 휴대폰 앱에서도 서버가 가짜인 기능이라 같은 부품을 쓴다.
+          parts: [...phoneFaultReport, ...phoneBikeCheck, ...phonePlaceSearch],
           splash: splash,
           screen: screen,
         ),

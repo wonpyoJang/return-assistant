@@ -364,13 +364,20 @@ void main() {
     };
     final chosen = [
       File('lib/main_phone.dart'),
-      ..._dartFiles(Directory('lib/app/assembly')),
+      // 웹 데모에만 넣은 부품이 아이폰 앱에서 빠진 것을 가리지 않게 한다.
+      for (final file in _dartFiles(Directory('lib/app/assembly')))
+        if (!file.uri.pathSegments.last.startsWith('demo_')) file,
     ].map((file) => file.readAsStringSync()).join();
     expect(needed, hasLength(greaterThan(1)));
     expect(
       needed.where((name) => !chosen.contains('$name.overrideWith')),
       isEmpty,
     );
+  });
+
+  test('웹 데모 화면은 기능의 부품을 직접 고르지 않는다', () {
+    final chosen = File('lib/app/demo_page.dart').readAsStringSync();
+    expect(chosen, isNot(contains('.overrideWith')));
   });
 
   test('조립 파일 하나는 기능 하나만 맡는다', () {
