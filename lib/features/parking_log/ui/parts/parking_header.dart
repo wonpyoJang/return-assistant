@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/design/components/large_text.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/design/tokens/type.dart';
 
@@ -16,10 +18,10 @@ class ParkingHeader extends StatelessWidget {
     ),
     child: Semantics(
       header: true,
-      child: Text(
+      child: WordText(
         title,
         style: DesignText.titleLg,
-        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2),
+        textScaler: titleScaler(context),
       ),
     ),
   );

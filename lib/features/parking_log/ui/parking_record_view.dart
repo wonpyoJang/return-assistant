@@ -4,7 +4,9 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/large_text.dart';
 import 'package:return_assistant/design/components/popup.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/layouts/actions_layout.dart';
 import 'package:return_assistant/design/layouts/outcome_layout.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
@@ -76,7 +78,10 @@ class _ParkingRecordViewState extends ConsumerState<ParkingRecordView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    BackButton(onPressed: widget.onClose),
+                    BackButton(
+                      style: growingButton(context),
+                      onPressed: widget.onClose,
+                    ),
                     Expanded(
                       child: switch (record) {
                         final record? => _Record(
@@ -135,7 +140,7 @@ class _Record extends StatelessWidget {
         if (failed)
           Semantics(
             liveRegion: true,
-            child: Text(
+            child: WordText(
               l10n.parkingDeleteFailed,
               textAlign: TextAlign.center,
               style: DesignText.bodySm.copyWith(
@@ -155,11 +160,11 @@ class _Record extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: Space.s4,
               children: [
-                Text(
+                WordText(
                   l10n.parkingScore(record.score),
                   style: DesignText.display,
                 ),
-                Text(l10n.parkingRideOf(record), style: quiet),
+                WordText(l10n.parkingRideOf(record), style: quiet),
               ],
             ),
           ),
@@ -182,7 +187,7 @@ class _Record extends StatelessWidget {
               Space.s24,
               Space.s16,
             ),
-            child: Text(l10n.parkingKeptOnPhone, style: quiet),
+            child: WordText(l10n.parkingKeptOnPhone, style: quiet),
           ),
         ],
       ),
@@ -202,7 +207,7 @@ class _RuleRow extends StatelessWidget {
     final color = kept
         ? colors.onSurfaceVariant
         : DesignColors.lost.on(brightness);
-    final points = Text(
+    final points = WordText(
       l10n.parkingOutOf(kept ? rule.points : 0, rule.points),
       style: DesignText.titleSm.copyWith(color: kept ? null : color),
     );
@@ -223,8 +228,8 @@ class _RuleRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.parkingRule(rule), style: DesignText.titleSm),
-                  Text(
+                  WordText(l10n.parkingRule(rule), style: DesignText.titleSm),
+                  WordText(
                     kept ? l10n.parkingKept : l10n.parkingLost,
                     style: DesignText.bodySm.copyWith(color: color),
                   ),
@@ -260,13 +265,13 @@ class _Tip extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.s4,
           children: [
-            Text(
+            WordText(
               title,
               style: DesignText.titleSm.copyWith(
                 color: colors.onTertiaryContainer,
               ),
             ),
-            Text(body, style: DesignText.body),
+            WordText(body, style: DesignText.body),
           ],
         ),
       ),

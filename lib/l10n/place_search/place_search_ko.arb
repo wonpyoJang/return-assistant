@@ -11,6 +11,7 @@
     }
   },
   "placeHint": "장소나 동네 이름",
+  "placeHintShort": "장소, 동네",
   "placeWordClear": "적은 말 지우기",
   "placeCancel": "취소",
   "placeNear": "가까운 반납할 곳",

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/design/components/large_text.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/design/tokens/type.dart';
@@ -47,9 +49,10 @@ class _MayLeave extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: Space.s32),
-    child: Text(
+    child: WordText(
       AppLocalizations.of(context).mayLeave,
       textAlign: TextAlign.center,
+      textScaler: titleScaler(context),
       style: DesignText.titleLg.copyWith(
         color: Theme.of(context).colorScheme.onSurface,
       ),
@@ -76,20 +79,21 @@ class _Plain extends StatelessWidget {
       children: [
         picture,
         const SizedBox(height: Space.s16),
-        Text(
+        WordText(
           title,
           textAlign: TextAlign.center,
           style: DesignText.titleLg.copyWith(color: colors.onSurface),
+          textScaler: titleScaler(context),
         ),
         const SizedBox(height: Space.s4),
-        Text(
+        WordText(
           AppLocalizations.of(context).mayLeave,
           textAlign: TextAlign.center,
           style: DesignText.body.copyWith(color: colors.onSurface),
         ),
         if (why case final why?) ...[
           const SizedBox(height: Space.s8),
-          Text(
+          WordText(
             why,
             textAlign: TextAlign.center,
             style: DesignText.bodySm.copyWith(color: colors.onSurfaceVariant),
@@ -116,9 +120,13 @@ class _MayNotify extends StatelessWidget {
       child: Row(
         spacing: 10,
         children: [
-          const Icon(Icons.notifications_active, color: DesignColors.warning),
+          Icon(
+            Icons.notifications_active,
+            size: growingIcon(context),
+            color: DesignColors.warning,
+          ),
           Expanded(
-            child: Text(
+            child: WordText(
               AppLocalizations.of(context).returnedMayNotify,
               style: texts.bodyMedium,
             ),

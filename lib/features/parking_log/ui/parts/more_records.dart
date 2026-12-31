@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/design/tokens/type.dart';
 
@@ -47,7 +48,7 @@ class _MoreRecordsState extends ConsumerState<MoreRecords> {
         children: [
           Semantics(
             liveRegion: true,
-            child: Text(
+            child: WordText(
               l10n.parkingMoreFailed,
               textAlign: TextAlign.center,
               style: DesignText.bodySm,

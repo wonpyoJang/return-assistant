@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/layouts/actions_layout.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
@@ -18,7 +19,7 @@ class RecordRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final ThemeData(colorScheme: colors, :brightness) = Theme.of(context);
     final ParkingRecord(:score, :broken) = record;
-    final points = Text(
+    final points = WordText(
       l10n.parkingScore(score),
       style: score == null
           ? DesignText.bodySm.copyWith(color: colors.onSurfaceVariant)
@@ -47,11 +48,11 @@ class RecordRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      WordText(
                         l10n.parkingWhen(record.parkedAt, now: clock.now()),
                         style: DesignText.titleSm,
                       ),
-                      Text(
+                      WordText(
                         l10n.parkingSummary(broken),
                         style: DesignText.bodySm.copyWith(
                           color: broken == null || broken.isEmpty

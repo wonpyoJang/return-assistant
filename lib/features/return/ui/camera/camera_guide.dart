@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/design/components/large_text.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/components/buttons.dart';
 import 'package:return_assistant/design/components/small_badge.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 
 import '../labels.dart';
 
@@ -14,10 +16,12 @@ class CameraGuide extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
+    final large = isLargeText(context);
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 2,
+      maxScaleFactor: 2.4,
       child: ColoredBox(
-        color: DesignColors.scrimStrong,
+        // 큰 글자에서는 뒤의 도움말이 비치면 겹쳐 읽힌다.
+        color: large ? DesignColors.camera : DesignColors.scrimStrong,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 44, 24, 32),
           child: Column(
@@ -30,16 +34,24 @@ class CameraGuide extends StatelessWidget {
                       child: IntrinsicHeight(
                         child: Column(
                           children: [
-                            const SmallBadge('TIP!', look: BadgeLook.brightTip),
-                            const SizedBox(height: 14),
+                            if (!large) ...[
+                              const SmallBadge(
+                                'TIP!',
+                                look: BadgeLook.brightTip,
+                              ),
+                              const SizedBox(height: 14),
+                            ],
                             Semantics(
                               liveRegion: true,
                               child: Text.rich(
                                 TextSpan(
-                                  text: '${l10n.guideTitle}\n',
+                                  text:
+                                      '${keepWords(context, l10n.guideTitle)}\n',
+                                  semanticsLabel: '${l10n.guideTitle}\n',
                                   children: [
                                     TextSpan(
-                                      text: l10n.guideBody,
+                                      text: keepWords(context, l10n.guideBody),
+                                      semanticsLabel: l10n.guideBody,
                                       style: texts.bodyMedium?.copyWith(
                                         color: DesignColors.onCamera,
                                         height: 1.6,
@@ -72,22 +84,33 @@ class CameraGuide extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              // X만으로는 닫으면 촬영이 시작된다는 것을 알기 어렵다.
+              if (large) ...[
+                MainButton(
+                  l10n.guideButton,
+                  on: ButtonGround.camera,
+                  onPressed: onClose,
+                ),
+                const SizedBox(height: 12),
+              ],
               QuietButton(
                 l10n.keepRidingButton,
                 on: ButtonGround.camera,
                 onPressed: onCancel,
               ),
-              const SizedBox(height: 16),
-              IconButton(
-                tooltip: l10n.guideButton,
-                style: IconButton.styleFrom(
-                  fixedSize: const Size.square(56),
-                  backgroundColor: DesignColors.control,
-                  foregroundColor: DesignColors.onCamera,
+              if (!large) ...[
+                const SizedBox(height: 16),
+                IconButton(
+                  tooltip: l10n.guideButton,
+                  style: IconButton.styleFrom(
+                    fixedSize: const Size.square(56),
+                    backgroundColor: DesignColors.control,
+                    foregroundColor: DesignColors.onCamera,
+                  ),
+                  onPressed: onClose,
+                  icon: const Icon(Icons.close, size: 26),
                 ),
-                onPressed: onClose,
-                icon: const Icon(Icons.close, size: 26),
-              ),
+              ],
             ],
           ),
         ),

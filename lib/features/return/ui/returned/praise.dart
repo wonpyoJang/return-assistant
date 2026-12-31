@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:return_assistant/design/components/large_text.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/tokens/motion.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
@@ -71,16 +73,17 @@ class _PraiseState extends State<Praise> with SingleTickerProviderStateMixin {
           _words,
           child: Column(
             children: [
-              Text(
+              WordText(
                 l10n.praiseTitle,
                 textAlign: TextAlign.center,
+                // 가장 큰 제목이라 두 배만 되어도 본문보다 크다.
                 textScaler: MediaQuery.textScalerOf(
                   context,
                 ).clamp(maxScaleFactor: 2),
                 style: DesignText.display.copyWith(color: colors.onSurface),
               ),
               const SizedBox(height: Space.s4),
-              Text(
+              WordText(
                 l10n.praiseBody,
                 textAlign: TextAlign.center,
                 style: DesignText.body.copyWith(color: colors.onSurface),
@@ -146,9 +149,13 @@ class _Reason extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: Space.s4,
         children: [
-          Icon(Icons.check_rounded, size: 18, color: ink),
+          Icon(
+            Icons.check_rounded,
+            size: growingIcon(context, Extent.iconSm),
+            color: ink,
+          ),
           Flexible(
-            child: Text(
+            child: WordText(
               text,
               style: DesignText.bodySm.copyWith(
                 color: ink,

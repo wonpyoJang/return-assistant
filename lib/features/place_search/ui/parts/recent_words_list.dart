@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/design/components/buttons.dart';
 import 'package:return_assistant/design/components/ends_row.dart';
+import 'package:return_assistant/design/components/large_text.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
@@ -28,7 +30,7 @@ class RecentWordsList extends ConsumerWidget {
           child: EndsRow(
             start: Semantics(
               header: true,
-              child: Text(
+              child: WordText(
                 l10n.placeRecent,
                 style: Theme.of(context).textTheme.labelLarge,
               ),
@@ -83,8 +85,8 @@ class _Word extends StatelessWidget {
                   child: Row(
                     spacing: 14,
                     children: [
-                      const Icon(Icons.schedule, size: 20),
-                      Expanded(child: Text(word, style: texts.bodyLarge)),
+                      Icon(Icons.schedule, size: growingIcon(context, 20)),
+                      Expanded(child: WordText(word, style: texts.bodyLarge)),
                     ],
                   ),
                 ),
@@ -94,7 +96,7 @@ class _Word extends StatelessWidget {
           IconButton(
             tooltip: AppLocalizations.of(context).placeRecentRemove(word),
             onPressed: onRemove,
-            icon: const Icon(Icons.close, size: Extent.iconSm),
+            icon: Icon(Icons.close, size: growingIcon(context, Extent.iconSm)),
           ),
           const SizedBox(width: Space.s8),
         ],

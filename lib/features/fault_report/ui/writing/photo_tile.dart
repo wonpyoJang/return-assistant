@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/design/components/large_text.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 
 import '../labels.dart';
 import '../../../../design/tokens/shape.dart';
@@ -22,17 +24,17 @@ class PhotoTile extends StatelessWidget {
           children: [
             Icon(
               attached ? Icons.check_circle : Icons.photo_camera_outlined,
-              size: Extent.iconLg,
+              size: growingIcon(context, Extent.iconLg),
             ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  WordText(
                     attached ? l10n.faultPhotoAttached : l10n.cameraShoot,
                     style: texts.titleMedium,
                   ),
-                  Text(
+                  WordText(
                     attached ? l10n.faultPhotoRetake : l10n.faultPhotoSkip,
                     style: texts.bodyMedium?.copyWith(
                       color: colors.onSurfaceVariant,

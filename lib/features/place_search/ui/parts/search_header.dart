@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/large_text.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
@@ -26,7 +27,7 @@ class SearchHeader extends StatelessWidget {
       _ => false,
     };
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.5,
+      maxScaleFactor: 2,
       child: Padding(
         padding: apple
             ? const EdgeInsets.fromLTRB(Space.s20, Space.s4, Space.s8, Space.s4)
@@ -34,7 +35,8 @@ class SearchHeader extends StatelessWidget {
         child: Row(
           spacing: Space.s4,
           children: [
-            if (!apple) BackButton(onPressed: onClose),
+            if (!apple)
+              BackButton(style: growingButton(context), onPressed: onClose),
             Expanded(
               child: _Field(
                 controller: controller,
@@ -73,7 +75,7 @@ class _Field extends StatelessWidget {
         autocorrect: false,
         style: texts.bodyLarge,
         decoration: InputDecoration(
-          hintText: l10n.placeHint,
+          hintText: isLargeText(context) ? l10n.placeHintShort : l10n.placeHint,
           hintStyle: texts.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
           filled: true,
           fillColor: colors.surfaceContainerLow,
@@ -84,13 +86,16 @@ class _Field extends StatelessWidget {
             borderRadius: BorderRadius.circular(Corner.md),
             borderSide: BorderSide.none,
           ),
-          prefixIcon: const Icon(Icons.search, size: 20),
+          prefixIcon: Icon(Icons.search, size: growingIcon(context, 20)),
           suffixIcon: controller.text.isEmpty
               ? null
               : IconButton(
                   tooltip: l10n.placeWordClear,
                   onPressed: onClear,
-                  icon: const Icon(Icons.close, size: Extent.iconSm),
+                  icon: Icon(
+                    Icons.close,
+                    size: growingIcon(context, Extent.iconSm),
+                  ),
                 ),
         ),
       ),

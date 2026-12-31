@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:return_assistant/design/components/large_text.dart';
 import 'package:return_assistant/design/components/summary_card.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/design/tokens/type.dart';
 
@@ -54,7 +56,7 @@ class ParkingScoreBar extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Flexible(
-                        child: Text(
+                        child: WordText(
                           l10n.parkingOpen,
                           style: DesignText.label.copyWith(
                             color: colors.tertiary,
@@ -63,7 +65,7 @@ class ParkingScoreBar extends ConsumerWidget {
                       ),
                       Icon(
                         Icons.chevron_right,
-                        size: Extent.iconSm,
+                        size: growingIcon(context, Extent.iconSm),
                         color: colors.tertiary,
                       ),
                     ],
@@ -72,7 +74,7 @@ class ParkingScoreBar extends ConsumerWidget {
               ),
               if (record.broken case final broken?
                   when broken.isNotEmpty && !waiting)
-                Text(
+                WordText(
                   l10n.parkingLosses(broken),
                   style: DesignText.bodySm.copyWith(
                     color: colors.onSurfaceVariant,
@@ -95,13 +97,13 @@ class _Score extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
+      WordText(
         name,
         style: DesignText.bodySm.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ),
-      Text(score, style: DesignText.titleMd),
+      WordText(score, style: DesignText.titleMd),
     ],
   );
 }

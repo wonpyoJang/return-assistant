@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/large_text.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/layouts/outcome_layout.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/design/tokens/type.dart';
@@ -31,7 +33,7 @@ class ParkingHistoryView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          BackButton(onPressed: onClose),
+          BackButton(style: growingButton(context), onPressed: onClose),
           Expanded(
             child: switch (ref.watch(parkingLogProvider)) {
               AsyncData(value: final log?) when log.records.isEmpty =>
@@ -72,41 +74,47 @@ class _History extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Material(
       type: MaterialType.transparency,
-      child: ListView.builder(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + Space.s16,
+      child: LargeTextBar(
+        builder: (controller) => ListView.builder(
+          controller: controller,
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom + Space.s16,
+          ),
+          itemCount: 1 + log.records.length + (log.hasMore ? 1 : 0),
+          itemBuilder: (_, index) {
+            if (index > log.records.length) {
+              return MoreRecords(key: ValueKey(log.records.length));
+            }
+            if (index > 0) {
+              final record = log.records[index - 1];
+              return RecordRow(record, onTap: () => onOpen(record.returnId));
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ParkingHeader(l10n.parkingHistoryTitle),
+                ScoreRing(log),
+                const SizedBox(height: Space.s16),
+                ScoreBars(log),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.s24,
+                    Space.s20,
+                    Space.s24,
+                    Space.s4,
+                  ),
+                  child: Semantics(
+                    header: true,
+                    child: WordText(
+                      l10n.parkingListTitle,
+                      style: DesignText.titleSm,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
-        itemCount: 1 + log.records.length + (log.hasMore ? 1 : 0),
-        itemBuilder: (_, index) {
-          if (index > log.records.length) {
-            return MoreRecords(key: ValueKey(log.records.length));
-          }
-          if (index > 0) {
-            final record = log.records[index - 1];
-            return RecordRow(record, onTap: () => onOpen(record.returnId));
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ParkingHeader(l10n.parkingHistoryTitle),
-              ScoreRing(log),
-              const SizedBox(height: Space.s16),
-              ScoreBars(log),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Space.s24,
-                  Space.s20,
-                  Space.s24,
-                  Space.s4,
-                ),
-                child: Semantics(
-                  header: true,
-                  child: Text(l10n.parkingListTitle, style: DesignText.titleSm),
-                ),
-              ),
-            ],
-          );
-        },
       ),
     );
   }

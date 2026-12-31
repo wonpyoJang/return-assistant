@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/large_text.dart';
 import 'package:return_assistant/design/layouts/outcome_layout.dart';
 import 'package:return_assistant/design/layouts/waiting_layout.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
@@ -30,7 +31,7 @@ class BikeCheckView extends StatelessWidget {
       children: [
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: CloseButton(onPressed: onClose),
+          child: CloseButton(style: growingButton(context), onPressed: onClose),
         ),
         Expanded(
           child: switch (number) {
