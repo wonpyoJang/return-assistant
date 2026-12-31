@@ -36,7 +36,7 @@ void tellToReturnFirst(BuildContext screen) {
           child: Popup(
             picture: const Icon(Icons.pedal_bike),
             title: l10n.returnFirstTitle,
-            body: l10n.returnFirstBody,
+            body: [l10n.returnFirstBody],
             button: l10n.keepRidingButton,
             onPressed: () => Navigator.pop(context),
           ),

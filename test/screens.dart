@@ -107,3 +107,10 @@ final states = <ReturnState>[
   for (final reason in ReviewReason.values) Returned(receipt, review: reason),
   waiting,
 ];
+
+/// 큰 글자에서는 화면의 글에 보이지 않는 글자가 섞이므로 원래 글로 찾는다.
+Finder findWords(Pattern words) => find.byWidgetPredicate(
+  (shown) =>
+      shown is Text &&
+      (shown.semanticsLabel ?? shown.data ?? '').contains(words),
+);

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../components/large_text.dart';
 import '../tokens/shape.dart';
 
 /// 글자가 아주 크면 버튼이 안내를 가리므로 글과 함께 스크롤한다.
-bool pinsActions(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(10) <= 15;
+bool pinsActions(BuildContext context) => !isLargeText(context);
 
 /// 글은 스크롤하고 버튼은 아래에 고정한다.
 class ActionsLayout extends StatelessWidget {
@@ -33,9 +33,9 @@ class ActionsLayout extends StatelessWidget {
         Space.s20,
         Space.s16,
       ),
-      child: Column(children: actions),
+      child: Column(spacing: pinned ? 0 : Space.s12, children: actions),
     );
-    final words = SingleChildScrollView(
+    final words = LargeTextScroll(
       child: Column(children: [child, if (!pinned) buttons]),
     );
     return Column(

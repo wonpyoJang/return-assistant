@@ -48,7 +48,7 @@ void main() {
     await tester.tap(find.byTooltip('사진 찍기'));
     await tester.pumpAndSettle();
     expect(photos, isEmpty);
-    expect(find.text('사진을 찍지 못했어요'), findsOneWidget);
+    expect(findWords('사진을 찍지 못했어요'), findsOneWidget);
     await tester.tap(find.text('신고로 돌아가기'));
     expect(closed, 1);
   });
@@ -81,7 +81,7 @@ void main() {
       final l10n = lookupAppLocalizations(locale);
       await tester.tap(find.byTooltip(l10n.cameraShoot));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.faultNoCameraTitle), findsOneWidget);
+      expect(findWords(l10n.faultNoCameraTitle), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

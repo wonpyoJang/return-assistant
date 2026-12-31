@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../tokens/colors.dart';
 import '../tokens/shape.dart';
 import '../tokens/type.dart';
+import 'large_text.dart';
 
 enum BadgeLook { member, plain, tip, brightTip, time }
 
@@ -50,7 +51,11 @@ class SmallBadge extends StatelessWidget {
         children: [
           if (look == BadgeLook.member) const _Plus(),
           if (look == BadgeLook.time)
-            const Icon(Icons.timer, size: 20, color: DesignColors.warning),
+            Icon(
+              Icons.timer,
+              size: growingIcon(context, 20),
+              color: DesignColors.warning,
+            ),
           Flexible(
             child: Text(
               text,
@@ -69,9 +74,13 @@ class _Plus extends StatelessWidget {
   const _Plus();
 
   @override
-  Widget build(BuildContext context) => const CircleAvatar(
-    radius: 9,
+  Widget build(BuildContext context) => CircleAvatar(
+    radius: growingIcon(context, 9),
     backgroundColor: DesignColors.member,
-    child: Icon(Icons.add, size: 13, color: DesignColors.onToast),
+    child: Icon(
+      Icons.add,
+      size: growingIcon(context, 13),
+      color: DesignColors.onToast,
+    ),
   );
 }

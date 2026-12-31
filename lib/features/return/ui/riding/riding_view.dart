@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/core/connection/connection.dart';
 import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/large_text.dart';
 import 'package:return_assistant/design/components/notice.dart';
 import 'package:return_assistant/design/components/toast.dart';
-import 'package:return_assistant/design/layouts/actions_layout.dart';
 
 import '../../application/state/return_state.dart';
 import '../../domain/value_object/fare_rule.dart';
@@ -66,11 +66,12 @@ class _RidingViewState extends State<RidingView> {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     final estimate = _estimate = _price();
-    final pinned = pinsActions(context);
-    final button = Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      child: MainButton(l10n.returnButton, onPressed: widget.onReturn),
-    );
+    // 큰 글자에서는 반납이 안 됐다는 말이 화면 밖으로 밀리지 않게 맨 위에 둔다.
+    final large = isLargeText(context);
+    final notices = [
+      const _OfflineNotice(),
+      if (widget.stopped case final stopped?) _StoppedToast(stopped),
+    ];
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -79,29 +80,24 @@ class _RidingViewState extends State<RidingView> {
           children: [
             Expanded(
               child: LayoutBuilder(
-                builder: (context, box) => SingleChildScrollView(
+                builder: (context, box) => LargeTextScroll(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minHeight: box.maxHeight),
                     child: IntrinsicHeight(
                       child: Column(
                         children: [
+                          if (large) ...notices,
                           RideCard(
                             minutes: estimate.minutes,
                             placeBar: widget.placeBar,
                           ),
-                          const _OfflineNotice(),
-                          if (widget.stopped case final stopped?)
-                            _StoppedToast(stopped),
+                          if (!large) ...notices,
                           Expanded(
                             child: MapButtons(
                               onReportFault: widget.onReportFault,
                             ),
                           ),
-                          FareSheet(
-                            rule: widget.fareRule,
-                            estimate: estimate,
-                            button: pinned ? null : button,
-                          ),
+                          FareSheet(rule: widget.fareRule, estimate: estimate),
                         ],
                       ),
                     ),
@@ -109,7 +105,17 @@ class _RidingViewState extends State<RidingView> {
                 ),
               ),
             ),
-            if (pinned) ColoredBox(color: colors.surface, child: button),
+            // 요금이 붙는 동안이라, 글자가 아무리 커도 찾지 않고 누르게 한다.
+            ColoredBox(
+              color: colors.surface,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                child: MainButton(
+                  l10n.returnButton,
+                  onPressed: widget.onReturn,
+                ),
+              ),
+            ),
           ],
         ),
       ],

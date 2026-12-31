@@ -50,9 +50,9 @@ void main() {
 
     await show(ParkingIssue.crosswalk);
     await tester.pumpAndSettle();
-    expect(find.text('횡단보도 앞을 막고 있어요'), findsOneWidget);
+    expect(findWords('횡단보도 앞을 막고 있어요'), findsOneWidget);
     expect(find.text('새로 타기'), findsOneWidget);
-    final close = find.text('확인했어요');
+    final close = findWords('확인했어요');
     await tester.ensureVisible(close);
     await tester.tap(close);
     await tester.pump();

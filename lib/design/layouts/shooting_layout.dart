@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../components/buttons.dart';
+import '../components/large_text.dart';
 import '../components/shutter.dart';
 import '../components/small_badge.dart';
+import '../components/word_text.dart';
 import '../tokens/colors.dart';
 import '../tokens/shape.dart';
 import '../tokens/type.dart';
@@ -89,10 +91,10 @@ class ShootingLayout extends StatelessWidget {
               child: Row(
                 spacing: Space.s16,
                 children: [
-                  if (tipBadge case final badge?)
+                  if (tipBadge case final badge? when !isLargeText(context))
                     SmallBadge(badge, look: BadgeLook.tip),
                   Expanded(
-                    child: Text(
+                    child: WordText(
                       tip,
                       textAlign: tipBadge == null ? TextAlign.center : null,
                       style: DesignText.bodySm.copyWith(
@@ -128,10 +130,13 @@ class _Bar extends StatelessWidget {
         tooltip: backLabel,
         color: DesignColors.onCamera,
         onPressed: onBack,
-        icon: const Icon(Icons.arrow_back_ios_new, size: Extent.iconSm),
+        icon: Icon(
+          Icons.arrow_back_ios_new,
+          size: growingIcon(context, Extent.iconSm),
+        ),
       ),
       Expanded(
-        child: Text(
+        child: WordText(
           title,
           textAlign: TextAlign.center,
           style: DesignText.titleSm.copyWith(color: DesignColors.onCamera),
@@ -180,34 +185,66 @@ class NoCameraLayout extends StatelessWidget {
   final String? secondary;
   final VoidCallback? onSecondary;
 
+  static const _gutter = Space.s12;
+
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: DesignColors.camera,
     child: Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(Space.s24),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.s24 - _gutter,
+          vertical: Space.s24,
+        ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              title,
-              style: DesignText.titleXl.copyWith(color: DesignColors.onCamera),
-            ),
-            const SizedBox(height: Space.s12),
-            Text(
-              body,
-              style: DesignText.body.copyWith(color: DesignColors.onCamera),
-            ),
-            const SizedBox(height: Space.s24),
-            MainButton(button, on: ButtonGround.camera, onPressed: onPressed),
-            if (secondary case final secondary?)
-              Center(
-                child: QuietButton(
-                  secondary,
-                  on: ButtonGround.camera,
-                  onPressed: onSecondary,
+            // 글이 길어도 다음으로 갈 버튼은 늘 보이게 글만 민다.
+            Flexible(
+              child: LargeTextScroll(
+                gutter: _gutter,
+                bar: DesignColors.onCamera,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      WordText(
+                        title,
+                        style: DesignText.titleXl.copyWith(
+                          color: DesignColors.onCamera,
+                        ),
+                        textScaler: titleScaler(context),
+                      ),
+                      const SizedBox(height: Space.s12),
+                      WordText(
+                        body,
+                        style: DesignText.body.copyWith(
+                          color: DesignColors.onCamera,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+            ),
+            const SizedBox(height: Space.s24),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _gutter),
+              child: MainButton(
+                button,
+                on: ButtonGround.camera,
+                onPressed: onPressed,
+              ),
+            ),
+            if (secondary case final secondary?) ...[
+              if (isLargeText(context)) const SizedBox(height: Space.s12),
+              QuietButton(
+                secondary,
+                on: ButtonGround.camera,
+                onPressed: onSecondary,
+              ),
+            ],
           ],
         ),
       ),

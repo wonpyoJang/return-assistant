@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../components/large_text.dart';
+import '../components/word_text.dart';
 import '../tokens/shape.dart';
 import '../tokens/type.dart';
 
@@ -36,14 +38,15 @@ class WaitingLayout extends StatelessWidget {
                     liveRegion: true,
                     child: Column(
                       children: [
-                        Text(
+                        WordText(
                           title,
                           textAlign: TextAlign.center,
                           style: DesignText.titleLg,
+                          textScaler: titleScaler(context),
                         ),
                         if (body case final body?) ...[
                           const SizedBox(height: Space.s8),
-                          Text(
+                          WordText(
                             body,
                             textAlign: TextAlign.center,
                             style: DesignText.bodySm.copyWith(

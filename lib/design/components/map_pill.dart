@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../tokens/shape.dart';
 import '../tokens/type.dart';
+import 'large_text.dart';
+import 'word_text.dart';
 
 /// 지도 위에 떠 있는 작은 버튼. 누를 수 없으면 스크린 리더가 읽지 않는다.
 class MapPill extends StatelessWidget {
@@ -37,14 +39,14 @@ class MapPill extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: Space.s4,
               children: [
-                Icon(icon, size: Extent.iconSm),
+                Icon(icon, size: growingIcon(context, Extent.iconSm)),
                 Flexible(
-                  child: Text(
+                  child: WordText(
                     label,
                     // 지도 위의 자리가 좁아 덜 키운다.
                     textScaler: MediaQuery.textScalerOf(
                       context,
-                    ).clamp(maxScaleFactor: onTap == null ? 1 : 1.5),
+                    ).clamp(maxScaleFactor: 2),
                     style: DesignText.label,
                   ),
                 ),

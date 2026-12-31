@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../design/components/amount_row.dart';
 import '../design/components/buttons.dart';
 import '../design/components/ends_row.dart';
+import '../design/components/large_text.dart';
 import '../design/components/map_pill.dart';
 import '../design/components/notice.dart';
 import '../design/components/pick_tile.dart';
@@ -12,6 +13,7 @@ import '../design/components/small_badge.dart';
 import '../design/components/summary_card.dart';
 import '../design/components/toast.dart';
 import '../design/components/warning_sign.dart';
+import '../design/components/word_text.dart';
 import '../design/layouts/actions_layout.dart';
 import '../design/layouts/outcome_layout.dart';
 import '../design/layouts/shooting_layout.dart';
@@ -160,6 +162,22 @@ List<DesignGroup> designGroups(AppLocalizations l10n) => [
     samples: [
       const DesignSample('WarningSign', WarningSign()),
       DesignSample('Toast', Toast(l10n.ridingCancelled)),
+      DesignSample('WordText', WordText(l10n.issueRoadLate)),
+      DesignSample(
+        'LargeTextBar',
+        LargeTextBar(
+          builder: (controller) => ListView(
+            controller: controller,
+            children: [WordText(l10n.issueRoadLate)],
+          ),
+        ),
+        height: 120,
+      ),
+      DesignSample(
+        'LargeTextScroll',
+        LargeTextScroll(child: WordText(l10n.issueRoadLate)),
+        height: 120,
+      ),
       DesignSample('Notice · line', Notice.line(l10n.faultUnsafe)),
       DesignSample(
         'Notice · card',
@@ -179,25 +197,25 @@ List<DesignGroup> designGroups(AppLocalizations l10n) => [
         Popup(
           picture: const Icon(Icons.cloud_off),
           title: l10n.sendFailedTitle,
-          body: l10n.sendFailedBody,
+          body: l10n.sendFailedBody.split('\n'),
           button: l10n.sendNowButton,
           onPressed: _nothing,
         ),
-        height: 460,
+        height: 560,
       ),
       DesignSample(
         'Popup · warns',
         Popup(
           picture: const Icon(Icons.warning_amber_rounded),
           title: l10n.issueTactileTitle,
-          body: '${l10n.issueTactileGuide}\n${l10n.moveFarePaused}',
+          body: [l10n.issueTactileGuide, l10n.moveFarePaused],
           button: l10n.movedRetakeButton,
           onPressed: _nothing,
           secondary: l10n.returnAnywayButton,
           onSecondary: _nothing,
           warns: true,
         ),
-        height: 460,
+        height: 560,
       ),
     ],
   ),

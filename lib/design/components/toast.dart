@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../tokens/colors.dart';
 import '../tokens/shape.dart';
 import '../tokens/type.dart';
+import 'word_text.dart';
 
 /// 방금 일어난 일을 알리는 어두운 줄. 저절로 사라지지 않는다.
 class Toast extends StatelessWidget {
@@ -22,7 +23,7 @@ class Toast extends StatelessWidget {
     ),
     child: Semantics(
       liveRegion: true,
-      child: Text(
+      child: WordText(
         text,
         style: DesignText.bodySm.copyWith(color: DesignColors.onToast),
       ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/design/components/large_text.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 
 import '../../domain/value_object/fare_rule.dart';
@@ -10,16 +12,10 @@ import '../../../../design/components/ends_row.dart';
 import '../../../../design/components/small_badge.dart';
 
 class FareSheet extends StatelessWidget {
-  const FareSheet({
-    required this.rule,
-    required this.estimate,
-    required this.button,
-    super.key,
-  });
+  const FareSheet({required this.rule, required this.estimate, super.key});
 
   final FareRule rule;
   final Receipt estimate;
-  final Widget? button;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +23,12 @@ class FareSheet extends StatelessWidget {
     final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
     final quiet = texts.bodyMedium?.copyWith(color: colors.onSurfaceVariant);
     const round = BorderRadius.vertical(top: Radius.circular(Corner.lg));
+    final large = isLargeText(context);
+    final total = AmountRow(
+      l10n.ridingEstimatedFare,
+      l10n.fare(estimate.fare),
+      kind: AmountKind.total,
+    );
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: DesignColors.member,
@@ -43,7 +45,7 @@ class FareSheet extends StatelessWidget {
                 spacing: 6,
                 children: [
                   SmallBadge(l10n.membershipName, look: BadgeLook.member),
-                  Text(
+                  WordText(
                     l10n.membershipApplied(flat.minutes, l10n.fare(flat.fare)),
                     style: texts.labelLarge?.copyWith(
                       color: DesignColors.onMember,
@@ -63,6 +65,7 @@ class FareSheet extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
                   child: Column(
                     children: [
+                      if (large) ...[total, const Divider(height: 34)],
                       EndsRow(
                         start: Text.rich(
                           TextSpan(
@@ -75,7 +78,11 @@ class FareSheet extends StatelessWidget {
                                   color: DesignColors.warning,
                                 ),
                               ),
-                              TextSpan(text: ' ${l10n.ridingPowerAssist}  '),
+                              TextSpan(
+                                text:
+                                    ' ${keepWords(context, l10n.ridingPowerAssist)}  ',
+                                semanticsLabel: l10n.ridingPowerAssist,
+                              ),
                               TextSpan(text: l10n.ridingSpeed, style: quiet),
                             ],
                           ),
@@ -105,7 +112,7 @@ class FareSheet extends StatelessWidget {
                             alignment: Alignment.centerRight,
                             child: Padding(
                               padding: const EdgeInsets.only(right: 22),
-                              child: Text(
+                              child: WordText(
                                 l10n.membershipDetail(
                                   flat.minutes,
                                   l10n.fare(flat.fare),
@@ -117,16 +124,10 @@ class FareSheet extends StatelessWidget {
                             ),
                           ),
                       ],
-                      const Divider(height: 34),
-                      AmountRow(
-                        l10n.ridingEstimatedFare,
-                        l10n.fare(estimate.fare),
-                        kind: AmountKind.total,
-                      ),
+                      if (!large) ...[const Divider(height: 34), total],
                     ],
                   ),
                 ),
-                ?button,
               ],
             ),
           ),

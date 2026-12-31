@@ -4,7 +4,9 @@ import '../tokens/colors.dart';
 import '../tokens/shape.dart';
 import '../tokens/type.dart';
 import 'ends_row.dart';
+import 'large_text.dart';
 import 'small_badge.dart';
+import 'word_text.dart';
 
 enum AmountKind { plain, discount, total }
 
@@ -32,13 +34,13 @@ class AmountRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData(colorScheme: colors, :brightness) = Theme.of(context);
-    final nameText = Text(
+    final nameText = WordText(
       name,
       style: kind == AmountKind.total
           ? DesignText.titleSm
           : DesignText.bodySm.copyWith(color: colors.onSurfaceVariant),
     );
-    final amountText = Text(
+    final amountText = WordText(
       amount,
       style: switch (kind) {
         AmountKind.plain => DesignText.body.copyWith(height: 1.2),
@@ -49,6 +51,10 @@ class AmountRow extends StatelessWidget {
         AmountKind.total => DesignText.titleMd,
       },
     );
+    // 금액은 두 줄로 끊기면 잘못 읽는다. 자리가 모자라면 조금 줄인다.
+    final whole = isLargeText(context)
+        ? FittedBox(fit: BoxFit.scaleDown, child: amountText)
+        : amountText;
     return EndsRow(
       start: switch (membership) {
         null => nameText,
@@ -66,15 +72,15 @@ class AmountRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: Space.s4,
               children: [
-                Flexible(child: amountText),
+                Flexible(child: whole),
                 Icon(
                   Icons.chevron_right,
-                  size: Extent.iconSm,
+                  size: growingIcon(context, Extent.iconSm),
                   color: colors.outline,
                 ),
               ],
             )
-          : amountText,
+          : whole,
     );
   }
 }
