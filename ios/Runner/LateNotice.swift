@@ -5,7 +5,7 @@ import UserNotifications
 /// 늦은 답을 기다리는 동안 앱을 깨워 두고, 문제가 있으면 알림을 띄운다.
 /// 앱이 꺼졌을 때 서버가 대신 알리도록 푸시 주소도 받아 둔다.
 /// 앱을 보고 있을 때는 iOS가 알림을 숨기고, 앱 안의 알림이 대신 말한다.
-/// 부르는 쪽은 lib/features/return/infrastructure/device/phone_notice.dart 하나다.
+/// 호출하는 쪽은 lib/features/return/infrastructure/device/phone_notice.dart 하나다.
 final class LateNotice: NSObject {
   private var waits: [String: UIBackgroundTaskIdentifier] = [:]
   private let center = UNUserNotificationCenter.current()

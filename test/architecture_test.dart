@@ -5,8 +5,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// 기능 안의 층마다 부를 수 있는 곳. 슬래시로 시작하면 같은 기능의 다른 층이다.
-/// `app`과 시작점은 모두를 조립하므로 뺀다.
+/// 기능 안의 레이어마다 부를 수 있는 곳. 슬래시로 시작하면 같은 기능의 다른 레이어다.
+/// `app`과 진입점은 모두를 조립하므로 뺀다.
 const _mayUse = {
   'domain': ['core/result.dart'],
   'application': [
@@ -36,7 +36,7 @@ const _mayUse = {
   ],
 };
 
-/// 기기나 화면 없이도 돌아야 하는 층이 쓸 수 있는 바깥 코드.
+/// 기기나 화면 없이도 돌아야 하는 레이어가 쓸 수 있는 바깥 코드.
 const _pure = {
   'domain': {'dart:math', 'package:equatable'},
   'application': {
@@ -81,13 +81,13 @@ void main() {
   for (final feature in features) {
     final home = feature.path.substring('lib/'.length);
 
-    test('$home에는 정해진 층만 있다', () {
+    test('$home에는 정해진 레이어만 있다', () {
       final layers = feature.listSync().map((e) => e.path.split('/').last);
       expect(_mayUse.keys, containsAll(layers));
     });
 
     for (final MapEntry(key: layer, value: allowed) in _mayUse.entries) {
-      test('$home의 $layer 층은 허락된 곳만 부른다', () {
+      test('$home의 $layer 레이어는 허락된 곳만 부른다', () {
         final folder = Directory('${feature.path}/$layer');
         if (!folder.existsSync()) return;
         final places = [
@@ -350,7 +350,7 @@ void main() {
     expect(users, isEmpty);
   });
 
-  test('아이폰 앱의 시작점은 기능의 부품을 직접 고르지 않는다', () {
+  test('아이폰 앱의 진입점은 기능의 의존성을 직접 고르지 않는다', () {
     final parts = _imports(File('lib/main_phone.dart'));
     expect(parts.where((target) => target.contains('features/')), isEmpty);
   });
@@ -364,7 +364,7 @@ void main() {
     };
     final chosen = [
       File('lib/main_phone.dart'),
-      // 웹 데모에만 넣은 부품이 아이폰 앱에서 빠진 것을 가리지 않게 한다.
+      // 웹 데모에만 넣은 의존성이 아이폰 앱에서 빠진 것을 가리지 않게 한다.
       for (final file in _dartFiles(Directory('lib/app/assembly')))
         if (!file.uri.pathSegments.last.startsWith('demo_')) file,
     ].map((file) => file.readAsStringSync()).join();
@@ -375,7 +375,7 @@ void main() {
     );
   });
 
-  test('웹 데모 화면은 기능의 부품을 직접 고르지 않는다', () {
+  test('웹 데모 화면은 기능의 의존성을 직접 고르지 않는다', () {
     final chosen = File('lib/app/demo_page.dart').readAsStringSync();
     expect(chosen, isNot(contains('.overrideWith')));
   });
@@ -395,7 +395,7 @@ void main() {
     }
   });
 
-  test('주소와 화면 이동은 app과 시작점만 안다', () {
+  test('주소와 화면 이동은 app과 진입점만 안다', () {
     final users = [
       for (final file in _dartFiles(Directory('lib')))
         if (_imports(file).any((target) => target.contains('go_router')))

@@ -23,7 +23,7 @@ void main() {
     expect((d as Accept).review, ReviewReason.unsure);
   });
 
-  test('몰래 판정 단계에서는 이용자에게 알리지 않는다', () {
+  test('섀도 모드 단계에서는 이용자에게 알리지 않는다', () {
     const policy = ReturnPolicy(stage: RolloutStage.shadow);
     final d = policy.decide(sure, retakes: 0);
     expect((d as Accept).review, ReviewReason.shadow);

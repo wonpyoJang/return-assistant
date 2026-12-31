@@ -99,7 +99,7 @@ void main() {
   });
 
   for (final why in Failure.values) {
-    test('${why.name}: 실패하면 고른 내용을 두고 같은 번호로 다시 보낸다', () async {
+    test('${why.name}: 실패하면 고른 내용을 두고 같은 번호로 재시도한다', () async {
       notifier.toggle(FaultPart.pedalOrChain);
       unawaited(notifier.send());
       await server.answer(why);

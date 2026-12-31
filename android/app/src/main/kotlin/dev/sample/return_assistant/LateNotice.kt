@@ -19,7 +19,7 @@ import io.flutter.plugin.common.MethodChannel
 // 늦은 답을 안드로이드 알림창에 띄우고, 앱이 꺼졌을 때 서버가 대신 알리도록
 // 푸시 주소를 받아 둔다. 꺼졌을 때 온 푸시는 구글의 라이브러리가 띄운다.
 // 앱을 보고 있을 때는 띄우지 않고, 앱 안의 알림이 대신 말한다.
-// 부르는 쪽은 lib/features/return/infrastructure/device/phone_notice.dart 하나다.
+// 호출하는 쪽은 lib/features/return/infrastructure/device/phone_notice.dart 하나다.
 class LateNotice(private val activity: FlutterActivity, messenger: BinaryMessenger) {
     private val manager = activity.getSystemService(NotificationManager::class.java)
     private var asking: MethodChannel.Result? = null

@@ -11,7 +11,7 @@ class DatabaseFailure {
   const DatabaseFailure();
 }
 
-/// 기기의 SQLite 파일 하나를 읽고 쓴다. 표의 모양은 부르는 쪽이 안다.
+/// 기기의 SQLite 파일 하나를 읽고 쓴다. 표의 모양은 호출하는 쪽이 안다.
 /// 고장 나도 던지지 않고 실패를 돌려준다.
 class DatabaseClient {
   DatabaseClient(

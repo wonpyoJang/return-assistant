@@ -1,5 +1,5 @@
 /// 화면은 디자인을 이 파일 하나로 부른다. `lib/design/` 안과 `lib/core/`는
-/// 층이 섞이지 않게 파일을 따로 부른다.
+/// 레이어가 섞이지 않게 파일을 따로 부른다.
 library;
 
 export 'components/amount_row.dart';

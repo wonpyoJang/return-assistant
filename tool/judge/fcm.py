@@ -32,7 +32,7 @@ def is_device(text) -> bool:
 
 
 def make_pass(account: dict, now: float) -> str:
-    """구글에 보일 증표(JWT). 이것으로 한 번 쓸 출입증을 받는다."""
+    """구글에 보일 토큰(JWT). 이것으로 액세스 토큰을 받는다."""
     key = serialization.load_pem_private_key(
         account["private_key"].encode(), password=None
     )

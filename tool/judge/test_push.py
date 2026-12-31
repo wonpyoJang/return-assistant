@@ -161,7 +161,7 @@ class PushTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def test_증표를_애플이_정한_모양으로_서명한다(self):
+    def test_토큰을_애플이_정한_모양으로_서명한다(self):
         body, _, signature = push.make_pass(3_700).rpartition(".")
         head, claims, raw = (
             base64.urlsafe_b64decode(part + "=" * (-len(part) % 4))
@@ -177,7 +177,7 @@ class PushTest(unittest.TestCase):
             ec.ECDSA(hashes.SHA256()),
         )
 
-    def test_증표는_30분마다_바뀐다(self):
+    def test_토큰은_30분마다_바뀐다(self):
         self.assertEqual(push.make_pass(3_600), push.make_pass(5_399))
         self.assertNotEqual(push.make_pass(3_600), push.make_pass(5_400))
 
@@ -222,7 +222,7 @@ class FcmTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def test_증표를_구글이_정한_모양으로_서명한다(self):
+    def test_토큰을_구글이_정한_모양으로_서명한다(self):
         jwt = fcm.make_pass(ACCOUNT, 1_000.5)
         head, claims, signature = parts_of(jwt)
         self.assertEqual(json.loads(head), {"alg": "RS256", "typ": "JWT"})
@@ -256,7 +256,7 @@ class FcmTest(unittest.TestCase):
         with patch.object(httpx2, "Client", return_value=client):
             return fcm.send(DEVICE, "번호", *WORDS.values(), *link)
 
-    def test_출입증을_받아_늦으면_버리는_알림을_보낸다(self):
+    def test_액세스_토큰을_받아_늦으면_버리는_알림을_보낸다(self):
         self.assertTrue(self.send("/ride"))
         _, asked = self.asked
         self.assertEqual(

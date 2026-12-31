@@ -7,15 +7,15 @@ import '../l10n/generated/app_localizations.dart';
 
 typedef DesignGroup = ({String title, List<DesignSample> samples});
 
-/// 부품 하나를 한 가지 모양으로 세워 둔 것.
+/// 컴포넌트 하나를 한 가지 모양으로 세워 둔 것.
 class DesignSample {
   const DesignSample(this.name, this.part, {this.ground, this.height});
 
-  /// 부품의 클래스 이름. 모양이 여럿이면 ` · ` 뒤에 덧붙인다.
+  /// 컴포넌트의 클래스 이름. 모양이 여럿이면 ` · ` 뒤에 덧붙인다.
   final String name;
   final Widget part;
 
-  /// 부품이 화면 바탕이 아닌 곳에 놓일 때의 바탕색.
+  /// 컴포넌트가 화면 바탕이 아닌 곳에 놓일 때의 바탕색.
   final Color? ground;
 
   /// 화면을 채우는 틀은 높이를 정해 준다.

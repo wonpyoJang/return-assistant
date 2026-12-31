@@ -34,7 +34,7 @@ class DemoPage extends StatefulWidget {
   });
   final FakeServer server;
 
-  /// 조작판이 바꾸지 않는 기능의 부품.
+  /// 조작판이 바꾸지 않는 기능의 의존성.
   final List<Override> parts;
 
   /// 주소에 맞는 화면. 주행 화면이면 [DemoRide]다.

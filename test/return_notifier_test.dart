@@ -446,7 +446,7 @@ void main() {
     });
   }
 
-  scenario('몰래 판정하는 단계에서는 점수를 매기지 않는다', (w) {
+  scenario('섀도 모드 단계에서는 점수를 매기지 않는다', (w) {
     w.judge.scene = Scene.tactile;
     w.toCamera();
     w.shoot();
@@ -598,7 +598,7 @@ void main() {
     expect(w.prefs.text, isNull);
   });
 
-  scenario('보내다가 새로 타면 다시 보내기를 멈춘다', (w) {
+  scenario('보내다가 새로 타면 재시도를 멈춘다', (w) {
     w.server.network = Network.offline;
     w.toCamera();
     w.shoot();
@@ -671,7 +671,7 @@ void main() {
     });
   }
 
-  scenario('몰래 판정 단계에서는 늦은 답도 알리지 않는다', (w) {
+  scenario('섀도 모드 단계에서는 늦은 답도 알리지 않는다', (w) {
     w.judge
       ..slow = true
       ..scene = Scene.tactile;
@@ -815,7 +815,7 @@ void main() {
   });
 
   for (final why in Failure.values) {
-    test('${why.name}: 까닭이 무엇이든 다시 보내 반납을 끝낸다', () {
+    test('${why.name}: 까닭이 무엇이든 재시도해 반납을 끝낸다', () {
       fakeAsync((time) {
         final w = World(time, server: RefusingServer(why))
           ..toCamera()

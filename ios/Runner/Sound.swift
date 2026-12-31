@@ -2,7 +2,7 @@ import AudioToolbox
 import Flutter
 
 /// 짧은 효과음을 낸다. 시스템 효과음이라 무음 스위치를 따르고 음악을 끊지 않는다.
-/// 부르는 쪽은 lib/core/sound/phone_sound.dart 하나다.
+/// 호출하는 쪽은 lib/core/sound/phone_sound.dart 하나다.
 final class Sound: NSObject {
   private var praise: SystemSoundID = 0
 

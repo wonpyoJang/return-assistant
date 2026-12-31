@@ -62,7 +62,7 @@ void main() {
   ApiReply replyOf(ApiResult result) =>
       (result as Ok<ApiReply, ApiFailure>).value;
 
-  test('모든 요청에 인증을 붙이고, 부르는 쪽이 바꾸지 못한다', () async {
+  test('모든 요청에 인증을 붙이고, 호출하는 쪽이 바꾸지 못한다', () async {
     for (final send in [
       () => api.get('judge'),
       () => api.postJson('judge', {'a': 1}),
@@ -205,7 +205,7 @@ void main() {
     });
   });
 
-  test('잠깐 끊기거나 서버가 바쁘면 다시 보내 답을 받는다', () async {
+  test('잠깐 끊기거나 서버가 바쁘면 재시도해 답을 받는다', () async {
     trouble.addAll([busy, cut]);
     final answer = replyOf(await api.postJson('label', {'id': 'a'}));
     expect(answer.status, HttpStatus.ok);
@@ -220,7 +220,7 @@ void main() {
     expect(asks, 3);
   });
 
-  test('거절한 답에는 다시 보내지 않는다', () async {
+  test('거절한 답에는 재시도하지 않는다', () async {
     for (status in [400, 401, 429, 500]) {
       asks = 0;
       expect(replyOf(await api.get('judge')).status, status);
@@ -228,7 +228,7 @@ void main() {
     }
   });
 
-  test('한 번만 보낼 요청은 서버가 받았으면 다시 보내지 않는다', () async {
+  test('한 번만 보낼 요청은 서버가 받았으면 재시도하지 않는다', () async {
     trouble.add(busy);
     final answer = replyOf(await api.postBytesOnce('judge', [1]));
     expect((answer.status, asks), (HttpStatus.serviceUnavailable, 1));
@@ -241,7 +241,7 @@ void main() {
     expect(asks, 2);
   });
 
-  test('한 번만 보낼 요청도 서버에 닿지 못했으면 다시 보낸다', () async {
+  test('한 번만 보낼 요청도 서버에 닿지 못했으면 재시도한다', () async {
     final port = server.port;
     await server.close(force: true);
     final patient = ApiClient(
@@ -261,7 +261,7 @@ void main() {
     expect(replyOf(await answer).body, {'back': true});
   });
 
-  test('답이 오지 않으면 한도에서 그만두고 다시 보내지 않는다', () async {
+  test('답이 오지 않으면 한도에서 그만두고 재시도하지 않는다', () async {
     trouble.add(silent);
     await expectLater(
       api.postBytesOnce('judge', [1], limit: const Duration(milliseconds: 200)),

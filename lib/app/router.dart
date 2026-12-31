@@ -44,7 +44,7 @@ void _openOnce(GoRouter router, String location) {
 /// 위에 뜬 화면을 모두 닫고 주행 화면으로 간다.
 void goToRide(GoRouter router) => router.go(AppPaths.ride, extra: _From.app);
 
-/// 앱의 주소표. 어느 화면을 꽂을지는 시작점이 정한다.
+/// 앱의 라우트 테이블. 어느 화면을 꽂을지는 진입점이 정한다.
 /// 한 번만 만든다. 다시 만들면 보던 화면을 잃는다.
 /// [frame]이 있으면 모든 화면을 그 안에 그린다.
 /// [launch]가 있으면 앱을 켠 링크는 하던 주행이 없는 것으로 본다.

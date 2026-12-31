@@ -10,7 +10,7 @@ class PhoneConnection implements Connection {
   static const _channel = EventChannel('return_assistant/connection');
 
   /// 통로가 하나라 [isOnlineProvider] 한 곳에서만 듣는다. 고장 나면 조용히
-  /// 넘어가고, 하던 요청은 정해진 때에 다시 보낸다.
+  /// 넘어가고, 하던 요청은 정해진 때에 재시도한다.
   @override
   Stream<bool> get online => _channel
       .receiveBroadcastStream()

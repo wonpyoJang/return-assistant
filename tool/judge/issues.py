@@ -50,7 +50,7 @@ ALSO = {issue.code: issue.ask for issue in ALL if issue.ask}
 
 
 def seen(check: dict) -> list[Issue]:
-    """사진에 보인 문제. 기기나 바닥이 보이는지는 부르는 쪽이 먼저 본다."""
+    """사진에 보인 문제. 기기나 바닥이 보이는지는 호출하는 쪽이 먼저 본다."""
     return [issue for issue in ALL if issue.is_in(check)]
 
 
