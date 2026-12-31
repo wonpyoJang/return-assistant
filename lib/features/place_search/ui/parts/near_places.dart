@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
@@ -31,7 +32,7 @@ class NearPlaces extends ConsumerWidget {
           ),
           child: Semantics(
             header: true,
-            child: Text(
+            child: WordText(
               l10n.placeNear,
               style: Theme.of(context).textTheme.labelLarge,
             ),

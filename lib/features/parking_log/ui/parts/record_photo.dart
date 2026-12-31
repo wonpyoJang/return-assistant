@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:return_assistant/design/components/large_text.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/design/tokens/type.dart';
 
@@ -116,7 +118,7 @@ class _Note extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: Space.s4),
-    child: Text(
+    child: WordText(
       text,
       style: DesignText.bodySm.copyWith(
         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -136,7 +138,7 @@ class _WholePhoto extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CloseButton(),
+          CloseButton(style: growingButton(context)),
           Expanded(
             child: InteractiveViewer(
               maxScale: 5,

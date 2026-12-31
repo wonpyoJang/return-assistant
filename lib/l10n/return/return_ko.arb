@@ -13,6 +13,7 @@
   },
   "cameraTitle": "반납 사진 촬영",
   "cameraTip": "반납 사진 촬영 중에는 요금이 부과되지 않아요.\n지금 바로 사진을 촬영하지 않으면 주행 중\n화면으로 되돌아가요.",
+  "cameraTipShort": "시간이 지나면 주행으로 돌아가요.",
   "cameraFailedTitle": "카메라를 켜지 못했어요",
   "cameraFailedBody": "설정에서 카메라를 허용할 수 있어요.\n지금은 사진 없이 반납해도 됩니다.",
   "returnWithoutPhoto": "사진 없이 반납하기",

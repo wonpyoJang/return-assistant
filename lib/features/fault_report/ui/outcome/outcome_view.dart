@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/design/components/buttons.dart';
 import 'package:return_assistant/design/components/summary_card.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/layouts/outcome_layout.dart';
 
 import '../../domain/entity/fault_report.dart';
@@ -66,11 +67,11 @@ class _Summary extends StatelessWidget {
               report.photo == null ? l10n.faultPhotoNone : l10n.faultPhotoOne,
             ),
           ]) ...[
-            Text(
+            WordText(
               label,
               style: texts.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
             ),
-            Text(value, style: texts.titleMedium),
+            WordText(value, style: texts.titleMedium),
           ],
         ],
       ),

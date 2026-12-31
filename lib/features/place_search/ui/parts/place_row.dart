@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:return_assistant/design/components/large_text.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/layouts/actions_layout.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
@@ -40,13 +42,14 @@ class PlaceRow extends StatelessWidget {
             child: Row(
               spacing: 14,
               children: [
-                const Icon(Icons.place_outlined, size: 20),
+                if (beside)
+                  Icon(Icons.place_outlined, size: growingIcon(context, 20)),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(place.name, style: texts.titleMedium),
-                      Text(
+                      WordText(place.name, style: texts.titleMedium),
+                      WordText(
                         place.detail,
                         style: texts.bodyMedium?.copyWith(
                           color: colors.onSurfaceVariant,

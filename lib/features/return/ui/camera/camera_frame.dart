@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
+import 'package:return_assistant/design/components/large_text.dart';
 import 'package:return_assistant/design/layouts/shooting_layout.dart';
 
 import '../labels.dart';
@@ -52,7 +53,10 @@ class CameraFrame extends StatelessWidget {
                 sides: (Icons.sync, Icons.flashlight_off_outlined),
                 shootLabel: l10n.cameraShoot,
                 onShoot: onShoot,
-                tip: l10n.cameraTip,
+                // 20초 안에 스크롤해 읽지 않게 꼭 필요한 말만 남긴다.
+                tip: isLargeText(context)
+                    ? l10n.cameraTipShort
+                    : l10n.cameraTip,
                 tipBadge: 'TIP!',
               ),
             ),

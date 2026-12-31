@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/design/components/amount_row.dart';
 import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/large_text.dart';
 import 'package:return_assistant/design/components/notice.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/layouts/actions_layout.dart';
 import 'package:return_assistant/design/tokens/colors.dart';
 import 'package:return_assistant/design/tokens/type.dart';
@@ -41,7 +43,7 @@ class ReturnedView extends StatelessWidget {
               tooltip: l10n.closeButton,
               color: colors.onSurfaceVariant,
               onPressed: onDone,
-              icon: const Icon(Icons.close, size: 22),
+              icon: Icon(Icons.close, size: growingIcon(context, 22)),
             ),
           ),
           Padding(
@@ -52,7 +54,7 @@ class ReturnedView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
+                    WordText(
                       l10n.returnedSummary(receipt.minutes),
                       textAlign: TextAlign.center,
                       style: texts.bodyMedium?.copyWith(
@@ -116,6 +118,7 @@ class _Saved extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final saved = l10n.savedAmount(l10n.fare(discount));
     return Container(
       width: double.infinity,
       color: DesignColors.memberGround,
@@ -127,10 +130,12 @@ class _Saved extends StatelessWidget {
           Expanded(
             child: Text.rich(
               TextSpan(
-                text: '${l10n.savedLabel}\n',
+                text: '${keepWords(context, l10n.savedLabel)}\n',
+                semanticsLabel: '${l10n.savedLabel}\n',
                 children: [
                   TextSpan(
-                    text: l10n.savedAmount(l10n.fare(discount)),
+                    text: keepWords(context, saved),
+                    semanticsLabel: saved,
                     style: DesignText.titleSm,
                   ),
                 ],

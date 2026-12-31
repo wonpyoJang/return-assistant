@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/large_text.dart';
 import 'package:return_assistant/design/layouts/outcome_layout.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
@@ -144,10 +145,13 @@ class _Scroll extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     type: MaterialType.transparency,
-    child: ListView(
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      children: children,
+    child: LargeTextBar(
+      builder: (controller) => ListView(
+        controller: controller,
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        children: children,
+      ),
     ),
   );
 }

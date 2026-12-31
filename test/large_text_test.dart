@@ -66,6 +66,7 @@ void main() {
           for (final issue in ParkingIssue.values)
             (view(NeedsMove(issue, canSkip: true)), 2),
           (view(const Sending(failures: 1)), 1),
+          (view(const ReadingGuide()), 2),
           (NoticeBanner(ParkingIssue.tactilePaving, onClose: () {}), 1),
           (NoCamera(onClose: () {}), 1),
         ]) {
@@ -144,6 +145,19 @@ void main() {
       await show(tester, notice, textScale: scale);
       expect(tester.getSize(icon).width, size, reason: '$scale');
     }
+  });
+
+  testWidgets('닫기와 뒤로 버튼의 그림도 커진다', (tester) async {
+    await show(tester, view(const Returned(receipt)));
+    expect(
+      tester.getSize(find.byIcon(Icons.close)).width,
+      greaterThanOrEqualTo(44),
+    );
+    await show(tester, view(const Shooting(20)));
+    expect(
+      tester.getSize(find.byIcon(Icons.arrow_back_ios_new)).width,
+      greaterThanOrEqualTo(36),
+    );
   });
 
   testWidgets('글자가 크면 누를 수 없는 라이더 추가는 숨기고 고장 신고는 키운다', (tester) async {

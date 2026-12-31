@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/design/components/buttons.dart';
+import 'package:return_assistant/design/components/large_text.dart';
 import 'package:return_assistant/design/components/notice.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/layouts/actions_layout.dart';
 
 import '../../domain/entity/fault_report.dart';
@@ -35,14 +37,15 @@ class WritingView extends StatelessWidget {
       children: [
         Row(
           children: [
-            BackButton(onPressed: sending ? null : onClose),
+            BackButton(
+              style: growingButton(context),
+              onPressed: sending ? null : onClose,
+            ),
             Expanded(
               child: Text(
                 l10n.faultTitle,
                 textAlign: TextAlign.center,
-                textScaler: MediaQuery.textScalerOf(
-                  context,
-                ).clamp(maxScaleFactor: 1.5),
+                textScaler: titleScaler(context),
                 style: texts.titleMedium,
               ),
             ),
@@ -63,15 +66,13 @@ class WritingView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  WordText(
                     l10n.faultQuestion,
                     style: texts.headlineSmall,
-                    textScaler: MediaQuery.textScalerOf(
-                      context,
-                    ).clamp(maxScaleFactor: 2),
+                    textScaler: titleScaler(context),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  WordText(
                     l10n.faultPickMany,
                     style: texts.bodyMedium?.copyWith(
                       color: colors.onSurfaceVariant,

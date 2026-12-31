@@ -4,6 +4,7 @@
   "placeChosenClear": "Clear chosen place",
   "placeMeters": "{meters} m",
   "placeHint": "Place or neighborhood",
+  "placeHintShort": "Search",
   "placeWordClear": "Clear text",
   "placeCancel": "Cancel",
   "placeNear": "Nearby places to return",

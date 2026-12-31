@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:return_assistant/design/components/large_text.dart';
+import 'package:return_assistant/design/components/word_text.dart';
 import 'package:return_assistant/design/tokens/shape.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
@@ -41,10 +43,10 @@ class PlaceBar extends ConsumerWidget {
                       children: [
                         Icon(
                           place == null ? Icons.search : Icons.place_outlined,
-                          size: 20,
+                          size: growingIcon(context, 20),
                         ),
                         Expanded(
-                          child: Text(
+                          child: WordText(
                             place == null
                                 ? l10n.placeSearch
                                 : '${place.name} '
@@ -63,7 +65,10 @@ class PlaceBar extends ConsumerWidget {
             IconButton(
               tooltip: l10n.placeChosenClear,
               onPressed: ref.read(chosenPlaceProvider.notifier).clear,
-              icon: const Icon(Icons.close, size: Extent.iconSm),
+              icon: Icon(
+                Icons.close,
+                size: growingIcon(context, Extent.iconSm),
+              ),
             ),
         ],
       ),
