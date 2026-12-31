@@ -146,4 +146,4 @@ flutter run --release -t lib/main_phone.dart \
   --dart-define=JUDGE_TOKEN=<APP_TOKEN과 같은 값>
 ```
 
-비밀 글자는 앱 파일에서 꺼낼 수 있다. 혼자 시험하는 앱에만 쓰고 나눠 주지 않는다.
+시크릿은 앱 파일에서 꺼낼 수 있다. 혼자 시험하는 앱에만 쓰고 나눠 주지 않는다.

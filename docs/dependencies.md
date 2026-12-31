@@ -30,16 +30,16 @@
 
 ## flutter_riverpod, riverpod 3.5.0 (2026-12-29)
 
-- **목적:** 상태와 부품을 한 방식으로 만들고 바꿔 끼운다. 까닭은 [결정 기록](decisions.md)에 있다.
+- **목적:** 상태와 의존성을 한 방식으로 만들고 바꿔 끼운다. 까닭은 [결정 기록](decisions.md)에 있다.
 - **비교한 대안**
-  - `bloc` 그대로 쓰기: 잘 돌고 있었다. 다만 부품을 넘기는 일은 따로 풀어야 한다.
-  - `get_it`: 부품만 다루고 상태 관리는 따로 남는다.
+  - `bloc` 그대로 쓰기: 잘 돌고 있었다. 다만 의존성을 넘기는 일은 따로 풀어야 한다.
+  - `get_it`: 의존성만 다루고 상태 관리는 따로 남는다.
 - **라이선스와 보안:** `flutter_riverpod`, `riverpod`, `state_notifier`, `uuid`는 MIT, 나머지는 BSD-3이다. 2026-12-29에 아홉 개를 모두 OSV에서 조회했고 설치된 버전에 알려진 취약점은 없었다.
 - **함께 들어온 것:** `crypto`, `cupertino_ui`, `fixnum`, `listen`, `material_ui`, `state_notifier`, `uuid`. 기존 패키지의 버전은 바뀌지 않았다. `material_ui`는 앱이 직접 쓰지 않는다.
 - **올릴 때:** 3.5.0의 `invalidate`는 변경 기록과 달리 `Notifier` 객체를 다시 쓴다. `ReturnNotifier`가 여기에 맞춰져 있다. 「새로 타면」으로 시작하는 테스트가 지킨다.
-- **실패할 때:** 부품을 넣지 않으면 `StateError`가 무엇이 빠졌는지 알린다.
+- **실패할 때:** 의존성을 넣지 않으면 `StateError`가 무엇이 빠졌는지 알린다.
 - **앱 크기:** 서명하지 않은 아이폰 빌드가 19.7MB에서 19.9MB로 늘었다. `bloc`을 뺀 뒤에도 19.9MB다.
-- **빼는 방법:** 기능마다 `application/`의 notifier와 `return_parts.dart`, 맨 바깥 화면(`return_view.dart`, `fault_report_view.dart`), `lib/app/`과 시작점, `lib/core/`의 두 client에서 쓴다. 업무 규칙과 나머지 화면은 모른다.
+- **빼는 방법:** 기능마다 `application/`의 notifier와 `return_parts.dart`, 맨 바깥 화면(`return_view.dart`, `fault_report_view.dart`), `lib/app/`과 진입점, `lib/core/`의 두 client에서 쓴다. 업무 규칙과 나머지 화면은 모른다.
 
 ## lottie 3.7.0 (2026-12-29)
 
