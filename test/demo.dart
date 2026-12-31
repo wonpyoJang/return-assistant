@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:return_assistant/app/assembly/phone_bike_check.dart';
+import 'package:return_assistant/app/assembly/phone_place_search.dart';
 import 'package:return_assistant/app/bike_page.dart';
 import 'package:return_assistant/app/demo_page.dart';
+import 'package:return_assistant/app/demo_ride_page.dart';
 import 'package:return_assistant/app/fake_fault_camera.dart';
 import 'package:return_assistant/app/fault_report_page.dart';
 import 'package:return_assistant/app/launch.dart';
@@ -10,9 +13,8 @@ import 'package:return_assistant/app/parking_pages.dart';
 import 'package:return_assistant/app/place_search_page.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/core/prefs_client.dart';
+import 'package:return_assistant/features/fault_report/application/fault_report_parts.dart';
 import 'package:return_assistant/features/fault_report/infrastructure/fake/fake_fault_server.dart';
-import 'package:return_assistant/features/place_search/infrastructure/device/device_recent_words.dart';
-import 'package:return_assistant/features/place_search/infrastructure/device/recent_words_client.dart';
 import 'package:return_assistant/features/return/infrastructure/device/device_draft_repository.dart';
 import 'package:return_assistant/features/return/infrastructure/device/draft_client.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
@@ -27,21 +29,20 @@ class Demo {
   /// 휴대폰 앱처럼 켠 링크를 가린다.
   final Launch? launch;
   final server = FakeServer();
-  final drafts = DeviceDraftRepository(
-    DraftClient(PrefsClient(prefs: MemoryPrefs())),
-  );
-  final recentWords = DeviceRecentWords(
-    RecentWordsClient(PrefsClient(prefs: MemoryPrefs())),
-  );
+  final _prefs = PrefsClient(prefs: MemoryPrefs());
+  late final drafts = DeviceDraftRepository(DraftClient(_prefs));
   late final faults = FakeFaultServer(
     isOffline: () => server.network == Network.offline,
   );
   late final GoRouter router = appRouter(
     frame: (screen) => DemoPage(
       server: server,
-      drafts: drafts,
-      faults: faults,
-      recentWords: recentWords,
+      parts: [
+        prefsClientProvider.overrideWithValue(_prefs),
+        faultServerProvider.overrideWithValue(faults),
+        ...phoneBikeCheck,
+        ...phonePlaceSearch,
+      ],
       screen: screen,
     ),
     ride: (_) => const DemoRide(),
