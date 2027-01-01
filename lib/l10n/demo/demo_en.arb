@@ -22,6 +22,7 @@
   "demoNetworkNormal": "Normal",
   "demoNetworkOffline": "Offline",
   "demoNetworkReplyLost": "First reply lost",
+  "demoNetworkRefusing": "Server refuses",
   "demoStage": "Rollout stage",
   "stageShadow": "Shadow mode",
   "stageAdvise": "Advice only",

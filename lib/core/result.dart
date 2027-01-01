@@ -45,5 +45,8 @@ enum Failure {
   conflict,
 
   /// 서버가 다른 까닭으로 실패했다고 답했다.
-  failing,
+  failing;
+
+  /// 서버가 같은 요청에 또 같은 답을 할 실패.
+  bool get isLasting => this == denied || this == conflict;
 }

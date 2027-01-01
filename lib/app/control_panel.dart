@@ -90,6 +90,7 @@ class ControlPanel extends StatelessWidget {
             Network.normal => l10n.demoNetworkNormal,
             Network.offline => l10n.demoNetworkOffline,
             Network.replyLost => l10n.demoNetworkReplyLost,
+            Network.refusing => l10n.demoNetworkRefusing,
           },
           onSelected: (v) {
             server.network = v;

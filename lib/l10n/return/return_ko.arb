@@ -70,6 +70,7 @@
   "unsentTitle": "반납이 아직\n끝나지 않았어요",
   "unsentOfflineBody": "신호가 잡히는 곳에서 앱을 켜 두세요.\n저절로 보내요. 앱이 꺼졌다면 다시 켜 주세요.",
   "unsentServerBody": "서버가 잠시 답하지 못하고 있어요.\n앱을 켜 두면 저절로 다시 보내요.",
+  "unsentRefusedBody": "서버가 이 반납을 받지 않았어요.\n기다려도 끝나지 않을 수 있어요.",
   "unsentWifiBody": "와이파이 로그인이 필요할 수 있어요.\n와이파이를 끄고 다시 보내 보세요.",
   "unsentResumedTitle": "반납을 이어서\n보내고 있어요",
   "unsentResumedBody": "앞서 찍은 사진을 그대로 써요.\n다시 찍지 않아도 돼요.",
@@ -89,6 +90,27 @@
   "unsentPhotoNone": "찍지 못했어요",
   "unsentAgainFailed": "방금 다시 보냈지만 아직 끝나지 않았어요",
   "unsentGoing": "보내고 있어요",
+  "helpNumber": "반납 번호",
+  "helpBody": "고객센터에 반납 번호를 알려 주세요",
+  "helpCopy": "반납 번호 복사",
+  "helpCopied": "복사했어요",
+  "helpCopyFailed": "복사하지 못했어요. 다시 눌러 주세요",
+  "helpCopyText": "반납 번호 {id}\n반납을 누른 때 {day} {time}",
+  "@helpCopyText": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "day": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      },
+      "time": {
+        "type": "DateTime",
+        "format": "jm"
+      }
+    }
+  },
   "sendNowButton": "다시 보내기",
   "returnedMayNotify": "늦게 문제가 보이면 알림을 드릴게요.",
   "returnedSummary": "반납 완료 · {minutes}분 이용",

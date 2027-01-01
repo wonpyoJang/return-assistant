@@ -22,6 +22,7 @@
   "demoNetworkNormal": "정상",
   "demoNetworkOffline": "끊김",
   "demoNetworkReplyLost": "첫 답만 유실",
+  "demoNetworkRefusing": "서버가 거절",
   "demoStage": "출시 단계",
   "stageShadow": "섀도 모드",
   "stageAdvise": "안내만",

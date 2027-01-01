@@ -321,6 +321,18 @@ void main() {
     });
   }
 
+  scenario('서버가 거절해도 저절로 다시 보내고, 받으면 끝난다', (w) {
+    w.server.network = Network.refusing;
+    w.toCamera();
+    w.shoot();
+    w.wait(60);
+    expect((w.state as Unsent).needsHelp, isTrue);
+    w.server.network = Network.normal;
+    w.wait(31);
+    expect(w.state, isA<Returned>());
+    expect(w.server.charges, 1);
+  });
+
   scenario('사진 없이 반납한 것을 앱을 다시 켜도 기억한다', judge: NoPhotoJudge(), (w) {
     w.server.network = Network.offline;
     w.toCamera();

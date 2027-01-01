@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/design/design.dart';
@@ -36,6 +37,8 @@ void main() {
     Failure.closed: '신호가 잡히는 곳',
     Failure.insecure: '와이파이 로그인',
     Failure.unreadable: '와이파이 로그인',
+    Failure.denied: '받지 않았어요',
+    Failure.conflict: '받지 않았어요',
   };
   for (final why in Failure.values) {
     testWidgets('${why.name}: 까닭에 맞는 할 일을 알린다', (tester) async {
@@ -72,19 +75,90 @@ void main() {
     }
   });
 
-  testWidgets('누르고 실패해도 글과 버튼이 움직이지 않는다', (tester) async {
+  testWidgets('누르는 버튼은 늘 제자리고, 글은 고객센터를 처음 알릴 때만 움직인다', (tester) async {
     final first = Unsent(_draft, failure: Failure.unreachable, failures: 1);
     final pressed = first.resending();
-    final places = <(Rect, Rect)>[];
-    for (final state in [first, pressed, pressed.failed(Failure.unreachable)]) {
+    final failed = pressed.failed(Failure.unreachable);
+    final again = failed.resending();
+    final titles = <double>[];
+    final buttons = <Rect>{};
+    for (final state in [
+      first,
+      pressed,
+      failed,
+      again,
+      again.failed(Failure.unreachable),
+    ]) {
       await _show(tester, state);
-      places.add((
-        tester.getRect(findWords('반납이 아직')),
-        tester.getRect(find.byType(MainButton)),
-      ));
+      titles.add(tester.getTopLeft(findWords('반납이 아직')).dy);
+      buttons.add(tester.getRect(find.byType(MainButton)));
     }
-    expect(places.toSet(), hasLength(1));
+    expect(buttons, hasLength(1));
+    expect(titles.take(2).toSet(), hasLength(1));
+    expect(titles.skip(2).toSet(), hasLength(1));
     expect(findWords('방금 다시 보냈지만'), findsOneWidget);
+  });
+
+  testWidgets('눌러서 다시 보낸 것까지 실패해야 고객센터를 알린다', (tester) async {
+    final first = Unsent(_draft).failed(Failure.timedOut);
+    for (final state in [first, first.failed(Failure.timedOut)]) {
+      await _show(tester, state);
+      expect(findWords('고객센터'), findsNothing);
+    }
+    final pressed = first.resending().failed(Failure.timedOut);
+    for (final state in [
+      pressed,
+      pressed.resending(),
+      pressed.failed(Failure.unreachable),
+    ]) {
+      await _show(tester, state);
+      expect(findWords('고객센터'), findsOneWidget);
+      expect(findWords('3f9a1c20'), findsOneWidget);
+    }
+  });
+
+  testWidgets('앱을 다시 켜 저절로 보낸 것이 실패하면 아직 고객센터를 알리지 않는다', (tester) async {
+    await _show(tester, Unsent(_draft).resending().failed(Failure.timedOut));
+    expect(findWords('고객센터'), findsNothing);
+  });
+
+  testWidgets('다시 보내도 같은 실패면 바로 고객센터를 알리고, 저절로 보낸다고 하지 않는다', (tester) async {
+    for (final why in [Failure.denied, Failure.conflict]) {
+      await _show(tester, Unsent(_draft).failed(why));
+      expect(findWords('고객센터'), findsOneWidget);
+      expect(findWords('저절로'), findsNothing);
+    }
+  });
+
+  testWidgets('반납 번호 전체와 누른 때를 복사한다', (tester) async {
+    String? copied;
+    var broken = true;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method != 'Clipboard.setData') return null;
+        if (broken) throw PlatformException(code: 'no');
+        copied = (call.arguments as Map)['text'] as String;
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await _show(tester, Unsent(_draft).failed(Failure.conflict));
+    await tester.tap(find.text('반납 번호 복사'));
+    await tester.pump();
+    expect(findWords('복사하지 못했어요'), findsOneWidget);
+    broken = false;
+    await tester.tap(findWords('복사하지 못했어요'));
+    await tester.pump();
+    expect(find.text('복사했어요'), findsOneWidget);
+    expect(copied, contains(_draft.returnId));
+    expect(copied, contains('2027년 1월 1일'));
+    expect(copied, contains('2:32'));
   });
 
   testWidgets('보내는 동안에는 눌리지 않는다', (tester) async {
