@@ -55,6 +55,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
       judge: ref.watch(parkingJudgeProvider),
       policy: ref.watch(returnPolicyProvider),
       notice: ref.watch(lateNoticeProvider.notifier),
+      onUnexpected: ref.watch(unexpectedErrorProvider),
       onLate: (decision) {
         logReturn.hearLate(checkParking.confirmed);
         if (ref.mounted) _hearLate(decision);

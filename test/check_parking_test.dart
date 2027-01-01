@@ -44,6 +44,7 @@ void main() {
         policy: () => ReturnPolicy(stage: stage),
         notice: notice,
         onLate: (_) {},
+        onUnexpected: (error, _) => fail('$error'),
       );
       check(
         const ParkingPhoto('photo'),

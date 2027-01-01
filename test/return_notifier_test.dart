@@ -148,6 +148,9 @@ class World {
   late ProviderContainer app;
   final parkings = _Parkings();
 
+  /// 기록으로 넘긴 예상 밖의 오류.
+  final errors = <Object>[];
+
   /// 남은 기록의 점수. 새것부터.
   List<int?> get scores {
     final scores = <int?>[];
@@ -169,6 +172,9 @@ class World {
         ),
         deviceNoticeProvider.overrideWithValue(notice),
         returnServerProvider.overrideWithValue(server),
+        unexpectedErrorProvider.overrideWithValue((error, _) {
+          errors.add(error);
+        }),
         connectionProvider.overrideWithValue(connection),
         draftRepositoryProvider.overrideWithValue(drafts),
         returnLogProvider.overrideWith(ParkingLogLink.new),
@@ -695,9 +701,9 @@ void main() {
     expect(w.notice.shown, isEmpty);
   });
 
-  for (final (name, judge) in [
-    ('30초가 넘은 답은', SlowJudge(31)),
-    ('늦게 고장 나면', SlowJudge(8, breaks: true)),
+  for (final (name, judge, errors) in [
+    ('30초가 넘은 답은', SlowJudge(31), isEmpty),
+    ('늦게 고장 나면', SlowJudge(8, breaks: true), [isStateError]),
   ]) {
     test('$name 알리지 않는다', () {
       fakeAsync((time) {
@@ -708,6 +714,7 @@ void main() {
         expect(w.state, isA<Returned>());
         expect(w.notice.shown, isEmpty);
         expect(w.notice.waiting, isEmpty);
+        expect(w.errors, errors);
       });
     });
   }
@@ -733,6 +740,7 @@ void main() {
       w.shoot();
       w.wait(1);
       expect((w.state as Returned).review, ReviewReason.noAnswer);
+      expect(w.errors.single, isStateError);
     });
   });
 

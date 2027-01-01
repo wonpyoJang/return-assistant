@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:riverpod/riverpod.dart';
 
 import '../domain/interface/port/answer_feedback.dart';
@@ -34,6 +36,11 @@ final answerFeedbackProvider = Provider<AnswerFeedback>(
 final returnPolicyProvider = Provider<ReturnPolicy Function()>(
   (_) =>
       () => const ReturnPolicy(),
+);
+
+/// 잡았지만 예상하지 못한 오류. 잡지 않은 오류와 같은 길로 보내 함께 남긴다.
+final unexpectedErrorProvider = Provider<void Function(Object, StackTrace)>(
+  (_) => Zone.current.handleUncaughtError,
 );
 
 Never _missing(String name) => throw StateError('$name에 부품을 넣어야 한다');
