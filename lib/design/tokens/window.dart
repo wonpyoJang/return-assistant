@@ -1,4 +1,4 @@
-import 'dart:ui' show DisplayFeatureState;
+import 'dart:ui' show DisplayFeature, DisplayFeatureState;
 
 import 'package:flutter/widgets.dart';
 
@@ -11,12 +11,18 @@ bool isShortWindow(BuildContext context) =>
     MediaQuery.sizeOf(context).height < 480;
 
 /// 반쯤 접어 세운 휴대폰의 접힌 선. 위치는 창의 왼쪽 위에서 잰다.
-/// 안드로이드만 알려 준다.
+/// 안드로이드만 알려 준다. 창을 나눠 써서 선의 한쪽이 너무 좁으면 없는 것으로
+/// 본다. 좁은 칸에는 셔터와 버튼이 들어가지 않는다.
 Rect? halfFoldOf(BuildContext context) {
-  for (final feature in MediaQuery.displayFeaturesOf(context)) {
-    if (feature.state == DisplayFeatureState.postureHalfOpened) {
-      return feature.bounds;
-    }
+  final Size(:width, :height) = MediaQuery.sizeOf(context);
+  for (final DisplayFeature(:state, :bounds) in MediaQuery.displayFeaturesOf(
+    context,
+  )) {
+    if (state != DisplayFeatureState.postureHalfOpened) continue;
+    final (before, after) = bounds.width > bounds.height
+        ? (bounds.top, height - bounds.bottom)
+        : (bounds.left, width - bounds.right);
+    if (before >= 200 && after >= 200) return bounds;
   }
   return null;
 }

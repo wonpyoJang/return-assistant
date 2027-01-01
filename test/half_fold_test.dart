@@ -2,7 +2,9 @@ import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/app/return_first.dart';
 import 'package:return_assistant/design/design.dart';
+import 'package:return_assistant/features/return/application/state/return_state.dart';
 
 import 'screens.dart';
 
@@ -155,6 +157,49 @@ void main() {
         expect(after, greaterThanOrEqualTo(fold));
       }
       expect(tester.getSize(find.byType(Popup)), phone.size);
+    });
+  }
+
+  testWidgets('접힌 선이 화면 끝에 있으면 접지 않은 것처럼 그린다', (tester) async {
+    for (final top in const [0.0, 60.0, 944.0, 1004.0]) {
+      open(tester, (size: _desk.size, fold: Rect.fromLTWH(0, top, 412, 0)));
+      await tester.pumpWidget(shooting());
+      await tester.pump();
+      final picture = tester.getRect(find.byType(_Camera));
+      expect(picture.height, greaterThan(500), reason: '$top');
+      expect(find.byType(Shutter).hitTestable(), findsOne, reason: '$top');
+    }
+  });
+
+  for (final (name, phone) in [('책상에 세우면', _desk), ('책처럼 펴면', _book)]) {
+    testWidgets('$name 먼저 반납하라는 창은 한 칸에, 바탕은 화면 전체에 있다', (tester) async {
+      open(tester, phone);
+      await tester.pumpWidget(
+        app(
+          withReturn(
+            StillReturn(const Riding()),
+            Builder(
+              builder: (context) => TextButton(
+                onPressed: () => tellToReturnFirst(context),
+                child: const Text('열기'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('열기'));
+      await tester.pumpAndSettle();
+      final button = tester.getRect(find.byType(MainButton));
+      if (phone == _desk) {
+        expect(button.top, greaterThanOrEqualTo(phone.fold.top));
+      } else {
+        expect(button.left, greaterThanOrEqualTo(phone.fold.left));
+      }
+      final ground = find.byWidgetPredicate(
+        (widget) => widget is ModalBarrier && widget.color != null,
+      );
+      expect(tester.getSize(ground), phone.size);
+      expect(tester.widget<ModalBarrier>(ground).color, DesignColors.scrim);
     });
   }
 }

@@ -27,6 +27,8 @@ class FareSheet extends StatelessWidget {
     const round = BorderRadius.vertical(top: Radius.circular(Corner.lg));
     final short = isShortWindow(context);
     final totalFirst = isLargeText(context) || short;
+    // 좁혀서 다음 줄이 조금 보여야 아래에 더 있는 줄 안다.
+    final gap = short ? 16.0 : 34.0;
     final total = AmountRow(
       l10n.ridingEstimatedFare,
       l10n.fare(estimate.fare),
@@ -39,10 +41,10 @@ class FareSheet extends StatelessWidget {
           if (totalFirst) ...[
             total,
             if (belowTotal case final below? when short) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               below,
             ],
-            const Divider(height: 34),
+            Divider(height: gap),
           ],
           EndsRow(
             start: Text.rich(
@@ -67,7 +69,7 @@ class FareSheet extends StatelessWidget {
             ),
             end: SmallBadge(l10n.ridingPerMinute(l10n.fare(rule.perMinute))),
           ),
-          const Divider(height: 34),
+          Divider(height: gap),
           AmountRow(l10n.ridingPayment, l10n.ridingPaymentCard, arrow: true),
           if (estimate.discount > 0) ...[
             const SizedBox(height: 16),

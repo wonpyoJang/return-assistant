@@ -137,7 +137,12 @@ void main() {
     expect(tester.getSize(find.byType(MapSketch)).width, 904);
   });
 
-  for (final size in const [Size(750, 832), Size(904, 640), Size(834, 1194)]) {
+  for (final size in const [
+    Size(750, 832),
+    Size(904, 640),
+    Size(834, 1194),
+    Size(700, 450),
+  ]) {
     testWidgets('$size에서 글자를 크게 키워도 주행 화면이 잘리지 않는다', (tester) async {
       tester.view
         ..physicalSize = size
