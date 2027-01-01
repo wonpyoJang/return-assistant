@@ -82,6 +82,30 @@ void main() {
   });
 
   for (final brightness in Brightness.values) {
+    test('${brightness.name}: 대비를 높이면 글자와 선이 더 뚜렷하다', () {
+      Color on(Tone tone) => tone.on(brightness, strong: true);
+      for (final (ink, ground, least) in [
+        (DesignColors.onInk, DesignColors.ink, 7),
+        (DesignColors.onSurface, DesignColors.surface, 7),
+        (DesignColors.onSurface, DesignColors.surfaceLow, 7),
+        (DesignColors.onSurfaceQuiet, DesignColors.surface, 7),
+        (DesignColors.onSurfaceQuiet, DesignColors.surfaceLow, 7),
+        (DesignColors.info, DesignColors.surface, 7),
+        (DesignColors.info, DesignColors.surfaceLow, 7),
+        (DesignColors.onInfoGround, DesignColors.infoGround, 7),
+        (DesignColors.lost, DesignColors.surface, 7),
+        (DesignColors.discount, DesignColors.surface, 7),
+        (DesignColors.line, DesignColors.surface, 3),
+        (DesignColors.infoSoft, DesignColors.surface, 3),
+      ]) {
+        expect(
+          _contrast(on(ink), on(ground)),
+          greaterThanOrEqualTo(least),
+          reason: '${on(ink)} / ${on(ground)}',
+        );
+      }
+    });
+
     test('${brightness.name}: 짝지은 색의 대비가 충분하다', () {
       Color on(Tone tone) => tone.on(brightness);
       for (final (ink, ground) in [

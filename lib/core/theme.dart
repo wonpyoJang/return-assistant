@@ -4,7 +4,8 @@ import '../design/tokens/colors.dart';
 import '../design/tokens/type.dart';
 import 'screen_slide.dart';
 
-ThemeData appTheme(Brightness brightness) {
+/// [strong]이면 휴대폰의 「대비 증가」에 맞춰 글자와 선을 더 뚜렷하게 한다.
+ThemeData appTheme(Brightness brightness, {bool strong = false}) {
   final ink = DesignColors.ink.on(brightness);
   final colors =
       ColorScheme.fromSeed(
@@ -16,14 +17,20 @@ ThemeData appTheme(Brightness brightness) {
         onPrimary: DesignColors.onInk.on(brightness),
         surface: DesignColors.surface.on(brightness),
         onSurface: DesignColors.onSurface.on(brightness),
-        onSurfaceVariant: DesignColors.onSurfaceQuiet.on(brightness),
+        onSurfaceVariant: DesignColors.onSurfaceQuiet.on(
+          brightness,
+          strong: strong,
+        ),
         surfaceContainerLow: DesignColors.surfaceLow.on(brightness),
         surfaceContainerHigh: DesignColors.surfaceHigh.on(brightness),
         inverseSurface: DesignColors.onSurface.on(brightness),
-        outlineVariant: DesignColors.line.on(brightness),
-        tertiary: DesignColors.info.on(brightness),
+        outlineVariant: DesignColors.line.on(brightness, strong: strong),
+        tertiary: DesignColors.info.on(brightness, strong: strong),
         tertiaryContainer: DesignColors.infoGround.on(brightness),
-        onTertiaryContainer: DesignColors.onInfoGround.on(brightness),
+        onTertiaryContainer: DesignColors.onInfoGround.on(
+          brightness,
+          strong: strong,
+        ),
       );
   return ThemeData(
     colorScheme: colors,

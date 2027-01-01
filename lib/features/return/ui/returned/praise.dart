@@ -66,7 +66,7 @@ class _PraiseState extends State<Praise> with SingleTickerProviderStateMixin {
             ring: _ring,
             face: _face,
             smile: _smile,
-            track: DesignColors.infoGround.on(colors.brightness),
+            track: DesignColors.infoGround.of(context),
           ),
         ),
       ),
@@ -171,8 +171,7 @@ class _Reason extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final ink = DesignColors.onInfoGround.on(brightness);
+    final ink = DesignColors.onInfoGround.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(
         Space.s8,
@@ -181,7 +180,7 @@ class _Reason extends StatelessWidget {
         Space.s8,
       ),
       decoration: BoxDecoration(
-        color: DesignColors.infoGround.on(brightness),
+        color: DesignColors.infoGround.of(context),
         borderRadius: BorderRadius.circular(Corner.lg),
       ),
       child: Row(

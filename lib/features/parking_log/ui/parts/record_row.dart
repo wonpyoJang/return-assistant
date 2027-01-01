@@ -13,7 +13,7 @@ class RecordRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ThemeData(colorScheme: colors, :brightness) = Theme.of(context);
+    final colors = Theme.of(context).colorScheme;
     final ParkingRecord(:score, :broken) = record;
     final points = WordText(
       l10n.parkingScore(score),
@@ -53,7 +53,7 @@ class RecordRow extends StatelessWidget {
                         style: DesignText.bodySm.copyWith(
                           color: broken == null || broken.isEmpty
                               ? colors.onSurfaceVariant
-                              : DesignColors.lost.on(brightness),
+                              : DesignColors.lost.of(context),
                         ),
                       ),
                       if (!beside) points,

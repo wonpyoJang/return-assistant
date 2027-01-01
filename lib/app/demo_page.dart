@@ -106,6 +106,7 @@ class _DemoPageState extends State<DemoPage> {
   Widget build(BuildContext context) {
     final theme = appTheme(
       _brightness ?? MediaQuery.platformBrightnessOf(context),
+      strong: MediaQuery.highContrastOf(context),
     );
     final phone = _PhoneFrame(
       child: switch (_app) {

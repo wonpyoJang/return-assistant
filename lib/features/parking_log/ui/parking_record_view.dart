@@ -204,7 +204,7 @@ class _Record extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ThemeData(colorScheme: colors, :brightness) = Theme.of(context);
+    final colors = Theme.of(context).colorScheme;
     final quiet = DesignText.bodySm.copyWith(color: colors.onSurfaceVariant);
     final broken = record.broken;
     final toFix = ParkingRule.values.where(
@@ -219,7 +219,7 @@ class _Record extends StatelessWidget {
               l10n.parkingDeleteFailed,
               textAlign: TextAlign.center,
               style: DesignText.bodySm.copyWith(
-                color: DesignColors.lost.on(brightness),
+                color: DesignColors.lost.of(context),
               ),
             ),
           ),
@@ -284,10 +284,10 @@ class _RuleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ThemeData(colorScheme: colors, :brightness) = Theme.of(context);
+    final colors = Theme.of(context).colorScheme;
     final color = kept
         ? colors.onSurfaceVariant
-        : DesignColors.lost.on(brightness);
+        : DesignColors.lost.of(context);
     final points = WordText(
       l10n.parkingOutOf(kept ? rule.points : 0, rule.points),
       style: DesignText.titleSm.copyWith(color: kept ? null : color),
