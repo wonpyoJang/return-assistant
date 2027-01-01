@@ -17,11 +17,13 @@ class CameraGuide extends StatelessWidget {
     final large = isLargeText(context);
     final short = isShortWindow(context);
     final corners = !large && !short;
+    // 뒤에 카메라가 비치지 않으면 X가 촬영을 그만두는 것으로 보인다.
+    final opaque = large || short;
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 2.4,
       child: ColoredBox(
         // 글이 뒤의 시간이나 도움말과 겹치면 읽히지 않는다.
-        color: large || short ? DesignColors.camera : DesignColors.scrimStrong,
+        color: opaque ? DesignColors.camera : DesignColors.scrimStrong,
         child: _Area(
           corners: corners,
           child: Column(
@@ -86,7 +88,7 @@ class CameraGuide extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               // X만으로는 닫으면 촬영이 시작된다는 것을 알기 어렵다.
-              if (large) ...[
+              if (opaque) ...[
                 MainButton(
                   l10n.guideButton,
                   on: ButtonGround.camera,
@@ -99,7 +101,7 @@ class CameraGuide extends StatelessWidget {
                 on: ButtonGround.camera,
                 onPressed: onCancel,
               ),
-              if (!large) ...[
+              if (!opaque) ...[
                 const SizedBox(height: 16),
                 IconButton(
                   tooltip: l10n.guideButton,
