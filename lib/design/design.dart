@@ -25,3 +25,4 @@ export 'tokens/colors.dart';
 export 'tokens/motion.dart';
 export 'tokens/shape.dart';
 export 'tokens/type.dart';
+export 'tokens/window.dart';

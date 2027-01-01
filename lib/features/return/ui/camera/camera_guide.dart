@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:return_assistant/design/design.dart';
 
@@ -13,13 +15,14 @@ class CameraGuide extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
     final large = isLargeText(context);
+    final wide = isWideWindow(context);
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 2.4,
       child: ColoredBox(
         // 큰 글자에서는 뒤의 도움말이 비치면 겹쳐 읽힌다.
         color: large ? DesignColors.camera : DesignColors.scrimStrong,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 44, 24, 32),
+        child: _Area(
+          corners: !large,
           child: Column(
             children: [
               Expanded(
@@ -63,15 +66,16 @@ class CameraGuide extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 20),
-                            const Expanded(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 42),
-                                child: CustomPaint(
-                                  painter: _CornersPainter(),
-                                  size: Size.infinite,
+                            if (!wide)
+                              const Expanded(
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 42),
+                                  child: CustomPaint(
+                                    painter: _CornersPainter(),
+                                    size: Size.infinite,
+                                  ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                       ),
@@ -108,6 +112,54 @@ class CameraGuide extends StatelessWidget {
                 ),
               ],
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 넓은 창에서는 안내를 카메라 그림 위에 모은다. 화면에 맞춰 늘리면 모서리가
+/// 찍히지 않는 곳까지 가리킨다.
+class _Area extends StatelessWidget {
+  const _Area({required this.corners, required this.child});
+  final bool corners;
+  final Widget child;
+
+  /// 사진은 16:9이다. 가로로 넓은 창이면 기기도 가로로 든 것으로 본다.
+  static double _pictureWidth(BoxConstraints box) =>
+      box.maxWidth > box.maxHeight
+      ? min(box.maxWidth, box.maxHeight * 16 / 9)
+      : max(360, box.maxHeight * 9 / 16);
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isWideWindow(context)) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(24, 44, 24, 32),
+        child: child,
+      );
+    }
+    // 큰 글자는 그림 위에 모으면 버튼까지 들어가지 않는다.
+    if (!corners) {
+      return ReadingWidth(
+        child: Padding(padding: const EdgeInsets.all(Space.s16), child: child),
+      );
+    }
+    return Padding(
+      padding: ShootingLayout.wideMargin(context),
+      child: LayoutBuilder(
+        builder: (context, box) => Center(
+          child: Container(
+            width: _pictureWidth(box),
+            padding: const EdgeInsets.all(Space.s24),
+            child: CustomPaint(
+              painter: const _CornersPainter(),
+              child: Padding(
+                padding: const EdgeInsets.all(Space.s20),
+                child: child,
+              ),
+            ),
           ),
         ),
       ),

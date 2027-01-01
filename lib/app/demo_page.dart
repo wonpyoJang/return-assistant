@@ -188,7 +188,16 @@ class _PhoneFrame extends StatelessWidget {
         borderRadius: BorderRadius.circular(36),
         border: Border.all(color: colors.inverseSurface, width: 8),
       ),
-      child: child,
+      // 브라우저가 넓어도 앱은 휴대폰의 크기로 배치한다.
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          size: const Size(344, 704),
+          padding: EdgeInsets.zero,
+          viewPadding: EdgeInsets.zero,
+          displayFeatures: const [],
+        ),
+        child: child,
+      ),
     );
   }
 }
