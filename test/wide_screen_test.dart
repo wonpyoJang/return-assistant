@@ -15,6 +15,7 @@ import 'package:return_assistant/features/place_search/ui/parts/place_row.dart';
 import 'package:return_assistant/features/place_search/ui/place_search_view.dart';
 import 'package:return_assistant/features/return/application/state/return_state.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
+import 'package:return_assistant/features/return/ui/riding/map_sketch.dart';
 
 import 'screens.dart';
 
@@ -78,7 +79,7 @@ class _NoWords implements RecentWordsRepository {
 void main() {
   for (final size in _wide) {
     testWidgets('$size에서 버튼은 480, 목록은 600까지만 늘어난다', (tester) async {
-      await _open(tester, size, view(const Riding()));
+      await _open(tester, size, view(const Returned(discounted)));
       _expectCentered(tester, find.byType(MainButton), 480);
 
       await _open(tester, size, _history());
@@ -96,7 +97,52 @@ void main() {
     });
   }
 
-  for (final size in const [Size(750, 832), Size(904, 640), Size(834, 1194)]) {
+  for (final (size, width) in const [
+    (Size(904, 640), 361.6),
+    (Size(640, 600), 360.0),
+    (Size(750, 400), 360.0),
+    (Size(700, 450), 360.0),
+    (Size(1194, 834), 400.0),
+  ]) {
+    testWidgets('$size에서는 지도와 정보를 나란히 둔다', (tester) async {
+      await _open(tester, size, view(const Riding()));
+      final map = tester.getRect(find.byType(MapSketch));
+      expect(map.width, closeTo(size.width - width, 0.1));
+      expect(map.height, size.height);
+      final button = tester.getRect(find.byType(MainButton));
+      expect(button.left, greaterThan(map.right));
+      expect(button.bottom, lessThanOrEqualTo(size.height));
+      expect(find.text('고장 신고').hitTestable(), findsOne);
+      final fare = tester.getRect(find.text('예상 요금'));
+      expect(fare.left, greaterThan(map.right));
+      expect(fare.bottom, lessThanOrEqualTo(button.top));
+    });
+  }
+
+  for (final size in const [Size(750, 832), Size(640, 904)]) {
+    testWidgets('$size에서는 지도가 화면 끝까지 깔린다', (tester) async {
+      await _open(tester, size, view(const Riding()));
+      expect(tester.getSize(find.byType(MapSketch)), size);
+      _expectCentered(tester, find.byType(MainButton), 480);
+    });
+  }
+
+  testWidgets('글자를 크게 키우면 넓어도 나란히 두지 않는다', (tester) async {
+    tester.view
+      ..physicalSize = const Size(904, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app(view(const Riding()), textScale: 2));
+    await settleScreen(tester);
+    expect(tester.getSize(find.byType(MapSketch)).width, 904);
+  });
+
+  for (final size in const [
+    Size(750, 832),
+    Size(904, 640),
+    Size(834, 1194),
+    Size(700, 450),
+  ]) {
     testWidgets('$size에서 글자를 크게 키워도 주행 화면이 잘리지 않는다', (tester) async {
       tester.view
         ..physicalSize = size
