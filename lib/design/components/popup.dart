@@ -35,6 +35,7 @@ class Popup extends StatelessWidget {
   final bool warns;
 
   static const _gutter = Space.s12;
+  static const _widest = 400.0;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +56,7 @@ class Popup extends StatelessWidget {
           child: _FadeIn(
             child: Container(
               width: double.infinity,
+              constraints: const BoxConstraints(maxWidth: _widest),
               // 스크롤 막대가 글과 겹치지 않게 여백의 일부를 안쪽에서 준다.
               padding: EdgeInsets.fromLTRB(
                 Space.s16 - _gutter,

@@ -65,10 +65,14 @@ class _RidingViewState extends State<RidingView> {
     final estimate = _estimate = _price();
     // 큰 글자에서는 반납이 안 됐다는 말이 화면 밖으로 밀리지 않게 맨 위에 둔다.
     final large = isLargeText(context);
-    final notices = [
-      const _OfflineNotice(),
-      if (widget.stopped case final stopped?) _StoppedToast(stopped),
-    ];
+    final notices = ReadingWidth(
+      child: Column(
+        children: [
+          const _OfflineNotice(),
+          if (widget.stopped case final stopped?) _StoppedToast(stopped),
+        ],
+      ),
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -83,12 +87,12 @@ class _RidingViewState extends State<RidingView> {
                     child: IntrinsicHeight(
                       child: Column(
                         children: [
-                          if (large) ...notices,
+                          if (large) notices,
                           RideCard(
                             minutes: estimate.minutes,
                             placeBar: widget.placeBar,
                           ),
-                          if (!large) ...notices,
+                          if (!large) notices,
                           Expanded(
                             child: MapButtons(
                               onReportFault: widget.onReportFault,
@@ -105,11 +109,13 @@ class _RidingViewState extends State<RidingView> {
             // 요금이 붙는 동안이라, 글자가 아무리 커도 찾지 않고 누르게 한다.
             ColoredBox(
               color: colors.surface,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                child: MainButton(
-                  l10n.returnButton,
-                  onPressed: widget.onReturn,
+              child: ReadingWidth(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                  child: MainButton(
+                    l10n.returnButton,
+                    onPressed: widget.onReturn,
+                  ),
                 ),
               ),
             ),

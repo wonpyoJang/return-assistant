@@ -56,11 +56,14 @@ class _PlaceSearchViewState extends ConsumerState<PlaceSearchView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SearchHeader(
-            controller: _text,
-            onChanged: _notifier.type,
-            onClear: _clear,
-            onClose: widget.onClose,
+          ReadingWidth(
+            max: ReadingWidth.list,
+            child: SearchHeader(
+              controller: _text,
+              onChanged: _notifier.type,
+              onClear: _clear,
+              onClose: widget.onClose,
+            ),
           ),
           SizedBox(
             height: 3,
@@ -148,7 +151,10 @@ class _Scroll extends StatelessWidget {
         controller: controller,
         padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        children: children,
+        children: [
+          for (final child in children)
+            ReadingWidth(max: ReadingWidth.list, child: child),
+        ],
       ),
     ),
   );

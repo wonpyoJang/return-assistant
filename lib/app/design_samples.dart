@@ -153,6 +153,10 @@ List<DesignGroup> designGroups(AppLocalizations l10n) => [
       ),
       DesignSample('WordText', WordText(l10n.issueRoadLate)),
       DesignSample(
+        'ReadingWidth',
+        ReadingWidth(max: 240, child: Toast(l10n.ridingOffline)),
+      ),
+      DesignSample(
         'LargeTextBar',
         LargeTextBar(
           builder: (controller) => ListView(

@@ -53,76 +53,74 @@ class FareSheet extends StatelessWidget {
               color: colors.surface,
               borderRadius: round,
             ),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                  child: Column(
-                    children: [
-                      if (large) ...[total, const Divider(height: 34)],
-                      EndsRow(
-                        start: Text.rich(
-                          TextSpan(
-                            children: [
-                              const WidgetSpan(
-                                alignment: PlaceholderAlignment.middle,
-                                child: Icon(
-                                  Icons.bolt,
-                                  size: 30,
-                                  color: DesignColors.warning,
-                                ),
+            child: ReadingWidth(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+                child: Column(
+                  children: [
+                    if (large) ...[total, const Divider(height: 34)],
+                    EndsRow(
+                      start: Text.rich(
+                        TextSpan(
+                          children: [
+                            const WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: Icon(
+                                Icons.bolt,
+                                size: 30,
+                                color: DesignColors.warning,
                               ),
-                              TextSpan(
-                                text:
-                                    ' ${keepWords(context, l10n.ridingPowerAssist)}  ',
-                                semanticsLabel: l10n.ridingPowerAssist,
-                              ),
-                              TextSpan(text: l10n.ridingSpeed, style: quiet),
-                            ],
-                          ),
-                          style: texts.titleMedium,
+                            ),
+                            TextSpan(
+                              text:
+                                  ' ${keepWords(context, l10n.ridingPowerAssist)}  ',
+                              semanticsLabel: l10n.ridingPowerAssist,
+                            ),
+                            TextSpan(text: l10n.ridingSpeed, style: quiet),
+                          ],
                         ),
-                        end: SmallBadge(
-                          l10n.ridingPerMinute(l10n.fare(rule.perMinute)),
-                        ),
+                        style: texts.titleMedium,
                       ),
-                      const Divider(height: 34),
+                      end: SmallBadge(
+                        l10n.ridingPerMinute(l10n.fare(rule.perMinute)),
+                      ),
+                    ),
+                    const Divider(height: 34),
+                    AmountRow(
+                      l10n.ridingPayment,
+                      l10n.ridingPaymentCard,
+                      arrow: true,
+                    ),
+                    if (estimate.discount > 0) ...[
+                      const SizedBox(height: 16),
                       AmountRow(
-                        l10n.ridingPayment,
-                        l10n.ridingPaymentCard,
+                        l10n.ridingDiscount,
+                        l10n.discountAmount(l10n.fare(estimate.discount)),
+                        kind: AmountKind.discount,
+                        membership: l10n.membershipName,
                         arrow: true,
                       ),
-                      if (estimate.discount > 0) ...[
-                        const SizedBox(height: 16),
-                        AmountRow(
-                          l10n.ridingDiscount,
-                          l10n.discountAmount(l10n.fare(estimate.discount)),
-                          kind: AmountKind.discount,
-                          membership: l10n.membershipName,
-                          arrow: true,
-                        ),
-                        if (rule.flatStart case final flat?)
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 22),
-                              child: WordText(
-                                l10n.membershipDetail(
-                                  flat.minutes,
-                                  l10n.fare(flat.fare),
-                                ),
-                                style: texts.bodySmall?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
+                      if (rule.flatStart case final flat?)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 22),
+                            child: WordText(
+                              l10n.membershipDetail(
+                                flat.minutes,
+                                l10n.fare(flat.fare),
+                              ),
+                              style: texts.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
                               ),
                             ),
                           ),
-                      ],
-                      if (!large) ...[const Divider(height: 34), total],
+                        ),
                     ],
-                  ),
+                    if (!large) ...[const Divider(height: 34), total],
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ],

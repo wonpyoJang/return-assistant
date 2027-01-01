@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../components/buttons.dart';
 import '../components/large_text.dart';
+import '../components/reading_width.dart';
 import '../components/shutter.dart';
 import '../components/small_badge.dart';
 import '../components/word_text.dart';
@@ -191,61 +192,63 @@ class NoCameraLayout extends StatelessWidget {
   Widget build(BuildContext context) => ColoredBox(
     color: DesignColors.camera,
     child: Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.s24 - _gutter,
-          vertical: Space.s24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // 글이 길어도 다음으로 갈 버튼은 늘 보이게 글만 민다.
-            Flexible(
-              child: LargeTextScroll(
-                gutter: _gutter,
-                bar: DesignColors.onCamera,
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      WordText(
-                        title,
-                        style: DesignText.titleXl.copyWith(
-                          color: DesignColors.onCamera,
+      child: ReadingWidth(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.s24 - _gutter,
+            vertical: Space.s24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 글이 길어도 다음으로 갈 버튼은 늘 보이게 글만 민다.
+              Flexible(
+                child: LargeTextScroll(
+                  gutter: _gutter,
+                  bar: DesignColors.onCamera,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        WordText(
+                          title,
+                          style: DesignText.titleXl.copyWith(
+                            color: DesignColors.onCamera,
+                          ),
+                          textScaler: titleScaler(context),
                         ),
-                        textScaler: titleScaler(context),
-                      ),
-                      const SizedBox(height: Space.s12),
-                      WordText(
-                        body,
-                        style: DesignText.body.copyWith(
-                          color: DesignColors.onCamera,
+                        const SizedBox(height: Space.s12),
+                        WordText(
+                          body,
+                          style: DesignText.body.copyWith(
+                            color: DesignColors.onCamera,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: Space.s24),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: _gutter),
-              child: MainButton(
-                button,
-                on: ButtonGround.camera,
-                onPressed: onPressed,
+              const SizedBox(height: Space.s24),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _gutter),
+                child: MainButton(
+                  button,
+                  on: ButtonGround.camera,
+                  onPressed: onPressed,
+                ),
               ),
-            ),
-            if (secondary case final secondary?) ...[
-              if (isLargeText(context)) const SizedBox(height: Space.s12),
-              QuietButton(
-                secondary,
-                on: ButtonGround.camera,
-                onPressed: onSecondary,
-              ),
+              if (secondary case final secondary?) ...[
+                if (isLargeText(context)) const SizedBox(height: Space.s12),
+                QuietButton(
+                  secondary,
+                  on: ButtonGround.camera,
+                  onPressed: onSecondary,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     ),

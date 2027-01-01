@@ -6,6 +6,7 @@ import '../tokens/shape.dart';
 import '../tokens/type.dart';
 import 'buttons.dart';
 import 'large_text.dart';
+import 'reading_width.dart';
 import 'word_text.dart';
 
 /// 이용자가 지금 알아야 할 문제를 알리는 노란 경고. 한 화면에 하나만 둔다.
@@ -67,37 +68,39 @@ class TopNotice extends StatelessWidget {
       ),
       child: SafeArea(
         bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.s4,
-            vertical: Space.s20,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: Space.s16,
-            children: [
-              Flexible(
-                child: LargeTextScroll(
-                  gutter: Space.s12,
-                  bar: DesignColors.onWarning,
-                  child: MergeSemantics(
-                    child: Semantics(
-                      liveRegion: true,
-                      child: _Message(title, body),
+        child: ReadingWidth(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.s4,
+              vertical: Space.s20,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: Space.s16,
+              children: [
+                Flexible(
+                  child: LargeTextScroll(
+                    gutter: Space.s12,
+                    bar: DesignColors.onWarning,
+                    child: MergeSemantics(
+                      child: Semantics(
+                        liveRegion: true,
+                        child: _Message(title, body),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.s12),
-                child: MainButton(
-                  button,
-                  on: ButtonGround.warning,
-                  compact: true,
-                  onPressed: onPressed,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.s12),
+                  child: MainButton(
+                    button,
+                    on: ButtonGround.warning,
+                    compact: true,
+                    onPressed: onPressed,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

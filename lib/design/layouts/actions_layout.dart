@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../components/large_text.dart';
+import '../components/reading_width.dart';
 import '../tokens/shape.dart';
 
 /// 글자가 아주 크면 버튼이 안내를 가리므로 글과 함께 스크롤한다.
@@ -26,17 +27,24 @@ class ActionsLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pinned = pinsActions(context);
-    final buttons = Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Space.s20,
-        Space.s8,
-        Space.s20,
-        Space.s16,
+    final buttons = ReadingWidth(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Space.s20,
+          Space.s8,
+          Space.s20,
+          Space.s16,
+        ),
+        child: Column(spacing: pinned ? 0 : Space.s12, children: actions),
       ),
-      child: Column(spacing: pinned ? 0 : Space.s12, children: actions),
     );
     final words = LargeTextScroll(
-      child: Column(children: [child, if (!pinned) buttons]),
+      child: Column(
+        children: [
+          ReadingWidth(child: child),
+          if (!pinned) buttons,
+        ],
+      ),
     );
     return Column(
       children: [
