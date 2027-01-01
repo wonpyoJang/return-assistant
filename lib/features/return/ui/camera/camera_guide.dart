@@ -16,9 +16,11 @@ class CameraGuide extends StatelessWidget {
     final texts = Theme.of(context).textTheme;
     final large = isLargeText(context);
     final short = isShortWindow(context);
-    final corners = !large && !short;
+    final flat = isHalfFoldedFlat(context);
+    // 책상에 세우면 카메라 그림이 위 칸에만 있어 모서리가 그 밖을 가리킨다.
+    final corners = !large && !short && !flat;
     // 뒤에 카메라가 비치지 않으면 X가 촬영을 그만두는 것으로 보인다.
-    final opaque = large || short;
+    final opaque = large || short || flat;
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 2.4,
       child: ColoredBox(

@@ -27,7 +27,9 @@ void tellToReturnFirst(BuildContext screen) {
       context: screen,
       useRootNavigator: false,
       useSafeArea: false,
-      barrierColor: Colors.transparent,
+      // 반 접은 화면에서 창은 한 칸에만 놓이지만 바탕은 모두 어두워야 한다.
+      barrierColor: DesignColors.scrim,
+      anchorPoint: const Offset(double.maxFinite, double.maxFinite),
       routeSettings: const RouteSettings(name: _name),
       builder: (context) {
         final l10n = AppLocalizations.of(context);
@@ -39,6 +41,7 @@ void tellToReturnFirst(BuildContext screen) {
             body: [l10n.returnFirstBody],
             button: l10n.keepRidingButton,
             onPressed: () => Navigator.pop(context),
+            dims: false,
           ),
         );
       },
