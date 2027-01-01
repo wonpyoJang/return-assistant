@@ -70,6 +70,7 @@ extension Labels on AppLocalizations {
 
   /// 이용자에게 말할 까닭이 없으면 null이다.
   String? reviewReason(ReviewReason reason) => switch (reason) {
+    ReviewReason.noPhoto => reviewNoPhoto,
     ReviewReason.noAnswer => reviewNoAnswer,
     ReviewReason.unsure => reviewUnsure,
     ReviewReason.shadow || ReviewReason.watched => null,

@@ -73,6 +73,7 @@
   "unsentWifiBody": "와이파이 로그인이 필요할 수 있어요.\n와이파이를 끄고 다시 보내 보세요.",
   "unsentResumedTitle": "반납을 이어서\n보내고 있어요",
   "unsentResumedBody": "앞서 찍은 사진을 그대로 써요.\n다시 찍지 않아도 돼요.",
+  "unsentResumedNoPhoto": "사진 없이 보내고 있어요.\n지금 찍지 않아도 돼요.",
   "unsentFare": "요금",
   "unsentFareUntil": "{time}까지만 계산",
   "@unsentFareUntil": {
@@ -85,6 +86,7 @@
   },
   "unsentPhoto": "반납 사진",
   "unsentPhotoKept": "저장했어요",
+  "unsentPhotoNone": "찍지 못했어요",
   "unsentAgainFailed": "방금 다시 보냈지만 아직 끝나지 않았어요",
   "unsentGoing": "보내고 있어요",
   "sendNowButton": "다시 보내기",
@@ -118,6 +120,7 @@
       }
     }
   },
+  "reviewNoPhoto": "사진 없이 반납했어요",
   "reviewNoAnswer": "사진을 아직 확인하지 못했어요",
   "reviewUnsure": "사진만으로는 잘 알 수 없었어요",
   "reviewSkipped": "안내를 보고 그대로 반납했어요",

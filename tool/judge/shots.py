@@ -32,6 +32,7 @@ RESULTS = {
     "passed": None,
     "shadow": None,
     "watched": None,
+    "noPhoto": "사진 없이 반납함",
     "noAnswer": "AI가 제때 답하지 못함",
     "unsure": "AI가 확신하지 못함",
     "skipped": "안내를 받고 그대로 반납",

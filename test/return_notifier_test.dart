@@ -33,6 +33,12 @@ class BrokenJudge extends FakeJudge {
   Future<JudgeResult> judge(ParkingPhoto photo) => throw StateError('모델 고장');
 }
 
+class NoPhotoJudge extends FakeJudge {
+  @override
+  Future<JudgeResult> judge(ParkingPhoto photo) async =>
+      const Failed(Failure.noPhoto);
+}
+
 class RememberingJudge extends FakeJudge {
   final returnIds = <String?>[];
 
@@ -314,6 +320,22 @@ void main() {
       expect(w.server.charges, 0);
     });
   }
+
+  scenario('사진 없이 반납한 것을 앱을 다시 켜도 기억한다', judge: NoPhotoJudge(), (w) {
+    w.server.network = Network.offline;
+    w.toCamera();
+    w.shoot();
+    w.wait(1);
+    expect((w.state as Unsent).draft.hasPhoto, isFalse);
+    w.restartApp();
+    expect((w.state as Unsent).draft.hasPhoto, isFalse);
+    w.wait(2);
+    expect((w.state as Unsent).draft.hasPhoto, isFalse);
+    w.server.network = Network.normal;
+    w.wait(5);
+    expect((w.state as Returned).review, ReviewReason.noPhoto);
+    expect(w.scores, [null]);
+  });
 
   scenario('휴대폰에 저장하지 못해도 반납은 한 번에 끝난다', (w) {
     w.prefs.broken = true;

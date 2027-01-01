@@ -32,6 +32,8 @@ class ReturnDraft extends Equatable {
   /// 보낸 사진에서 확인된 문제. 확인하지 못했으면 null이다.
   final Set<ParkingIssue>? issues;
 
+  bool get hasPhoto => review != ReviewReason.noPhoto;
+
   Duration holdLeft(DateTime now) => holdLimit - now.difference(pressedAt);
 
   bool holdExpired(DateTime now) => holdLeft(now) <= Duration.zero;

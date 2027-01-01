@@ -3,10 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/design/design.dart';
 import 'package:return_assistant/features/return/application/state/return_state.dart';
+import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
+import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 
 import 'screens.dart';
 
-final _pressedAt = DateTime(2027, 1, 1, 14, 32);
+final _draft = ReturnDraft(
+  returnId: '3f9a1c20d4e5f60718293a4b5c6d7e8f',
+  pressedAt: DateTime(2027, 1, 1, 14, 32),
+);
 
 Future<void> _show(
   WidgetTester tester,
@@ -34,7 +39,7 @@ void main() {
   };
   for (final why in Failure.values) {
     testWidgets('${why.name}: 까닭에 맞는 할 일을 알린다', (tester) async {
-      await _show(tester, Unsent(_pressedAt, failure: why, failures: 1));
+      await _show(tester, Unsent(_draft, failure: why, failures: 1));
       expect(findWords('끝나지 않았어요'), findsOneWidget);
       expect(findWords(said[why] ?? '서버가 잠시'), findsOneWidget);
       expect(find.textContaining('2:32'), findsOneWidget);
@@ -44,20 +49,31 @@ void main() {
   testWidgets('서버가 받기 전에는 가도 된다고 말하지 않는다', (tester) async {
     for (final resend in Resend.values) {
       for (final why in [null, ...Failure.values]) {
-        await _show(tester, Unsent(_pressedAt, failure: why, resend: resend));
+        await _show(tester, Unsent(_draft, failure: why, resend: resend));
         expect(findWords(RegExp('가셔도|끝났')), findsNothing);
       }
     }
   });
 
   testWidgets('앱을 다시 켜면 사진을 다시 찍지 않아도 된다고 알린다', (tester) async {
-    await _show(tester, Unsent(_pressedAt).resending());
+    await _show(tester, Unsent(_draft).resending());
     expect(findWords('이어서'), findsOneWidget);
     expect(findWords('다시 찍지 않아도'), findsOneWidget);
   });
 
+  testWidgets('사진이 없으면 저장했다거나 그 사진을 쓴다고 말하지 않는다', (tester) async {
+    final resumed = Unsent(
+      _draft.sending(photoId: 'photo-1', review: ReviewReason.noPhoto),
+    ).resending();
+    for (final state in [resumed, resumed.failed(Failure.unreachable)]) {
+      await _show(tester, state);
+      expect(findWords('찍지 못했어요'), findsOneWidget);
+      expect(findWords(RegExp('저장했어요|앞서 찍은')), findsNothing);
+    }
+  });
+
   testWidgets('누르고 실패해도 글과 버튼이 움직이지 않는다', (tester) async {
-    final first = Unsent(_pressedAt, failure: Failure.unreachable, failures: 1);
+    final first = Unsent(_draft, failure: Failure.unreachable, failures: 1);
     final pressed = first.resending();
     final places = <(Rect, Rect)>[];
     for (final state in [first, pressed, pressed.failed(Failure.unreachable)]) {
@@ -72,7 +88,7 @@ void main() {
   });
 
   testWidgets('보내는 동안에는 눌리지 않는다', (tester) async {
-    await _show(tester, Unsent(_pressedAt).resending());
+    await _show(tester, Unsent(_draft).resending());
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNull);
     expect(findWords('보내고 있어요'), findsNWidgets(2));
@@ -80,7 +96,7 @@ void main() {
 
   testWidgets('글자가 커도 결과와 버튼까지 스크롤해 볼 수 있다', (tester) async {
     final state = Unsent(
-      _pressedAt,
+      _draft,
       failure: Failure.unreachable,
     ).resending().failed(Failure.unreachable);
     await _show(tester, state, textScale: 3.1);
