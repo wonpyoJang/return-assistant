@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:riverpod/riverpod.dart';
 
@@ -31,7 +33,9 @@ class ApiClient {
       Duration(milliseconds: 300),
       Duration(milliseconds: 900),
     ],
-  });
+    this.attemptLimit = const Duration(seconds: 4),
+    Random? random,
+  }) : _random = random ?? Random();
 
   /// 재시도와 그 사이 쉬는 시간까지 모두 더한 한도.
   static const defaultLimit = Duration(seconds: 10);
@@ -55,8 +59,15 @@ class ApiClient {
   /// 토큰과 주고받은 내용은 넘기지 않는다.
   final void Function(String line) log;
 
-  /// 재시도 간격(백오프). 개수가 곧 재시도 횟수다.
+  /// 재시도 간격(백오프). 개수가 곧 재시도 횟수다. 통신이 돌아온 순간 모두가
+  /// 한꺼번에 보내지 않게, 실제로는 그 절반에서 한 배 반 사이를 쉰다.
   final List<Duration> retryWaits;
+
+  /// 연결한 뒤 답을 기다리는 한 번의 한도. 기지국이 바뀌면 맺어 둔 연결이
+  /// 소리 없이 죽으므로, 일찍 끊고 새 연결로 재시도한다. 두 번 받아도 괜찮은
+  /// 요청에만 쓴다.
+  final Duration attemptLimit;
+  final Random _random;
   final _client = HttpClient()
     ..connectionTimeout = const Duration(seconds: 3)
     ..maxConnectionsPerHost = maxAtOnce;
@@ -124,8 +135,9 @@ class ApiClient {
         ),
       };
       if (!retry) return result;
-      log('${call.name}: ${wait.inMilliseconds}ms 뒤 다시 보냄');
-      await Future<void>.delayed(wait);
+      final rest = wait * (0.5 + _random.nextDouble());
+      log('${call.name}: ${rest.inMilliseconds}ms 뒤 다시 보냄');
+      await Future<void>.delayed(rest);
     }
     return _sendOnce(call);
   }
@@ -133,7 +145,8 @@ class ApiClient {
   bool _mayRetry(_Call call, {Failure? problem, int? status}) =>
       switch (problem) {
         Failure.unreachable => true,
-        Failure.disconnected => call.repeatable,
+        Failure.disconnected ||
+        Failure.timedOut => call.repeatable && !call.givenUp,
         null ||
         Failure.unreadable => call.repeatable && _passing.contains(status),
         _ => false,
@@ -143,12 +156,14 @@ class ApiClient {
   Future<ApiResult> _sendOnce(_Call call) async {
     final clock = Stopwatch()..start();
     var connected = false;
+    var tooSlow = false;
+    Timer? timer;
     int? status;
     ApiResult failed(Failure problem, Object cause) {
       // 앱이 스스로 끊은 것을 통신 고장으로 읽지 않게 한다.
       final seen = switch (problem) {
         _ when _closed => Failure.closed,
-        _ when call.givenUp => Failure.timedOut,
+        _ when call.givenUp || tooSlow => Failure.timedOut,
         _ => problem,
       };
       log(
@@ -164,6 +179,12 @@ class ApiClient {
       final request = await _client.openUrl(call.method, uri);
       connected = true;
       call.connected(request);
+      if (call.repeatable) {
+        timer = Timer(attemptLimit, () {
+          tooSlow = true;
+          call.cut();
+        });
+      }
       call.headers.forEach(request.headers.set);
       request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       request
@@ -171,12 +192,18 @@ class ApiClient {
         ..add(call.bytes);
       final response = await request.close();
       status = response.statusCode;
-      final body = jsonDecode(await utf8.decodeStream(response));
+      final body = jsonDecode(utf8.decode(await call.read(response)));
       if (body is! Map<String, dynamic>) {
         throw const FormatException('JSON 객체가 아니다');
       }
       log('${call.name}: $status ${clock.elapsedMilliseconds}ms');
       return Ok((status: status, body: body));
+    } on HandshakeException catch (cause) {
+      // 인증서가 틀렸으면 까닭이 있고, 맺다가 끊겼으면 없다.
+      return failed(
+        cause.osError == null ? Failure.unreachable : Failure.insecure,
+        cause,
+      );
     } on TlsException catch (cause) {
       return failed(Failure.insecure, cause);
     } on FormatException catch (cause) {
@@ -187,6 +214,8 @@ class ApiClient {
         connected ? Failure.disconnected : Failure.unreachable,
         cause,
       );
+    } finally {
+      timer?.cancel();
     }
   }
 
@@ -216,6 +245,8 @@ class _Call {
   String get name => '$method $path';
 
   HttpClientRequest? _request;
+  StreamSubscription<List<int>>? _reading;
+  Completer<List<int>>? _body;
   bool givenUp = false;
 
   /// 한도가 지난 뒤에 이어졌으면 뒤늦게 보내지 않는다.
@@ -226,8 +257,30 @@ class _Call {
     throw HttpException('한도가 지나 그만둔 요청 $path');
   }
 
+  /// 답의 내용. [cut]하면 오던 것도 버리고 예외로 끝난다.
+  Future<List<int>> read(HttpClientResponse response) {
+    final body = _body = Completer<List<int>>();
+    final bytes = BytesBuilder(copy: false);
+    _reading = response.listen(
+      bytes.add,
+      onError: body.completeError,
+      onDone: () => body.complete(bytes.takeBytes()),
+      cancelOnError: true,
+    );
+    return body.future;
+  }
+
   void giveUp() {
     givenUp = true;
+    cut();
+  }
+
+  /// 답이 오기 시작한 뒤에는 요청을 그만둬도 연결이 남아, 읽기도 끊는다.
+  void cut() {
     _request?.abort();
+    unawaited(_reading?.cancel());
+    if (_body case final body? when !body.isCompleted) {
+      body.completeError(HttpException('기다리다 끊은 요청 $path'));
+    }
   }
 }
