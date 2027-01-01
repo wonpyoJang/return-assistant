@@ -14,5 +14,6 @@
     }
   },
   "returnFirstTitle": "지금 타는 자전거를\n먼저 반납해 주세요",
-  "returnFirstBody": "반납한 뒤 그 자전거의 QR을\n다시 찍으면 탈 수 있어요."
+  "returnFirstBody": "반납한 뒤 그 자전거의 QR을\n다시 찍으면 탈 수 있어요.",
+  "partBroken": "이 부분을 보여 드리지 못했어요.\n앱을 껐다가 다시 켜 주세요."
 }
