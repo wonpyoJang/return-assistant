@@ -5,6 +5,7 @@ import '../components/word_text.dart';
 import '../tokens/colors.dart';
 import '../tokens/shape.dart';
 import '../tokens/type.dart';
+import '../tokens/window.dart';
 import 'actions_layout.dart';
 
 /// 하던 일이 어떻게 됐는지, 이제 무엇을 하면 되는지 한 화면으로 말한다.
@@ -52,19 +53,21 @@ class OutcomeLayout extends StatelessWidget {
           crossAxisAlignment: across,
           spacing: Space.s20,
           children: [
-            CircleAvatar(
-              radius: 36,
-              backgroundColor: urgent
-                  ? DesignColors.warning
-                  : colors.surfaceContainerLow,
-              foregroundColor: urgent
-                  ? DesignColors.onWarning
-                  : colors.onSurface,
-              child: IconTheme.merge(
-                data: const IconThemeData(size: 38),
-                child: ExcludeSemantics(child: picture),
+            // 낮은 창에서는 그림보다 글과 덧붙인 내용에 자리를 준다.
+            if (!isShortWindow(context))
+              CircleAvatar(
+                radius: 36,
+                backgroundColor: urgent
+                    ? DesignColors.warning
+                    : colors.surfaceContainerLow,
+                foregroundColor: urgent
+                    ? DesignColors.onWarning
+                    : colors.onSurface,
+                child: IconTheme.merge(
+                  data: const IconThemeData(size: 38),
+                  child: ExcludeSemantics(child: picture),
+                ),
               ),
-            ),
             MergeSemantics(
               child: Semantics(
                 liveRegion: true,

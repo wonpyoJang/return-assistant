@@ -8,44 +8,52 @@ import '../labels.dart';
 
 /// 내 주차 점수. 고리는 꾸밈이고 뜻은 글자가 전한다.
 class ScoreRing extends StatelessWidget {
-  const ScoreRing(this.log, {super.key});
+  const ScoreRing(this.log, {this.size = 150, this.beside, super.key});
   final ParkingLog log;
+  final double size;
 
-  static const _size = 150.0;
+  /// 고리 옆에 나란히 둘 것.
+  final Widget? beside;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     final score = log.myScore;
+    final ring = CustomPaint(
+      painter: _Ring(
+        share: (score ?? 0) / 100,
+        color: colors.tertiary,
+        ground: colors.tertiaryContainer,
+      ),
+      child: SizedBox.square(
+        dimension: size,
+        child: Padding(
+          padding: EdgeInsets.all(size > 100 ? Space.s20 : Space.s24),
+          child: Center(
+            // 고리의 크기는 그대로라 큰 글자는 안에 맞게 줄인다.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(l10n.parkingScore(score), style: DesignText.display),
+            ),
+          ),
+        ),
+      ),
+    );
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.s20),
         child: Column(
           children: [
-            CustomPaint(
-              painter: _Ring(
-                share: (score ?? 0) / 100,
-                color: colors.tertiary,
-                ground: colors.tertiaryContainer,
-              ),
-              child: SizedBox.square(
-                dimension: _size,
-                child: Padding(
-                  padding: const EdgeInsets.all(Space.s20),
-                  child: Center(
-                    // 고리의 크기는 그대로라 큰 글자는 안에 맞게 줄인다.
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        l10n.parkingScore(score),
-                        style: DesignText.display,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            if (beside case final beside?)
+              Row(
+                children: [
+                  ring,
+                  Expanded(child: beside),
+                ],
+              )
+            else
+              ring,
             const SizedBox(height: Space.s12),
             WordText(
               score == null

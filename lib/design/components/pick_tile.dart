@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens/shape.dart';
 import '../tokens/type.dart';
+import '../tokens/window.dart';
 import 'large_text.dart';
 import 'word_text.dart';
 
@@ -42,7 +43,11 @@ class PickTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: large ? Extent.button : 100),
+            constraints: BoxConstraints(
+              minHeight: large
+                  ? Extent.button
+                  : (isShortWindow(context) ? 72 : 100),
+            ),
             child: Padding(
               padding: EdgeInsets.all(large ? Space.s12 : Space.s8),
               child: large

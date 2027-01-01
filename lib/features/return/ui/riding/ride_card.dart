@@ -18,7 +18,12 @@ class RideCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final ThemeData(colorScheme: colors, textTheme: texts) = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 28, 12, 12),
+      padding: EdgeInsets.fromLTRB(
+        12,
+        isShortWindow(context) ? 12 : 28,
+        12,
+        12,
+      ),
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: const BorderRadius.vertical(
