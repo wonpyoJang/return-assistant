@@ -3,6 +3,7 @@ import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/design/design.dart';
 
 import '../application/state/return_state.dart';
+import 'help_number.dart';
 import 'labels.dart';
 
 /// 반납이 아직 끝나지 않았을 때 까닭, 할 일, 요금을 알린다. 서버가 받기
@@ -35,6 +36,11 @@ class UnsentView extends StatelessWidget {
         l10n.unsentTitle,
         l10n.unsentServerBody,
       ),
+      _Cause.refused => (
+        Icons.support_agent,
+        l10n.unsentTitle,
+        l10n.unsentRefusedBody,
+      ),
     };
     return OutcomeLayout(
       centered: true,
@@ -55,11 +61,17 @@ class UnsentView extends StatelessWidget {
                   ? l10n.unsentPhotoKept
                   : l10n.unsentPhotoNone,
             ),
+            if (state.needsHelp)
+              _Fact(
+                l10n.helpNumber,
+                '${state.draft.returnId.substring(0, 8)}…',
+              ),
           ],
         ),
       ),
       actions: [
         _Result(state.resend == Resend.failed ? l10n.unsentAgainFailed : null),
+        if (state.needsHelp) HelpNumber(state.draft),
         MainButton(
           going ? l10n.unsentGoing : l10n.sendNowButton,
           busy: going,
@@ -74,7 +86,8 @@ class UnsentView extends StatelessWidget {
 enum _Cause {
   offline,
   wifi,
-  server;
+  server,
+  refused;
 
   static _Cause? of(Failure? failure) => switch (failure) {
     null => null,
@@ -83,10 +96,9 @@ enum _Cause {
     Failure.insecure || Failure.unreadable => wifi,
     Failure.timedOut ||
     Failure.failing ||
-    Failure.denied ||
     Failure.inProgress ||
-    Failure.conflict ||
     Failure.noPhoto => server,
+    Failure.denied || Failure.conflict => refused,
   };
 }
 

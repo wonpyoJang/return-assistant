@@ -22,7 +22,7 @@ enum Scene {
   final Verdict verdict;
 }
 
-enum Network { normal, offline, replyLost }
+enum Network { normal, offline, replyLost, refusing }
 
 /// 실제 AI가 아니다. 장면마다 정해 둔 판정을 돌려준다.
 class FakeJudge implements ParkingJudge {
@@ -83,6 +83,7 @@ class FakeServer implements ReturnServer, Connection {
     requests++;
     await _wait();
     if (!_isOnline || isOffline()) return const Failed(Failure.unreachable);
+    if (network == Network.refusing) return const Failed(Failure.conflict);
     final result = await _payOnce(draft);
     if (network == Network.replyLost) {
       network = Network.normal;

@@ -110,6 +110,8 @@ final states = <ReturnState>[
   ),
   const Sending(),
   unsent,
+  unsent.failed(Failure.conflict),
+  unsent.resending().failed(Failure.unreachable),
   const Returned(discounted),
   for (final reason in ReviewReason.values) Returned(receipt, review: reason),
   waiting,

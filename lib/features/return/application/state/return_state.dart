@@ -65,6 +65,7 @@ class Unsent extends ReturnState {
     this.failure,
     this.failures = 0,
     this.resend = Resend.none,
+    this.needsHelp = false,
   });
 
   /// 보내려는 반납. 요금은 누른 시각까지만 계산한다.
@@ -75,8 +76,17 @@ class Unsent extends ReturnState {
   final int failures;
   final Resend resend;
 
-  Unsent resending() =>
-      Unsent(draft, failure: failure, failures: failures, resend: Resend.going);
+  /// 기다려도 풀리지 않을 수 있어 고객센터를 함께 알린다. 한번 알리면 끝날
+  /// 때까지 거두지 않는다.
+  final bool needsHelp;
+
+  Unsent resending() => Unsent(
+    draft,
+    failure: failure,
+    failures: failures,
+    resend: Resend.going,
+    needsHelp: needsHelp,
+  );
 
   Unsent failed(Failure why) => Unsent(
     draft,
@@ -85,10 +95,14 @@ class Unsent extends ReturnState {
     resend: failure == null || resend == Resend.none
         ? Resend.none
         : Resend.failed,
+    needsHelp:
+        needsHelp ||
+        why.isLasting ||
+        (failure != null && resend == Resend.going),
   );
 
   @override
-  List<Object?> get props => [draft, failure, failures, resend];
+  List<Object?> get props => [draft, failure, failures, resend, needsHelp];
 }
 
 class Returned extends ReturnState {
