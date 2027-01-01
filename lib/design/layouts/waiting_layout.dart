@@ -11,10 +11,14 @@ class WaitingLayout extends StatelessWidget {
     required this.title,
     required this.picture,
     this.body,
+    this.showsBody = true,
     super.key,
   });
   final String title;
   final String? body;
+
+  /// 나중에 보일 글이면 그림이 밀리지 않게 자리만 잡아 둔다.
+  final bool showsBody;
   final Widget picture;
 
   @override
@@ -46,11 +50,17 @@ class WaitingLayout extends StatelessWidget {
                         ),
                         if (body case final body?) ...[
                           const SizedBox(height: Space.s8),
-                          WordText(
-                            body,
-                            textAlign: TextAlign.center,
-                            style: DesignText.bodySm.copyWith(
-                              color: colors.onSurfaceVariant,
+                          Visibility(
+                            visible: showsBody,
+                            maintainState: true,
+                            maintainAnimation: true,
+                            maintainSize: true,
+                            child: WordText(
+                              body,
+                              textAlign: TextAlign.center,
+                              style: DesignText.bodySm.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
                             ),
                           ),
                         ],

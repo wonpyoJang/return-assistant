@@ -17,6 +17,7 @@ import 'parts/busy_pictures.dart';
 import 'parts/pictures.dart';
 import 'returned/returned_view.dart';
 import 'riding/riding_view.dart';
+import 'sending_view.dart';
 import 'unsent_view.dart';
 
 /// 안드로이드에서 뒤로 가면 촬영하던 반납만 그만둔다. 판정이나 전송 중에는
@@ -91,10 +92,7 @@ class ReturnView extends ConsumerWidget {
               title: l10n.judgingTitle,
               body: l10n.judgingBody(CheckParking.judgeTimeout.inSeconds),
             ),
-            Sending() => WaitingLayout(
-              picture: const LockingPicture(),
-              title: l10n.sendingTitle,
-            ),
+            Sending() => const SendingView(),
             Unsent() => UnsentView(state: state, onSend: notifier.sendNow),
             Returned() => ReturnedView(
               state: state,

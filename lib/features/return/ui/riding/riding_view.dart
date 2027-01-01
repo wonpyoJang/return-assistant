@@ -129,7 +129,11 @@ class _OfflineNotice extends ConsumerWidget {
     if (ref.watch(isOnlineProvider)) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-      child: Notice.line(AppLocalizations.of(context).ridingOffline),
+      // 이용자가 고칠 문제가 아니라 노랗게 부르지 않는다.
+      child: Toast(
+        AppLocalizations.of(context).ridingOffline,
+        icon: Icons.cloud_off,
+      ),
     );
   }
 }

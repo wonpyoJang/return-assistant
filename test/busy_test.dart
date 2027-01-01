@@ -18,7 +18,7 @@ Widget _still(Widget child) => Builder(
 void main() {
   for (final (state, picture, title) in [
     (const Judging(), LookingPicture, '잘 세웠는지 보고 있어요'),
-    (const Sending(), LockingPicture, '반납하고 있어요'),
+    (const Sending(), SendingPicture, '반납하고 있어요'),
   ]) {
     testWidgets('$title: 제목은 위에, 그림은 가운데쯤에 있다', (tester) async {
       tester.view
@@ -41,6 +41,22 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('보내는 데 3초가 넘을 때만 요금이 늘지 않는다고 알린다', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final slow = find.semantics.byLabel(RegExp('요금은 더 늘지 않아요'));
+    await tester.pumpWidget(
+      app(view(const Sending()), locale: const Locale('ko')),
+    );
+    await tester.pump(const Duration(milliseconds: 2900));
+    expect(slow, findsNothing);
+    final place = tester.getRect(find.byType(SendingPicture));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(slow, findsOne);
+    expect(tester.getRect(find.byType(SendingPicture)), place);
+    await tester.pumpWidget(const SizedBox());
+    semantics.dispose();
+  });
 
   testWidgets('카메라를 켜는 동안의 표시가 검은 바탕에서 보인다', (tester) async {
     await tester.pumpWidget(app(const Viewfinder(CameraOpening())));
