@@ -239,6 +239,9 @@ class _NoDrafts implements DraftRepository {
 class _NoLog implements ReturnLog {
   const _NoLog();
   @override
+  Future<List<int>?> photo(String returnId) async => null;
+
+  @override
   void keepPhoto(String returnId, String path) {}
   @override
   void add(ReturnDraft draft, Receipt receipt) {}

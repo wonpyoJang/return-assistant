@@ -658,7 +658,8 @@
     info.append(why);
     info.append(make("p", answerText(shot)));
     const said = { right: "이용자: 맞아요", wrong: "이용자: 틀려요" };
-    info.append(make("p", [shot.takenAt && when(shot.takenAt),
+    // takenAt은 서버가 받은 때라, 통신이 없어 늦게 올린 사진에서는 크게 다르다.
+    info.append(make("p", [when(shotTime(shot.id)),
       said[shot.label]].filter(Boolean).join(" · "), "soft"));
     const row = make("div", "", "row");
     row.setAttribute("role", "group");

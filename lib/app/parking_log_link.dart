@@ -26,6 +26,11 @@ class ParkingLogLink implements ReturnLog {
   }
 
   @override
+  Future<List<int>?> photo(String returnId) async => _ref.mounted
+      ? _ref.read(parkingLogRepositoryProvider).photo(returnId)
+      : null;
+
+  @override
   void add(ReturnDraft draft, Receipt receipt) => _keep(
     (log) => log.add(
       ParkingRecord(

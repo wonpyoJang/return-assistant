@@ -10,9 +10,12 @@ import '../../features/return/application/return_parts.dart';
 import '../../features/return/domain/value_object/verdict.dart';
 import '../../features/return/infrastructure/device/device_draft_repository.dart';
 import '../../features/return/infrastructure/device/draft_client.dart';
+import '../../features/return/infrastructure/device/device_late_photos.dart';
+import '../../features/return/infrastructure/device/late_photo_client.dart';
 import '../../features/return/infrastructure/device/phone_notice.dart';
 import '../../features/return/infrastructure/dto/notice_dto.dart';
 import '../../features/return/infrastructure/server/judge_client.dart';
+import '../../features/return/infrastructure/server/late_photos.dart';
 import '../../features/return/infrastructure/server/server_feedback.dart';
 import '../../features/return/infrastructure/server/server_judge.dart';
 import '../../features/return/infrastructure/server/server_notice.dart';
@@ -22,14 +25,27 @@ import '../landing.dart';
 import '../parking_log_link.dart';
 
 final _client = Provider((ref) => JudgeClient(ref.watch(apiClientProvider)));
-final _feedback = Provider((ref) => ServerFeedback(ref.watch(_client)));
+final _latePhotos = Provider(
+  (ref) => LatePhotos(
+    ref.watch(_client),
+    photos: DeviceLatePhotos(LatePhotoClient(ref.watch(prefsClientProvider))),
+    drafts: ref.watch(draftRepositoryProvider),
+    log: ref.watch(returnLogProvider),
+  ),
+);
+final _feedback = Provider(
+  (ref) => ServerFeedback(ref.watch(_client), late: ref.watch(_latePhotos)),
+);
 
 /// 아이폰 앱의 주행과 반납. 대여와 결제만 가짜 의존성을 쓴다.
 final phoneRide = <Override>[
   answerFeedbackProvider.overrideWith((ref) => ref.watch(_feedback)),
   parkingJudgeProvider.overrideWith(
-    (ref) =>
-        ServerJudge(ref.watch(_client), onAnswer: ref.watch(_feedback).show),
+    (ref) => ServerJudge(
+      ref.watch(_client),
+      onAnswer: ref.watch(_feedback).show,
+      late: ref.watch(_latePhotos),
+    ),
   ),
   returnServerProvider.overrideWith(
     (ref) => ReportingServer(ref.watch(fakeRideProvider), ref.watch(_feedback)),

@@ -74,6 +74,9 @@ void main() {
           ApiClient(Uri.parse('https://example.invalid/'), token: 'test'),
         ),
         connectionProvider.overrideWithValue(_Phone(phone.stream)),
+        prefsClientProvider.overrideWithValue(
+          PrefsClient(prefs: MemoryPrefs()),
+        ),
         ...phoneRide,
         ...phoneFaultReport,
         ...phoneBikeCheck,
