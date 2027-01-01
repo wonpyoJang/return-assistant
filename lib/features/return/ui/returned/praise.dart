@@ -47,14 +47,20 @@ class _PraiseState extends State<Praise> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
-    final reasons = [
-      l10n.praiseTactile,
-      l10n.praiseCrosswalk,
-      l10n.praiseUpright,
-    ];
-    return Column(
-      children: [
-        CustomPaint(
+    final window = MediaQuery.sizeOf(context);
+    final short = isShortWindow(context);
+    final beside = short && pinsActions(context);
+    final (across, align) = beside
+        ? (CrossAxisAlignment.start, TextAlign.start)
+        : (CrossAxisAlignment.center, TextAlign.center);
+    final face = SizedBox.square(
+      dimension: short
+          ? 64
+          : isWideWindow(context) && window.height < 700
+          ? 96
+          : 132,
+      child: FittedBox(
+        child: CustomPaint(
           size: const Size.square(132),
           painter: _FacePainter(
             ring: _ring,
@@ -63,39 +69,77 @@ class _PraiseState extends State<Praise> with SingleTickerProviderStateMixin {
             track: DesignColors.infoGround.on(colors.brightness),
           ),
         ),
-        const SizedBox(height: Space.s16),
-        _Rise(
-          _words,
-          child: Column(
-            children: [
-              WordText(
-                l10n.praiseTitle,
-                textAlign: TextAlign.center,
-                // 가장 큰 제목이라 두 배만 되어도 본문보다 크다.
-                textScaler: MediaQuery.textScalerOf(
-                  context,
-                ).clamp(maxScaleFactor: 2),
-                style: DesignText.display.copyWith(color: colors.onSurface),
-              ),
-              const SizedBox(height: Space.s4),
-              WordText(
-                l10n.praiseBody,
-                textAlign: TextAlign.center,
-                style: DesignText.body.copyWith(color: colors.onSurface),
-              ),
-            ],
+      ),
+    );
+    final words = _Rise(
+      _words,
+      child: Column(
+        crossAxisAlignment: across,
+        children: [
+          WordText(
+            l10n.praiseTitle,
+            textAlign: align,
+            // 가장 큰 제목이라 두 배만 되어도 본문보다 크다.
+            textScaler: MediaQuery.textScalerOf(
+              context,
+            ).clamp(maxScaleFactor: 2),
+            style: DesignText.display.copyWith(color: colors.onSurface),
           ),
-        ),
-        const SizedBox(height: Space.s16),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: Space.s8,
-          runSpacing: Space.s8,
-          children: [
-            for (final (i, reason) in reasons.indexed)
-              _Rise(_reasons[i], child: _Reason(reason)),
-          ],
-        ),
+          const SizedBox(height: Space.s4),
+          WordText(
+            l10n.praiseBody,
+            textAlign: align,
+            style: DesignText.body.copyWith(color: colors.onSurface),
+          ),
+        ],
+      ),
+    );
+    return Column(
+      children: [
+        if (beside)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: Space.s16,
+            children: [
+              face,
+              Flexible(child: words),
+            ],
+          )
+        else ...[
+          face,
+          const SizedBox(height: Space.s16),
+          words,
+        ],
+        // 낮은 창에서는 금액이 먼저라 그 아래에 따로 둔다.
+        if (!short) ...[
+          const SizedBox(height: Space.s16),
+          PraiseReasons(_reasons),
+        ],
+      ],
+    );
+  }
+}
+
+/// 무엇을 잘했는지. [times]가 없으면 움직이지 않는다.
+class PraiseReasons extends StatelessWidget {
+  const PraiseReasons([this.times, Key? key]) : super(key: key);
+  final List<Animation<double>>? times;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final reasons = [
+      l10n.praiseTactile,
+      l10n.praiseCrosswalk,
+      l10n.praiseUpright,
+    ];
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: Space.s8,
+      runSpacing: Space.s8,
+      children: [
+        for (final (i, reason) in reasons.indexed)
+          _Rise(times?[i] ?? kAlwaysCompleteAnimation, child: _Reason(reason)),
       ],
     );
   }

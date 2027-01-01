@@ -93,9 +93,14 @@ class _History extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ParkingHeader(l10n.parkingHistoryTitle),
-                  ScoreRing(log),
-                  const SizedBox(height: Space.s16),
-                  ScoreBars(log),
+                  // 낮은 창에서는 나란히 두어 목록의 첫 줄까지 보인다.
+                  if (isShortWindow(context) && pinsActions(context))
+                    ScoreRing(log, size: 96, beside: ScoreBars(log))
+                  else ...[
+                    ScoreRing(log),
+                    const SizedBox(height: Space.s16),
+                    ScoreBars(log),
+                  ],
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       Space.s24,

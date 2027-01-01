@@ -12,6 +12,8 @@ class ParkingAnswer extends StatelessWidget {
   const ParkingAnswer(this.state, {super.key});
   final Returned state;
 
+  static bool praises(Returned state) => !state.waiting && state.review == null;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -20,9 +22,10 @@ class ParkingAnswer extends StatelessWidget {
       null => null,
     };
     if (state.review != null && why == null) return const _MayLeave();
+    final short = isShortWindow(context);
     return ConstrainedBox(
       // 답이 바뀌어도 아래의 요금이 움직이지 않게 한다.
-      constraints: const BoxConstraints(minHeight: 312),
+      constraints: BoxConstraints(minHeight: short ? 128 : 312),
       child: Center(
         child: switch (state) {
           Returned(waiting: true, :final mayNotify) => _Plain(
@@ -88,8 +91,10 @@ class _Plain extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Column(
       children: [
-        picture,
-        const SizedBox(height: Space.s16),
+        if (!isShortWindow(context)) ...[
+          picture,
+          const SizedBox(height: Space.s16),
+        ],
         WordText(
           title,
           textAlign: TextAlign.center,

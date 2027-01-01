@@ -73,10 +73,12 @@ class _RidingViewState extends State<RidingView> {
         ],
       ),
     );
+    // 낮은 창에서는 지도를 빼고 예상 요금까지 첫 화면에 보인다.
+    final short = isShortWindow(context);
     return Stack(
       fit: StackFit.expand,
       children: [
-        const MapSketch(),
+        if (short) ColoredBox(color: colors.surface) else const MapSketch(),
         Column(
           children: [
             Expanded(
@@ -90,15 +92,29 @@ class _RidingViewState extends State<RidingView> {
                           if (large) notices,
                           RideCard(
                             minutes: estimate.minutes,
-                            placeBar: widget.placeBar,
+                            placeBar: short ? null : widget.placeBar,
                           ),
                           if (!large) notices,
-                          Expanded(
-                            child: MapButtons(
-                              onReportFault: widget.onReportFault,
+                          if (!short)
+                            Expanded(
+                              child: MapButtons(
+                                onReportFault: widget.onReportFault,
+                              ),
                             ),
+                          FareSheet(
+                            rule: widget.fareRule,
+                            estimate: estimate,
+                            belowTotal: widget.placeBar,
                           ),
-                          FareSheet(rule: widget.fareRule, estimate: estimate),
+                          if (short)
+                            Padding(
+                              padding: const EdgeInsets.all(Space.s12),
+                              child: MapPill(
+                                icon: Icons.build_outlined,
+                                label: l10n.ridingReportFault,
+                                onTap: widget.onReportFault,
+                              ),
+                            ),
                         ],
                       ),
                     ),
