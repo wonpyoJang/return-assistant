@@ -14,6 +14,8 @@ import 'package:return_assistant/app/bike_page.dart';
 import 'package:return_assistant/app/fake_ride.dart';
 import 'package:return_assistant/app/phone_page.dart';
 import 'package:return_assistant/app/parking_pages.dart';
+import 'package:return_assistant/app/ride_memory.dart';
+import 'package:return_assistant/core/prefs_client.dart';
 import 'package:return_assistant/app/place_search_page.dart';
 import 'package:return_assistant/app/router.dart';
 import 'package:return_assistant/app/splash.dart';
@@ -37,6 +39,7 @@ import 'package:return_assistant/features/return/ui/return_view.dart';
 import 'package:return_assistant/main.dart';
 
 import 'korean_app.dart';
+import 'memory_prefs.dart';
 
 import 'screens.dart';
 
@@ -97,12 +100,14 @@ void main() {
   late _Feedback feedback;
   late _Notice notice;
   late FakeServer ride;
+  late MemoryPrefs prefs;
 
   setUp(() {
     drafts = _Drafts();
     feedback = _Feedback();
     notice = _Notice();
     ride = FakeServer();
+    prefs = MemoryPrefs();
   });
 
   Widget withParts(Widget child) => ProviderScope(
@@ -110,6 +115,7 @@ void main() {
       parkingJudgeProvider.overrideWithValue(judge),
       answerFeedbackProvider.overrideWithValue(feedback),
       fakeRideProvider.overrideWithValue(ride),
+      prefsClientProvider.overrideWithValue(PrefsClient(prefs: prefs)),
       returnServerProvider.overrideWithValue(ride),
       connectionProvider.overrideWithValue(ride),
       draftRepositoryProvider.overrideWithValue(drafts),
@@ -253,6 +259,35 @@ void main() {
     await settleScreen(tester);
     await settleScreen(tester);
     expect(find.textContaining('반납 완료').hitTestable(), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('다른 화면에 가려진 채 끝난 반납도 휴대폰에 남는다', (tester) async {
+    Future<RideMemory> afterRestart() async {
+      final memory = RideMemory(PrefsClient(prefs: prefs));
+      await memory.load();
+      return memory;
+    }
+
+    ride.network = Network.offline;
+    drafts.saved = ReturnDraft(
+      returnId: 'r',
+      pressedAt: DateTime.now(),
+      step: DraftStep.sending,
+    );
+    await open(tester);
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      (await afterRestart()).startedAt?.millisecondsSinceEpoch,
+      ride.rideStartedAt.millisecondsSinceEpoch,
+    );
+    await cover(tester);
+    ride.network = Network.normal;
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(ride.charges, 1);
+    expect((await afterRestart()).returned?.receipt.minutes, 13);
     await tester.pumpWidget(const SizedBox());
   });
 

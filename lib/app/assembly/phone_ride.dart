@@ -23,6 +23,7 @@ import '../../features/return/ui/labels.dart';
 import '../fake_ride.dart';
 import '../landing.dart';
 import '../parking_log_link.dart';
+import '../ride_memory.dart';
 
 final _client = Provider((ref) => JudgeClient(ref.watch(apiClientProvider)));
 final _latePhotos = Provider(
@@ -53,6 +54,10 @@ final phoneRide = <Override>[
   draftRepositoryProvider.overrideWith(
     (ref) => DeviceDraftRepository(DraftClient(ref.watch(prefsClientProvider))),
   ),
+  lastReturnProvider.overrideWith((ref) {
+    final memory = ref.watch(rideMemoryProvider);
+    return () => memory.returned;
+  }),
   returnLogProvider.overrideWith(ParkingLogLink.new),
   deviceNoticeProvider.overrideWith((ref) {
     final phone = PhoneNotice(_noticeWords);

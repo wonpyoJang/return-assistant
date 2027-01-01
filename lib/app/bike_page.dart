@@ -7,13 +7,12 @@ import 'package:go_router/go_router.dart';
 import '../features/bike_check/domain/value_object/bike_number.dart';
 import '../features/bike_check/ui/bike_check_view.dart';
 import '../features/bike_check/ui/scan_guide_view.dart';
-import '../features/place_search/application/state/chosen_place_notifier.dart';
 import '../features/return/application/state/late_notice_notifier.dart';
 import '../features/return/application/state/return_notifier.dart';
 import '../features/return/application/state/return_state.dart';
 import '../features/return/ui/answer/notice_banner.dart';
-import 'fake_ride.dart';
 import 'landing.dart';
+import 'ride_keeper.dart';
 import 'router.dart';
 
 /// 링크나 푸시로 연 자전거를 확인하고, 이용자가 누르면 새 주행을 시작한다.
@@ -34,10 +33,7 @@ class BikePage extends ConsumerWidget {
         number: BikeNumber.tryParse(landing.number),
         onClose: () => context.go(AppPaths.scan),
         onRide: () {
-          ref.read(fakeRideProvider).newRide(startedAt: clock.now());
-          ref.read(lateNoticeProvider.notifier).clear();
-          ref.read(chosenPlaceProvider.notifier).clear();
-          ref.invalidate(returnProvider);
+          startRide(ref, startedAt: clock.now());
           goToRide(GoRouter.of(context));
         },
       ),

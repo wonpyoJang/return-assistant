@@ -9,6 +9,7 @@ import '../domain/interface/port/return_log.dart';
 import '../domain/interface/port/return_server.dart';
 import '../domain/interface/repository/draft_repository.dart';
 import '../domain/service/return_policy.dart';
+import 'state/return_state.dart';
 
 /// 반납이 쓰는 의존성. 진짜와 가짜 가운데 무엇을 쓸지는 `lib/app/`이 정한다.
 final parkingJudgeProvider = Provider<ParkingJudge>(
@@ -36,6 +37,12 @@ final answerFeedbackProvider = Provider<AnswerFeedback>(
 final returnPolicyProvider = Provider<ReturnPolicy Function()>(
   (_) =>
       () => const ReturnPolicy(),
+);
+
+/// 앱이 꺼지기 전에 끝낸 반납. 새로 타면 없어지므로 물을 때마다 읽는다.
+final lastReturnProvider = Provider<Returned? Function()>(
+  (_) =>
+      () => null,
 );
 
 /// 잡았지만 예상하지 못한 오류. 잡지 않은 오류와 같은 길로 보내 함께 남긴다.
