@@ -141,15 +141,21 @@ class _Area extends StatelessWidget {
         child: child,
       );
     }
+    // 큰 글자는 그림 위에 모으면 버튼까지 들어가지 않는다.
+    if (!corners) {
+      return ReadingWidth(
+        child: Padding(padding: const EdgeInsets.all(Space.s16), child: child),
+      );
+    }
     return Padding(
       padding: ShootingLayout.wideMargin(context),
       child: LayoutBuilder(
         builder: (context, box) => Center(
           child: Container(
-            width: corners ? _pictureWidth(box) : 480,
+            width: _pictureWidth(box),
             padding: const EdgeInsets.all(Space.s24),
             child: CustomPaint(
-              painter: corners ? const _CornersPainter() : null,
+              painter: const _CornersPainter(),
               child: Padding(
                 padding: const EdgeInsets.all(Space.s20),
                 child: child,
