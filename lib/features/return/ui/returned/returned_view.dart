@@ -59,11 +59,17 @@ class ReturnedView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        WordText(
-                          l10n.returnedSummary(receipt.minutes),
-                          textAlign: TextAlign.center,
-                          style: texts.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
+                        Padding(
+                          // 같은 줄의 닫기 버튼을 비켜 둔다.
+                          padding: EdgeInsets.symmetric(
+                            horizontal: short ? 40 : 0,
+                          ),
+                          child: WordText(
+                            l10n.returnedSummary(receipt.minutes),
+                            textAlign: TextAlign.center,
+                            style: texts.bodyMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 16),

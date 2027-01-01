@@ -50,4 +50,47 @@ void main() {
     expect(fault.hitTestable(), findsOne);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('낮은 창의 안내는 글자 버튼으로 닫는다', (tester) async {
+    tester.view
+      ..physicalSize = _cover
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final l10n = lookupAppLocalizations(const Locale('ko'));
+    await tester.pumpWidget(
+      app(view(const ReadingGuide()), locale: const Locale('ko')),
+    );
+    await settleScreen(tester);
+    final button = find.widgetWithText(MainButton, l10n.guideButton);
+    expect(button.hitTestable(), findsOne);
+    expect(find.text(l10n.keepRidingButton).hitTestable(), findsOne);
+    expect(find.byIcon(Icons.close), findsNothing);
+  });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('$locale 낮은 창에서 글자를 조금 키워도 닫기가 글과 겹치지 않는다', (tester) async {
+      tester.view
+        ..physicalSize = _cover
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        app(view(const Returned(discounted)), locale: locale, textScale: 1.45),
+      );
+      await settleScreen(tester);
+      final l10n = lookupAppLocalizations(locale);
+      final close = tester.getRect(find.byTooltip(l10n.closeButton));
+      for (final text in find.byType(RichText).evaluate()) {
+        final rect = tester.getRect(find.byWidget(text.widget));
+        final inside = find
+            .ancestor(
+              of: find.byWidget(text.widget),
+              matching: find.byType(IconButton),
+            )
+            .evaluate()
+            .isNotEmpty;
+        if (!inside) expect(rect.overlaps(close), isFalse, reason: '$text');
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 }
