@@ -135,13 +135,13 @@ class _Area extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!isWideWindow(context)) {
+    if (!isWideWindow(context) && !isShortWindow(context)) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(24, 44, 24, 32),
         child: child,
       );
     }
-    // 큰 글자는 그림 위에 모으면 버튼까지 들어가지 않는다.
+    // 큰 글자와 낮은 창은 그림 위에 모으면 버튼까지 들어가지 않는다.
     if (!corners) {
       return ReadingWidth(
         child: Padding(padding: const EdgeInsets.all(Space.s16), child: child),
