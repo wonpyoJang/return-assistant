@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../tokens/colors.dart';
 import '../tokens/motion.dart';
 import '../tokens/shape.dart';
+import '../tokens/window.dart';
 import 'buttons.dart';
 import 'large_text.dart';
 import 'word_text.dart';
@@ -45,6 +46,7 @@ class Popup extends StatelessWidget {
         ? (DesignColors.warning, DesignColors.onWarning, DesignColors.onWarning)
         : (colors.surface, colors.onSurface, colors.onSurfaceVariant);
     final large = isLargeText(context);
+    final tight = large || isShortWindow(context);
     return ColoredBox(
       color: DesignColors.scrim,
       child: Center(
@@ -60,7 +62,7 @@ class Popup extends StatelessWidget {
               // 스크롤 막대가 글과 겹치지 않게 여백의 일부를 안쪽에서 준다.
               padding: EdgeInsets.fromLTRB(
                 Space.s16 - _gutter,
-                large ? Space.s16 : Space.s32,
+                tight ? Space.s16 : Space.s32,
                 Space.s16 - _gutter,
                 Space.s16,
               ),
@@ -78,8 +80,8 @@ class Popup extends StatelessWidget {
                       bar: warns ? ink : null,
                       child: Column(
                         children: [
-                          // 큰 글자에서는 그림보다 글에 자리를 준다.
-                          if (!large) ...[
+                          // 큰 글자와 낮은 창에서는 그림보다 글에 자리를 준다.
+                          if (!tight) ...[
                             IconTheme(
                               data: IconThemeData(size: 52, color: ink),
                               child: picture,

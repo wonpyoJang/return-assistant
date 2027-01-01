@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/design/design.dart';
+import 'package:return_assistant/features/return/application/state/return_state.dart';
+import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
+import 'package:return_assistant/features/return/ui/labels.dart';
 
 import 'screens.dart';
 
@@ -75,6 +78,40 @@ void main() {
     });
   }
 
+  testWidgets('낮은 창에서도 셔터와 뒤로 가기가 그림을 가리지 않는다', (tester) async {
+    resize(tester, const Size(360, 398));
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(shooting());
+    final picture = tester.getRect(find.byType(_Camera));
+    expect(picture.height, greaterThan(360));
+    for (final button in [find.byType(Shutter), find.byTooltip('계속 타기')]) {
+      expect(picture.overlaps(tester.getRect(button)), isFalse);
+    }
+    expect(find.bySemanticsLabel(RegExp('둘레가 모두')), findsOne);
+    handle.dispose();
+  });
+
+  for (final locale in const [Locale('ko'), Locale('en')]) {
+    testWidgets('$locale: 낮은 창에서도 옮겨 달라는 말과 두 버튼이 다 보인다', (tester) async {
+      resize(tester, const Size(360, 398));
+      await tester.pumpWidget(
+        app(
+          view(const NeedsMove(ParkingIssue.tactilePaving, canSkip: true)),
+          locale: locale,
+        ),
+      );
+      await settleScreen(tester);
+      final l10n = lookupAppLocalizations(locale);
+      final button = tester.getRect(find.byType(MainButton));
+      final words = find.descendant(
+        of: find.byType(Popup),
+        matching: find.text(l10n.issuePaused(ParkingIssue.tactilePaving)),
+      );
+      expect(tester.getRect(words).bottom, lessThanOrEqualTo(button.top));
+      expect(tester.getRect(find.byType(QuietButton)).bottom, lessThan(398));
+    });
+  }
+
   testWidgets('휴대폰에서는 셔터가 그림 아래 가운데에 있다', (tester) async {
     resize(tester, const Size(393, 852));
     await tester.pumpWidget(shooting());
@@ -87,7 +124,12 @@ void main() {
   testWidgets('찍다가 접거나 펴도 카메라 그림을 새로 만들지 않는다', (tester) async {
     var created = 0;
     final screen = shooting(onCreate: () => created++);
-    for (final size in const [Size(360, 760), Size(750, 832), Size(360, 760)]) {
+    for (final size in const [
+      Size(360, 760),
+      Size(750, 832),
+      Size(360, 398),
+      Size(360, 760),
+    ]) {
       resize(tester, size);
       await tester.pumpWidget(screen);
       await tester.pump();
