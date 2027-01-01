@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
@@ -121,12 +122,36 @@ class ManualConnection implements Connection {
   Stream<bool> get online => _controller.stream;
 }
 
+/// 간격을 흩지 않는다. 시험에서 시각을 정확히 세려고 쓴다.
+class _Still implements Random {
+  const _Still([this.value = 0]);
+  final double value;
+
+  @override
+  double nextDouble() => value;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// 늘 실패하며 언제 물었는지 적는다.
+class DeadServer extends FakeServer {
+  final asked = <DateTime>[];
+
+  @override
+  Future<ReturnResult> finish(ReturnDraft draft) async {
+    asked.add(clock.now());
+    return const Failed(Failure.unreachable);
+  }
+}
+
 class World {
   World(
     this.time, {
     this.stage = RolloutStage.advise,
     FakeJudge? judge,
     FakeServer? server,
+    this.random = const _Still(),
   }) : judge = judge ?? FakeJudge() {
     this.server = server ?? FakeServer();
     this.server.rideStartedAt = clock.now().subtract(
@@ -136,6 +161,7 @@ class World {
   }
 
   final FakeAsync time;
+  final Random random;
   final RolloutStage stage;
   final prefs = MemoryPrefs();
   late final drafts = DeviceDraftRepository(
@@ -180,7 +206,7 @@ class World {
         returnLogProvider.overrideWith(ParkingLogLink.new),
         parkingLogRepositoryProvider.overrideWithValue(parkings),
         returnProvider.overrideWith(
-          () => ReturnNotifier(newId: () => 'return-${_ids++}'),
+          () => ReturnNotifier(newId: () => 'return-${_ids++}', random: random),
         ),
       ],
     )..listen(returnProvider, (_, _) {});
@@ -794,6 +820,43 @@ void main() {
     expect(w.state, isA<Returned>());
     expect(w.server.requests, requests + 1);
     expect(w.server.charges, 1);
+  });
+
+  for (final (random, seconds) in [
+    (const _Still(), [2, 4, 8]),
+    (const _Still(1), [1, 2, 4]),
+  ]) {
+    test('서버가 살아났을 때 몰리지 않게 $seconds초 사이로 흩어 보낸다', () {
+      fakeAsync((time) {
+        final server = DeadServer();
+        final w = World(time, server: server, random: random);
+        w.toCamera();
+        w.shoot();
+        w.wait(20);
+        final gaps = [
+          for (var i = 1; i < 4; i++)
+            server.asked[i].difference(server.asked[i - 1]).inSeconds,
+        ];
+        expect(gaps, seconds);
+        w.app.dispose();
+      });
+    });
+  }
+
+  test('신호가 1분 동안 끊겼다 붙었다 해도 반납을 잃지 않고 한 번만 결제한다', () {
+    fakeAsync((time) {
+      final server = RefusingServer(Failure.unreachable)..times = 40;
+      final w = World(time, server: server);
+      w.toCamera();
+      w.shoot();
+      for (var i = 0; i < 60; i++) {
+        w.connection.comeBack();
+        time.elapse(const Duration(seconds: 1));
+      }
+      expect(w.state, isA<Returned>());
+      expect(server.times, lessThan(0));
+      expect(w.prefs.text, isNull);
+    });
   });
 
   scenario('신호가 여러 번 와도 겹쳐 보내지 않는다', (w) {
