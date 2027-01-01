@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 sealed class CameraStatus {
@@ -151,21 +153,53 @@ class _DeviceCameraState extends State<DeviceCamera>
   Widget build(BuildContext context) => widget.builder(context, _status);
 }
 
-/// 틀을 빈틈없이 채우고 넘친 가장자리만 가린다. 비율은 바꾸지 않는다.
+/// 비율은 바꾸지 않는다. 조금 잘리는 틀은 빈틈없이 채우고, 많이 잘리는
+/// 틀에서는 찍힐 모습을 다 보인다.
 class _FilledPreview extends StatelessWidget {
   const _FilledPreview(this.controller);
   final CameraController controller;
 
-  @override
-  Widget build(BuildContext context) {
-    final aspect = 1 / controller.value.aspectRatio;
-    return FittedBox(
-      fit: BoxFit.cover,
-      child: SizedBox(
-        width: 1000 * aspect,
-        height: 1000,
-        child: CameraPreview(controller),
-      ),
-    );
+  /// 보통 휴대폰은 15~22%, 짧은 휴대폰과 넓은 화면은 32%부터 가려진다.
+  static const _mostHidden = 0.3;
+
+  /// 아이폰의 카메라는 화면이 아니라 손에 든 방향을 따른다. 앱은 세로로
+  /// 고정돼 있어, 기울인 만큼 그림을 돌려야 눈앞의 모습과 맞는다.
+  static int _turns(BuildContext context, DeviceOrientation held) {
+    final screen = View.of(context).display;
+    final upright =
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        screen.size.shortestSide / screen.devicePixelRatio < 600;
+    if (!upright) return 0;
+    return switch (held) {
+      DeviceOrientation.portraitUp => 0,
+      DeviceOrientation.landscapeLeft => 1,
+      DeviceOrientation.portraitDown => 2,
+      DeviceOrientation.landscapeRight => 3,
+    };
   }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => ValueListenableBuilder(
+      valueListenable: controller,
+      builder: (context, camera, preview) {
+        final held = camera.deviceOrientation;
+        final turns = _turns(context, held);
+        final wide = switch (held) {
+          DeviceOrientation.landscapeLeft ||
+          DeviceOrientation.landscapeRight => turns == 0,
+          _ => false,
+        };
+        final picture = wide ? camera.aspectRatio : 1 / camera.aspectRatio;
+        final frame = box.maxWidth / box.maxHeight;
+        final seen = picture < frame ? picture / frame : frame / picture;
+        return FittedBox(
+          fit: seen < 1 - _mostHidden ? BoxFit.contain : BoxFit.cover,
+          child: RotatedBox(quarterTurns: turns, child: preview),
+        );
+      },
+      // 가로와 세로를 다 못박으면 가로로 들었을 때 미리보기가 눌린다.
+      child: SizedBox(height: 1000, child: CameraPreview(controller)),
+    ),
+  );
 }
