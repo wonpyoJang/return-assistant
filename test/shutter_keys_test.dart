@@ -151,6 +151,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('두 휴대폰의 코드가 같은 통로로 설정을 연다', () {
+    for (final path in [
+      'ios/Runner/AppDelegate.swift',
+      'android/app/src/main/kotlin/dev/sample/return_assistant/MainActivity.kt',
+    ]) {
+      expect(
+        File(path).readAsStringSync(),
+        contains('"return_assistant/settings"'),
+      );
+    }
+  });
+
   test('두 휴대폰의 코드가 같은 통로로 알린다', () {
     for (final path in [
       'ios/Runner/ShutterKeys.swift',

@@ -67,6 +67,73 @@ void main() {
     expect(guideClosed, isTrue, reason: '안내를 닫아야 사진을 받는다');
   });
 
+  group('카메라를 켜지 못하면', () {
+    const settings = MethodChannel('return_assistant/settings');
+
+    Future<void> fail(WidgetTester tester, String code) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        cameraChannel,
+        (_) async => throw PlatformException(code: code),
+      );
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(cameraChannel, null),
+      );
+      await tester.pumpWidget(
+        koreanApp(
+          Scaffold(
+            body: PhoneCamera(
+              log: (_) {},
+              step: (
+                secondsLeft: null,
+                covered: false,
+                onPhoto: (_) {},
+                onCloseGuide: () {},
+                onCancel: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('사진 없이 반납하기'), findsOneWidget);
+    }
+
+    for (final code in [
+      'CameraAccessDenied',
+      'CameraAccessDeniedWithoutPrompt',
+    ]) {
+      testWidgets('$code: 설정을 바로 열 수 있다', (tester) async {
+        final calls = <String>[];
+        final messenger = tester.binding.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(settings, (call) async {
+          calls.add(call.method);
+          return null;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(settings, null));
+        await fail(tester, code);
+        expect(find.textContaining('설정에서 카메라를'), findsOneWidget);
+        await tester.tap(find.text('설정 열기'));
+        await tester.pump();
+        expect(calls, ['open']);
+      });
+    }
+
+    for (final code in ['CameraAccessRestricted', 'cameraNotFound']) {
+      testWidgets('$code: 할 일이 없는 설정을 말하지 않는다', (tester) async {
+        await fail(tester, code);
+        expect(find.textContaining('설정'), findsNothing);
+      });
+    }
+
+    testWidgets('설정이 열리지 않아도 오류를 내지 않는다', (tester) async {
+      await fail(tester, 'CameraAccessDenied');
+      await tester.tap(find.text('설정 열기'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('카메라가 켜지면', () {
     late List<String> calls;
     late Future<Object?> Function() shoot;

@@ -31,6 +31,7 @@
   "faultCameraTitle": "Photo of the issue",
   "faultCameraTip": "Get close so the issue is easy to see.",
   "faultNoCameraTitle": "Couldn’t take a photo",
-  "faultNoCameraBody": "You can allow camera access in Settings.\nYou can still send your report without a photo.",
+  "faultNoCameraBody": "You can still send your report without a photo.",
+  "faultCameraDeniedBody": "You can allow camera access in Settings.\nYou can still send your report without a photo.",
   "faultNoCameraBack": "Back to report"
 }

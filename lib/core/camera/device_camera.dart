@@ -8,13 +8,16 @@ import 'package:flutter/widgets.dart';
 
 sealed class CameraStatus {
   const CameraStatus();
+
+  /// 카메라 없이 쓸 화면을 보여야 하면 그 까닭. 다시 켜 보는 동안에도 남는다.
+  CameraFailed? get failure => null;
 }
 
 class CameraOpening extends CameraStatus {
-  const CameraOpening({this.afterFailure = false});
+  const CameraOpening({this.failure});
 
-  /// 못 켰다가 다시 켜 보는 중. 카메라 없이 쓰던 화면을 그대로 두면 된다.
-  final bool afterFailure;
+  @override
+  final CameraFailed? failure;
 }
 
 class CameraReady extends CameraStatus {
@@ -41,7 +44,13 @@ class CameraReleased extends CameraStatus {
 }
 
 class CameraFailed extends CameraStatus {
-  const CameraFailed();
+  const CameraFailed({this.openSettings});
+
+  /// 이용자가 카메라를 막아 두었을 때만 있다. 고장이면 설정에서 할 일이 없다.
+  final VoidCallback? openSettings;
+
+  @override
+  CameraFailed get failure => this;
 }
 
 /// 뒤쪽 카메라를 켜고 놓는 일을 맡는다. 무엇을 그릴지는 [builder]가 정한다.
@@ -84,27 +93,23 @@ class _DeviceCameraState extends State<DeviceCamera>
       case (AppLifecycleState.resumed, CameraReleased()):
         setState(() => _status = const CameraOpening());
         unawaited(_open());
-      case (AppLifecycleState.resumed, CameraFailed()):
-        setState(() => _status = const CameraOpening(afterFailure: true));
+      case (AppLifecycleState.resumed, final CameraFailed failure):
+        setState(() => _status = CameraOpening(failure: failure));
         unawaited(_open());
       default:
     }
   }
 
   Future<void> _open() async {
-    final controller = await _start();
-    if (!mounted) {
-      await controller?.dispose();
-      return;
+    final opened = await _start();
+    if (mounted) {
+      setState(() => _status = opened);
+    } else if (opened case CameraReady(:final _controller)) {
+      await _controller.dispose();
     }
-    setState(() {
-      _status = controller == null
-          ? const CameraFailed()
-          : CameraReady._(controller, _shoot);
-    });
   }
 
-  Future<CameraController?> _start() async {
+  Future<CameraStatus> _start() async {
     CameraController? controller;
     try {
       final cameras = await availableCameras();
@@ -117,11 +122,31 @@ class _DeviceCameraState extends State<DeviceCamera>
         enableAudio: false,
       );
       await controller.initialize();
-      return controller;
+      return CameraReady._(controller, _shoot);
     } on Object catch (error) {
       widget.log('켜지 못함: $error');
       await controller?.dispose();
-      return null;
+      final denied = error is CameraException && _denials.contains(error.code);
+      return CameraFailed(openSettings: denied ? _openSettings : null);
+    }
+  }
+
+  /// 카메라 플러그인이 정한 이름. 부모가 막은 것은 설정에서 풀 수 없어 뺀다.
+  static const _denials = {
+    'CameraAccessDenied',
+    'CameraAccessDeniedWithoutPrompt',
+  };
+
+  /// 짝이 되는 코드는 AppDelegate.swift(아이폰)와 MainActivity.kt에 있다.
+  static const _settings = MethodChannel('return_assistant/settings');
+
+  Future<void> _openSettings() async {
+    try {
+      await _settings.invokeMethod<void>('open');
+    } on PlatformException catch (error) {
+      widget.log('설정을 열지 못함: $error');
+    } on MissingPluginException catch (error) {
+      widget.log('설정을 열지 못함: $error');
     }
   }
 

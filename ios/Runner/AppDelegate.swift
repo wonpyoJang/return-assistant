@@ -28,6 +28,16 @@ import UserNotifications
     lateNotice?.received(pushToken: deviceToken)
   }
 
+  /// 이 앱의 설정을 연다. 부르는 쪽은 lib/core/camera/device_camera.dart 하나다.
+  private func listenForSettings(_ messenger: FlutterBinaryMessenger) {
+    FlutterMethodChannel(name: "return_assistant/settings", binaryMessenger: messenger)
+      .setMethodCallHandler { call, result in
+        guard call.method == "open", let url = URL(string: UIApplication.openSettingsURLString)
+        else { return result(FlutterMethodNotImplemented) }
+        UIApplication.shared.open(url) { _ in result(nil) }
+      }
+  }
+
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     let messenger = engineBridge.applicationRegistrar.messenger()
@@ -35,6 +45,7 @@ import UserNotifications
     connection = Connection(messenger: messenger)
     sound = Sound(messenger: messenger)
     shutterKeys = ShutterKeys(messenger: messenger)
+    listenForSettings(messenger)
   }
 }
 

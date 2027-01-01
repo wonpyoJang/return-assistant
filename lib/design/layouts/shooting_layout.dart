@@ -346,6 +346,8 @@ class NoCameraLayout extends StatelessWidget {
     required this.body,
     required this.button,
     required this.onPressed,
+    this.settings,
+    this.onSettings,
     this.secondary,
     this.onSecondary,
     super.key,
@@ -355,6 +357,10 @@ class NoCameraLayout extends StatelessWidget {
   final String body;
   final String button;
   final VoidCallback onPressed;
+
+  /// 휴대폰 설정을 여는 버튼. [onSettings]가 없으면 보이지 않는다.
+  final String? settings;
+  final VoidCallback? onSettings;
   final String? secondary;
   final VoidCallback? onSecondary;
 
@@ -411,6 +417,10 @@ class NoCameraLayout extends StatelessWidget {
                   onPressed: onPressed,
                 ),
               ),
+              if ((settings, onSettings) case (final label?, final open?)) ...[
+                if (isLargeText(context)) const SizedBox(height: Space.s12),
+                QuietButton(label, on: ButtonGround.camera, onPressed: open),
+              ],
               if (secondary case final secondary?) ...[
                 if (isLargeText(context)) const SizedBox(height: Space.s12),
                 QuietButton(
