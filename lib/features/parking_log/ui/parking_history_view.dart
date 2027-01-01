@@ -82,31 +82,37 @@ class _History extends StatelessWidget {
             }
             if (index > 0) {
               final record = log.records[index - 1];
-              return RecordRow(record, onTap: () => onOpen(record.returnId));
+              return ReadingWidth(
+                max: ReadingWidth.list,
+                child: RecordRow(record, onTap: () => onOpen(record.returnId)),
+              );
             }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ParkingHeader(l10n.parkingHistoryTitle),
-                ScoreRing(log),
-                const SizedBox(height: Space.s16),
-                ScoreBars(log),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Space.s24,
-                    Space.s20,
-                    Space.s24,
-                    Space.s4,
-                  ),
-                  child: Semantics(
-                    header: true,
-                    child: WordText(
-                      l10n.parkingListTitle,
-                      style: DesignText.titleSm,
+            return ReadingWidth(
+              max: ReadingWidth.list,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ParkingHeader(l10n.parkingHistoryTitle),
+                  ScoreRing(log),
+                  const SizedBox(height: Space.s16),
+                  ScoreBars(log),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.s24,
+                      Space.s20,
+                      Space.s24,
+                      Space.s4,
+                    ),
+                    child: Semantics(
+                      header: true,
+                      child: WordText(
+                        l10n.parkingListTitle,
+                        style: DesignText.titleSm,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         ),

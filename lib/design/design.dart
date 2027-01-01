@@ -10,6 +10,7 @@ export 'components/map_pill.dart';
 export 'components/notice.dart';
 export 'components/pick_tile.dart';
 export 'components/popup.dart';
+export 'components/reading_width.dart';
 export 'components/shutter.dart';
 export 'components/small_badge.dart';
 export 'components/summary_card.dart';

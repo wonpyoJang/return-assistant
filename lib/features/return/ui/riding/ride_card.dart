@@ -25,84 +25,87 @@ class RideCard extends StatelessWidget {
           bottom: Radius.circular(Corner.lg),
         ),
       ),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: EndsRow(
-              start: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  WordText(
-                    l10n.ridingTitle(minutes),
-                    style: texts.headlineSmall,
-                    textScaler: titleScaler(context),
-                  ),
-                  const SizedBox(height: 4),
-                  WordText(
-                    l10n.ridingDistance(
-                      (minutes * _sampleKilometersPerMinute * 10).round() / 10,
-                    ),
-                    style: texts.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              end: Semantics(
-                label: l10n.ridingBattery(_sampleBattery),
-                excludeSemantics: true,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+      child: ReadingWidth(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: EndsRow(
+                start: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '$_sampleBattery%',
-                      style: texts.bodyLarge?.copyWith(height: 1),
+                    WordText(
+                      l10n.ridingTitle(minutes),
+                      style: texts.headlineSmall,
+                      textScaler: titleScaler(context),
                     ),
-                    const SizedBox(width: 8),
-                    const _Battery(),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            decoration: BoxDecoration(
-              color: colors.tertiaryContainer,
-              borderRadius: BorderRadius.circular(Corner.md),
-            ),
-            child: EndsRow(
-              start: Text.rich(
-                TextSpan(
-                  children: [
-                    const WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Padding(
-                        padding: EdgeInsets.only(right: 8),
-                        child: PinDot(size: 12, halo: 3),
+                    const SizedBox(height: 4),
+                    WordText(
+                      l10n.ridingDistance(
+                        (minutes * _sampleKilometersPerMinute * 10).round() /
+                            10,
+                      ),
+                      style: texts.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
-                    TextSpan(
-                      text: keepWords(context, l10n.ridingAddress),
-                      semanticsLabel: l10n.ridingAddress,
-                    ),
                   ],
                 ),
-                style: texts.bodyMedium,
-              ),
-              end: WordText(
-                l10n.ridingReturnZone,
-                style: texts.bodyMedium?.copyWith(
-                  color: colors.onTertiaryContainer,
-                  fontWeight: FontWeight.w600,
+                end: Semantics(
+                  label: l10n.ridingBattery(_sampleBattery),
+                  excludeSemantics: true,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$_sampleBattery%',
+                        style: texts.bodyLarge?.copyWith(height: 1),
+                      ),
+                      const SizedBox(width: 8),
+                      const _Battery(),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          if (placeBar case final bar?) ...[const SizedBox(height: 8), bar],
-        ],
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              decoration: BoxDecoration(
+                color: colors.tertiaryContainer,
+                borderRadius: BorderRadius.circular(Corner.md),
+              ),
+              child: EndsRow(
+                start: Text.rich(
+                  TextSpan(
+                    children: [
+                      const WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Padding(
+                          padding: EdgeInsets.only(right: 8),
+                          child: PinDot(size: 12, halo: 3),
+                        ),
+                      ),
+                      TextSpan(
+                        text: keepWords(context, l10n.ridingAddress),
+                        semanticsLabel: l10n.ridingAddress,
+                      ),
+                    ],
+                  ),
+                  style: texts.bodyMedium,
+                ),
+                end: WordText(
+                  l10n.ridingReturnZone,
+                  style: texts.bodyMedium?.copyWith(
+                    color: colors.onTertiaryContainer,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            if (placeBar case final bar?) ...[const SizedBox(height: 8), bar],
+          ],
+        ),
       ),
     );
   }
