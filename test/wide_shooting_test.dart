@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/design/design.dart';
@@ -136,4 +137,21 @@ void main() {
     }
     expect(created, 1);
   });
+
+  testWidgets(
+    '뒤로 그림은 그 휴대폰에서 쓰는 모양이다',
+    (tester) async {
+      resize(tester, const Size(393, 852));
+      await tester.pumpWidget(shooting());
+      final platform = Theme.of(tester.element(find.byType(Shutter))).platform;
+      final shape = kIsWeb || platform == TargetPlatform.android
+          ? Icons.arrow_back
+          : Icons.arrow_back_ios_new_rounded;
+      expect(find.byIcon(shape), findsOne);
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
 }
