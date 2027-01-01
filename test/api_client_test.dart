@@ -9,6 +9,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/api_client.dart';
 import 'package:return_assistant/core/result.dart';
 
+/// 아무도 보증하지 않는 인증서. 개인 키를 저장소에 두지 않게 그때 만든다.
+Future<SecurityContext> selfSigned() async {
+  final folder = await Directory.systemTemp.createTemp('cert');
+  addTearDown(() => folder.delete(recursive: true));
+  final (key, cert) = ('${folder.path}/key', '${folder.path}/cert');
+  final made = await Process.run('openssl', [
+    ...['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1'],
+    ...['-subj', '/CN=127.0.0.1', '-keyout', key, '-out', cert],
+  ]);
+  expect(made.exitCode, 0, reason: '${made.stderr}');
+  return SecurityContext()
+    ..useCertificateChain(cert)
+    ..usePrivateKey(key);
+}
+
 void main() {
   late HttpServer server;
   late ApiClient api;
@@ -378,7 +393,18 @@ void main() {
     }
 
     await check(Uri.parse('http://nope.invalid/'), Failure.unreachable);
-    await check(api.base.replace(scheme: 'https'), Failure.insecure);
+    // 말없이 끊는 서버로는 인증서를 믿지 못하는 경우를 흉내 낼 수 없다.
+    final secure = await HttpServer.bindSecure(
+      InternetAddress.loopbackIPv4,
+      0,
+      await selfSigned(),
+    );
+    addTearDown(() => secure.close(force: true));
+    secure.listen((_) {}, onError: (_) {});
+    await check(
+      Uri.parse('https://127.0.0.1:${secure.port}/'),
+      Failure.insecure,
+    );
     api.close();
     await expectLater(api.get('judge'), failsWith(Failure.closed));
   });
