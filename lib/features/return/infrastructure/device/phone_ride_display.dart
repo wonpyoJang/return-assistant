@@ -9,7 +9,8 @@ import '../../domain/value_object/ride_status.dart';
 /// [brief]는 아주 좁은 자리에 쓴다. 없으면 이용 시간이나 그림만 보인다.
 typedef RideWords = ({String title, String body, String? brief});
 
-/// 안드로이드의 진행 중 알림. 짝이 되는 코드는 RideNotice.kt에 있다.
+/// 아이폰의 실시간 현황과 안드로이드의 진행 중 알림. 짝이 되는 코드는
+/// RideActivity.swift와 RideNotice.kt에 있다.
 class PhoneRideDisplay implements RideDisplay {
   PhoneRideDisplay(this.words);
 

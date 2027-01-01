@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Takes photos of where you parked and of anything broken. Parking photos are stored on the server for 30 days.</string>
 	<key>UIApplicationSceneManifest</key>
