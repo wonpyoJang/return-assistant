@@ -7,6 +7,7 @@ import 'app/assembly/phone_parking_log.dart';
 import 'app/assembly/phone_place_search.dart';
 import 'app/assembly/phone_ride.dart';
 import 'app/bike_page.dart';
+import 'app/catch_errors.dart';
 import 'app/fault_report_page.dart';
 import 'app/launch.dart';
 import 'app/phone_page.dart';
@@ -17,6 +18,8 @@ import 'app/splash.dart';
 import 'core/api_client.dart';
 import 'core/connection/connection.dart';
 import 'core/connection/phone_connection.dart';
+import 'core/error_log.dart';
+import 'core/prefs_client.dart';
 import 'core/sound/phone_sound.dart';
 import 'core/sound/sound.dart';
 import 'main.dart';
@@ -28,6 +31,7 @@ const _token = String.fromEnvironment('JUDGE_TOKEN');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  catchErrors(ErrorLog(PrefsClient()));
   if (!_url.startsWith('https://') || _token.isEmpty) {
     throw StateError('JUDGE_URL(https)과 JUDGE_TOKEN을 넘겨야 한다');
   }

@@ -14,5 +14,6 @@
     }
   },
   "returnFirstTitle": "Please return\nyour current bike first",
-  "returnFirstBody": "Then scan the other bike’s\nQR code again to ride it."
+  "returnFirstBody": "Then scan the other bike’s\nQR code again to ride it.",
+  "partBroken": "We couldn’t show this part.\nPlease close and reopen the app."
 }
