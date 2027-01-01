@@ -126,6 +126,12 @@ class _Area extends StatelessWidget {
   final bool corners;
   final Widget child;
 
+  /// 사진은 16:9이다. 가로로 넓은 창이면 기기도 가로로 든 것으로 본다.
+  static double _pictureWidth(BoxConstraints box) =>
+      box.maxWidth > box.maxHeight
+      ? min(box.maxWidth, box.maxHeight * 16 / 9)
+      : max(360, box.maxHeight * 9 / 16);
+
   @override
   Widget build(BuildContext context) {
     if (!isWideWindow(context)) {
@@ -139,7 +145,7 @@ class _Area extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) => Center(
           child: Container(
-            width: corners ? max(360, box.maxHeight * 9 / 16) : 480,
+            width: corners ? _pictureWidth(box) : 480,
             padding: const EdgeInsets.all(Space.s24),
             child: CustomPaint(
               painter: corners ? const _CornersPainter() : null,
