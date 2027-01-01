@@ -27,3 +27,22 @@
 | `tool/perf/` | 화면을 저절로 돌리며 장면마다 걸린 시간을 재는 앱. [재는 방법](performance.md) |
 | `tool/judge/` | AI를 재 보는 도구, 앱이 쓰는 판정 서버, 관리 화면. [자세히](../tool/judge/README.md) |
 | `docs/` | [요구사항](requirements.md), [반납 흐름](return-flow.md), [출시 계획](rollout.md), [결정 기록](decisions.md), [라이브러리 기록](dependencies.md), [용어 사전](glossary.md), [문구 적는 방법](l10n.md), [링크와 푸시로 화면 열기](landing.md), [타임아웃](time-limits.md), [나쁜 통신에서의 동작](bad-network.md), [오류 기록 꺼내기](error-log.md), [성능](performance.md), [정확도](accuracy.md), [디자인 시스템 명세](design/system.md), [그림 명세](design/pictures.md), [스플래시 명세](design/splash.md), 일하는 방법(`guides/`), 원칙(`principles/`) |
+
+## 창과 휴대폰에 맞추는 구조
+
+화면은 기기 이름이 아니라 창의 크기, 접은 모양, 글자 크기로 배치를 고른다. 접는 휴대폰, 태블릿, 화면 나누기를 같은 코드로 다루기 위해서다.
+
+![창과 휴대폰에 맞추는 구조. 화면은 design/의 레이아웃에 배치를 맡기고, 레이아웃과 화면은 design/의 공통 기준에 창과 설정을 묻는다. 옆 버튼과 설정 열기처럼 휴대폰마다 다른 기능은 core/에서 Swift와 Kotlin을 부른다. 촬영은 창에 따라 셔터의 자리를 옮기고, 주행은 넓은 창에서 지도와 요금을 나란히 둔다.](images/adaptive-ui.png)
+
+| 고칠 것 | 볼 곳 |
+|---|---|
+| 넓은 창, 낮은 창, 반 접은 창의 기준 | `lib/design/tokens/window.dart` |
+| 큰 글자의 기준 | `lib/design/components/large_text.dart` |
+| 밝기와 「대비 증가」에 쓰는 색 | `lib/design/tokens/colors.dart` |
+| 옆 버튼, 설정 열기 | `lib/core/camera/`와 짝이 되는 Swift, Kotlin |
+| 세로로 고정하는 기준 | `ios/Runner/Info.plist`, `MainActivity.kt` |
+| 설정에서 고르는 앱 언어 | `ios/Runner/언어.lproj/`, `android/app/src/main/res/xml/locales_config.xml` |
+
+공통 기준을 거치지 않고 창이나 운영체제를 직접 보는 곳도 있다. 칭찬 그림의 크기(`praise.dart`), 아이폰의 카메라 그림 방향(`device_camera.dart`), 장소 찾기의 머리줄(`search_header.dart`), 화면 넘기기(`screen_slide.dart`)다.
+
+까닭은 [결정 기록](decisions.md)에 있다. 그림은 `docs/design/src/adaptive_ui.py`로 만든다.

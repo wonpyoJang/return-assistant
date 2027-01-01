@@ -1,33 +1,10 @@
 """README의 앱 구조 그림을 만든다. 층이나 부품이 바뀌면 고쳐 다시 돌린다.
 
     python3 docs/design/src/client_architecture.py
-
-GitHub에서는 글꼴이 휴대폰과 컴퓨터마다 달라 글이 넘칠 수 있어, 맥의 크롬으로 PNG를 뽑는다.
 """
-import subprocess
-import tempfile
-from html import escape
-from pathlib import Path
+from diagram import *
 
-CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-root = Path(__file__).resolve().parents[3]
 OUT = root / 'docs/images/client-architecture.png'
-INK,SOFT,LINE,BLUE,AMBER='#15171c','#565b66','#c9ccd4','#2450d6','#b45309'
-o=[]
-def rect(x,y,w,h,fill='#fff',stroke=LINE,r=10,dash='',sw=1.5):
-    o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"'+(f' stroke-dasharray="{dash}"' if dash else '')+'/>')
-def text(x,y,s,size=17,fill=INK,bold=False,anchor='start'):
-    o.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}"'+(' font-weight="700"' if bold else '')+f'>{escape(s)}</text>')
-def box(x,y,w,name,sub,color=INK,fill='#fff',stroke=LINE,dash='',h=64,size=17):
-    rect(x,y,w,h,fill,stroke,8,dash); c=x+w/2
-    text(c,y+27,name,size,color,True,'middle'); text(c,y+50,sub,16,SOFT,anchor='middle')
-def arrow(pts,color=INK,dash='',head='a'):
-    d='M'+' L'.join(f'{x} {y}' for x,y in pts)
-    o.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="2"'+(f' stroke-dasharray="{dash}"' if dash else '')+f' marker-end="url(#{head})"/>')
-def band(y,h,name,notes,fill='#f3f4f6'):
-    rect(28,y,1144,h,fill,'none',12); n=len(notes); t=y+h/2-(n*22)/2+6
-    text(38,t,name,17,INK,True)
-    for i,s in enumerate(notes): text(38,t+24+i*22,s,15,SOFT)
 # application/ 줄은 맨 위에 Notifier가 한 칸 더 있다.
 N=46
 def top(k): return Y[k]+14+(N if k=='use' else 0)
@@ -91,18 +68,4 @@ arrow([(lx+280,ly),(lx+318,ly)],BLUE,head='b'); text(lx+328,ly+6,'AI 판정의 �
 rect(lx+428,ly-9,30,18,'#fff',AMBER,4,'5 4'); text(lx+468,ly+6,'가짜이거나 아직 없음',16)
 text(lx,ly+34,'사이의 작은 클래스는 뺐다',16,SOFT)
 H=G+78
-m=lambda i,c:f'<marker id="{i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker>'
-svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {H}" width="1200" height="{H}" font-family="SUIT,\'Apple SD Gothic Neo\',sans-serif"><defs>{m("a",INK)}{m("b",BLUE)}{m("c",AMBER)}</defs><rect width="1200" height="{H}" fill="#fff"/>'+'\n'.join(o)+'</svg>\n'
-fonts = ''.join(
-    f"@font-face{{font-family:SUIT;font-weight:{w};src:url({(root / f'assets/design/fonts/suit/SUIT-{n}.otf').as_uri()})}}"
-    for n, w in [('Regular', 400), ('SemiBold', 700)]
-)
-with tempfile.TemporaryDirectory() as work:
-    page = Path(work, 'page.html')
-    page.write_text(f'<meta charset="utf-8"><style>body{{margin:0}}svg{{display:block}}{fonts}</style>{svg}')
-    subprocess.run([
-        CHROME, '--headless', '--disable-gpu', '--hide-scrollbars',
-        '--allow-file-access-from-files', f'--user-data-dir={work}/profile',
-        '--force-device-scale-factor=2', f'--window-size=1200,{H}',
-        f'--screenshot={OUT}', page.as_uri(),
-    ], check=True, stderr=subprocess.DEVNULL)
+save(OUT, H)
