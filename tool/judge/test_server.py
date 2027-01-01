@@ -196,8 +196,13 @@ class ServerTest(ServerCase):
             return GOOD, 0.5, ""
 
         photo, people = jpeg(), 60
-        server = ThreadingHTTPServer(("127.0.0.1", 0), judge_api.handler)
-        server.daemon_threads = False
+
+        class Server(ThreadingHTTPServer):
+            # 기본값 5로는 한꺼번에 온 연결을 운영체제가 끊을 수 있다.
+            request_queue_size = people
+            daemon_threads = False
+
+        server = Server(("127.0.0.1", 0), judge_api.handler)
         threading.Thread(target=server.serve_forever, args=(0.01,)).start()
 
         def send(_):
@@ -215,10 +220,12 @@ class ServerTest(ServerCase):
             patch("builtins.print") as said,
             ThreadPoolExecutor(people) as crowd,
         ):
-            replies = list(crowd.map(send, range(people)))
-            server.shutdown()
-            # 저장을 기다리던 요청까지 모두 끝난다.
-            server.server_close()
+            try:
+                replies = list(crowd.map(send, range(people)))
+            finally:
+                server.shutdown()
+                # 저장을 기다리던 요청까지 모두 끝난다.
+                server.server_close()
         self.assertEqual(replies, [200] * people)
         # 저장을 포기하면 까닭을 적는다.
         said.assert_not_called()
