@@ -18,6 +18,7 @@ class CheckParking {
     required this.policy,
     required this.notice,
     required this.onLate,
+    required this.onUnexpected,
   });
 
   static const judgeTimeout = Duration(seconds: 4);
@@ -31,6 +32,9 @@ class CheckParking {
 
   /// 늦은 답을 더 기다리지 않을 때 한 번 불린다. 끝내 답이 없으면 null이다.
   final void Function(Decision? decision) onLate;
+
+  /// 판정하는 코드가 약속과 달리 던졌을 때. 반납은 그래도 통과시킨다.
+  final void Function(Object error, StackTrace stack) onUnexpected;
 
   bool _waiting = false;
   bool _mayNotify = false;
@@ -78,7 +82,8 @@ class CheckParking {
       notice.entrust(photo.id, _issuesToMove(retakes));
       unawaited(_noticeLate(photo.id, answer, askedAt, retakes));
       return null;
-    } on Object {
+    } on Object catch (error, stack) {
+      onUnexpected(error, stack);
       notice.finish(photo.id);
       return null;
     }
@@ -110,8 +115,10 @@ class CheckParking {
       if (clock.now().difference(askedAt) <= lateLimit) {
         late = _decide(_verdict(result), retakes);
       }
-    } on Object {
+    } on TimeoutException {
       // 끝내 답이 없으면 운영팀 확인 목록에만 남는다.
+    } on Object catch (error, stack) {
+      onUnexpected(error, stack);
     }
     _waiting = false;
     _mayNotify = false;
