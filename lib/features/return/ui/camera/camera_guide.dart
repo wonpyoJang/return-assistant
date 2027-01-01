@@ -15,14 +15,15 @@ class CameraGuide extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
     final large = isLargeText(context);
-    final wide = isWideWindow(context);
+    final short = isShortWindow(context);
+    final corners = !large && !short;
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 2.4,
       child: ColoredBox(
-        // 큰 글자에서는 뒤의 도움말이 비치면 겹쳐 읽힌다.
-        color: large ? DesignColors.camera : DesignColors.scrimStrong,
+        // 글이 뒤의 시간이나 도움말과 겹치면 읽히지 않는다.
+        color: large || short ? DesignColors.camera : DesignColors.scrimStrong,
         child: _Area(
-          corners: !large,
+          corners: corners,
           child: Column(
             children: [
               Expanded(
@@ -66,7 +67,7 @@ class CameraGuide extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 20),
-                            if (!wide)
+                            if (corners && !isWideWindow(context))
                               const Expanded(
                                 child: Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 42),
@@ -134,13 +135,13 @@ class _Area extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!isWideWindow(context)) {
+    if (!isWideWindow(context) && !isShortWindow(context)) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(24, 44, 24, 32),
         child: child,
       );
     }
-    // 큰 글자는 그림 위에 모으면 버튼까지 들어가지 않는다.
+    // 큰 글자와 낮은 창은 그림 위에 모으면 버튼까지 들어가지 않는다.
     if (!corners) {
       return ReadingWidth(
         child: Padding(padding: const EdgeInsets.all(Space.s16), child: child),

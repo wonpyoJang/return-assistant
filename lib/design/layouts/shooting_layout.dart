@@ -12,7 +12,8 @@ import '../tokens/type.dart';
 import '../tokens/window.dart';
 
 /// 카메라로 찍는 화면의 틀. 글자가 카메라 그림을 덮지 않게 2배까지만 키운다.
-/// 넓은 창에서는 기기를 쥔 엄지가 닿게 셔터를 오른쪽 가장자리에 둔다.
+/// 넓은 창에서는 기기를 쥔 엄지가 닿게, 낮은 창에서는 카메라 그림을 가리지
+/// 않게 셔터를 오른쪽 가장자리에 둔다.
 class ShootingLayout extends StatelessWidget {
   const ShootingLayout({
     required this.title,
@@ -42,6 +43,7 @@ class ShootingLayout extends StatelessWidget {
   final (IconData, IconData)? sides;
 
   static const _side = 120.0;
+  static const _shortSide = 96.0;
   static const _shutterHeight = 0.6;
 
   /// 넓은 창에서 카메라 그림을 뺀 둘레의 크기.
@@ -57,19 +59,37 @@ class ShootingLayout extends StatelessWidget {
     child: LayoutBuilder(
       builder: (context, box) {
         final wide = isWideWindow(context);
-        final margin = wideMargin(context);
+        final short = !wide && isShortWindow(context);
+        final beside = wide || short;
+        final margin = switch ((wide, short)) {
+          (true, _) => wideMargin(context),
+          (_, true) => const EdgeInsets.only(right: _shortSide),
+          _ => EdgeInsets.zero,
+        };
         final shutter = Shutter(label: shootLabel, onPressed: onShoot);
-        // 접거나 펼 때 카메라 그림이 새로 만들어지지 않게, 두 배치에서
+        // 접거나 펼 때 카메라 그림이 새로 만들어지지 않게, 어느 배치에서나
         // viewfinder의 자리를 똑같이 둔다.
         return Stack(
           children: [
             Column(
               children: [
-                _Bar(title: title, backLabel: backLabel, onBack: onBack),
-                const SizedBox(height: Space.s8),
+                SizedBox(
+                  height: short ? Space.s8 : null,
+                  child: short
+                      ? null
+                      : _Bar(
+                          title: title,
+                          backLabel: backLabel,
+                          onBack: onBack,
+                        ),
+                ),
+                SizedBox(height: short ? 0 : Space.s8),
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsets.only(right: wide ? margin.right : 0),
+                    padding: EdgeInsets.only(
+                      left: short ? Space.s8 : 0,
+                      right: margin.right,
+                    ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(Corner.lg),
                       child: Stack(
@@ -80,14 +100,16 @@ class ShootingLayout extends StatelessWidget {
                             Align(
                               alignment: Alignment.topCenter,
                               child: Padding(
-                                padding: const EdgeInsets.all(Space.s20),
+                                padding: EdgeInsets.all(
+                                  short ? Space.s12 : Space.s20,
+                                ),
                                 child: SmallBadge(
                                   timeLeft,
                                   look: BadgeLook.time,
                                 ),
                               ),
                             ),
-                          if (!wide)
+                          if (!beside)
                             Align(
                               alignment: Alignment.bottomCenter,
                               child: Padding(
@@ -112,46 +134,26 @@ class ShootingLayout extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  height: wide ? margin.bottom : null,
-                  padding: EdgeInsets.only(right: wide ? margin.right : 0),
-                  constraints: wide
+                  height: short ? Space.s8 : (wide ? margin.bottom : null),
+                  width: double.infinity,
+                  padding: EdgeInsets.only(right: margin.right),
+                  constraints: beside
                       ? null
                       : BoxConstraints(maxHeight: box.maxHeight / 4),
-                  child: SingleChildScrollView(
-                    padding: wide
-                        ? const EdgeInsets.all(Space.s16)
-                        : const EdgeInsets.fromLTRB(
-                            Space.s16,
-                            Space.s20,
-                            Space.s16,
-                            Space.s32,
-                          ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      spacing: Space.s16,
-                      children: [
-                        if (tipBadge case final badge?
-                            when !isLargeText(context))
-                          SmallBadge(badge, look: BadgeLook.tip),
-                        Flexible(
-                          fit: wide ? FlexFit.loose : FlexFit.tight,
-                          child: WordText(
-                            tip,
-                            textAlign: tipBadge == null
-                                ? TextAlign.center
-                                : null,
-                            style: DesignText.bodySm.copyWith(
-                              color: DesignColors.onCamera,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  // 낮아서 보일 자리가 없어도 화면 읽기에는 남긴다.
+                  child: short
+                      ? Semantics(label: tip, child: const SizedBox.expand())
+                      : _Tip(tip, badge: tipBadge, wide: wide),
                 ),
               ],
             ),
-            if (wide)
+            if (short)
+              Positioned(
+                top: Space.s8,
+                right: (margin.right - Extent.touch) / 2,
+                child: _Back(label: backLabel, onPressed: onBack),
+              ),
+            if (beside)
               Positioned(
                 right: (margin.right - Extent.shutter) / 2,
                 top: box.maxHeight * _shutterHeight - Extent.shutter / 2,
@@ -160,6 +162,53 @@ class ShootingLayout extends StatelessWidget {
           ],
         );
       },
+    ),
+  );
+}
+
+class _Tip extends StatelessWidget {
+  const _Tip(this.text, {required this.badge, required this.wide});
+  final String text;
+  final String? badge;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: wide
+        ? const EdgeInsets.all(Space.s16)
+        : const EdgeInsets.fromLTRB(Space.s16, Space.s20, Space.s16, Space.s32),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: Space.s16,
+      children: [
+        if (badge case final badge? when !isLargeText(context))
+          SmallBadge(badge, look: BadgeLook.tip),
+        Flexible(
+          fit: wide ? FlexFit.loose : FlexFit.tight,
+          child: WordText(
+            text,
+            textAlign: badge == null ? TextAlign.center : null,
+            style: DesignText.bodySm.copyWith(color: DesignColors.onCamera),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Back extends StatelessWidget {
+  const _Back({required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: label,
+    color: DesignColors.onCamera,
+    onPressed: onPressed,
+    icon: Icon(
+      Icons.arrow_back_ios_new,
+      size: growingIcon(context, Extent.iconSm),
     ),
   );
 }
@@ -178,15 +227,7 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      IconButton(
-        tooltip: backLabel,
-        color: DesignColors.onCamera,
-        onPressed: onBack,
-        icon: Icon(
-          Icons.arrow_back_ios_new,
-          size: growingIcon(context, Extent.iconSm),
-        ),
-      ),
+      _Back(label: backLabel, onPressed: onBack),
       Expanded(
         child: WordText(
           title,
