@@ -286,10 +286,9 @@ class _Back extends StatelessWidget {
     tooltip: label,
     color: DesignColors.onCamera,
     onPressed: onPressed,
-    icon: Icon(
-      Icons.arrow_back_ios_new,
-      size: growingIcon(context, Extent.iconSm),
-    ),
+    iconSize: growingIcon(context, Extent.iconSm),
+    // 아이폰과 안드로이드에서 각각 쓰는 뒤로 그림을 보인다.
+    icon: const BackButtonIcon(),
   );
 }
 

@@ -153,7 +153,7 @@ void main() {
     );
     await show(tester, view(const Shooting(20)));
     expect(
-      tester.getSize(find.byIcon(Icons.arrow_back_ios_new)).width,
+      tester.getSize(find.byType(BackButtonIcon)).width,
       greaterThanOrEqualTo(36),
     );
   });
