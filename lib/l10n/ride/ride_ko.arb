@@ -72,5 +72,47 @@
   "ridingEstimatedFare": "예상 요금",
   "ridingOffline": "인터넷이 끊겼지만 반납할 수 있어요",
   "ridingTimedOut": "시간이 지나 주행으로 돌아왔어요.\n주행 종료하기를 누르면 바로 촬영합니다.",
-  "ridingCancelled": "반납을 취소했어요.\n요금은 멈추지 않은 것으로 계산해요."
+  "ridingCancelled": "반납을 취소했어요.\n요금은 멈추지 않은 것으로 계산해요.",
+  "rideStatusRiding": "이용 중",
+  "rideStatusStarted": "{time}에 시작",
+  "@rideStatusStarted": {
+    "placeholders": {
+      "time": {
+        "type": "DateTime",
+        "format": "jm"
+      }
+    }
+  },
+  "rideStatusPending": "반납이 아직 끝나지 않았어요",
+  "rideStatusPendingOffline": "신호가 잡히는 곳에서 앱을 열어 주세요.\n요금은 {time}까지만 계산해요.",
+  "@rideStatusPendingOffline": {
+    "placeholders": {
+      "time": {
+        "type": "DateTime",
+        "format": "jm"
+      }
+    }
+  },
+  "rideStatusPendingOther": "앱을 열어 확인해 주세요.\n요금은 {time}까지만 계산해요.",
+  "@rideStatusPendingOther": {
+    "placeholders": {
+      "time": {
+        "type": "DateTime",
+        "format": "jm"
+      }
+    }
+  },
+  "rideStatusPendingBrief": "미완료",
+  "@rideStatusPendingBrief": {
+    "description": "다이내믹 아일랜드와 상태 표시줄의 아주 좁은 자리. 7글자 안쪽으로 쓴다"
+  },
+  "rideStatusEnded": "반납했어요",
+  "rideStatusEndedBody": "{minutes}분 이용 · 이제 가셔도 돼요",
+  "@rideStatusEndedBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

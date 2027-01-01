@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launch_background">#FFFFFF</color>
+    <color name="ride">#2F55D4</color>
+    <color name="ride_pending">#FFC107</color>
 </resources>

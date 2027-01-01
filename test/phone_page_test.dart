@@ -31,6 +31,8 @@ import 'package:return_assistant/features/return/domain/entity/return_draft.dart
 import 'package:return_assistant/features/return/domain/interface/port/answer_feedback.dart';
 import 'package:return_assistant/features/return/domain/interface/repository/draft_repository.dart';
 import 'package:return_assistant/features/return/domain/interface/port/late_notice.dart';
+import 'package:return_assistant/features/return/domain/interface/port/ride_display.dart';
+import 'package:return_assistant/features/return/domain/value_object/ride_status.dart';
 import 'package:return_assistant/features/return/domain/value_object/server_answer.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
@@ -92,6 +94,17 @@ class _Notice implements LateNotice {
       calls.add('finish $photoId ${issue?.name}');
 }
 
+class _Display implements RideDisplay {
+  _Display(this.shown);
+  final List<RideStatus> shown;
+
+  @override
+  Future<void> prepare() async {}
+
+  @override
+  void show(RideStatus status) => shown.add(status);
+}
+
 void main() {
   final judge = FakeJudge()
     ..scene = Scene.tactile
@@ -101,6 +114,7 @@ void main() {
   late _Notice notice;
   late FakeServer ride;
   late MemoryPrefs prefs;
+  late List<RideStatus> shown;
 
   setUp(() {
     drafts = _Drafts();
@@ -108,10 +122,12 @@ void main() {
     notice = _Notice();
     ride = FakeServer();
     prefs = MemoryPrefs();
+    shown = [];
   });
 
-  Widget withParts(Widget child) => ProviderScope(
+  Widget withParts(Widget child, {RideMemory? memory}) => ProviderScope(
     overrides: [
+      if (memory != null) rideMemoryProvider.overrideWithValue(memory),
       parkingJudgeProvider.overrideWithValue(judge),
       answerFeedbackProvider.overrideWithValue(feedback),
       fakeRideProvider.overrideWithValue(ride),
@@ -122,6 +138,7 @@ void main() {
       returnLogProvider.overrideWith(ParkingLogLink.new),
       parkingLogRepositoryProvider.overrideWithValue(MemoryParkingLog()),
       deviceNoticeProvider.overrideWithValue(notice),
+      rideDisplayProvider.overrideWithValue(_Display(shown)),
       faultServerProvider.overrideWithValue(FakeFaultServer()),
     ],
     child: child,
@@ -269,10 +286,11 @@ void main() {
       return memory;
     }
 
+    final pressedAt = DateTime.now();
     ride.network = Network.offline;
     drafts.saved = ReturnDraft(
       returnId: 'r',
-      pressedAt: DateTime.now(),
+      pressedAt: pressedAt,
       step: DraftStep.sending,
     );
     await open(tester);
@@ -287,8 +305,52 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
     expect(ride.charges, 1);
+    expect(shown, [
+      OnRide(ride.rideStartedAt),
+      ReturnPending(pressedAt: pressedAt, isOffline: true),
+      const RideEnded(minutes: 13),
+    ]);
     expect((await afterRestart()).returned?.receipt.minutes, 13);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('앱을 다시 켜면 떠 있던 주행 표시를 건드리지 않는다', (tester) async {
+    await open(tester);
+    expect(shown, hasLength(1));
+    final memory = RideMemory(PrefsClient(prefs: prefs));
+    await memory.load();
+    ride = FakeServer(rideStartedAt: memory.startedAt);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      koreanApp(withParts(const PhonePage(), memory: memory)),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(shown, hasLength(1));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('새로 타면 새 주행을 보인다', (tester) async {
+    await open(tester);
+    final notifier = ProviderScope.containerOf(
+      tester.element(find.byType(ReturnView)),
+    ).read(returnProvider.notifier);
+    await notifier.pressReturn();
+    await notifier.closeGuide();
+    expect(shown, hasLength(1), reason: '찍는 동안에는 타는 중이다');
+    unawaited(notifier.takePhoto(const ParkingPhoto('a')));
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 1));
+    await settleScreen(tester);
+    final again = find.text('확인');
+    await tester.ensureVisible(again);
+    await tester.tap(again);
+    await tester.pump();
+    expect(shown, [
+      isA<OnRide>(),
+      const RideEnded(minutes: 13),
+      OnRide(ride.rideStartedAt),
+    ]);
+    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('서버가 꺼져 있으면 알리고, 눌러서 다시 잇는다', (tester) async {

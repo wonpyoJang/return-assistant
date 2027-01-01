@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="late_notice_channel">주차 문제 알림</string>
+    <string name="ride_channel">이용 중인 주행</string>
 </resources>

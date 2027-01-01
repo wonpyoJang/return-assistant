@@ -16,6 +16,7 @@ class MainActivity : FlutterActivity() {
     private var lateNotice: LateNotice? = null
     private var connection: Connection? = null
     private var sound: Sound? = null
+    private var rideNotice: RideNotice? = null
     private var shutterKeys: ShutterKeys? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,6 +42,7 @@ class MainActivity : FlutterActivity() {
         lateNotice = LateNotice(this, messenger)
         connection = Connection(applicationContext, messenger)
         sound = Sound(applicationContext, messenger)
+        rideNotice = RideNotice(applicationContext, messenger)
         shutterKeys = ShutterKeys(messenger)
         listenForSettings(messenger)
     }

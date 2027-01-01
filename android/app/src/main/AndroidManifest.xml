@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 안드로이드 16부터 주행을 상태 표시줄과 잠금 화면 위쪽에 보인다. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <!-- 카메라 플러그인이 더하는 권한. 사진을 앱 안에만 두므로 뺀다. -->
     <uses-permission
         android:name="android.permission.RECORD_AUDIO"

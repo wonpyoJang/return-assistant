@@ -7,12 +7,14 @@ import 'package:flutter_riverpod/misc.dart';
 import '../../core/api_client.dart';
 import '../../core/prefs_client.dart';
 import '../../features/return/application/return_parts.dart';
+import '../../features/return/domain/value_object/ride_status.dart';
 import '../../features/return/domain/value_object/verdict.dart';
 import '../../features/return/infrastructure/device/device_draft_repository.dart';
 import '../../features/return/infrastructure/device/draft_client.dart';
 import '../../features/return/infrastructure/device/device_late_photos.dart';
 import '../../features/return/infrastructure/device/late_photo_client.dart';
 import '../../features/return/infrastructure/device/phone_notice.dart';
+import '../../features/return/infrastructure/device/phone_ride_display.dart';
 import '../../features/return/infrastructure/dto/notice_dto.dart';
 import '../../features/return/infrastructure/server/judge_client.dart';
 import '../../features/return/infrastructure/server/late_photos.dart';
@@ -59,6 +61,7 @@ final phoneRide = <Override>[
     return () => memory.returned;
   }),
   returnLogProvider.overrideWith(ParkingLogLink.new),
+  rideDisplayProvider.overrideWithValue(PhoneRideDisplay(_rideWords)),
   deviceNoticeProvider.overrideWith((ref) {
     final phone = PhoneNotice(_noticeWords);
     return ServerNotice(
@@ -72,12 +75,16 @@ final phoneRide = <Override>[
 ];
 
 /// 화면 밖에서 쓰는 문구라 앱과 같은 방법으로 휴대폰의 언어를 고른다.
+AppLocalizations _phoneWords() => lookupAppLocalizations(
+  basicLocaleListResolution(
+    PlatformDispatcher.instance.locales,
+    AppLocalizations.supportedLocales,
+  ),
+);
+
 NoticeWords _noticeWords(ParkingIssue issue) {
-  final l10n = lookupAppLocalizations(
-    basicLocaleListResolution(
-      PlatformDispatcher.instance.locales,
-      AppLocalizations.supportedLocales,
-    ),
-  );
+  final l10n = _phoneWords();
   return (title: l10n.issueTitle(issue), body: l10n.issueLate(issue));
 }
+
+RideWords _rideWords(RideStatus status) => _phoneWords().rideStatus(status);

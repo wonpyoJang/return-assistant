@@ -2,12 +2,35 @@ import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
 import '../domain/value_object/decision.dart';
+import '../domain/value_object/ride_status.dart';
 import '../domain/value_object/verdict.dart';
 
 export 'package:return_assistant/l10n/generated/app_localizations.dart';
 
 /// 도메인의 값을 이용자가 읽는 말로 바꾼다. 값이 늘면 컴파일이 막힌다.
 extension Labels on AppLocalizations {
+  /// 잠금 화면에 보일 말. 남도 보는 자리라 금액과 자전거 번호는 넣지 않는다.
+  ({String title, String body, String? brief}) rideStatus(RideStatus status) =>
+      switch (status) {
+        OnRide(:final startedAt) => (
+          title: rideStatusRiding,
+          body: rideStatusStarted(startedAt.toLocal()),
+          brief: null,
+        ),
+        ReturnPending(:final pressedAt, :final isOffline) => (
+          title: rideStatusPending,
+          body: isOffline
+              ? rideStatusPendingOffline(pressedAt.toLocal())
+              : rideStatusPendingOther(pressedAt.toLocal()),
+          brief: rideStatusPendingBrief,
+        ),
+        RideEnded(:final minutes) => (
+          title: rideStatusEnded,
+          body: rideStatusEndedBody(minutes),
+          brief: null,
+        ),
+      };
+
   String issueTitle(ParkingIssue issue) => switch (issue) {
     ParkingIssue.tactilePaving => issueTactileTitle,
     ParkingIssue.crosswalk => issueCrosswalkTitle,

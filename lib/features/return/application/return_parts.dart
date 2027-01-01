@@ -7,6 +7,7 @@ import '../domain/interface/port/late_notice.dart';
 import '../domain/interface/port/parking_judge.dart';
 import '../domain/interface/port/return_log.dart';
 import '../domain/interface/port/return_server.dart';
+import '../domain/interface/port/ride_display.dart';
 import '../domain/interface/repository/draft_repository.dart';
 import '../domain/service/return_policy.dart';
 import 'state/return_state.dart';
@@ -26,6 +27,10 @@ final returnLogProvider = Provider<ReturnLog>(
 );
 final deviceNoticeProvider = Provider<LateNotice>(
   (_) => _missing('deviceNoticeProvider'),
+);
+
+final rideDisplayProvider = Provider<RideDisplay>(
+  (_) => _missing('rideDisplayProvider'),
 );
 
 /// AI의 답을 보여 주고 의견을 받는 앱에서만 쓴다. 웹 데모에는 없다.
