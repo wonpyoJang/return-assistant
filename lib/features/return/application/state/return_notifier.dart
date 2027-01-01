@@ -84,6 +84,11 @@ class ReturnNotifier extends Notifier<ReturnState> {
       submit.stop();
     });
     ref.onBackOnline(() => unawaited(_sendWaiting()));
+    if (ref.watch(lastReturnProvider)() case final returned?) {
+      // 지우기 전에 앱이 꺼졌으면 이미 끝난 반납을 또 보내게 된다.
+      unawaited(_drafts.clear());
+      return returned;
+    }
     unawaited(_resume());
     return const Riding();
   }

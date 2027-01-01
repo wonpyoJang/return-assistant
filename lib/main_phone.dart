@@ -13,6 +13,7 @@ import 'app/launch.dart';
 import 'app/phone_page.dart';
 import 'app/parking_pages.dart';
 import 'app/place_search_page.dart';
+import 'app/ride_memory.dart';
 import 'app/router.dart';
 import 'app/splash.dart';
 import 'core/api_client.dart';
@@ -36,7 +37,12 @@ Future<void> main() async {
     throw StateError('JUDGE_URL(https)과 JUDGE_TOKEN을 넘겨야 한다');
   }
   final launch = Launch();
-  final splash = await SplashMotion.load();
+  final memory = RideMemory(PrefsClient());
+  // 저장소가 답하지 않아도 앱은 켜져야 한다.
+  final (splash, _) = await (
+    SplashMotion.load(),
+    memory.load().timeout(const Duration(seconds: 1), onTimeout: () {}),
+  ).wait;
   runApp(
     ProviderScope(
       overrides: [
@@ -45,6 +51,7 @@ Future<void> main() async {
         ),
         connectionProvider.overrideWithValue(const PhoneConnection()),
         soundProvider.overrideWithValue(const PhoneSound()),
+        rideMemoryProvider.overrideWithValue(memory),
         ...phoneRide,
         ...phoneFaultReport,
         ...phoneBikeCheck,

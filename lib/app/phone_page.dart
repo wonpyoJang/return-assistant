@@ -8,7 +8,6 @@ import 'package:return_assistant/design/design.dart';
 import '../core/connection/connection.dart';
 import '../core/result.dart';
 import '../features/parking_log/ui/parking_score_bar.dart';
-import '../features/place_search/application/state/chosen_place_notifier.dart';
 import '../features/place_search/ui/place_bar.dart';
 import '../features/return/application/state/late_notice_notifier.dart';
 import '../features/return/application/state/return_notifier.dart';
@@ -22,6 +21,7 @@ import '../features/return/ui/camera/phone_camera.dart';
 import '../features/return/ui/labels.dart';
 import '../features/return/ui/return_view.dart';
 import 'fake_ride.dart';
+import 'ride_keeper.dart';
 import 'router.dart';
 
 /// 카메라와 AI 판정은 진짜, 대여와 결제는 가짜인 화면.
@@ -62,10 +62,7 @@ class _PhonePageState extends ConsumerState<PhonePage> {
   }
 
   void _rideAgain() {
-    _ride.newRide();
-    ref.read(lateNoticeProvider.notifier).clear();
-    ref.read(chosenPlaceProvider.notifier).clear();
-    ref.invalidate(returnProvider);
+    startRide(ref);
     setState(() => _answer = null);
   }
 
@@ -84,6 +81,7 @@ class _PhonePageState extends ConsumerState<PhonePage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(rideKeeperProvider);
     ref.listen(isOnlineProvider, (_, now) {
       if (now && !_connecting && _problem != null) unawaited(_connect());
     });
