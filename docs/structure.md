@@ -21,6 +21,7 @@
 | `ios/Runner/LateNotice.swift` | 늦은 답 알림과 푸시 주소 받기. `AppDelegate.swift`가 켜고 누른 알림을 링크처럼 넘긴다. `lib/features/return/infrastructure/device/phone_notice.dart`가 부른다 |
 | `ios/Runner/Connection.swift` | 통신이 되는지 바뀔 때마다 알리기. `lib/core/connection/phone_connection.dart`가 듣는다 |
 | `ios/Runner/Sound.swift` | 칭찬 소리 내기. 안드로이드는 `Sound.kt`. `lib/core/sound/phone_sound.dart`가 부른다 |
+| `ios/Runner/ShutterKeys.swift` | 볼륨 버튼과 카메라 컨트롤로 사진 찍기. 안드로이드는 `ShutterKeys.kt`. `lib/core/camera/shutter_keys.dart`가 듣는다 |
 | `test/` | 앱 테스트. 레이어를 넘어 부르면 `architecture_test.dart`가 막는다. `screens.dart`와 `korean_app.dart`는 테스트가 함께 쓰는 도우미다 |
 | `tool/merge_l10n.dart` | 나눠 적은 문구를 합치고 잘못을 찾는 도구 |
 | `tool/perf/` | 화면을 저절로 돌리며 장면마다 걸린 시간을 재는 앱. [재는 방법](performance.md) |

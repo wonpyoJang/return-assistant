@@ -49,6 +49,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(photos, isEmpty);
     expect(findWords('사진을 찍지 못했어요'), findsOneWidget);
+    expect(find.text('설정 열기'), findsNothing, reason: '고장이다');
     await tester.tap(find.text('신고로 돌아가기'));
     expect(closed, 1);
   });
@@ -61,6 +62,7 @@ void main() {
     );
     addTearDown(() => messenger.setMockMethodCallHandler(cameraChannel, null));
     await open(tester);
+    expect(find.text('설정 열기'), findsOneWidget);
     await tester.tap(find.text('신고로 돌아가기'));
     expect(closed, 1);
   });
