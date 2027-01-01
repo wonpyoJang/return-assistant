@@ -9,8 +9,10 @@ import '../components/word_text.dart';
 import '../tokens/colors.dart';
 import '../tokens/shape.dart';
 import '../tokens/type.dart';
+import '../tokens/window.dart';
 
 /// 카메라로 찍는 화면의 틀. 글자가 카메라 그림을 덮지 않게 2배까지만 키운다.
+/// 넓은 창에서는 기기를 쥔 엄지가 닿게 셔터를 오른쪽 가장자리에 둔다.
 class ShootingLayout extends StatelessWidget {
   const ShootingLayout({
     required this.title,
@@ -39,76 +41,125 @@ class ShootingLayout extends StatelessWidget {
   /// 셔터 양옆의 그림. 모양만 있어 누를 수 없고 화면 읽기도 읽지 않는다.
   final (IconData, IconData)? sides;
 
+  static const _side = 120.0;
+  static const _shutterHeight = 0.6;
+
+  /// 넓은 창에서 카메라 그림을 뺀 둘레의 크기.
+  static EdgeInsets wideMargin(BuildContext context) => EdgeInsets.only(
+    top: Extent.touch + Space.s8,
+    right: _side,
+    bottom: isLargeText(context) ? 140 : 88,
+  );
+
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 2,
     child: LayoutBuilder(
-      builder: (context, box) => Column(
-        children: [
-          _Bar(title: title, backLabel: backLabel, onBack: onBack),
-          const SizedBox(height: Space.s8),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(Corner.lg),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  viewfinder,
-                  if (timeLeft case final timeLeft?)
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: Padding(
-                        padding: const EdgeInsets.all(Space.s20),
-                        child: SmallBadge(timeLeft, look: BadgeLook.time),
-                      ),
-                    ),
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: Space.s32),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      builder: (context, box) {
+        final wide = isWideWindow(context);
+        final margin = wideMargin(context);
+        final shutter = Shutter(label: shootLabel, onPressed: onShoot);
+        // 접거나 펼 때 카메라 그림이 새로 만들어지지 않게, 두 배치에서
+        // viewfinder의 자리를 똑같이 둔다.
+        return Stack(
+          children: [
+            Column(
+              children: [
+                _Bar(title: title, backLabel: backLabel, onBack: onBack),
+                const SizedBox(height: Space.s8),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(right: wide ? margin.right : 0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(Corner.lg),
+                      child: Stack(
+                        fit: StackFit.expand,
                         children: [
-                          if (sides case (final left, _)) _Side(left),
-                          Shutter(label: shootLabel, onPressed: onShoot),
-                          if (sides case (_, final right)) _Side(right),
+                          viewfinder,
+                          if (timeLeft case final timeLeft?)
+                            Align(
+                              alignment: Alignment.topCenter,
+                              child: Padding(
+                                padding: const EdgeInsets.all(Space.s20),
+                                child: SmallBadge(
+                                  timeLeft,
+                                  look: BadgeLook.time,
+                                ),
+                              ),
+                            ),
+                          if (!wide)
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: Space.s32,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    if (sides case (final left, _)) _Side(left),
+                                    shutter,
+                                    if (sides case (_, final right))
+                                      _Side(right),
+                                  ],
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: box.maxHeight / 4),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                Space.s16,
-                Space.s20,
-                Space.s16,
-                Space.s32,
-              ),
-              child: Row(
-                spacing: Space.s16,
-                children: [
-                  if (tipBadge case final badge? when !isLargeText(context))
-                    SmallBadge(badge, look: BadgeLook.tip),
-                  Expanded(
-                    child: WordText(
-                      tip,
-                      textAlign: tipBadge == null ? TextAlign.center : null,
-                      style: DesignText.bodySm.copyWith(
-                        color: DesignColors.onCamera,
-                      ),
+                ),
+                Container(
+                  height: wide ? margin.bottom : null,
+                  padding: EdgeInsets.only(right: wide ? margin.right : 0),
+                  constraints: wide
+                      ? null
+                      : BoxConstraints(maxHeight: box.maxHeight / 4),
+                  child: SingleChildScrollView(
+                    padding: wide
+                        ? const EdgeInsets.all(Space.s16)
+                        : const EdgeInsets.fromLTRB(
+                            Space.s16,
+                            Space.s20,
+                            Space.s16,
+                            Space.s32,
+                          ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: Space.s16,
+                      children: [
+                        if (tipBadge case final badge?
+                            when !isLargeText(context))
+                          SmallBadge(badge, look: BadgeLook.tip),
+                        Flexible(
+                          fit: wide ? FlexFit.loose : FlexFit.tight,
+                          child: WordText(
+                            tip,
+                            textAlign: tipBadge == null
+                                ? TextAlign.center
+                                : null,
+                            style: DesignText.bodySm.copyWith(
+                              color: DesignColors.onCamera,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
+            if (wide)
+              Positioned(
+                right: (margin.right - Extent.shutter) / 2,
+                top: box.maxHeight * _shutterHeight - Extent.shutter / 2,
+                child: shutter,
+              ),
+          ],
+        );
+      },
     ),
   );
 }
