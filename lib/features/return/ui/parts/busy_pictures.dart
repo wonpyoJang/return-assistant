@@ -21,22 +21,23 @@ class LookingPicture extends StatelessWidget {
   }
 }
 
-/// 기울어 열린 자물쇠가 바로 서며 잠긴다. 반납을 보내는 동안 보인다.
-class LockingPicture extends StatelessWidget {
-  const LockingPicture({super.key});
+/// 둘레를 도는 선 안에 올려 보내는 화살표가 있다. 잠긴 것으로 보이지 않게
+/// 자물쇠는 그리지 않는다.
+class SendingPicture extends StatelessWidget {
+  const SendingPicture({super.key});
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return _Loop(
-      period: const Duration(milliseconds: 1600),
-      still: 0.5,
-      painter: (time) => _LockPainter(
+      period: const Duration(milliseconds: 1200),
+      still: 0,
+      painter: (time) => _RingPainter(
         time,
-        shackle: colors.onSurface,
-        body: colors.onSurfaceVariant,
-        keyhole: colors.surface,
+        ring: colors.surfaceContainerHigh,
+        line: colors.onSurface,
       ),
+      child: Icon(Icons.arrow_upward, size: 36, color: colors.onSurface),
     );
   }
 }
@@ -137,74 +138,32 @@ class _LookingPainter extends CustomPainter {
       frame != old.frame || line != old.line;
 }
 
-class _LockPainter extends CustomPainter {
-  _LockPainter(
-    this.time, {
-    required this.shackle,
-    required this.body,
-    required this.keyhole,
-  }) : super(repaint: time);
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.time, {required this.ring, required this.line})
+    : super(repaint: time);
   final Animation<double> time;
-  final Color shackle;
-  final Color body;
-  final Color keyhole;
-
-  static final _open = TweenSequence([
-    TweenSequenceItem(tween: ConstantTween(1.0), weight: 15),
-    TweenSequenceItem(
-      tween: Tween(
-        begin: 1.0,
-        end: 0.0,
-      ).chain(CurveTween(curve: Curves.easeInOut)),
-      weight: 20,
-    ),
-    TweenSequenceItem(tween: ConstantTween(0.0), weight: 45),
-    TweenSequenceItem(
-      tween: Tween(
-        begin: 0.0,
-        end: 1.0,
-      ).chain(CurveTween(curve: Curves.easeInOut)),
-      weight: 20,
-    ),
-  ]);
+  final Color ring;
+  final Color line;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final open = _open.transform(time.value);
+    final brush = Paint()
+      ..color = ring
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    final place = (Offset.zero & size).deflate(2);
     canvas
-      ..translate(size.width / 2, size.height)
-      ..rotate(-0.08 * open);
-    final lift = 10 * open;
-    final loop = Path()
-      ..moveTo(-22, -40 - lift)
-      ..lineTo(-22, -46 - lift)
-      ..arcToPoint(Offset(22, -46 - lift), radius: const Radius.circular(22))
-      ..lineTo(22, -34 - lift);
-    canvas
-      ..drawPath(
-        // 왼쪽 다리는 열려도 몸통에 꽂혀 있다.
-        loop..addPath(
-          Path()
-            ..moveTo(-22, -46 - lift)
-            ..lineTo(-22, -34),
-          Offset.zero,
-        ),
-        Paint()
-          ..color = shackle
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 8,
-      )
-      ..drawRRect(
-        RRect.fromLTRBR(-36, -40, 36, 0, const Radius.circular(4)),
-        Paint()..color = body,
-      )
-      ..drawRRect(
-        RRect.fromLTRBR(-3.5, -27, 3.5, -13, const Radius.circular(2)),
-        Paint()..color = keyhole,
+      ..drawOval(place, brush)
+      ..drawArc(
+        place,
+        (time.value - 0.375) * 2 * pi,
+        pi / 2,
+        false,
+        brush..color = line,
       );
   }
 
   @override
-  bool shouldRepaint(_LockPainter old) =>
-      shackle != old.shackle || body != old.body || keyhole != old.keyhole;
+  bool shouldRepaint(_RingPainter old) => ring != old.ring || line != old.line;
 }

@@ -28,6 +28,16 @@ void main() {
     }
   });
 
+  testWidgets('AI의 답을 못 받았으면 반납됐다는 말을 앞세운다', (tester) async {
+    const state = Returned(receipt, review: ReviewReason.noAnswer);
+    await tester.pumpWidget(app(view(state), locale: korean));
+    await settleScreen(tester);
+    expect(find.text('반납했어요'), findsOneWidget);
+    expect(find.text('이제 가셔도 돼요'), findsOneWidget);
+    expect(find.text('사진을 아직 확인하지 못했어요'), findsOneWidget);
+    expect(praise, findsNothing);
+  });
+
   testWidgets('답을 기다리다 칭찬으로 바뀌어도 요금은 그 자리에 있다', (tester) async {
     final still = StillReturn(waiting);
     await tester.pumpWidget(app(view(waiting, still: still), locale: korean));

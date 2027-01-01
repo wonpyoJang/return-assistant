@@ -147,6 +147,10 @@ List<DesignGroup> designGroups(AppLocalizations l10n) => [
     samples: [
       const DesignSample('WarningSign', WarningSign()),
       DesignSample('Toast', Toast(l10n.ridingCancelled)),
+      DesignSample(
+        'Toast · icon',
+        Toast(l10n.ridingOffline, icon: Icons.cloud_off),
+      ),
       DesignSample('WordText', WordText(l10n.issueRoadLate)),
       DesignSample(
         'LargeTextBar',
