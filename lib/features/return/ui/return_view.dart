@@ -17,6 +17,7 @@ import 'parts/busy_pictures.dart';
 import 'parts/pictures.dart';
 import 'returned/returned_view.dart';
 import 'riding/riding_view.dart';
+import 'unsent_view.dart';
 
 /// 안드로이드에서 뒤로 가면 촬영하던 반납만 그만둔다. 판정이나 전송 중에는
 /// 앱 밖으로 나가지 않는다.
@@ -90,17 +91,11 @@ class ReturnView extends ConsumerWidget {
               title: l10n.judgingTitle,
               body: l10n.judgingBody(CheckParking.judgeTimeout.inSeconds),
             ),
-            Sending(:final failures) when failures > 0 => Popup(
-              picture: const Icon(Icons.cloud_off),
-              title: l10n.sendFailedTitle,
-              body: l10n.sendFailedBody.split('\n'),
-              button: l10n.sendNowButton,
-              onPressed: notifier.sendNow,
-            ),
             Sending() => WaitingLayout(
               picture: const LockingPicture(),
               title: l10n.sendingTitle,
             ),
+            Unsent() => UnsentView(state: state, onSend: notifier.sendNow),
             Returned() => ReturnedView(
               state: state,
               lateIssue: lateIssue,
@@ -119,14 +114,14 @@ enum _Step {
   riding,
   camera,
   loading,
-  sendFailed,
+  unsent,
   returned;
 
   static _Step of(ReturnState state) => switch (state) {
     Riding() => riding,
     ReadingGuide() || Shooting() || NeedsMove() => camera,
-    Sending(:final failures) when failures > 0 => sendFailed,
     Judging() || Sending() => loading,
+    Unsent() => unsent,
     Returned() => returned,
   };
 
@@ -148,9 +143,10 @@ class _Ground extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: switch (step) {
-      _Step.camera || _Step.sendFailed => DesignColors.camera,
+      _Step.camera => DesignColors.camera,
       _Step.riding ||
       _Step.loading ||
+      _Step.unsent ||
       _Step.returned => Theme.of(context).colorScheme.surface,
     },
     child: SafeArea(bottom: false, child: child),

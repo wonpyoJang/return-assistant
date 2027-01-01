@@ -17,6 +17,7 @@ class MainButton extends StatelessWidget {
     this.on = ButtonGround.surface,
     this.compact = false,
     this.live = false,
+    this.busy = false,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class MainButton extends StatelessWidget {
   /// 글자가 바뀌면 화면 읽기가 바로 읽는다.
   final bool live;
 
+  /// 누른 일을 하는 중이라 다시 눌리지 않는다. 바뀐 글자는 화면 읽기가 읽는다.
+  final bool busy;
+
   @override
   Widget build(BuildContext context) {
     final (ground, ink) = switch (on) {
@@ -37,11 +41,14 @@ class MainButton extends StatelessWidget {
       ButtonGround.warning => (DesignColors.onWarning, DesignColors.onToast),
       ButtonGround.camera => (DesignColors.onCamera, DesignColors.camera),
     };
+    final colors = Theme.of(context).colorScheme;
     final text = _ButtonWords(label, style: DesignText.titleSm);
     return FilledButton(
       style: FilledButton.styleFrom(
         backgroundColor: ground,
         foregroundColor: ink,
+        disabledBackgroundColor: busy ? colors.surfaceContainerLow : null,
+        disabledForegroundColor: busy ? colors.onSurface : null,
         minimumSize: Size.fromHeight(compact ? Extent.touch : Extent.button),
         padding: const EdgeInsets.symmetric(
           horizontal: Space.s24,
@@ -49,10 +56,36 @@ class MainButton extends StatelessWidget {
         ),
         textStyle: DesignText.titleSm,
       ),
-      onPressed: onPressed,
-      child: live ? Semantics(liveRegion: true, child: text) : text,
+      onPressed: busy ? null : onPressed,
+      child: live || busy
+          ? Semantics(liveRegion: true, child: busy ? _Busy(child: text) : text)
+          : text,
     );
   }
+}
+
+class _Busy extends StatelessWidget {
+  const _Busy({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: Space.s12,
+    children: [
+      ExcludeSemantics(
+        child: SizedBox.square(
+          dimension: 20,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            value: MediaQuery.disableAnimationsOf(context) ? 0.75 : null,
+          ),
+        ),
+      ),
+      Flexible(child: child),
+    ],
+  );
 }
 
 /// 덜 중요한 일을 글자로만 둔다.

@@ -36,7 +36,7 @@ void main() {
       true,
     ),
     ('보낼 때', const Sending(), true),
-    ('보내지 못했을 때', const Sending(failures: 1), true),
+    ('보내지 못했을 때', unsent, true),
     (
       '반납을 마쳤을 때',
       const Returned(Receipt(minutes: 1, fare: 1000, discount: 0)),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/core/theme.dart';
 import 'package:return_assistant/features/return/application/state/return_notifier.dart';
 import 'package:return_assistant/features/return/application/state/return_state.dart';
@@ -89,6 +90,11 @@ const waiting = Returned(
   waiting: true,
   mayNotify: true,
 );
+final unsent = Unsent(
+  DateTime(2027, 1, 1, 14, 32),
+  failure: Failure.unreachable,
+  failures: 1,
+);
 final states = <ReturnState>[
   const Riding(stopped: StoppedReturn.timedOut),
   const Riding(stopped: StoppedReturn.cancelled),
@@ -102,7 +108,7 @@ final states = <ReturnState>[
     canSkip: true,
   ),
   const Sending(),
-  const Sending(failures: 1),
+  unsent,
   const Returned(discounted),
   for (final reason in ReviewReason.values) Returned(receipt, review: reason),
   waiting,

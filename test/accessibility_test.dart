@@ -119,7 +119,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     for (final (state, text) in [
       (const NeedsMove(ParkingIssue.tactilePaving, canSkip: true), '점자블록'),
-      (const Sending(failures: 1), '통신이 끊겨'),
+      (unsent, '끝나지 않았어요'),
       (const Returned(receipt), '반납 완료'),
       (const Riding(stopped: StoppedReturn.timedOut), '시간'),
     ]) {
@@ -175,7 +175,7 @@ void main() {
       const NeedsMove(ParkingIssue.road, canSkip: true),
       const NeedsMove(ParkingIssue.fallen, canSkip: true),
       const Sending(),
-      const Sending(failures: 1),
+      unsent,
       const Returned(receipt),
     ]) {
       still.show(state);

@@ -139,8 +139,7 @@ class _PhonePageState extends ConsumerState<PhonePage> {
   /// 카메라와 팝업은 상태 표시줄까지 검게 잇는다.
   static bool _onBlack(ReturnState state) => switch (state) {
     ReadingGuide() || Shooting() || NeedsMove() => true,
-    Sending(:final failures) => failures > 0,
-    Riding() || Judging() || Returned() => false,
+    Riding() || Judging() || Sending() || Unsent() || Returned() => false,
   };
 }
 

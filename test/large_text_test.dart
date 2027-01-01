@@ -64,7 +64,6 @@ void main() {
         for (final (screen, count) in [
           for (final issue in ParkingIssue.values)
             (view(NeedsMove(issue, canSkip: true)), 2),
-          (view(const Sending(failures: 1)), 1),
           (view(const ReadingGuide()), 2),
           (NoticeBanner(ParkingIssue.tactilePaving, onClose: () {}), 1),
           (NoCamera(onClose: () {}), 1),
@@ -129,11 +128,11 @@ void main() {
   });
 
   testWidgets('안내 창의 제목은 본문보다 작아지지 않는다', (tester) async {
-    await show(tester, view(const Sending(failures: 1)));
+    await show(tester, view(unsent));
     final l10n = AppLocalizations.of(tester.element(find.byType(ReturnView)));
     expect(
-      shownSize(tester, l10n.sendFailedTitle),
-      greaterThan(shownSize(tester, l10n.sendFailedBody.split('\n').first)),
+      shownSize(tester, l10n.unsentTitle),
+      greaterThan(shownSize(tester, l10n.unsentOfflineBody)),
     );
   });
 

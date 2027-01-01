@@ -64,9 +64,27 @@
   "retakeButton": "다시 찍기",
   "returnAnywayButton": "그대로 반납하기",
   "sendingTitle": "반납하고 있어요",
-  "sendFailedTitle": "통신이 끊겨\n반납을 아직 못 보냈어요",
-  "sendFailedBody": "요금은 주행 종료를 누른 시각까지만 계산해요.\n통신이 돌아오면 저절로 보냅니다.",
-  "sendNowButton": "지금 다시 보내기",
+  "unsentTitle": "반납이 아직\n끝나지 않았어요",
+  "unsentOfflineBody": "신호가 잡히는 곳에서 앱을 켜 두세요.\n저절로 보내요. 앱이 꺼졌다면 다시 켜 주세요.",
+  "unsentServerBody": "서버가 잠시 답하지 못하고 있어요.\n앱을 켜 두면 저절로 다시 보내요.",
+  "unsentWifiBody": "와이파이 로그인이 필요할 수 있어요.\n와이파이를 끄고 다시 보내 보세요.",
+  "unsentResumedTitle": "반납을 이어서\n보내고 있어요",
+  "unsentResumedBody": "앞서 찍은 사진을 그대로 써요.\n다시 찍지 않아도 돼요.",
+  "unsentFare": "요금",
+  "unsentFareUntil": "{time}까지만 계산",
+  "@unsentFareUntil": {
+    "placeholders": {
+      "time": {
+        "type": "DateTime",
+        "format": "jm"
+      }
+    }
+  },
+  "unsentPhoto": "반납 사진",
+  "unsentPhotoKept": "저장했어요",
+  "unsentAgainFailed": "방금 다시 보냈지만 아직 끝나지 않았어요",
+  "unsentGoing": "보내고 있어요",
+  "sendNowButton": "다시 보내기",
   "returnedMayNotify": "늦게 문제가 보이면 알림을 드릴게요.",
   "returnedSummary": "반납 완료 · {minutes}분 이용",
   "@returnedSummary": {

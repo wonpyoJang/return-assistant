@@ -18,7 +18,7 @@ void main() {
     ('사진을 찍으면', const Shooting(20), const Judging(), _Move.atOnce),
     ('옮기라는 답이 오면', const Judging(), move, _Move.atOnce),
     ('판정이 끝나면', const Judging(), const Sending(), _Move.atOnce),
-    ('전송에 실패하면', const Sending(), const Sending(failures: 1), _Move.atOnce),
+    ('전송에 실패하면', const Sending(), unsent, _Move.atOnce),
     ('반납이 끝나면', const Sending(), const Returned(receipt), _Move.fromRight),
     ('새로 타면', const Returned(receipt), const Riding(), _Move.toRight),
   ]) {

@@ -16,6 +16,7 @@ class OutcomeLayout extends StatelessWidget {
     this.actions = const [],
     this.details,
     this.urgent = false,
+    this.centered = false,
     super.key,
   });
 
@@ -32,9 +33,15 @@ class OutcomeLayout extends StatelessWidget {
   /// 이용자가 바로 손써야 할 때만 노란색으로 말한다.
   final bool urgent;
 
+  /// 가운데로 맞춘 대기 화면에서 이어질 때, 글이 옆으로 튀지 않게 한다.
+  final bool centered;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final (across, words) = centered
+        ? (CrossAxisAlignment.center, TextAlign.center)
+        : (CrossAxisAlignment.start, TextAlign.start);
     return ActionsLayout(
       centered: true,
       actions: actions,
@@ -42,7 +49,7 @@ class OutcomeLayout extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(Space.s20),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: across,
           spacing: Space.s20,
           children: [
             CircleAvatar(
@@ -62,16 +69,18 @@ class OutcomeLayout extends StatelessWidget {
               child: Semantics(
                 liveRegion: true,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: across,
                   spacing: Space.s8,
                   children: [
                     WordText(
                       title,
+                      textAlign: words,
                       style: DesignText.titleXl,
                       textScaler: titleScaler(context),
                     ),
                     WordText(
                       body,
+                      textAlign: words,
                       style: DesignText.body.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
