@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/camera/device_camera.dart';
+import 'package:return_assistant/core/camera/shutter_keys.dart';
 import 'package:return_assistant/core/camera/viewfinder.dart';
 import 'package:return_assistant/design/design.dart';
 
@@ -30,16 +31,21 @@ class PhoneCamera extends StatelessWidget {
           onCancel: step.onCancel,
         );
       }
-      return CameraFrame(
-        viewfinder: Viewfinder(camera),
-        secondsLeft: step.secondsLeft,
-        covered: step.covered,
-        onShoot: switch (camera) {
-          CameraReady(:final shoot) => () => shoot(_finish),
-          _ => null,
-        },
-        onCloseGuide: step.onCloseGuide,
-        onCancel: step.onCancel,
+      final onShoot = switch (camera) {
+        CameraReady(:final shoot) => () => shoot(_finish),
+        _ => null,
+      };
+      return ShutterKeys(
+        // 안내를 읽거나 팝업이 떠 있으면 아직 찍을 때가 아니다.
+        onPressed: step.secondsLeft == null ? null : onShoot,
+        child: CameraFrame(
+          viewfinder: Viewfinder(camera),
+          secondsLeft: step.secondsLeft,
+          covered: step.covered,
+          onShoot: onShoot,
+          onCloseGuide: step.onCloseGuide,
+          onCancel: step.onCancel,
+        ),
       );
     },
   );
