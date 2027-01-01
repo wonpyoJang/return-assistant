@@ -5,6 +5,7 @@ import 'package:return_assistant/core/result.dart';
 import 'package:return_assistant/core/theme.dart';
 import 'package:return_assistant/features/return/application/state/return_notifier.dart';
 import 'package:return_assistant/features/return/application/state/return_state.dart';
+import 'package:return_assistant/features/return/domain/entity/return_draft.dart';
 import 'package:return_assistant/features/return/domain/value_object/decision.dart';
 import 'package:return_assistant/features/return/domain/value_object/receipt.dart';
 import 'package:return_assistant/features/return/domain/value_object/verdict.dart';
@@ -91,7 +92,7 @@ const waiting = Returned(
   mayNotify: true,
 );
 final unsent = Unsent(
-  DateTime(2027, 1, 1, 14, 32),
+  ReturnDraft(returnId: 'return-1', pressedAt: DateTime(2027, 1, 1, 14, 32)),
   failure: Failure.unreachable,
   failures: 1,
 );

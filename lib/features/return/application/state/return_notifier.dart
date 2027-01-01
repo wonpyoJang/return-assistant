@@ -99,7 +99,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
     switch (next) {
       case NextStep.send:
         _resentAt = clock.now();
-        state = Unsent(draft.pressedAt).resending();
+        state = Unsent(draft).resending();
         await _send();
       case NextStep.shoot:
         _startShooting();
@@ -258,7 +258,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
         if (!ref.mounted) return;
         final before = switch (state) {
           final Unsent unsent => unsent,
-          _ => Unsent(draft.pressedAt),
+          _ => Unsent(draft),
         };
         final failures = before.failures;
         state = before.failed(failure);

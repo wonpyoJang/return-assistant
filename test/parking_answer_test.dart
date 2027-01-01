@@ -38,6 +38,15 @@ void main() {
     expect(praise, findsNothing);
   });
 
+  testWidgets('사진 없이 반납했으면 그렇다고 말하고 사진을 확인한다고 하지 않는다', (tester) async {
+    const state = Returned(receipt, review: ReviewReason.noPhoto);
+    await tester.pumpWidget(app(view(state), locale: korean));
+    await settleScreen(tester);
+    expect(find.text('반납했어요'), findsOneWidget);
+    expect(find.text('사진 없이 반납했어요'), findsOneWidget);
+    expect(find.textContaining('확인'), findsOneWidget, reason: '확인 버튼만');
+  });
+
   testWidgets('답을 기다리다 칭찬으로 바뀌어도 요금은 그 자리에 있다', (tester) async {
     final still = StillReturn(waiting);
     await tester.pumpWidget(app(view(waiting, still: still), locale: korean));

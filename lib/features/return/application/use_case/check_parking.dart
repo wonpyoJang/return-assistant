@@ -52,30 +52,31 @@ class CheckParking {
   void prepareNotice() => notice.prepare();
 
   Future<Decision> call(ParkingPhoto photo, {required int retakes}) async {
-    final verdict = await _judgeInTime(photo, retakes);
-    return _decide(verdict, retakes);
+    final result = await _judgeInTime(photo, retakes);
+    return _decide(result, retakes);
   }
 
-  Decision _decide(Verdict? verdict, int retakes) {
+  /// [result]가 null이면 제때 답이 없었던 것이다.
+  Decision _decide(JudgeResult? result, int retakes) {
+    final (verdict, hasPhoto) = switch (result) {
+      Ok(:final value) => (value, true),
+      Failed(:final failure) => (null, failure != Failure.noPhoto),
+      null => (null, true),
+    };
     final rules = policy();
     _confirmed = rules.confirmedIssues(verdict);
-    return rules.decide(verdict, retakes: retakes);
+    return rules.decide(verdict, retakes: retakes, hasPhoto: hasPhoto);
   }
 
-  static Verdict? _verdict(JudgeResult result) => switch (result) {
-    Ok(:final value) => value,
-    Failed() => null,
-  };
-
   /// 늦거나 실패한 판정은 「답 없음」이다. 이용자를 기다리게 하지 않는다.
-  Future<Verdict?> _judgeInTime(ParkingPhoto photo, int retakes) async {
+  Future<JudgeResult?> _judgeInTime(ParkingPhoto photo, int retakes) async {
     notice.waitFor(photo.id);
     final askedAt = clock.now();
     final answer = Future.sync(() => judge.judge(photo));
     try {
       final result = await answer.timeout(judgeTimeout);
       notice.finish(photo.id);
-      return _verdict(result);
+      return result;
     } on TimeoutException {
       _waiting = true;
       _mayNotify = policy().mayAsk(retakes: retakes);
@@ -113,7 +114,7 @@ class CheckParking {
       final result = await answer.timeout(lateLimit - judgeTimeout);
       // 앱이 잠들면 타이머도 멈추므로 시계로 한 번 더 본다.
       if (clock.now().difference(askedAt) <= lateLimit) {
-        late = _decide(_verdict(result), retakes);
+        late = _decide(result, retakes);
       }
     } on TimeoutException {
       // 끝내 답이 없으면 운영팀 확인 목록에만 남는다.

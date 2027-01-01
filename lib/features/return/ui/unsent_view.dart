@@ -20,7 +20,9 @@ class UnsentView extends StatelessWidget {
       null => (
         Icons.cloud_outlined,
         l10n.unsentResumedTitle,
-        l10n.unsentResumedBody,
+        state.draft.hasPhoto
+            ? l10n.unsentResumedBody
+            : l10n.unsentResumedNoPhoto,
       ),
       _Cause.offline => (
         Icons.cloud_off,
@@ -45,9 +47,14 @@ class UnsentView extends StatelessWidget {
           children: [
             _Fact(
               l10n.unsentFare,
-              l10n.unsentFareUntil(state.pressedAt.toLocal()),
+              l10n.unsentFareUntil(state.draft.pressedAt.toLocal()),
             ),
-            _Fact(l10n.unsentPhoto, l10n.unsentPhotoKept),
+            _Fact(
+              l10n.unsentPhoto,
+              state.draft.hasPhoto
+                  ? l10n.unsentPhotoKept
+                  : l10n.unsentPhotoNone,
+            ),
           ],
         ),
       ),

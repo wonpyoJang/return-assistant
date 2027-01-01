@@ -12,6 +12,17 @@ void main() {
     expect((d as Accept).review, ReviewReason.noAnswer);
   });
 
+  test('사진을 못 찍었으면 어느 단계에서 몇 번째여도 통과시킨다', () {
+    for (final stage in RolloutStage.values) {
+      for (final retakes in [0, 1]) {
+        final d = ReturnPolicy(
+          stage: stage,
+        ).decide(null, retakes: retakes, hasPhoto: false);
+        expect((d as Accept).review, ReviewReason.noPhoto);
+      }
+    }
+  });
+
   test('기준에 딱 맞는 확신이면 문제를 알린다', () {
     const edge = Verdict(issues: {issue}, confidence: 0.9);
     expect(const ReturnPolicy().decide(edge, retakes: 0), isA<AskToMove>());

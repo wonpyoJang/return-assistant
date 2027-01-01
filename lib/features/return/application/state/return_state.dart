@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:return_assistant/core/result.dart';
 
+import '../../domain/entity/return_draft.dart';
 import '../../domain/value_object/decision.dart';
 import '../../domain/value_object/receipt.dart';
 import '../../domain/value_object/verdict.dart';
@@ -60,29 +61,25 @@ enum Resend { none, going, failed }
 /// 서버가 아직 반납을 받았다고 답하지 않았다. 끝날 때까지 저절로 다시 보낸다.
 class Unsent extends ReturnState {
   const Unsent(
-    this.pressedAt, {
+    this.draft, {
     this.failure,
     this.failures = 0,
     this.resend = Resend.none,
   });
 
-  /// 요금은 이 시각까지만 계산한다.
-  final DateTime pressedAt;
+  /// 보내려는 반납. 요금은 누른 시각까지만 계산한다.
+  final ReturnDraft draft;
 
   /// 마지막으로 실패한 까닭. 앱을 다시 켜 처음 보내는 중이면 아직 없다.
   final Failure? failure;
   final int failures;
   final Resend resend;
 
-  Unsent resending() => Unsent(
-    pressedAt,
-    failure: failure,
-    failures: failures,
-    resend: Resend.going,
-  );
+  Unsent resending() =>
+      Unsent(draft, failure: failure, failures: failures, resend: Resend.going);
 
   Unsent failed(Failure why) => Unsent(
-    pressedAt,
+    draft,
     failure: why,
     failures: failures + 1,
     resend: failure == null || resend == Resend.none
@@ -91,7 +88,7 @@ class Unsent extends ReturnState {
   );
 
   @override
-  List<Object?> get props => [pressedAt, failure, failures, resend];
+  List<Object?> get props => [draft, failure, failures, resend];
 }
 
 class Returned extends ReturnState {

@@ -40,7 +40,13 @@ class ReturnPolicy {
       ? null
       : verdict.issues;
 
-  Decision decide(Verdict? verdict, {required int retakes}) {
+  /// 카메라가 고장 나 사진을 못 찍은 사람도 반납은 할 수 있어야 한다.
+  Decision decide(
+    Verdict? verdict, {
+    required int retakes,
+    bool hasPhoto = true,
+  }) {
+    if (!hasPhoto) return const Accept(review: ReviewReason.noPhoto);
     if (verdict == null) return const Accept(review: ReviewReason.noAnswer);
     if (verdict.confidence < minConfidence) {
       return const Accept(review: ReviewReason.unsure);

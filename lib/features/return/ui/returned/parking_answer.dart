@@ -30,12 +30,13 @@ class ParkingAnswer extends StatelessWidget {
             title: l10n.waitingTitle,
             note: mayNotify ? const _MayNotify() : null,
           ),
-          Returned(review: ReviewReason.noAnswer) => _Plain(
-            picture: const _Done(),
-            title: l10n.returnedTitle,
-            leave: l10n.returnedLeave,
-            why: why,
-          ),
+          Returned(review: ReviewReason.noPhoto || ReviewReason.noAnswer) =>
+            _Plain(
+              picture: const _Done(),
+              title: l10n.returnedTitle,
+              leave: l10n.returnedLeave,
+              why: why,
+            ),
           Returned(review: _?) => _Plain(
             picture: const ReviewBike(),
             title: l10n.reviewTitle,
