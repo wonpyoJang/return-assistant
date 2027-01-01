@@ -28,11 +28,13 @@ final returnProvider = NotifierProvider<ReturnNotifier, ReturnState>(
 /// `invalidate`는 이 객체를 다시 쓴다. 앞 주행의 것이 섞이지 않게 [build]에서
 /// 필드를 비우고, 기다리는 메서드는 시작할 때의 `ref`로 끝났는지 묻는다.
 class ReturnNotifier extends Notifier<ReturnState> {
-  ReturnNotifier({this.newId = randomId});
+  ReturnNotifier({this.newId = randomId, Random? random})
+    : _random = random ?? Random();
 
   static const shootingSeconds = 20;
 
   final String Function() newId;
+  final Random _random;
 
   late CheckParking _checkParking;
   late SubmitReturn _submit;
@@ -238,7 +240,9 @@ class ReturnNotifier extends Notifier<ReturnState> {
         if (mayNotify) _checkParking.prepareNotice();
       case Failed():
         state = Sending(failures: failures + 1);
-        final wait = Duration(seconds: min(30, 2 << min(failures, 4)));
+        final longest = Duration(seconds: min(30, 2 << min(failures, 4)));
+        // 서버가 멈췄다 살아났을 때 모두가 같은 순간에 보내지 않게 흩는다.
+        final wait = longest * (1 - _random.nextDouble() / 2);
         _timer = Timer(wait, () => unawaited(_send()));
     }
   }
