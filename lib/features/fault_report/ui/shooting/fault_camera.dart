@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:return_assistant/core/camera/device_camera.dart';
+import 'package:return_assistant/core/camera/shutter_keys.dart';
 import 'package:return_assistant/core/camera/viewfinder.dart';
 
 import 'no_camera.dart';
@@ -30,18 +31,22 @@ class _FaultCameraState extends State<FaultCamera> {
   Widget build(BuildContext context) {
     if (_failed) return NoCamera(onClose: widget.step.onClose);
     return DeviceCamera(
-      builder: (context, camera) => switch (camera) {
-        CameraFailed() || CameraOpening(afterFailure: true) => NoCamera(
-          onClose: widget.step.onClose,
-        ),
-        _ => ShootingFrame(
-          viewfinder: Viewfinder(camera),
-          onShoot: switch (camera) {
-            CameraReady(:final shoot) => () => shoot(_onShot),
-            _ => null,
-          },
-          onClose: widget.step.onClose,
-        ),
+      builder: (context, camera) {
+        if (camera case CameraFailed() || CameraOpening(afterFailure: true)) {
+          return NoCamera(onClose: widget.step.onClose);
+        }
+        final onShoot = switch (camera) {
+          CameraReady(:final shoot) => () => shoot(_onShot),
+          _ => null,
+        };
+        return ShutterKeys(
+          onPressed: onShoot,
+          child: ShootingFrame(
+            viewfinder: Viewfinder(camera),
+            onShoot: onShoot,
+            onClose: widget.step.onClose,
+          ),
+        );
       },
     );
   }

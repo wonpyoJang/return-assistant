@@ -7,6 +7,7 @@ import UserNotifications
   private var lateNotice: LateNotice?
   private var connection: Connection?
   private var sound: Sound?
+  private var shutterKeys: ShutterKeys?
   private let noticeTap = NoticeTap()
 
   override func application(
@@ -33,6 +34,7 @@ import UserNotifications
     lateNotice = LateNotice(messenger: messenger)
     connection = Connection(messenger: messenger)
     sound = Sound(messenger: messenger)
+    shutterKeys = ShutterKeys(messenger: messenger)
   }
 }
 
