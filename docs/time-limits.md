@@ -29,7 +29,8 @@
 |---|---|---|
 | 서버에 연결하기 | 3초 | `ApiClient` |
 | 보통 요청 | 10초. 재시도와 쉬는 시간을 더한 값 | `ApiClient.defaultLimit` |
-| 재시도 | 0.3초, 0.9초 쉬고 두 번까지 | `ApiClient.retryWaits` |
+| 보통 요청을 한 번 보내고 답 기다리기 | 4초. 지나면 연결을 끊고 새 연결로 재시도한다 | `ApiClient.attemptLimit` |
+| 재시도 | 약 0.3초, 0.9초 쉬고 두 번까지. 실제로는 그 절반에서 한 배 반 사이로 흩는다 | `ApiClient.retryWaits` |
 | 사진 판정 요청 | 30초 | `JudgeClient.answerLimit` |
 | 늦은 답을 맡기는 요청 | 35초 | `JudgeClient.noticeLimit` |
 
