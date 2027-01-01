@@ -19,5 +19,13 @@
   "ridingEstimatedFare": "Estimated fare",
   "ridingOffline": "Offline, but you can end your ride",
   "ridingTimedOut": "Time ran out, so your ride is still on.\nTap End ride again to go straight to the camera.",
-  "ridingCancelled": "You're still riding.\nYour fare counts as if it was never paused."
+  "ridingCancelled": "You're still riding.\nYour fare counts as if it was never paused.",
+  "rideStatusRiding": "Riding",
+  "rideStatusStarted": "Started at {time}",
+  "rideStatusPending": "Return not finished yet",
+  "rideStatusPendingOffline": "Open the app where you have a signal.\nNo charge after {time}.",
+  "rideStatusPendingOther": "Open the app to check.\nNo charge after {time}.",
+  "rideStatusPendingBrief": "Pending",
+  "rideStatusEnded": "Returned",
+  "rideStatusEndedBody": "{minutes} min ride · You can go now"
 }

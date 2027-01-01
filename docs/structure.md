@@ -1,13 +1,13 @@
 # 코드 구조
 
-레이어가 서로 부르는 방향은 [앱 구조 그림](images/client-architecture.png)에 있다. 그림은 `docs/design/src/client_architecture.py`로 만든다.
+레이어가 서로 부르는 방향은 [앱 구조 그림](images/client-architecture.png)에 있다. 반납이 지나는 길만 그려, 잠금 화면 표시(`RideDisplay`)는 넣지 않았다. 그림은 `docs/design/src/client_architecture.py`로 만든다.
 
 | 위치 | 내용 |
 |---|---|
 | `lib/main.dart` | 웹 데모의 진입점. AI와 서버가 가짜다 |
 | `lib/main_phone.dart` | 아이폰과 안드로이드 앱의 진입점. 맨 위 `ProviderScope`에 서버 통신과 기능별 의존성을 넣는다. 서버 주소와 시크릿을 넘겨야 켜진다. [설치 방법](../tool/judge/README.md#반납-앱이-쓰는-서버) |
 | `lib/main_design.dart` | 디자인 컴포넌트를 모아 보는 웹 화면의 진입점. 앱과 웹 데모에는 들어가지 않는다 |
-| `lib/app/` | 기능을 이어 한 화면으로 묶는 곳. 의존성은 기능마다 `assembly/`의 파일 하나가 고른다. `demo_`로 시작하면 웹 데모만 쓰고, 나머지는 휴대폰 앱이 쓴다. 휴대폰 앱의 주행 화면(`phone_page.dart`), 웹 데모의 휴대폰 그림과 조작판(`demo_page.dart`), 웹 데모의 주행 화면(`demo_ride_page.dart`), 고장 신고 화면(`fault_report_page.dart`), 반납할 곳 찾기 화면(`place_search_page.dart`)과 웹 데모의 가짜 카메라, 디자인 컴포넌트를 모아 보는 화면(`design_page.dart`)과 그 견본. 앱을 껐다 켜도 이어질 주행은 `ride_memory.dart`가 휴대폰에 남기고 `ride_keeper.dart`가 언제 남길지 정한다. 라우트 테이블은 `router.dart`에만, 켤 때의 움직임은 `splash.dart`에, 잡지 못한 오류를 받는 일은 `catch_errors.dart`에 둔다 |
+| `lib/app/` | 기능을 이어 한 화면으로 묶는 곳. 의존성은 기능마다 `assembly/`의 파일 하나가 고른다. `demo_`로 시작하면 웹 데모만 쓰고, 나머지는 휴대폰 앱이 쓴다. 휴대폰 앱의 주행 화면(`phone_page.dart`), 웹 데모의 휴대폰 그림과 조작판(`demo_page.dart`), 웹 데모의 주행 화면(`demo_ride_page.dart`), 고장 신고 화면(`fault_report_page.dart`), 반납할 곳 찾기 화면(`place_search_page.dart`)과 웹 데모의 가짜 카메라, 디자인 컴포넌트를 모아 보는 화면(`design_page.dart`)과 그 견본. 앱을 껐다 켜도 이어질 주행은 `ride_memory.dart`가 휴대폰에 남기고 `ride_keeper.dart`가 언제 남기고 잠금 화면에 보일지 정한다. 라우트 테이블은 `router.dart`에만, 켤 때의 움직임은 `splash.dart`에, 잡지 못한 오류를 받는 일은 `catch_errors.dart`에 둔다 |
 | `lib/core/` | 기능들이 함께 쓰는 것. 실패를 값으로 돌려주는 `result.dart`, 서버 통신 `api_client.dart`, 인터넷이 되는지 알려 주는 `connection/`, 휴대폰 저장소 `prefs_client.dart`, 휴대폰의 SQLite `database_client.dart`, 예상하지 못한 오류의 기록 `error_log.dart`, 겹치지 않는 번호 `random_id.dart`, 카메라를 켜고 찍고 놓는 코드 `camera/`, 기본값을 Flutter 테마로 엮는 `theme.dart`. 기능을 부르지 않는다 |
 | `lib/design/` | 화면의 모양. 색, 글자, 간격, 모서리, 움직임의 디자인 토큰(`tokens/`)과 버튼, 배지, 카드 같은 컴포넌트(`components/`), 촬영처럼 여러 화면이 쓰는 레이아웃(`layouts/`)이 있다. 화면은 이 모두를 내보내는 `design.dart`만 부른다. 기능도 문구도 부르지 않는다 |
 | `lib/features/` | 기능마다 폴더 하나. 자전거 확인(`bike_check/`), 반납(`return/`), 고장 신고(`fault_report/`), 반납할 곳 찾기(`place_search/`), 주차 점수와 기록(`parking_log/`)이 있다. 다른 기능을 직접 부르지 않고 `lib/app/`에서 잇는다. 안은 아래 네 레이어로 나눈다. 반납으로 설명하지만 다른 기능도 같다 |
@@ -17,7 +17,7 @@
 | `return/ui/` | 상태를 그리는 휴대폰 화면. `return_view.dart`가 상태에 맞는 화면을 고른다. 타는 중(`riding/`), 촬영(`camera/`), 완료(`returned/`), 보내는 중(`sending_view.dart`), 끝나지 않음(`unsent_view.dart`), AI의 답 알림(`answer/`)으로 나누고, 함께 쓰는 조각은 `parts/`에 둔다. 화면 폴더끼리는 서로 부르지 않고 `infrastructure`도 부르지 않는다. `labels.dart`가 도메인의 값을 문구로 바꾼다 |
 | `assets/` | 앱에 넣는 글꼴, 그림, 움직임, 소리. 맨 앞 폴더가 주인이고 이름은 `lib/`과 같다. 디자인 시스템이나 여러 기능이 쓰면 `design/`, 한 기능만 쓰면 그 기능(`return/`), 앱을 켤 때 쓰면 `app/`에 둔다. 새 폴더를 만들면 `pubspec.yaml`에도 적는다 |
 | `lib/l10n/` | 한국어와 영어 문구. 주인마다 폴더 하나이고 이름은 `lib/features/`와 같다. `merged/`는 `tool/merge_l10n.dart`가 합친 것, `generated/`는 그것으로 만든 Dart 코드다. 둘 다 직접 고치지 않는다. [적는 방법](l10n.md) |
-| `android/app/src/main/` | 안드로이드 앱의 권한, 켜질 때의 바탕색, 백업 규칙. `LateNotice.kt`는 늦은 답 알림과 푸시 주소 받기, `Connection.kt`는 통신이 되는지 알리기, `Sound.kt`는 칭찬 소리 내기, `MainActivity.kt`는 누른 푸시를 링크처럼 넘기기를 맡는다 |
+| `android/app/src/main/` | 안드로이드 앱의 권한, 켜질 때의 바탕색, 백업 규칙. `LateNotice.kt`는 늦은 답 알림과 푸시 주소 받기, `Connection.kt`는 통신이 되는지 알리기, `Sound.kt`는 칭찬 소리 내기, `RideNotice.kt`는 잠금 화면과 알림창에 지금 주행 보이기, `MainActivity.kt`는 누른 푸시를 링크처럼 넘기기를 맡는다 |
 | `ios/Runner/LateNotice.swift` | 늦은 답 알림과 푸시 주소 받기. `AppDelegate.swift`가 켜고 누른 알림을 링크처럼 넘긴다. `lib/features/return/infrastructure/device/phone_notice.dart`가 부른다 |
 | `ios/Runner/Connection.swift` | 통신이 되는지 바뀔 때마다 알리기. `lib/core/connection/phone_connection.dart`가 듣는다 |
 | `ios/Runner/Sound.swift` | 칭찬 소리 내기. 안드로이드는 `Sound.kt`. `lib/core/sound/phone_sound.dart`가 부른다 |

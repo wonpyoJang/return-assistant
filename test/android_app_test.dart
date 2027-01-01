@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/design/design.dart';
 import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
 const _main = 'android/app/src/main';
@@ -56,6 +57,16 @@ void main() {
     expect(server, contains('CHANNEL = "late_notice"'));
     expect(kotlin('MainActivity'), contains('getStringExtra("link")'));
     expect(server, contains('message["data"] = {"link": link}'));
+  });
+
+  test('주행 표시의 색이 앱과 같다', () {
+    String hex(Color color) =>
+        color.toARGB32().toRadixString(16).substring(2).toUpperCase();
+    final light = read('res/values/colors.xml');
+    final dark = read('res/values-night/colors.xml');
+    expect(light, contains('ride">#${hex(DesignColors.info.light)}'));
+    expect(dark, contains('ride">#${hex(DesignColors.info.dark)}'));
+    expect(light, contains('ride_pending">#${hex(DesignColors.warning)}'));
   });
 
   test('휴대폰 설정에서 앱이 아는 언어를 모두 고를 수 있다', () {

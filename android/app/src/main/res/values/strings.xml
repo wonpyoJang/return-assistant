@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="late_notice_channel">Parking issues</string>
+    <string name="ride_channel">Current ride</string>
 </resources>

@@ -7,6 +7,7 @@ import 'package:return_assistant/features/return/infrastructure/device/device_dr
 import 'package:return_assistant/features/return/infrastructure/device/draft_client.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/fake_world.dart';
 import 'package:return_assistant/features/return/infrastructure/fake/no_notice.dart';
+import 'package:return_assistant/features/return/infrastructure/fake/no_ride_display.dart';
 
 import '../fake_ride.dart';
 import '../parking_log_link.dart';
@@ -30,4 +31,5 @@ List<Override> demoRide({
   ),
   returnLogProvider.overrideWith(ParkingLogLink.new),
   deviceNoticeProvider.overrideWithValue(const NoNotice()),
+  rideDisplayProvider.overrideWithValue(const NoRideDisplay()),
 ];
