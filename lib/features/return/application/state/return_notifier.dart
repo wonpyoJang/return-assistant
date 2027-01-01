@@ -33,6 +33,9 @@ class ReturnNotifier extends Notifier<ReturnState> {
 
   static const shootingSeconds = 20;
 
+  /// 바로 실패해도 눌린 것을 알아볼 수 있게 「보내고 있어요」를 보이는 시간.
+  static const resendShown = Duration(seconds: 1);
+
   final String Function() newId;
   final Random _random;
 
@@ -42,6 +45,7 @@ class ReturnNotifier extends Notifier<ReturnState> {
   late DraftRepository _drafts;
 
   Timer? _timer;
+  DateTime? _resentAt;
   ReturnDraft? _draft;
   ParkingPhoto? _photo;
   bool _guideSeen = false;
@@ -72,13 +76,14 @@ class ReturnNotifier extends Notifier<ReturnState> {
     _submit = submit;
     _draft = null;
     _photo = null;
+    _resentAt = null;
     _guideSeen = false;
     _praisedLate = false;
     ref.onDispose(() {
       _timer?.cancel();
       submit.stop();
     });
-    ref.onBackOnline(() => unawaited(sendNow()));
+    ref.onBackOnline(() => unawaited(_sendWaiting()));
     unawaited(_resume());
     return const Riding();
   }
@@ -93,6 +98,8 @@ class ReturnNotifier extends Notifier<ReturnState> {
     _guideSeen = next != NextStep.send;
     switch (next) {
       case NextStep.send:
+        _resentAt = clock.now();
+        state = Unsent(draft.pressedAt).resending();
         await _send();
       case NextStep.shoot:
         _startShooting();
@@ -160,11 +167,20 @@ class ReturnNotifier extends Notifier<ReturnState> {
     }
   }
 
+  /// 이용자가 다시 보내기를 눌렀다.
+  Future<void> sendNow() async {
+    final unsent = state;
+    if (unsent is! Unsent || unsent.resend == Resend.going) return;
+    _resentAt = clock.now();
+    state = unsent.resending();
+    await _sendWaiting();
+  }
+
   /// 답을 기다리는 중이면 보내지 않는다. 겹치면 늦게 실패한 쪽이 끝난 반납을
   /// 재시도하려 한다.
-  Future<void> sendNow() async {
+  Future<void> _sendWaiting() async {
     final waiting = _timer?.isActive ?? false;
-    if (state is! Sending || !waiting) return;
+    if (state is! Unsent || !waiting) return;
     _timer?.cancel();
     await _send();
   }
@@ -221,9 +237,8 @@ class ReturnNotifier extends Notifier<ReturnState> {
 
   Future<void> _send() async {
     final ref = this.ref;
-    final failures = state is Sending ? (state as Sending).failures : 0;
-    state = Sending(failures: failures);
     final draft = _draft!;
+    if (state is! Unsent) state = const Sending();
     final result = await _submit(draft);
     if (!ref.mounted || result == null) return;
     switch (result) {
@@ -238,12 +253,27 @@ class ReturnNotifier extends Notifier<ReturnState> {
           mayNotify: mayNotify,
         );
         if (mayNotify) _checkParking.prepareNotice();
-      case Failed():
-        state = Sending(failures: failures + 1);
+      case Failed(:final failure):
+        await _keepResendShown();
+        if (!ref.mounted) return;
+        final before = switch (state) {
+          final Unsent unsent => unsent,
+          _ => Unsent(draft.pressedAt),
+        };
+        final failures = before.failures;
+        state = before.failed(failure);
         final longest = Duration(seconds: min(30, 2 << min(failures, 4)));
         // 서버가 멈췄다 살아났을 때 모두가 같은 순간에 보내지 않게 흩는다.
         final wait = longest * (1 - _random.nextDouble() / 2);
         _timer = Timer(wait, () => unawaited(_send()));
     }
+  }
+
+  Future<void> _keepResendShown() async {
+    final since = _resentAt;
+    _resentAt = null;
+    if (since == null) return;
+    final left = resendShown - clock.now().difference(since);
+    if (left > Duration.zero) await Future<void>.delayed(left);
   }
 }

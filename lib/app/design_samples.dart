@@ -49,6 +49,10 @@ List<DesignGroup> designGroups(AppLocalizations l10n) => [
         'MainButton · disabled',
         MainButton(l10n.faultSend, onPressed: null),
       ),
+      DesignSample(
+        'MainButton · busy',
+        MainButton(l10n.unsentGoing, busy: true, onPressed: _nothing),
+      ),
       for (final (state, onPressed) in [('ready', _nothing), ('off', null)])
         DesignSample(
           'Shutter · $state',
@@ -176,10 +180,10 @@ List<DesignGroup> designGroups(AppLocalizations l10n) => [
       DesignSample(
         'Popup · plain',
         Popup(
-          picture: const Icon(Icons.cloud_off),
-          title: l10n.sendFailedTitle,
-          body: l10n.sendFailedBody.split('\n'),
-          button: l10n.sendNowButton,
+          picture: const Icon(Icons.pedal_bike),
+          title: l10n.returnFirstTitle,
+          body: [l10n.returnFirstBody],
+          button: l10n.keepRidingButton,
           onPressed: _nothing,
         ),
         height: 560,

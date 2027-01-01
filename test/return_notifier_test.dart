@@ -423,7 +423,7 @@ void main() {
     w.judge.scene = Scene.good;
     w.shoot(path: 'second');
     w.wait(2);
-    expect(w.state, isA<Sending>());
+    expect(w.state, isA<Unsent>());
     expect(w.parkings.kept, [('return-0', 'second')]);
     w.restartApp();
     w.server.network = Network.normal;
@@ -635,7 +635,7 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(5);
-    expect(w.state, isA<Sending>());
+    expect(w.state, isA<Unsent>());
     w.rideAgain();
     final requests = w.server.requests;
     w.wait(60);
@@ -879,7 +879,7 @@ void main() {
     w.toCamera();
     w.shoot();
     w.wait(300);
-    expect((w.state as Sending).failures, greaterThan(3));
+    expect((w.state as Unsent).failures, greaterThan(3));
     w.server.network = Network.normal;
     w.wait(40);
     expect((w.state as Returned).receipt.fare, 1750);
@@ -892,13 +892,73 @@ void main() {
           ..toCamera()
           ..shoot()
           ..wait(1);
-        expect((w.state as Sending).failures, greaterThan(0));
+        expect((w.state as Unsent).failures, greaterThan(0));
         w.wait(10);
         expect(w.state, isA<Returned>());
         expect(w.server.charges, 1);
       });
     });
   }
+
+  group('다시 보내기를 누르면', () {
+    void stuck(void Function(World w) body) => fakeAsync((time) {
+      final w = World(time, server: DeadServer())
+        ..toCamera()
+        ..shoot()
+        ..wait(1);
+      body(w);
+      w.app.dispose();
+    });
+    Resend resend(World w) => (w.state as Unsent).resend;
+
+    test('바로 실패해도 1초 동안 보내는 중이라고 보이고 결과를 알린다', () {
+      stuck((w) {
+        expect(resend(w), Resend.none);
+        w.notifier.sendNow();
+        w.time.elapse(const Duration(milliseconds: 900));
+        expect(resend(w), Resend.going);
+        w.time.elapse(const Duration(milliseconds: 200));
+        expect(resend(w), Resend.failed);
+      });
+    });
+
+    test('그 뒤 저절로 보내는 동안 화면이 바뀌지 않는다', () {
+      stuck((w) {
+        w.notifier.sendNow();
+        w.wait(2);
+        for (var i = 0; i < 60; i++) {
+          w.wait(1);
+          expect(resend(w), Resend.failed);
+        }
+      });
+    });
+  });
+
+  test('누르지 않았으면 보내는 중이라고 바꾸지 않는다', () {
+    fakeAsync((time) {
+      final w = World(time, server: SlowRefusingServer())
+        ..toCamera()
+        ..shoot()
+        ..wait(3);
+      expect((w.state as Unsent).resend, Resend.none);
+      w.notifier.sendNow();
+      expect((w.state as Unsent).resend, Resend.going);
+      w.wait(30);
+      expect(w.state, isA<Returned>());
+    });
+  });
+
+  scenario('다시 켠 앱에서 또 실패하면 까닭을 알린다', (w) {
+    w.server.network = Network.offline;
+    w.toCamera();
+    w.shoot();
+    w.wait(3);
+    w.restartApp();
+    expect((w.state as Unsent).failure, isNull);
+    w.wait(2);
+    expect((w.state as Unsent).failure, Failure.unreachable);
+    expect((w.state as Unsent).resend, Resend.none);
+  });
 
   test('답을 기다리는 중에 또 눌러도 겹쳐 보내지 않는다', () {
     fakeAsync((time) {
