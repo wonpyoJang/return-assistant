@@ -137,6 +137,18 @@ void main() {
     expect(tester.getSize(find.byType(MapSketch)).width, 904);
   });
 
+  for (final size in const [Size(750, 832), Size(904, 640), Size(834, 1194)]) {
+    testWidgets('$size에서 글자를 크게 키워도 주행 화면이 잘리지 않는다', (tester) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app(view(const Riding()), textScale: 2));
+      await settleScreen(tester);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('보통 휴대폰의 폭은 그대로다', (tester) async {
     await _open(tester, _phone, view(const Riding()));
     _expectCentered(tester, find.byType(MainButton), 393 - 40);
