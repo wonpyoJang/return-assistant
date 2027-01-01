@@ -217,6 +217,7 @@ class ShootingLayout extends StatelessWidget {
   );
 
   /// 접힌 선은 창의 맨 위에서 재고, 이 틀은 상태 표시줄 아래에서 시작한다.
+  /// 그래서 이 틀은 `SafeArea` 안에서만 쓴다.
   static double _foldTop(BuildContext context, Rect fold) {
     final view = View.of(context);
     return fold.top - view.padding.top / view.devicePixelRatio;
