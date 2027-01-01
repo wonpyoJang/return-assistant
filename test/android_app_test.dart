@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:return_assistant/core/theme.dart';
+import 'package:return_assistant/l10n/generated/app_localizations.dart';
 
 const _main = 'android/app/src/main';
 
@@ -55,6 +56,20 @@ void main() {
     expect(server, contains('CHANNEL = "late_notice"'));
     expect(kotlin('MainActivity'), contains('getStringExtra("link")'));
     expect(server, contains('message["data"] = {"link": link}'));
+  });
+
+  test('휴대폰 설정에서 앱이 아는 언어를 모두 고를 수 있다', () {
+    expect(
+      read('AndroidManifest.xml'),
+      contains('android:localeConfig="@xml/locales_config"'),
+    );
+    final listed = RegExp(
+      r'<locale android:name="(\w+)"',
+    ).allMatches(read('res/xml/locales_config.xml')).map((m) => m[1]);
+    expect(listed.toSet(), {
+      for (final locale in AppLocalizations.supportedLocales)
+        locale.languageCode,
+    });
   });
 
   test('앱을 켜기만 한 사람을 구글에 알리지 않는다', () {
