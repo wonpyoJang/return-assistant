@@ -73,70 +73,82 @@ class _RidingViewState extends State<RidingView> {
         ],
       ),
     );
-    // 낮은 창에서는 지도를 빼고 예상 요금까지 첫 화면에 보인다.
+    // 낮은 창에서는 예상 요금까지 첫 화면에 보인다.
     final short = isShortWindow(context);
+    // 큰 글자에는 나란히 둔 칸이 좁다.
+    final beside = isSideBySideWindow(context) && !large;
+    final mapButtons = MapButtons(onReportFault: widget.onReportFault);
+    final info = Column(
+      children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) => LargeTextScroll(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    children: [
+                      if (large) notices,
+                      RideCard(
+                        minutes: estimate.minutes,
+                        placeBar: short ? null : widget.placeBar,
+                      ),
+                      if (!large) notices,
+                      if (!short && !beside) Expanded(child: mapButtons),
+                      FareSheet(
+                        rule: widget.fareRule,
+                        estimate: estimate,
+                        belowTotal: widget.placeBar,
+                      ),
+                      if (short && !beside)
+                        Padding(
+                          padding: const EdgeInsets.all(Space.s12),
+                          child: MapPill(
+                            icon: Icons.build_outlined,
+                            label: l10n.ridingReportFault,
+                            onTap: widget.onReportFault,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        // 요금이 붙는 동안이라, 글자가 아무리 커도 찾지 않고 누르게 한다.
+        ColoredBox(
+          color: colors.surface,
+          child: ReadingWidth(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              child: MainButton(l10n.returnButton, onPressed: widget.onReturn),
+            ),
+          ),
+        ),
+      ],
+    );
+    if (beside) {
+      return Row(
+        children: [
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [const MapSketch(), mapButtons],
+            ),
+          ),
+          SizedBox(
+            width: (MediaQuery.sizeOf(context).width * 0.4).clamp(360, 400),
+            child: ColoredBox(color: colors.surface, child: info),
+          ),
+        ],
+      );
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
         if (short) ColoredBox(color: colors.surface) else const MapSketch(),
-        Column(
-          children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, box) => LargeTextScroll(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: box.maxHeight),
-                    child: IntrinsicHeight(
-                      child: Column(
-                        children: [
-                          if (large) notices,
-                          RideCard(
-                            minutes: estimate.minutes,
-                            placeBar: short ? null : widget.placeBar,
-                          ),
-                          if (!large) notices,
-                          if (!short)
-                            Expanded(
-                              child: MapButtons(
-                                onReportFault: widget.onReportFault,
-                              ),
-                            ),
-                          FareSheet(
-                            rule: widget.fareRule,
-                            estimate: estimate,
-                            belowTotal: widget.placeBar,
-                          ),
-                          if (short)
-                            Padding(
-                              padding: const EdgeInsets.all(Space.s12),
-                              child: MapPill(
-                                icon: Icons.build_outlined,
-                                label: l10n.ridingReportFault,
-                                onTap: widget.onReportFault,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            // 요금이 붙는 동안이라, 글자가 아무리 커도 찾지 않고 누르게 한다.
-            ColoredBox(
-              color: colors.surface,
-              child: ReadingWidth(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                  child: MainButton(
-                    l10n.returnButton,
-                    onPressed: widget.onReturn,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+        info,
       ],
     );
   }

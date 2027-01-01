@@ -7,3 +7,9 @@ bool isWideWindow(BuildContext context) =>
 /// 접은 휴대폰의 바깥 화면처럼 낮은 창. 그림을 빼고 글과 버튼을 먼저 보인다.
 bool isShortWindow(BuildContext context) =>
     MediaQuery.sizeOf(context).height < 480;
+
+/// 지도와 정보를 나란히 둘 만큼 넓거나, 위아래로 쌓기에는 낮은 창.
+bool isSideBySideWindow(BuildContext context) {
+  final Size(:width, :height) = MediaQuery.sizeOf(context);
+  return width >= 840 || (width >= 600 && height < 700);
+}
