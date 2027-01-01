@@ -236,9 +236,11 @@ List<DesignGroup> designGroups(AppLocalizations l10n) => [
         'NoCameraLayout',
         NoCameraLayout(
           title: l10n.cameraFailedTitle,
-          body: l10n.cameraFailedBody,
+          body: l10n.cameraDeniedBody,
           button: l10n.returnWithoutPhoto,
           onPressed: _nothing,
+          settings: l10n.openSettings,
+          onSettings: _nothing,
           secondary: l10n.keepRidingButton,
           onSecondary: _nothing,
         ),

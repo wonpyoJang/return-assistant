@@ -5,9 +5,12 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.view.KeyEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var lateNotice: LateNotice? = null
@@ -39,6 +42,24 @@ class MainActivity : FlutterActivity() {
         connection = Connection(applicationContext, messenger)
         sound = Sound(applicationContext, messenger)
         shutterKeys = ShutterKeys(messenger)
+        listenForSettings(messenger)
+    }
+
+    // 이 앱의 설정을 연다. 부르는 쪽은 lib/core/camera/device_camera.dart 하나다.
+    private fun listenForSettings(messenger: BinaryMessenger) {
+        MethodChannel(messenger, "return_assistant/settings").setMethodCallHandler { call, result ->
+            if (call.method != "open") {
+                result.notImplemented()
+            } else {
+                startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", packageName, null),
+                    )
+                )
+                result.success(null)
+            }
+        }
     }
 
     // 화면이 닫히면 Dart가 그만 듣는다고 알리지 못해 여기서 멈춘다.

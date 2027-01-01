@@ -32,8 +32,11 @@ class _FaultCameraState extends State<FaultCamera> {
     if (_failed) return NoCamera(onClose: widget.step.onClose);
     return DeviceCamera(
       builder: (context, camera) {
-        if (camera case CameraFailed() || CameraOpening(afterFailure: true)) {
-          return NoCamera(onClose: widget.step.onClose);
+        if (camera.failure case final failure?) {
+          return NoCamera(
+            onSettings: failure.openSettings,
+            onClose: widget.step.onClose,
+          );
         }
         final onShoot = switch (camera) {
           CameraReady(:final shoot) => () => shoot(_onShot),
