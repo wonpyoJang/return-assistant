@@ -19,7 +19,9 @@ MAX_BYTES = 4_000_000
 # 일을 멈출 수 있어, 답을 보냈어도 저장을 마칠 때까지 끝내지 않는다.
 STORE_SECONDS = 1.5
 
-_pool = ThreadPoolExecutor(max_workers=8)
+# 저장은 기다리는 일이라 CPU를 쓰지 않는다. 적으면 한꺼번에 몰렸을 때 줄이
+# 밀려 STORE_SECONDS 안에 끝나지 못한다.
+_pool = ThreadPoolExecutor(max_workers=32)
 _client = None
 _full_month = None
 # 장수를 세는 것도 저장소 한도를 쓰므로 10분에 한 번만 센다.

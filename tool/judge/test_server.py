@@ -8,6 +8,7 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from http.server import ThreadingHTTPServer
 from types import SimpleNamespace
@@ -182,6 +183,46 @@ class ServerTest(ServerCase):
         saved = json.loads(self.blob.named("/answer.ok.bicycle.json")[0])
         self.assertEqual(saved["failures"], [failure])
         self.assertNotIn("abc", json.dumps(body))
+
+    def test_한꺼번에_몰려도_사진과_답을_모두_저장한다(self):
+        put = self.blob.put_blob
+
+        def slow(*args, **kwargs):
+            time.sleep(0.3)
+            put(*args, **kwargs)
+
+        def ask(*_, **__):
+            time.sleep(0.5)
+            return GOOD, 0.5, ""
+
+        photo, people = jpeg(), 60
+        server = ThreadingHTTPServer(("127.0.0.1", 0), judge_api.handler)
+        server.daemon_threads = False
+        threading.Thread(target=server.serve_forever, args=(0.01,)).start()
+
+        def send(_):
+            request = urllib.request.Request(
+                f"http://127.0.0.1:{server.server_port}/",
+                photo,
+                {"Authorization": "Bearer app"},
+            )
+            with urllib.request.urlopen(request, timeout=10) as reply:
+                return reply.status
+
+        with (
+            patch.object(self.blob, "put_blob", slow),
+            patch.object(judge_api, "ask", ask),
+            patch("builtins.print") as said,
+            ThreadPoolExecutor(people) as crowd,
+        ):
+            replies = list(crowd.map(send, range(people)))
+            server.shutdown()
+            # 저장을 기다리던 요청까지 모두 끝난다.
+            server.server_close()
+        self.assertEqual(replies, [200] * people)
+        # 저장을 포기하면 까닭을 적는다.
+        said.assert_not_called()
+        self.assertEqual(len(self.blob.files), people * 2)
 
     def test_위치_정보는_저장하지_않는다(self):
         photo = jpeg(location=True)
