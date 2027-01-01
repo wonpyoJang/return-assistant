@@ -33,7 +33,7 @@ class AmountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData(colorScheme: colors, :brightness) = Theme.of(context);
+    final colors = Theme.of(context).colorScheme;
     final nameText = WordText(
       name,
       style: kind == AmountKind.total
@@ -46,7 +46,7 @@ class AmountRow extends StatelessWidget {
         AmountKind.plain => DesignText.body.copyWith(height: 1.2),
         AmountKind.discount => DesignText.titleSm.copyWith(
           height: 1.2,
-          color: DesignColors.discount.on(brightness),
+          color: DesignColors.discount.of(context),
         ),
         AmountKind.total => DesignText.titleMd,
       },

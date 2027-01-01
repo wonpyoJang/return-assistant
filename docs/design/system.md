@@ -29,6 +29,20 @@
 | `lost` | A35000 | FFB566 | 지키지 못한 규칙. `surface` 위에만. |
 | `discount` | BC5B00 | DD7200 | 할인 금액. `surface` 위에만. |
 
+## 대비를 높였을 때의 색
+
+아이폰의 「대비 증가」를 켜면 위의 색 대신 쓴다. 글자 대비는 7대 1, 선과 막대는 3대 1을 넘는다. 여기 없는 색은 이미 그만큼 뚜렷하거나, 짝지은 글자가 뚜렷하다. 안드로이드의 고대비 설정은 Flutter가 알려 주지 않아 바뀌지 않는다.
+
+| 이름 | 밝게 | 어둡게 | 쓰는 곳 |
+|---|---|---|---|
+| `onSurfaceQuietStrong` | 4A4E55 | E2E2E2 | 덜 중요한 설명. 본문과의 차이는 크기로 남는다. |
+| `lineStrong` | 6B6F76 | 9A9A9A | 구분선. 이때는 눈에 띄게 둔다. |
+| `infoStrong` | 1F3FA8 | BECBFF | 강조하는 글자와 링크. |
+| `onInfoGroundStrong` | 1F3FA8 | D6DEFF | `infoGround` 위의 글자. |
+| `infoSoftStrong` | 5C76DB | 7F93E6 | 점수를 덜 받은 막대. |
+| `lostStrong` | 7A3C00 | FFC98A | 지키지 못한 규칙. |
+| `discountStrong` | 7F3D00 | FFA54D | 할인 금액. |
+
 ## 늘 같은 색
 
 여덟 자리는 앞의 두 자리가 불투명한 정도다.

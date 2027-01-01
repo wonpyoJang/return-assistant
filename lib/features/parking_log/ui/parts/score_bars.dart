@@ -14,7 +14,7 @@ class ScoreBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData(colorScheme: colors, :brightness) = Theme.of(context);
+    final colors = Theme.of(context).colorScheme;
     final shown = log.records.take(ParkingLog.averaged).toList().reversed;
     return ExcludeSemantics(
       child: Container(
@@ -34,7 +34,7 @@ class ScoreBars extends StatelessWidget {
                     color: switch (record.score) {
                       null => colors.surfaceContainerHigh,
                       100 => colors.tertiary,
-                      _ => DesignColors.infoSoft.on(brightness),
+                      _ => DesignColors.infoSoft.of(context),
                     },
                     borderRadius: BorderRadius.circular(Space.s4),
                   ),

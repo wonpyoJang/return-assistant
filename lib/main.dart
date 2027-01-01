@@ -56,6 +56,8 @@ class ReturnAssistantApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
+      highContrastTheme: appTheme(Brightness.light, strong: true),
+      highContrastDarkTheme: appTheme(Brightness.dark, strong: true),
       routerConfig: router,
     );
   }
