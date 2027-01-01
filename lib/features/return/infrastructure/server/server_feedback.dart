@@ -7,12 +7,16 @@ import '../../domain/interface/port/answer_feedback.dart';
 import '../../domain/interface/port/return_server.dart';
 import '../../domain/value_object/server_answer.dart';
 import 'judge_client.dart';
+import 'late_photos.dart';
 
 /// 판정이 맞았는지, 반납이 어떻게 끝났는지 우리 서버에 남긴다.
 class ServerFeedback implements AnswerFeedback {
-  ServerFeedback(this._client);
+  ServerFeedback(this._client, {this.late});
 
   final JudgeClient _client;
+
+  /// 서버에 닿거나 반납이 끝나면 밀린 사진을 올린다.
+  final LatePhotos? late;
   final _answers = StreamController<ServerAnswer?>.broadcast();
 
   @override
@@ -21,7 +25,11 @@ class ServerFeedback implements AnswerFeedback {
   void show(ServerAnswer? answer) => _answers.add(answer);
 
   @override
-  Future<Failure?> connect() => _client.connect();
+  Future<Failure?> connect() async {
+    final problem = await _client.connect();
+    if (late case final late? when problem == null) unawaited(late.send());
+    return problem;
+  }
 
   @override
   Future<bool> saveOpinion(String photoId, {required bool right}) async =>
@@ -29,6 +37,9 @@ class ServerFeedback implements AnswerFeedback {
 
   /// 다시 볼 사진을 고를 수 있게 반납이 어떻게 끝났는지 알린다.
   Future<bool> report(ReturnDraft draft) async {
+    if (late case final late?) {
+      unawaited(late.send(finished: draft.returnId));
+    }
     final photoId = draft.photoId;
     if (photoId == null) return false;
     final result = draft.review?.name ?? 'passed';

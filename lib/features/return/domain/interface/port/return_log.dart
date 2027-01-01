@@ -8,6 +8,9 @@ abstract interface class ReturnLog {
   /// [add]보다 먼저 부른다.
   void keepPhoto(String returnId, String path);
 
+  /// 남긴 사진. 이용자가 기록을 지웠거나 읽지 못하면 null이다.
+  Future<List<int>?> photo(String returnId);
+
   void add(ReturnDraft draft, Receipt receipt);
 
   /// 늦은 답으로 확인된 문제를 이미 남긴 반납에 적는다.
