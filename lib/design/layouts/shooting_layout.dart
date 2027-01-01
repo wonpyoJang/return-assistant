@@ -46,27 +46,48 @@ class ShootingLayout extends StatelessWidget {
   static const _shortSide = 96.0;
   static const _shutterHeight = 0.6;
 
-  /// 넓은 창에서 카메라 그림을 뺀 둘레의 크기.
-  static EdgeInsets wideMargin(BuildContext context) => EdgeInsets.only(
-    top: Extent.touch + Space.s8,
-    right: _side,
-    bottom: isLargeText(context) ? 140 : 88,
-  );
+  /// 넓은 창에서 카메라 그림을 뺀 둘레의 크기. 세로로 반 접으면 그림을 왼쪽
+  /// 칸에만 둔다.
+  static EdgeInsets wideMargin(BuildContext context) {
+    const top = Extent.touch + Space.s8;
+    if (halfFoldOf(context) case final fold? when !isHalfFoldedFlat(context)) {
+      final width = MediaQuery.sizeOf(context).width;
+      return EdgeInsets.only(
+        top: top,
+        right: width - fold.left + Space.s8,
+        bottom: Space.s24,
+      );
+    }
+    return EdgeInsets.only(
+      top: top,
+      right: _side,
+      bottom: isLargeText(context) ? 140 : 88,
+    );
+  }
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 2,
     child: LayoutBuilder(
       builder: (context, box) {
-        final wide = isWideWindow(context);
-        final short = !wide && isShortWindow(context);
+        final fold = halfFoldOf(context);
+        final flat = isHalfFoldedFlat(context);
+        final book = fold != null && !flat;
+        final wide = (isWideWindow(context) || book) && !flat;
+        final short = !wide && !flat && isShortWindow(context);
         final beside = wide || short;
         final margin = switch ((wide, short)) {
           (true, _) => wideMargin(context),
           (_, true) => const EdgeInsets.only(right: _shortSide),
           _ => EdgeInsets.zero,
         };
+        final side = wide ? _side : _shortSide;
+        final time = switch (timeLeft) {
+          final timeLeft? => SmallBadge(timeLeft, look: BadgeLook.time),
+          null => null,
+        };
         final shutter = Shutter(label: shootLabel, onPressed: onShoot);
+        final words = _Tip(tip, badge: tipBadge, wide: wide || flat);
         // 접거나 펼 때 카메라 그림이 새로 만들어지지 않게, 어느 배치에서나
         // viewfinder의 자리를 똑같이 둔다.
         return Stack(
@@ -77,17 +98,22 @@ class ShootingLayout extends StatelessWidget {
                   height: short ? Space.s8 : null,
                   child: short
                       ? null
-                      : _Bar(
-                          title: title,
-                          backLabel: backLabel,
-                          onBack: onBack,
+                      : Padding(
+                          padding: EdgeInsets.only(
+                            right: book ? margin.right : 0,
+                          ),
+                          child: _Bar(
+                            title: title,
+                            backLabel: backLabel,
+                            onBack: onBack,
+                          ),
                         ),
                 ),
                 SizedBox(height: short ? 0 : Space.s8),
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(
-                      left: short ? Space.s8 : 0,
+                      left: short || book ? Space.s8 : 0,
                       right: margin.right,
                     ),
                     child: ClipRRect(
@@ -96,20 +122,17 @@ class ShootingLayout extends StatelessWidget {
                         fit: StackFit.expand,
                         children: [
                           viewfinder,
-                          if (timeLeft case final timeLeft?)
+                          if (time != null && fold == null)
                             Align(
                               alignment: Alignment.topCenter,
                               child: Padding(
                                 padding: EdgeInsets.all(
                                   short ? Space.s12 : Space.s20,
                                 ),
-                                child: SmallBadge(
-                                  timeLeft,
-                                  look: BadgeLook.time,
-                                ),
+                                child: time,
                               ),
                             ),
-                          if (!beside)
+                          if (!beside && !flat)
                             Align(
                               alignment: Alignment.bottomCenter,
                               child: Padding(
@@ -134,28 +157,56 @@ class ShootingLayout extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  height: short ? Space.s8 : (wide ? margin.bottom : null),
+                  height: switch (fold) {
+                    final fold? when flat =>
+                      box.maxHeight - _foldTop(context, fold) + Space.s16,
+                    _ when short => Space.s8,
+                    _ when wide => margin.bottom,
+                    _ => null,
+                  },
                   width: double.infinity,
                   padding: EdgeInsets.only(right: margin.right),
-                  constraints: beside
+                  constraints: beside || flat
                       ? null
                       : BoxConstraints(maxHeight: box.maxHeight / 4),
-                  // 낮아서 보일 자리가 없어도 화면 읽기에는 남긴다.
-                  child: short
-                      ? Semantics(label: tip, child: const SizedBox.expand())
-                      : _Tip(tip, badge: tipBadge, wide: wide),
+                  child: switch (fold) {
+                    _? when flat => _Controls(
+                      time: time,
+                      shutter: shutter,
+                      tip: words,
+                    ),
+                    _? => null,
+                    // 낮아서 보일 자리가 없어도 화면 읽기에는 남긴다.
+                    _ when short => Semantics(
+                      label: tip,
+                      child: const SizedBox.expand(),
+                    ),
+                    _ => words,
+                  },
                 ),
               ],
             ),
+            if (book)
+              Positioned.fill(
+                left: box.maxWidth - margin.right + Space.s8,
+                child: Column(
+                  children: [
+                    const SizedBox(height: Extent.touch + Space.s8),
+                    ?time,
+                    const Spacer(),
+                    words,
+                  ],
+                ),
+              ),
             if (short)
               Positioned(
                 top: Space.s8,
-                right: (margin.right - Extent.touch) / 2,
+                right: (side - Extent.touch) / 2,
                 child: _Back(label: backLabel, onPressed: onBack),
               ),
             if (beside)
               Positioned(
-                right: (margin.right - Extent.shutter) / 2,
+                right: (side - Extent.shutter) / 2,
                 top: box.maxHeight * _shutterHeight - Extent.shutter / 2,
                 child: shutter,
               ),
@@ -163,6 +214,35 @@ class ShootingLayout extends StatelessWidget {
         );
       },
     ),
+  );
+
+  /// 접힌 선은 창의 맨 위에서 재고, 이 틀은 상태 표시줄 아래에서 시작한다.
+  static double _foldTop(BuildContext context, Rect fold) {
+    final view = View.of(context);
+    return fold.top - view.padding.top / view.devicePixelRatio;
+  }
+}
+
+/// 위아래로 반 접었을 때 아래 칸에 모은 것.
+class _Controls extends StatelessWidget {
+  const _Controls({
+    required this.time,
+    required this.shutter,
+    required this.tip,
+  });
+  final Widget? time;
+  final Widget shutter;
+  final Widget tip;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      const SizedBox(height: Space.s24 * 2),
+      ?time,
+      Expanded(child: Center(child: shutter)),
+      Flexible(child: tip),
+      const SizedBox(height: Space.s24),
+    ],
   );
 }
 
